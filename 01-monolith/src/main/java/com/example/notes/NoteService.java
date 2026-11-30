@@ -16,12 +16,12 @@ public class NoteService {
 
     @Transactional(readOnly = true)
     public List<Note> findAll() {
-        return noteRepository.findAll();
+        return this.noteRepository.findAll();
     }
 
     @Transactional
     public Note create(String content, User owner) {
         Note note = new Note(content, owner);
-        return noteRepository.save(note);
+        return this.noteRepository.save(note);
     }
 }

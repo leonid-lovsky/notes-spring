@@ -51,14 +51,14 @@ public class User {
     }
 
     public UUID getUUID() {
-        return uuid;
+        return this.uuid;
     }
 
     public String getUsername() {
-        return username;
+        return this.username;
     }
 
     public String getNormalizedUsername() {
-        return normalizedUsername;
+        return this.normalizedUsername;
     }
 }

@@ -37,14 +37,14 @@ public class Note {
     }
 
     public UUID getUUID() {
-        return uuid;
+        return this.uuid;
     }
 
     public String getContent() {
-        return content;
+        return this.content;
     }
 
     public User getOwner() {
-        return owner;
+        return this.owner;
     }
 }

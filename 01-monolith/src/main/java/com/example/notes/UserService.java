@@ -16,16 +16,16 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public List<User> findAll() {
-        return userRepository.findAll();
+        return this.userRepository.findAll();
     }
 
     @Transactional
     public User create(String username) {
         User user = new User(username);
         String normalizedUsername = User.normalize(username);
-        if (userRepository.existsByNormalizedUsername(normalizedUsername)) {
+        if (this.userRepository.existsByNormalizedUsername(normalizedUsername)) {
             throw new UsernameTakenException(username);
         }
-        return userRepository.save(user);
+        return this.userRepository.save(user);
     }
 }
