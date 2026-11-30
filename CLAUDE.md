@@ -12,7 +12,7 @@ Every stage is a standalone application in its own directory. The first stage is
 
 | Directory | Change | Level |
 |---|---|---|
-| `01-monolith` | notes in the browser and the user model with its invariants: Gradle, Spring MVC, Thymeleaf, Spring Data JPA on Hibernate, PostgreSQL or MySQL selected by profile, its server in a Docker container, the schema from `schema-postgresql.sql` or `schema-mysql.sql`, `@Transactional`; tests against every DBMS with Testcontainers | junior |
+| `01-monolith` | notes owned by users in the browser, the user model with its invariants and sign-in through a form: Gradle, Spring MVC, Thymeleaf, Spring Security, Spring Data JPA on Hibernate, PostgreSQL or MySQL selected by profile, its server in a Docker container, the schema from `schema-postgresql.sql` or `schema-mysql.sql`, `@Transactional`; tests against every DBMS with Testcontainers | junior |
 | `02-jakarta-validation` | form validation | junior |
 | `03-markdown` | notes in Markdown | junior |
 | `04-pagination` | paginated and sorted list of notes | junior |
@@ -156,6 +156,7 @@ The rules below apply to every file of the project, whatever its format or langu
 - No blank line precedes a closing brace, except in an empty class or method body, which holds exactly one blank line between its braces.
 - Intermediate results go into local variables with clear names instead of nested calls.
 - Abbreviations in identifiers are written in capitals, except `Id`.
+- A getter is added together with the first code that needs it, never in advance.
 
 For now the rules are kept with the tools at hand — `.editorconfig` and the formatter of the editor — and with discipline. A later stage of its own, not yet placed in the sequence, chooses, adds and tries one flexible tool that both checks the formatting in the build and formats the code, and that integrates equally with every development environment, preferably highlighting violations while the code is edited rather than only in the build, so that no editor is the source of truth.
 

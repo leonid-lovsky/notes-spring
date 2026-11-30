@@ -20,8 +20,8 @@ public class NoteService {
     }
 
     @Transactional
-    public Note create(String content) {
-        Note note = new Note(content);
+    public Note create(String content, User owner) {
+        Note note = new Note(content, owner);
         return noteRepository.save(note);
     }
 }
