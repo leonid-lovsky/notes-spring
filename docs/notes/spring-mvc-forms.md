@@ -12,7 +12,7 @@ Objects of the current request, such as `Model`, `RedirectAttributes`, `HttpSess
 
 ## Post/Redirect/Get
 
-A method that handles a submitted form answers with a redirect, `redirect:/signup`, instead of rendering a page. The browser then loads the page with `GET`, so reloading it repeats the safe `GET` rather than submitting the form again. The redirect is a new request, and the model of the first one does not reach it.
+A method that handles a submitted form answers with a redirect, `redirect:/signup`, instead of rendering a page. The browser then loads the page with `GET`, so reloading it repeats the safe `GET` rather than submitting the form again. The redirect is a new request, and the model of the first one does not reach it. The pattern, described by Michael Jouravlev in "Redirect After Post" (2004), covers a successful submission only: a rejected form changes nothing, so it is rendered again in the answer to the `POST`, with the error and the typed values in the model of the view, and submitting it again does no harm.
 
 `RedirectAttributes`, an extension of `Model`, holds what passes through the redirect. It is used only when the method returns `redirect:`, and it offers two ways:
 

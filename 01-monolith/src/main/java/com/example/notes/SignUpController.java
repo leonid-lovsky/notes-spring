@@ -1,6 +1,7 @@
 package com.example.notes;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -21,10 +22,16 @@ public class SignUpController {
     }
 
     @PostMapping("/signup")
-    public String signUp(@RequestParam String username, RedirectAttributes redirectAttributes) {
-        User user = userService.create(username);
-        String message = "Signed up as " + user.getUsername();
-        redirectAttributes.addFlashAttribute("message", message);
-        return "redirect:/signup";
+    public String signUp(@RequestParam String username, Model model, RedirectAttributes redirectAttributes) {
+        try {
+            User user = userService.create(username);
+            String message = "Signed up as " + user.getUsername();
+            redirectAttributes.addFlashAttribute("message", message);
+            return "redirect:/signup";
+        } catch (UsernameTakenException exception) {
+            model.addAttribute("username", username);
+            model.addAttribute("error", exception.getMessage());
+            return "signup";
+        }
     }
 }
