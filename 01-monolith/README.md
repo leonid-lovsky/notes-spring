@@ -24,7 +24,7 @@ docker run -d --name notes-mysql -e MYSQL_DATABASE=notes -e MYSQL_USER=notes -e 
 
 ## Order of work
 
-While the stage is in progress, it is built in the following order. Every step changes as few layers as it can, keeps the application working and adds one thing that can be tried in the browser with `bootRun`; the tests are written once the structure of the application is settled. A step that is still large is split before it starts, and a finished step is marked as done.
+While the stage is in progress, it is built in the following order. Every step changes as few layers as it can, keeps the application working and adds one thing that can be tried in the browser with `bootRun`; the tests are written once the structure of the application is settled. A step that is still large is split before it starts, a question that a step depends on is decided before the step starts, and a finished step is marked as done. From the sign-in of the user's own account on, the application is also started on MySQL with `bootRun --args='--spring.profiles.active=mysql'` after every step that touches the storage, so that a difference between the DBMS shows at once.
 
 1. Sign-up without a password:
     1. The sign-up page: `GET /signup` and a template with the username field and a button; submitting the form does nothing yet.
@@ -32,11 +32,18 @@ While the stage is in progress, it is built in the following order. Every step c
     3. A taken username in the service: `UserService` asks `UserRepository` whether the lowercase form exists and throws the exception of the domain; the page still shows the default error page.
     4. A taken username on the page: the form is shown again with the error.
     5. An invalid username on the page: the form is shown again with the message of the `IllegalArgumentException` of the model.
-2. The password and sign-in: `spring-boot-starter-security`, the hash of the password in `User` and in both schemas, the `PasswordEncoder` bean, the password field of the sign-up form, the `UserDetailsService`, and the `SecurityFilterChain` that opens the sign-up page; sign-in and sign-out through the default login page and the `/logout` endpoint.
-3. The list of the user's own notes and the creation of a note.
-4. Viewing an own note.
-5. Editing an own note, after the open question of the methods of a form is decided.
-6. Deleting an own note.
+2. The password and sign-in:
+    1. Security switched on: `spring-boot-starter-security` and a `SecurityFilterChain` that opens the sign-up page and keeps the default form login; every other page requires sign-in, which works with the default user of Spring Boot and the password from the log.
+    2. The password at sign-up: the password field of the form, the hash of the password in `User` and in both schemas, and the `PasswordEncoder` bean; the hash is stored, but the user cannot sign in yet.
+    3. Sign-in with the user's own account: the `UserDetailsService`, which replaces the default user of Spring Boot; the sign-up page redirects to the login page.
+3. The signed-in user: a home page that shows the name of the user who is signed in, found from `Authentication.getName()` through `UserService`, and a button that signs out with `POST /logout`.
+4. Own notes:
+    1. The list of the user's own notes with an empty form; `NoteService.findAll` and `UserService.findAll`, which would show the data of other users, are replaced or removed.
+    2. Creating a note.
+5. Viewing an own note, after the answer to a note of another user and the name of the search by UUID are decided.
+6. Editing an own note, after the methods of a form are decided.
+7. Deleting an own note.
+8. Finishing the stage: the tests against every DBMS, the section "Proof" and the rest of this `README.md`, and a trial run on a server.
 
 The checks that a note belongs to the user live in `NoteService`, so that every interface obeys them.
 
@@ -45,6 +52,8 @@ The checks that a note belongs to the user live in `NoteService`, so that every 
 A question moves into the sections above once it is decided.
 
 - Equal names of the test tasks for every DBMS: `testPostgreSQL` next to `testMySQL` whichever DBMS is the default, the task of the default DBMS only depending on the standard `test` task, so that no DBMS runs twice. Not critical now.
+- The answer to a request for a note of another user: `404 Not Found`, which does not reveal that the note exists, or `403 Forbidden`; `404` is recommended.
+- The name of the search by UUID: Spring Data derives the query from the name of the field `uuid`, so `findByUuid` breaks the rule that abbreviations in identifiers are written in capitals, while whether `findByUUID` resolves to the field is still to be checked.
 - Editing and deleting from a form, which sends only `GET` and `POST`: separate `POST` endpoints such as `POST /notes/{id}/delete`, or the hidden method filter of Spring MVC (`spring.mvc.hiddenmethod.filter.enabled`, off by default).
 
 ## Known warnings
