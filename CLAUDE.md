@@ -2,107 +2,106 @@
 
 This repository shows the evolution of one application from a classic monolith to a distributed, configurable, resilient system. Its purpose is to master Spring technologies and to demonstrate them to employers, following the path from junior to senior and architect with standard tools and without exotic choices.
 
-The application is the same in every stage: notes written in Markdown, users with registration, note sharing with roles, editing of a shared note by several users, notifications on the pages with a live feed over Server-Sent Events, by email, on the desktop and on a mobile device, and full-text search of notes. The first stage is an elementary monolith with server-rendered pages; every following stage adds one step — a technology, a pattern or a function — so the functionality grows stage by stage. The HTTP API appears in stage 14, its contract is fixed by the acceptance tests in 16, and from then on it grows only by addition: behaviour defined in an earlier stage does not change. Stage 38 changes the authentication method once, from HTTP Basic to OAuth 2.0 / OpenID Connect.
+The application is the same in every stage: notes written in Markdown, users with registration, note sharing with roles, editing of a shared note by several users, notifications on the pages with a live feed over Server-Sent Events, by email, on the desktop and on a mobile device, and full-text search of notes. The first stage is an elementary monolith with server-rendered pages; every following stage adds one step — a technology, a pattern or a function — so the functionality grows stage by stage. The HTTP API appears in stage 13, its contract is fixed by the acceptance tests in 15, and from then on it grows only by addition: behaviour defined in an earlier stage does not change. Stage 37 changes the authentication method once, from HTTP Basic to OAuth 2.0 / OpenID Connect.
 
 The code and the documentation of the previous attempt of the project are kept under the tag `legacy-2026-11` and serve as a reference only.
 
 ## Stages
 
-Every stage is a standalone application in its own directory. The first stage is always `01-monolith`; every following stage starts as a copy of the previous one and adds one key step, motivated by a problem of the previous stage. A directory is named after the full official name of the key technology of its stage, in lower case with hyphens and without abbreviations (`docker-compose`, `spring-boot-actuator`, `spring-cloud-gateway`); a stage whose step is a pattern or a function is named after the full name of that pattern or function (`command-query-separation`, `saga`, `user-registration`, `email-verification`); only `monolith` names the baseline. Patterns and supporting practices — contract tests, failure tests, page tests — belong to the stage of the step that introduces them. The number of stages is not limited, and the levels may have different numbers of stages. The order of the stages that are not yet built is flexible: an argument about a stage is weighed on its merits, and a better order changes the plan rather than being rejected because of the current one. Each stage is described in its `README.md`; the reasoning behind the whole sequence is in `docs/adr/0001-evolution-in-stages.md`.
+Every stage is a standalone application in its own directory. The first stage is always `01-monolith`; every following stage starts as a copy of the previous one and adds one key step, motivated by a problem of the previous stage. A directory is named after the full official name of the key technology of its stage, in lower case with hyphens and without abbreviations (`docker-compose`, `spring-boot-actuator`, `spring-cloud-gateway`); a stage whose step is a pattern or a function is named after the full name of that pattern or function (`command-query-separation`, `saga`, `in-app-notifications`, `email-verification`); only `monolith` names the baseline. Patterns and supporting practices — contract tests, failure tests, page tests — belong to the stage of the step that introduces them. The number of stages is not limited, and the levels may have different numbers of stages. The order of the stages that are not yet built is flexible: an argument about a stage is weighed on its merits, and a better order changes the plan rather than being rejected because of the current one. Each stage is described in its `README.md`; the reasoning behind the whole sequence is in `docs/adr/0001-evolution-in-stages.md`.
 
 | Directory | Change | Level |
 |---|---|---|
-| `01-monolith` | notes owned by users in the browser, the user model with its invariants and sign-in through a form: Gradle, Spring MVC, Thymeleaf, Spring Security, Spring Data JPA on Hibernate, PostgreSQL or MySQL selected by profile, its server in a Docker container, the schema from `schema-postgresql.sql` or `schema-mysql.sql`, `@Transactional`; tests against every DBMS with Testcontainers | junior |
+| `01-monolith` | notes owned by users in the browser, the user model with its invariants, sign-up and sign-in through a form: Gradle, Spring MVC, Thymeleaf, Spring Security, Spring Data JPA on Hibernate, PostgreSQL or MySQL selected by profile, its server in a Docker container, the schema from `schema-postgresql.sql` or `schema-mysql.sql`, `@Transactional`; tests against every DBMS with Testcontainers | junior |
 | `02-jakarta-validation` | form validation | junior |
 | `03-markdown` | notes in Markdown | junior |
 | `04-pagination` | paginated and sorted list of notes | junior |
 | `05-command-query-separation` | commands and queries separated in the services | junior |
-| `06-user-registration` | sign-up | junior |
-| `07-flyway` | versioned schema migrations for every DBMS | junior |
-| `08-method-security` | note sharing with roles | junior |
-| `09-optimistic-locking` | a save over a newer change of a note is refused | junior |
-| `10-in-app-notifications` | notifications on the pages of the application from Spring application events | junior |
-| `11-server-sent-events` | live notification feed | junior |
-| `12-websocket` | who has a note open and who edits it, saved changes at once on every open page | junior |
-| `13-email-notifications` | notifications by email | junior |
-| `14-rest-api` | JSON REST API with HTTP Basic next to the pages | junior |
-| `15-problem-details` | errors of the API as `ProblemDetail` (RFC 9457) | junior |
-| `16-rest-assured` | black-box acceptance tests; the contract of the API is fixed | junior |
-| `17-spring-rest-docs` | API documentation from tests | junior |
-| `18-openapi` | springdoc-openapi, Swagger UI | junior |
-| `19-spring-boot-actuator` | health, info and metrics endpoints | junior |
-| `20-structured-logging` | structured JSON logs | junior |
-| `21-docker` | container image with `bootBuildImage` | junior |
-| `22-docker-compose` | one Compose file: the DBMS servers for `bootRun`, the whole stage for `docker compose up` | junior |
-| `23-twelve-factor-app` | configuration from the environment, stateless processes, one image for every environment | junior |
-| `24-nginx` | TLS reverse proxy in front of the application | junior |
-| `25-github-actions` | build and test pipeline | junior |
-| `26-jenkins` | second equal pipeline, Configuration as Code | junior |
-| `27-amazon-web-services` | deployment step to Amazon Web Services (OIDC, ECR, EC2), switched off | junior |
-| `28-spring-cache-abstraction` | cache of frequent reads in memory | middle |
-| `29-redis-cache` | the same cache in Redis | middle |
-| `30-spring-session` | session in Redis, two instances | middle |
-| `31-redis-pub-sub` | live feed and note presence across instances | middle |
-| `32-prometheus` | metrics collection and alerts | middle |
-| `33-grafana` | dashboards | middle |
-| `34-grafana-loki` | logs collected in Grafana Loki | middle |
-| `35-spring-modulith` | module boundaries, event publication registry | middle |
-| `36-elasticsearch` | full-text search in a separate read model | middle |
-| `37-spring-batch` | rebuild of the search index by a batch job | middle |
-| `38-spring-authorization-server` | OAuth2 instead of passwords: `auth-server`, Resource Server and Client | middle |
-| `39-email-verification` | email confirmation in `auth-server` | middle |
-| `40-phone-verification` | phone confirmation in `auth-server` through Amazon SNS | middle |
-| `41-multi-factor-authentication` | second factor with Spring Security | middle |
-| `42-keycloak` | Keycloak instead of `auth-server`, realm as code | middle |
-| `43-google-docs-export` | export of a note to Google Docs | middle |
-| `44-spring-cloud-gateway` | single entry point that hides how the system is split | senior |
-| `45-token-relay` | browser sign-in at the gateway, token relay | senior |
-| `46-react` | single-page application behind the gateway | senior |
-| `47-collaborative-editing` | several editors type in one note at the same time, merged by a CRDT | senior |
-| `48-progressive-web-app` | installable application that works offline | senior |
-| `49-web-push` | desktop notifications by Web Push, also with the application closed | senior |
-| `50-react-native` | mobile client, public OAuth2 client with PKCE | senior |
-| `51-mobile-push-notifications` | push notifications to the mobile client through Amazon SNS | senior |
-| `52-rabbitmq` | notifications as the first separate service | senior |
-| `53-apache-kafka` | Apache Kafka as the alternative broker selected by configuration | senior |
-| `54-micrometer-tracing` | trace context across processes, trace identifiers in the logs | senior |
-| `55-grafana-tempo` | traces stored and shown in Grafana | senior |
-| `56-spring-cloud-openfeign` | every module a service, calls through OpenFeign as an intermediate step | senior |
-| `57-http-service-clients` | Spring HTTP service clients instead of OpenFeign | senior |
-| `58-spring-cloud-contract` | consumer-driven contract tests | senior |
-| `59-saga` | sagas over broker events with compensation | senior |
-| `60-spring-cloud-config` | central configuration and encrypted secrets | senior |
-| `61-eureka` | service discovery, Spring Cloud LoadBalancer | senior |
-| `62-spring-framework-resilience-features` | timeouts and retries with Spring Framework | senior |
-| `63-resilience4j` | circuit breakers and bulkheads through Spring Cloud Circuit Breaker | senior |
-| `64-gateway-rate-limiting` | request rate limiter of the gateway | senior |
-| `65-graphql` | combined reads across services next to the unchanged REST API | senior |
-| `66-grpc` | hot internal call over gRPC | senior |
-| `67-kubernetes` | the same services on k3s (local, ready for EC2), manifests, probes | senior |
-| `68-kubernetes-service-discovery-and-configuration` | Kubernetes Services, ConfigMaps and Secrets instead of Eureka and Spring Cloud Config | senior |
-| `69-horizontal-pod-autoscaling` | services scale with load | senior |
-| `70-graalvm` | native images with Spring AOT | senior |
-| `71-domain-driven-design` | aggregates, value objects, domain events | architect |
-| `72-hexagonal-architecture` | storage port and contract test; PostgreSQL and MySQL | architect |
-| `73-mongodb` | second storage adapter on Spring Data MongoDB | architect |
-| `74-command-query-responsibility-segregation` | separate read and write models of the notes service | architect |
-| `75-event-sourcing` | notes stored as a sequence of events | architect |
-| `76-spring-ai` | semantic search with Spring AI, Ollama, Elasticsearch vector store | architect |
-| `77-spring-webflux` | second web stack, choice by measurement | architect |
+| `06-flyway` | versioned schema migrations for every DBMS | junior |
+| `07-method-security` | note sharing with roles | junior |
+| `08-optimistic-locking` | a save over a newer change of a note is refused | junior |
+| `09-in-app-notifications` | notifications on the pages of the application from Spring application events | junior |
+| `10-server-sent-events` | live notification feed | junior |
+| `11-websocket` | who has a note open and who edits it, saved changes at once on every open page | junior |
+| `12-email-notifications` | notifications by email | junior |
+| `13-rest-api` | JSON REST API with HTTP Basic next to the pages | junior |
+| `14-problem-details` | errors of the API as `ProblemDetail` (RFC 9457) | junior |
+| `15-rest-assured` | black-box acceptance tests; the contract of the API is fixed | junior |
+| `16-spring-rest-docs` | API documentation from tests | junior |
+| `17-openapi` | springdoc-openapi, Swagger UI | junior |
+| `18-spring-boot-actuator` | health, info and metrics endpoints | junior |
+| `19-structured-logging` | structured JSON logs | junior |
+| `20-docker` | container image with `bootBuildImage` | junior |
+| `21-docker-compose` | one Compose file: the DBMS servers for `bootRun`, the whole stage for `docker compose up` | junior |
+| `22-twelve-factor-app` | configuration from the environment, stateless processes, one image for every environment | junior |
+| `23-nginx` | TLS reverse proxy in front of the application | junior |
+| `24-github-actions` | build and test pipeline | junior |
+| `25-jenkins` | second equal pipeline, Configuration as Code | junior |
+| `26-amazon-web-services` | deployment step to Amazon Web Services (OIDC, ECR, EC2), switched off | junior |
+| `27-spring-cache-abstraction` | cache of frequent reads in memory | middle |
+| `28-redis-cache` | the same cache in Redis | middle |
+| `29-spring-session` | session in Redis, two instances | middle |
+| `30-redis-pub-sub` | live feed and note presence across instances | middle |
+| `31-prometheus` | metrics collection and alerts | middle |
+| `32-grafana` | dashboards | middle |
+| `33-grafana-loki` | logs collected in Grafana Loki | middle |
+| `34-spring-modulith` | module boundaries, event publication registry | middle |
+| `35-elasticsearch` | full-text search in a separate read model | middle |
+| `36-spring-batch` | rebuild of the search index by a batch job | middle |
+| `37-spring-authorization-server` | OAuth2 instead of passwords: `auth-server`, Resource Server and Client | middle |
+| `38-email-verification` | email confirmation in `auth-server` | middle |
+| `39-phone-verification` | phone confirmation in `auth-server` through Amazon SNS | middle |
+| `40-multi-factor-authentication` | second factor with Spring Security | middle |
+| `41-keycloak` | Keycloak instead of `auth-server`, realm as code | middle |
+| `42-google-docs-export` | export of a note to Google Docs | middle |
+| `43-spring-cloud-gateway` | single entry point that hides how the system is split | senior |
+| `44-token-relay` | browser sign-in at the gateway, token relay | senior |
+| `45-react` | single-page application behind the gateway | senior |
+| `46-collaborative-editing` | several editors type in one note at the same time, merged by a CRDT | senior |
+| `47-progressive-web-app` | installable application that works offline | senior |
+| `48-web-push` | desktop notifications by Web Push, also with the application closed | senior |
+| `49-react-native` | mobile client, public OAuth2 client with PKCE | senior |
+| `50-mobile-push-notifications` | push notifications to the mobile client through Amazon SNS | senior |
+| `51-rabbitmq` | notifications as the first separate service | senior |
+| `52-apache-kafka` | Apache Kafka as the alternative broker selected by configuration | senior |
+| `53-micrometer-tracing` | trace context across processes, trace identifiers in the logs | senior |
+| `54-grafana-tempo` | traces stored and shown in Grafana | senior |
+| `55-spring-cloud-openfeign` | every module a service, calls through OpenFeign as an intermediate step | senior |
+| `56-http-service-clients` | Spring HTTP service clients instead of OpenFeign | senior |
+| `57-spring-cloud-contract` | consumer-driven contract tests | senior |
+| `58-saga` | sagas over broker events with compensation | senior |
+| `59-spring-cloud-config` | central configuration and encrypted secrets | senior |
+| `60-eureka` | service discovery, Spring Cloud LoadBalancer | senior |
+| `61-spring-framework-resilience-features` | timeouts and retries with Spring Framework | senior |
+| `62-resilience4j` | circuit breakers and bulkheads through Spring Cloud Circuit Breaker | senior |
+| `63-gateway-rate-limiting` | request rate limiter of the gateway | senior |
+| `64-graphql` | combined reads across services next to the unchanged REST API | senior |
+| `65-grpc` | hot internal call over gRPC | senior |
+| `66-kubernetes` | the same services on k3s (local, ready for EC2), manifests, probes | senior |
+| `67-kubernetes-service-discovery-and-configuration` | Kubernetes Services, ConfigMaps and Secrets instead of Eureka and Spring Cloud Config | senior |
+| `68-horizontal-pod-autoscaling` | services scale with load | senior |
+| `69-graalvm` | native images with Spring AOT | senior |
+| `70-domain-driven-design` | aggregates, value objects, domain events | architect |
+| `71-hexagonal-architecture` | storage port and contract test; PostgreSQL and MySQL | architect |
+| `72-mongodb` | second storage adapter on Spring Data MongoDB | architect |
+| `73-command-query-responsibility-segregation` | separate read and write models of the notes service | architect |
+| `74-event-sourcing` | notes stored as a sequence of events | architect |
+| `75-spring-ai` | semantic search with Spring AI, Ollama, Elasticsearch vector store | architect |
+| `76-spring-webflux` | second web stack, choice by measurement | architect |
 
 ### How a stage is built
 
-The project grows iteratively, smoothly, linearly and atomically. Every milestone is a working application, a separate project and a separate directory; there are no milestones inside a directory. Each stage adds the smallest step that still gives a working result, and a stage that does two things is split. Simple and elementary technologies and patterns come first, complex and advanced ones last; the first stage contains only what a junior uses in a first application, and a tool that needs knowledge from a later stage — Docker Compose needs the Docker images of 21 — comes after that stage. Within that order a step comes after the step it builds on, the Spring way comes before an external technology for the same task, alternatives come next to each other — the first one, then the second one selected by configuration or replacing the first (Spring Cache Abstraction in memory and Redis, GitHub Actions and Jenkins, Spring Authorization Server and Keycloak, RabbitMQ and Apache Kafka, Spring Cloud OpenFeign and HTTP service clients) — and a step that needs several processes comes after the system is distributed. Every requirement of the application is a visible stage of its own rather than a detail of another stage. The sequence of directories shows three lines at once: the development of the project, the mastering of technologies, and the roadmap of a developer — junior, middle, senior and architect stages in the order in which a Spring developer usually learns the technologies. The last stages call for an architectural decision based on trade-offs and measurements rather than for one more technology.
+The project grows iteratively, smoothly, linearly and atomically. Every milestone is a working application, a separate project and a separate directory; there are no milestones inside a directory. Each stage adds the smallest step that still gives a working result, and a stage that does two things is split. Simple and elementary technologies and patterns come first, complex and advanced ones last; the first stage contains only what a junior uses in a first application, and a tool that needs knowledge from a later stage — Docker Compose needs the Docker images of 20 — comes after that stage. Within that order a step comes after the step it builds on, the Spring way comes before an external technology for the same task, alternatives come next to each other — the first one, then the second one selected by configuration or replacing the first (Spring Cache Abstraction in memory and Redis, GitHub Actions and Jenkins, Spring Authorization Server and Keycloak, RabbitMQ and Apache Kafka, Spring Cloud OpenFeign and HTTP service clients) — and a step that needs several processes comes after the system is distributed. Every requirement of the application is a visible stage of its own rather than a detail of another stage. The sequence of directories shows three lines at once: the development of the project, the mastering of technologies, and the roadmap of a developer — junior, middle, senior and architect stages in the order in which a Spring developer usually learns the technologies. The last stages call for an architectural decision based on trade-offs and measurements rather than for one more technology.
 
 Stages are built strictly one after another. Work on a stage starts with a commit that copies the previous directory, so the history shows what the stage changed.
 
 Inside a stage the work goes in vertical slices: each function is built through every layer at once, from the database to the user interface, so that something working can be tried in the browser as early as possible. The user interface of a function is written together with the backend that serves it, never after the whole backend.
 
-Every stage is ready to be tested, operated and shown to an employer, and reflects one pragmatic step in skills and technology stack — no more than the step needs. A stage is finished when the system starts with one command — in 01–20 the application through `bootRun` against the server of its DBMS started by hand in a Docker container with `docker run`, in 21 the application image with `docker run`, from 22 `bootRun` with the DBMS server started by Spring Boot Docker Compose support and the whole stage from the Compose file; the application always runs against a real DBMS server, and the tests against the server that Testcontainers starts — the acceptance tests (from 16) and the tests of the stage pass, the `README.md` is complete and the key decisions are recorded in ADRs. A finished stage is frozen: only bugs and vulnerabilities are fixed in it, and Dependabot keeps its dependencies up to date.
+Every stage is ready to be tested, operated and shown to an employer, and reflects one pragmatic step in skills and technology stack — no more than the step needs. A stage is finished when the system starts with one command — in 01–19 the application through `bootRun` against the server of its DBMS started by hand in a Docker container with `docker run`, in 20 the application image with `docker run`, from 21 `bootRun` with the DBMS server started by Spring Boot Docker Compose support and the whole stage from the Compose file; the application always runs against a real DBMS server, and the tests against the server that Testcontainers starts — the acceptance tests (from 15) and the tests of the stage pass, the `README.md` is complete and the key decisions are recorded in ADRs. A finished stage is frozen: only bugs and vulnerabilities are fixed in it, and Dependabot keeps its dependencies up to date.
 
-Every stage is a standalone Gradle build with its own `settings.gradle` and wrapper, in the Groovy DSL that Spring Initializr generates; there is no root build and no shared `build-logic`. CI follows the same layout: one pipeline per stage, triggered only by changes in the stage directory. The pipeline appears in 25 (GitHub Actions); Jenkins joins in 26 as an equal pipeline with the same steps. Both pipelines call the same Gradle tasks, so the build logic is not duplicated.
+Every stage is a standalone Gradle build with its own `settings.gradle` and wrapper, in the Groovy DSL that Spring Initializr generates; there is no root build and no shared `build-logic`. CI follows the same layout: one pipeline per stage, triggered only by changes in the stage directory. The pipeline appears in 24 (GitHub Actions); Jenkins joins in 25 as an equal pipeline with the same steps. Both pipelines call the same Gradle tasks, so the build logic is not duplicated.
 
-Stages 22–66 run with Docker Compose, stages from 67 on Kubernetes (k3s), both locally and in CI. From 27 every stage is ready for deployment on Amazon Web Services: the Compose files or Kubernetes manifests and the deployment step of the pipelines are in place, but the deployment step stays switched off. It is switched on when the job search starts, because a link to a running system is worth more than a link to code.
+Stages 21–65 run with Docker Compose, stages from 66 on Kubernetes (k3s), both locally and in CI. From 26 every stage is ready for deployment on Amazon Web Services: the Compose files or Kubernetes manifests and the deployment step of the pipelines are in place, but the deployment step stays switched off. It is switched on when the job search starts, because a link to a running system is worth more than a link to code.
 
 ### Repository history
 
@@ -112,7 +111,7 @@ From then on the history stays linear: no merge commits, every change is rebased
 
 ### Acceptance tests
 
-The `acceptance-tests/` directory contains one black-box test suite that runs against every stage from 16 over HTTP only and proves that behaviour defined in an earlier stage does not change; only the authentication method changes once, in 38. It is grouped by capability — notes, sharing, notifications, live feed, search — and knows only the public API and its parameters: the base URL, the credentials of a test user, the issuer URL for a system that accepts tokens and the capabilities to run. It knows nothing about the implementation, creates and verifies test data only through the API and verifies asynchronous behaviour by polling. The browser interface and the technologies of a stage are checked by the unit, slice, page and integration tests inside the stage. Details are in `acceptance-tests/README.md`.
+The `acceptance-tests/` directory contains one black-box test suite that runs against every stage from 15 over HTTP only and proves that behaviour defined in an earlier stage does not change; only the authentication method changes once, in 37. It is grouped by capability — notes, sharing, notifications, live feed, search — and knows only the public API and its parameters: the base URL, the credentials of a test user, the issuer URL for a system that accepts tokens and the capabilities to run. It knows nothing about the implementation, creates and verifies test data only through the API and verifies asynchronous behaviour by polling. The browser interface and the technologies of a stage are checked by the unit, slice, page and integration tests inside the stage. Details are in `acceptance-tests/README.md`.
 
 ## Decision priorities
 
@@ -124,7 +123,9 @@ Technical decisions follow these priorities:
 
 The plan covers the technologies that Java/Spring job postings require almost always. The set of technologies is chosen pragmatically, but the project stays ready for an alternative choice: every technology is used through a standard abstraction or protocol where one exists — Spring Data, Spring Cache, Spring Modulith event externalization, Micrometer, OpenTelemetry, OAuth 2.0 / OpenID Connect — so replacing it with an alternative is a change of dependencies and settings rather than of code. Technologies that were considered and not included are listed with their reasons in ADR 0001.
 
-The database is designed so that three later moves stay easy: from one DBMS to another, from the application's own users to Keycloak or a similar identity provider, and from passwords to OAuth 2.0 / OpenID Connect. Tables and columns use types that every DBMS of the project accepts and no feature of a single DBMS; the tests against every DBMS prove that the schemas behave alike. The main rule is that the model protects itself. Rules about the content of the data — such as the characters and the length of a username — belong to the domain: the model keeps them as its invariants in its constructors, so that no service, controller or other code of the application can create an object that breaks them, and they are never left to a setting of a DBMS such as its collation. The model protects itself against the code of the application, and the constraints of the schema, such as `not null` and `unique`, protect the data against everything else: a row read from the database is filled by Hibernate without the constructor until the model is separated from the storage in 72, and a row can also be written past the application. A problem is first assigned to the model or to the user interface: the model protects its invariants and rejects what may not be stored, while a decision about how to help the user — converting what was typed, suggesting a correction, showing the stored form — belongs to the interface, and the model does not take it. Names are in lowercase and are always quoted, so a reserved word such as `user` is a valid name: Hibernate quotes every name it generates (`hibernate.globally_quoted_identifiers`) and also has keyword quoting switched on (`hibernate.auto_quote_keyword`), which is redundant while every name is quoted but keeps reserved words safe if global quoting is ever switched off, and hand-written SQL quotes every name with the quotes of its DBMS — double quotes in PostgreSQL, backticks in MySQL. Identity — sign-in data such as the username and the password — is kept apart from the data of the application: other tables refer to a user only by the application's own key, never by a username or an email, so that moving sign-in to an identity provider replaces the sign-in columns of the user with the provider's subject identifier and leaves every reference unchanged. Roles on a note belong to the application; global roles move to the identity provider. The user schema that Spring Security ships for `JdbcUserDetailsManager` (`users.ddl` in `spring-security-core`) and the implementations of Spring Security are the reference for users and their roles, and every deviation from them is recorded with its reason. Where no standard defines a rule of the domain, such as the characters of a username, the rule follows widely known systems such as GitHub and Linux wherever possible, and where they differ it is the rule that all of them accept at once.
+The application has several interfaces of access over the same services — the pages with Thymeleaf, the REST API, GraphQL and others that later stages add — and is designed for all of them from the start. The rules of the application, including who may read or change a note, are kept in the services and the model, never in a controller, so every interface obeys them without repeating them. An interface only translates its protocol: it takes the request, finds out who the user is in its own way — a form session, HTTP Basic or a token — and passes the application's user to the service; the services know nothing about the protocol or the way of sign-in.
+
+The database is designed so that three later moves stay easy: from one DBMS to another, from the application's own users to Keycloak or a similar identity provider, and from passwords to OAuth 2.0 / OpenID Connect. Tables and columns use types that every DBMS of the project accepts and no feature of a single DBMS; the tests against every DBMS prove that the schemas behave alike. The main rule is that the model protects itself. Rules about the content of the data — such as the characters and the length of a username — belong to the domain: the model keeps them as its invariants in its constructors, so that no service, controller or other code of the application can create an object that breaks them, and they are never left to a setting of a DBMS such as its collation. The model protects itself against the code of the application, and the constraints of the schema, such as `not null` and `unique`, protect the data against everything else: a row read from the database is filled by Hibernate without the constructor until the model is separated from the storage in 71, and a row can also be written past the application. A problem is first assigned to the model or to the user interface: the model protects its invariants and rejects what may not be stored, while a decision about how to help the user — converting what was typed, suggesting a correction, showing the stored form — belongs to the interface, and the model does not take it. Names are in lowercase and are always quoted, so a reserved word such as `user` is a valid name: Hibernate quotes every name it generates (`hibernate.globally_quoted_identifiers`) and also has keyword quoting switched on (`hibernate.auto_quote_keyword`), which is redundant while every name is quoted but keeps reserved words safe if global quoting is ever switched off, and hand-written SQL quotes every name with the quotes of its DBMS — double quotes in PostgreSQL, backticks in MySQL. Identity — sign-in data such as the username and the password — is kept apart from the data of the application: other tables refer to a user only by the application's own key, never by a username or an email, so that moving sign-in to an identity provider replaces the sign-in columns of the user with the provider's subject identifier and leaves every reference unchanged. Roles on a note belong to the application; global roles move to the identity provider. The user schema that Spring Security ships for `JdbcUserDetailsManager` (`users.ddl` in `spring-security-core`) and the implementations of Spring Security are the reference for users and their roles, and every deviation from them is recorded with its reason. Where no standard defines a rule of the domain, such as the characters of a username, the rule follows widely known systems such as GitHub and Linux wherever possible, and where they differ it is the rule that all of them accept at once.
 
 A project starts from what its generator produces — Spring Initializr for a stage, `gradle init` for a plain Gradle project — and keeps the default behaviour of its tools. Every known issue of a default is recorded in the documentation — a compromise in ADR 0001, a warning in the "Known warnings" section of the stage `README.md` — and is resolved when it starts to matter.
 
@@ -142,7 +143,7 @@ Every place of the project — code, configuration and documentation — uses th
 
 Documentation is written for its reader: coherent text organised in sections with an introduction, recording the outcome of a decision and its reason, without a chronicle of the discussion, quotations or notes such as "as requested by the user".
 
-Between commits existing records are only edited in place; new records are not added next to them, and a new record appears only after a commit. Until the first stage has working code, decisions are written into the existing records even after a commit, because the plan is still being shaped. For ADRs this means that a decision made after the last commit goes into an existing record, and a new ADR is created only for a decision made after a commit. ADRs live in `docs/adr/`, one decision per file `NNNN-title.md`.
+Between commits existing records are only edited in place; new records are not added next to them, and a new record appears only after a commit. Until the first stage has working code, decisions are written into the existing records even after a commit, because the plan is still being shaped. For ADRs this means that a decision made after the last commit goes into an existing record, and a new ADR is created only for a decision made after a commit. ADRs live in `docs/adr/`, one decision per file `NNNN-title.md`. Reference notes on a technology or a concept that several stages rely on live in `docs/notes/`, one topic per file; they explain how a thing works and what the options are, and the decisions stay in the ADRs and the stage `README.md` files.
 
 ## Code style
 
