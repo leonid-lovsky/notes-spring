@@ -1,4 +1,4 @@
-# 23 · NGINX
+# 22 · NGINX
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ NGINX terminates TLS in front of the application.
 
 ## Why
 
-In 22 the application is reached over plain HTTP on its own port.
+In 21 the application is reached over plain HTTP on its own port.
 
 ## Tools
 

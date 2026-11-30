@@ -1,4 +1,4 @@
-# 07 · Method Security
+# 06 · Method Security
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ A note is shared with other users in a role — owner, editor or viewer; a user 
 
 ## Why
 
-In 06 users cannot work on a note together.
+In 05 users cannot work on a note together.
 
 ## Tools
 

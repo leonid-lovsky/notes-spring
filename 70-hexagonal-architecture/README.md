@@ -1,4 +1,4 @@
-# 71 · Hexagonal Architecture
+# 70 · Hexagonal Architecture
 
 Level: architect. Status: not started.
 

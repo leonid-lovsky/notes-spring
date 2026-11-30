@@ -1,4 +1,4 @@
-# 18 · Spring Boot Actuator
+# 17 · Spring Boot Actuator
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ The application exposes its health, information and metrics.
 
 ## Why
 
-In 17 nothing outside the application can tell whether it is alive or ready.
+In 16 nothing outside the application can tell whether it is alive or ready.
 
 ## Tools
 

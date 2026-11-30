@@ -1,4 +1,4 @@
-# 75 · Spring AI
+# 74 · Spring AI
 
 Level: architect. Status: not started.
 
@@ -8,7 +8,7 @@ Search also matches by meaning through embeddings.
 
 ## Why
 
-In 74 search finds words, not meaning.
+In 73 search finds words, not meaning.
 
 ## Tools
 

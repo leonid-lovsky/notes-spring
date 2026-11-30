@@ -1,4 +1,4 @@
-# 65 · gRPC
+# 64 · gRPC
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ The hottest internal call, the access check, moves to gRPC.
 
 ## Why
 
-In 64 JSON over HTTP adds latency to every request.
+In 63 JSON over HTTP adds latency to every request.
 
 ## Tools
 

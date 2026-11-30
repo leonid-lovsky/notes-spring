@@ -1,4 +1,4 @@
-# 47 · Progressive Web App
+# 46 · Progressive Web App
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ The single-page application can be installed and shows read notes offline.
 
 ## Why
 
-In 46 nothing works without a network.
+In 45 nothing works without a network.
 
 ## Tools
 

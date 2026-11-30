@@ -1,4 +1,4 @@
-# 51 · RabbitMQ
+# 50 · RabbitMQ
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ Notifications become the first separate service and receive module events throug
 
 ## Why
 
-In 50 notifications share the release cycle and load of the whole application.
+In 49 notifications share the release cycle and load of the whole application.
 
 ## Tools
 

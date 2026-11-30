@@ -1,4 +1,4 @@
-# 22 · Twelve-Factor App
+# 21 · Twelve-Factor App
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ Configuration and credentials come from the environment, and one image runs in e
 
 ## Why
 
-In 21 the credentials of the databases are in the repository.
+In 20 the credentials of the databases are in the repository.
 
 ## Tools
 

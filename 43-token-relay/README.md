@@ -1,4 +1,4 @@
-# 44 · Token Relay
+# 43 · Token Relay
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ The gateway signs the browser in, keeps the session in Redis and relays the acce
 
 ## Why
 
-In 43 every process facing a browser would have to handle sign-in.
+In 42 every process facing a browser would have to handle sign-in.
 
 ## Tools
 

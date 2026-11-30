@@ -1,4 +1,4 @@
-# 59 · Spring Cloud Config
+# 58 · Spring Cloud Config
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ Settings come from a central configuration server, with secrets stored encrypted
 
 ## Why
 
-In 58 every service carries its own settings.
+In 57 every service carries its own settings.
 
 ## Tools
 

@@ -1,4 +1,4 @@
-# 03 · Markdown
+# 02 · Markdown
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ The body of a note is written in Markdown and shown as sanitised HTML.
 
 ## Why
 
-In 02 lists, links and headings are shown as raw characters.
+In 01 lists, links and headings are shown as raw characters.
 
 ## Tools
 

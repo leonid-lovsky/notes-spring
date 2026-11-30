@@ -1,4 +1,4 @@
-# 25 · Jenkins
+# 24 · Jenkins
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ Jenkins runs a second, equal pipeline with the same Gradle tasks.
 
 ## Why
 
-In 24 the delivery depends on one CI service.
+In 23 the delivery depends on one CI service.
 
 ## Tools
 

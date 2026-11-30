@@ -1,4 +1,4 @@
-# 43 · Spring Cloud Gateway
+# 42 · Spring Cloud Gateway
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ A gateway becomes the single entry point, so parts of the system can later move 
 
 ## Why
 
-In 42 clients address the application directly.
+In 41 clients address the application directly.
 
 ## Tools
 

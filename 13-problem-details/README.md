@@ -1,4 +1,4 @@
-# 14 · Problem Details
+# 13 · Problem Details
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ Errors of the API follow RFC 9457, Problem Details for HTTP APIs.
 
 ## Why
 
-In 13 errors have no standard format and no field errors.
+In 12 errors have no standard format and no field errors.
 
 ## Tools
 

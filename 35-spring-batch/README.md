@@ -1,4 +1,4 @@
-# 36 · Spring Batch
+# 35 · Spring Batch
 
 Level: middle. Status: not started.
 
@@ -8,7 +8,7 @@ A batch job rebuilds the search index from the database and restarts from the la
 
 ## Why
 
-In 35 a lost index cannot be rebuilt.
+In 34 a lost index cannot be rebuilt.
 
 ## Tools
 

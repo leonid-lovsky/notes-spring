@@ -1,4 +1,4 @@
-# 35 · Elasticsearch
+# 34 · Elasticsearch
 
 Level: middle. Status: not started.
 
@@ -8,7 +8,7 @@ Notes are found by full text in a separate read model fed by note events.
 
 ## Why
 
-In 34 notes can only be listed, and a search inside the database would differ per DBMS.
+In 33 notes can only be listed, and a search inside the database would differ per DBMS.
 
 ## Tools
 

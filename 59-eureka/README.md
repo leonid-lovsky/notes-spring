@@ -1,4 +1,4 @@
-# 60 · Eureka
+# 59 · Eureka
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ Services find each other through a registry.
 
 ## Why
 
-In 59 every service knows the addresses of the others.
+In 58 every service knows the addresses of the others.
 
 ## Tools
 

@@ -1,4 +1,4 @@
-# 16 · Spring REST Docs
+# 15 · Spring REST Docs
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ The API is documented from its tests.
 
 ## Why
 
-In 15 a description written by hand would drift from the API.
+In 14 a description written by hand would drift from the API.
 
 ## Tools
 

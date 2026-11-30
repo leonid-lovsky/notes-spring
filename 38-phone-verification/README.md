@@ -1,4 +1,4 @@
-# 39 · Phone Verification
+# 38 · Phone Verification
 
 Level: middle. Status: not started.
 
@@ -8,7 +8,7 @@ Level: middle. Status: not started.
 
 ## Why
 
-In 38 email is the only confirmed channel.
+In 37 email is the only confirmed channel.
 
 ## Tools
 

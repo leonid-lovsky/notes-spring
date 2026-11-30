@@ -1,4 +1,4 @@
-# 58 · Saga
+# 57 · Saga
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ Operations across services become choreographed sagas with compensation.
 
 ## Why
 
-Since 55 a failure in the middle of such an operation leaves the services inconsistent.
+Since 54 a failure in the middle of such an operation leaves the services inconsistent.
 
 ## Tools
 

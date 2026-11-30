@@ -1,4 +1,4 @@
-# 53 · Micrometer Tracing
+# 52 · Micrometer Tracing
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ A trace context crosses processes and the broker, and every log event carries it
 
 ## Why
 
-Since 51 the logs of one request are scattered over several processes.
+Since 50 the logs of one request are scattered over several processes.
 
 ## Tools
 

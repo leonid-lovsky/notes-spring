@@ -1,4 +1,4 @@
-# 24 · GitHub Actions
+# 23 · GitHub Actions
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ A pipeline builds and tests every change and runs the acceptance tests against t
 
 ## Why
 
-In 23 the result depends on a developer running the right commands.
+In 22 the result depends on a developer running the right commands.
 
 ## Tools
 

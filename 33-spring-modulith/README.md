@@ -1,4 +1,4 @@
-# 34 · Spring Modulith
+# 33 · Spring Modulith
 
 Level: middle. Status: not started.
 
@@ -8,7 +8,7 @@ The application is split into modules that talk through their APIs and events, a
 
 ## Why
 
-In 33 the packages are entangled, and a failed notification is lost.
+In 32 the packages are entangled, and a failed notification is lost.
 
 ## Tools
 

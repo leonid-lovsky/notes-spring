@@ -1,4 +1,4 @@
-# 73 · Command Query Responsibility Segregation
+# 72 · Command Query Responsibility Segregation
 
 Level: architect. Status: not started.
 
@@ -8,7 +8,7 @@ Lists of notes are read from a denormalised read model kept up to date by a proj
 
 ## Why
 
-Since 05 commands and queries are separate methods but share one model.
+Since 04 commands and queries are separate methods but share one model.
 
 ## Tools
 

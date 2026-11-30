@@ -1,4 +1,4 @@
-# 62 · Resilience4j
+# 61 · Resilience4j
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ Calls between services get circuit breakers and bulkheads.
 
 ## Why
 
-In 61 retries make a failing service worse.
+In 60 retries make a failing service worse.
 
 ## Tools
 

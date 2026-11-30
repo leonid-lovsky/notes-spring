@@ -1,4 +1,4 @@
-# 42 · Google Docs Export
+# 41 · Google Docs Export
 
 Level: middle. Status: not started.
 
@@ -8,7 +8,7 @@ A user exports a note to Google Docs.
 
 ## Why
 
-In 41 a note cannot leave the application.
+In 40 a note cannot leave the application.
 
 ## Tools
 

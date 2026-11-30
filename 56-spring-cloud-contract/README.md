@@ -1,4 +1,4 @@
-# 57 · Spring Cloud Contract
+# 56 · Spring Cloud Contract
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ Consumer-driven contract tests protect every pair of services.
 
 ## Why
 
-In 56 only the acceptance tests notice a provider breaking its client.
+In 55 only the acceptance tests notice a provider breaking its client.
 
 ## Tools
 

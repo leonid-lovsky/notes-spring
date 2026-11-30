@@ -1,4 +1,4 @@
-# 26 · Amazon Web Services
+# 25 · Amazon Web Services
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ Both pipelines get a deployment step to Amazon Web Services, switched off until 
 
 ## Why
 
-In 25 the stage cannot be shown running anywhere.
+In 24 the stage cannot be shown running anywhere.
 
 ## Tools
 

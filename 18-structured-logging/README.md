@@ -1,4 +1,4 @@
-# 19 · Structured Logging
+# 18 · Structured Logging
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ Logs are written to standard output as structured JSON.
 
 ## Why
 
-In 18 a tool cannot filter the lines of text by field.
+In 17 a tool cannot filter the lines of text by field.
 
 ## Tools
 

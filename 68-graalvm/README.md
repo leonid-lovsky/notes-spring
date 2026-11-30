@@ -1,4 +1,4 @@
-# 69 · GraalVM
+# 68 · GraalVM
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ The services are built as native images.
 
 ## Why
 
-In 68 slow startup delays scaling.
+In 67 slow startup delays scaling.
 
 ## Tools
 

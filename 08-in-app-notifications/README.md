@@ -1,4 +1,4 @@
-# 09 · In-App Notifications
+# 08 · In-App Notifications
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ A user is notified on the pages of the application — a list of notifications a
 
 ## Why
 
-In 08 a user learns about a shared note only by finding it.
+In 07 a user learns about a shared note only by finding it.
 
 ## Tools
 
@@ -17,4 +17,4 @@ Spring application events with `@TransactionalEventListener`.
 ## Proof
 
 - The page tests pass.
-- A failed notification does not roll back the sharing; the lost notification is the gap that 34 closes.
+- A failed notification does not roll back the sharing; the lost notification is the gap that 33 closes.

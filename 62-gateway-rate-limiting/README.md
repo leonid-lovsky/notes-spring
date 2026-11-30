@@ -1,4 +1,4 @@
-# 63 · Gateway Rate Limiting
+# 62 · Gateway Rate Limiting
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ The gateway limits the request rate of every user.
 
 ## Why
 
-In 62 one client can still flood the system.
+In 61 one client can still flood the system.
 
 ## Tools
 

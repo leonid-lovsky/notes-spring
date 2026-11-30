@@ -1,4 +1,4 @@
-# 17 · OpenAPI
+# 16 · OpenAPI
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ The API publishes an OpenAPI description with an interactive console.
 
 ## Why
 
-In 16 tools cannot read the documentation, and requests cannot be tried in a browser.
+In 15 tools cannot read the documentation, and requests cannot be tried in a browser.
 
 ## Tools
 

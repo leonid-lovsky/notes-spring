@@ -1,4 +1,4 @@
-# 12 · Email Notifications
+# 11 · Email Notifications
 
 Level: junior. Status: not started.
 
@@ -8,11 +8,11 @@ A user also receives notifications by email.
 
 ## Why
 
-In 11 a notification reaches a user only while a page of the application is open.
+In 10 a notification reaches a user only while a page of the application is open.
 
 ## Tools
 
-Spring Boot mail support with `JavaMailSender`, called by a listener of the application events of 09 after the commit; Mailpit as the mail server, in a Docker container for `bootRun` and started by Testcontainers in the tests.
+Spring Boot mail support with `JavaMailSender`, called by a listener of the application events of 08 after the commit; Mailpit as the mail server, in a Docker container for `bootRun` and started by Testcontainers in the tests.
 
 ## Proof
 

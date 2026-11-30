@@ -78,9 +78,9 @@ Spring Security provides sign-in and sign-out but not sign-up.
 
 The pages with Thymeleaf and their sessions stay in every stage; `UserDetails` follows the check of the password, not the sessions.
 
-- In 01–36 the application `notes` checks the password: form login and HTTP Basic go through its `UserDetailsService`, and the session of the pages holds an `Authentication` with a `UserDetails`.
-- In 37–40 the password is checked by `auth-server`, which takes over the sign-in data and the sign-up form, and with them the `UserDetailsService` — the getting-started configuration of Spring Authorization Server declares one "for retrieving users to authenticate". `auth-server` keeps a user model of its own and builds a separate `UserDetails` from it, as `notes` did. The pages of `notes` become an OAuth2 Client and keep a session with an `OidcUser`, the REST API becomes a Resource Server with tokens, and `notes` keeps only the application's own key of a user and the subject identifier of the provider.
-- From 41 Keycloak replaces `auth-server` and checks the passwords, and no `UserDetails` remains in the code of the project.
+- In 01–35 the application `notes` checks the password: form login and HTTP Basic go through its `UserDetailsService`, and the session of the pages holds an `Authentication` with a `UserDetails`.
+- In 36–39 the password is checked by `auth-server`, which takes over the sign-in data and the sign-up form, and with them the `UserDetailsService` — the getting-started configuration of Spring Authorization Server declares one "for retrieving users to authenticate". `auth-server` keeps a user model of its own and builds a separate `UserDetails` from it, as `notes` did. The pages of `notes` become an OAuth2 Client and keep a session with an `OidcUser`, the REST API becomes a Resource Server with tokens, and `notes` keeps only the application's own key of a user and the subject identifier of the provider.
+- From 40 Keycloak replaces `auth-server` and checks the passwords, and no `UserDetails` remains in the code of the project.
 
 ## Sources
 

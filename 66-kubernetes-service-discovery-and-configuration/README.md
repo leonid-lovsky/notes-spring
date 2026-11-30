@@ -1,4 +1,4 @@
-# 67 · Kubernetes Service Discovery and Configuration
+# 66 · Kubernetes Service Discovery and Configuration
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ Kubernetes Services, ConfigMaps and Secrets replace Eureka and Spring Cloud Conf
 
 ## Why
 
-In 66 the cluster provides discovery and configuration twice.
+In 65 the cluster provides discovery and configuration twice.
 
 ## Tools
 

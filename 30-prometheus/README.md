@@ -1,4 +1,4 @@
-# 31 · Prometheus
+# 30 · Prometheus
 
 Level: middle. Status: not started.
 
@@ -8,7 +8,7 @@ Prometheus collects the metrics of all instances and raises alerts.
 
 ## Why
 
-In 30 nobody collects the metrics, and a system needs monitoring before it is distributed.
+In 29 nobody collects the metrics, and a system needs monitoring before it is distributed.
 
 ## Tools
 

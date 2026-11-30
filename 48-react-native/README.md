@@ -1,4 +1,4 @@
-# 49 · React Native
+# 48 · React Native
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ A mobile client works with the REST API as a public OAuth2 client with PKCE.
 
 ## Why
 
-In 48 the system has no native mobile client.
+In 47 the system has no native mobile client.
 
 ## Tools
 

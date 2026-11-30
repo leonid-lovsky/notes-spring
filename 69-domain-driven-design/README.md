@@ -1,4 +1,4 @@
-# 70 · Domain-Driven Design
+# 69 · Domain-Driven Design
 
 Level: architect. Status: not started.
 
@@ -8,7 +8,7 @@ A note with its access rights becomes an aggregate that guards its invariants an
 
 ## Why
 
-In 69 the rules of the domain are spread over services.
+In 68 the rules of the domain are spread over services.
 
 ## Tools
 

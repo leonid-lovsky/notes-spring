@@ -1,4 +1,4 @@
-# 28 · Redis Cache
+# 27 · Redis Cache
 
 Level: middle. Status: not started.
 
@@ -8,7 +8,7 @@ The cache moves to Redis without a change of code.
 
 ## Why
 
-In 27 the cache is lost on restart and competes for the heap, and the next stage needs Redis for two instances anyway.
+In 26 the cache is lost on restart and competes for the heap, and the next stage needs Redis for two instances anyway.
 
 ## Tools
 

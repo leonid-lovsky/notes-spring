@@ -1,4 +1,4 @@
-# 32 · Grafana
+# 31 · Grafana
 
 Level: middle. Status: not started.
 
@@ -8,7 +8,7 @@ The metrics are shown on a dashboard stored as code.
 
 ## Why
 
-In 31 the metrics can only be queried.
+In 30 the metrics can only be queried.
 
 ## Tools
 

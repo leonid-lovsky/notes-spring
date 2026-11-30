@@ -1,4 +1,4 @@
-# 54 · Grafana Tempo
+# 53 · Grafana Tempo
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ Traces are stored and shown in Grafana next to metrics and logs.
 
 ## Why
 
-In 53 the timing of each step of a request is recorded nowhere.
+In 52 the timing of each step of a request is recorded nowhere.
 
 ## Tools
 

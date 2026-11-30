@@ -1,4 +1,4 @@
-# 37 · Spring Authorization Server
+# 36 · Spring Authorization Server
 
 Level: middle. Status: not started.
 
@@ -8,7 +8,7 @@ Authentication moves to OAuth 2.0 / OpenID Connect: `auth-server` takes over the
 
 ## Why
 
-In 36 the application checks passwords itself, and every API request carries one.
+In 35 the application checks passwords itself, and every API request carries one.
 
 ## Tools
 

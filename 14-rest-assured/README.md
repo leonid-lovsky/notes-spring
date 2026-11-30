@@ -1,4 +1,4 @@
-# 15 · REST Assured
+# 14 · REST Assured
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ A black-box acceptance test suite runs against the system over HTTP and fixes th
 
 ## Why
 
-In 14 nothing proves that later stages keep the behaviour of the API.
+In 13 nothing proves that later stages keep the behaviour of the API.
 
 ## Tools
 

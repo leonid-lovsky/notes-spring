@@ -1,4 +1,4 @@
-# 61 · Spring Framework Resilience Features
+# 60 · Spring Framework Resilience Features
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ Calls between services have timeouts and retries.
 
 ## Why
 
-In 60 a slow service blocks its callers, and a short failure fails a request.
+In 59 a slow service blocks its callers, and a short failure fails a request.
 
 ## Tools
 

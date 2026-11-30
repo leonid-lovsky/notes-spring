@@ -1,4 +1,4 @@
-# 21 · Docker Compose
+# 20 · Docker Compose
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ One Compose file describes the stage: `bootRun` starts the server of the selecte
 
 ## Why
 
-In 20 the DBMS server container is started and wired by hand.
+In 19 the DBMS server container is started and wired by hand.
 
 ## Tools
 

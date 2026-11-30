@@ -1,4 +1,4 @@
-# 46 · Collaborative Editing
+# 45 · Collaborative Editing
 
 Level: senior. Status: not started.
 
@@ -8,11 +8,11 @@ Several editors type in one note at the same time, and their changes merge chara
 
 ## Why
 
-In 45 a note is edited by one user at a time, and a save made in parallel is refused.
+In 44 a note is edited by one user at a time, and a save made in parallel is refused.
 
 ## Tools
 
-Yjs, a conflict-free replicated data type (CRDT), in the editor of the single-page application; the server relays the updates over the WebSocket endpoint of 11 through the gateway and stores the merged text of the note.
+Yjs, a conflict-free replicated data type (CRDT), in the editor of the single-page application; the server relays the updates over the WebSocket endpoint of 10 through the gateway and stores the merged text of the note.
 
 ## Proof
 

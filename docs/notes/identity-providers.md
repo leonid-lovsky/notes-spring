@@ -1,6 +1,6 @@
 # Identity providers
 
-An identity provider (IdP) keeps the accounts of users, runs sign-up and sign-in, and gives applications tokens about who the user is. Applications talk to it through OAuth 2.0 and OpenID Connect, or SAML in older enterprise systems. The project moves sign-in from the application to an identity provider in 37 and 41, and this note describes the kinds of providers and how to choose between them. The decisions stay in ADR 0001 and the stage `README.md` files.
+An identity provider (IdP) keeps the accounts of users, runs sign-up and sign-in, and gives applications tokens about who the user is. Applications talk to it through OAuth 2.0 and OpenID Connect, or SAML in older enterprise systems. The project moves sign-in from the application to an identity provider in 36 and 40, and this note describes the kinds of providers and how to choose between them. The decisions stay in ADR 0001 and the stage `README.md` files.
 
 ## Single sign-on
 
@@ -8,7 +8,7 @@ Single sign-on (SSO) lets a user sign in once, at the identity provider, and the
 
 Single sign-on is a result of the protocols rather than a product: OpenID Connect and SAML give it to every application that relies on the same provider. It differs from a shared password, where each application still asks for the password and keeps its own sign-in, and from social sign-in, which is single sign-on with a provider that the team does not own.
 
-In the project single sign-on appears with the identity provider in 37: the pages, `auth-server` and later the single-page application and the mobile client sign in at one place, and the gateway of 43 with the token relay of 44 keeps one sign-in for every service behind it.
+In the project single sign-on appears with the identity provider in 36: the pages, `auth-server` and later the single-page application and the mobile client sign in at one place, and the gateway of 42 with the token relay of 43 keeps one sign-in for every service behind it.
 
 ## Kinds of providers
 

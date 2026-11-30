@@ -1,4 +1,4 @@
-# 55 · Spring Cloud OpenFeign
+# 54 · Spring Cloud OpenFeign
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ Every module becomes a service, and services call each other through OpenFeign a
 
 ## Why
 
-Since 51 only notifications are independent.
+Since 50 only notifications are independent.
 
 ## Tools
 
@@ -16,4 +16,4 @@ Spring Cloud OpenFeign, OAuth2 client credentials.
 
 ## Proof
 
-- The acceptance tests pass; operations across services are not yet atomic, which 58 closes.
+- The acceptance tests pass; operations across services are not yet atomic, which 57 closes.

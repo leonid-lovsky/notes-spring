@@ -1,4 +1,4 @@
-# 27 · Spring Cache Abstraction
+# 26 · Spring Cache Abstraction
 
 Level: middle. Status: not started.
 
@@ -8,7 +8,7 @@ Frequent reads of notes and access rights are cached in memory and evicted on ch
 
 ## Why
 
-In 26 every read goes to the database.
+In 25 every read goes to the database.
 
 ## Tools
 

@@ -1,4 +1,4 @@
-# 48 · Web Push
+# 47 · Web Push
 
 Level: senior. Status: not started.
 
@@ -8,11 +8,11 @@ Notifications reach the desktop of a user as system notifications, also when the
 
 ## Why
 
-In 47 a notification appears on the screen only while a page of the application is open.
+In 46 a notification appears on the screen only while a page of the application is open.
 
 ## Tools
 
-The Push API and the Notifications API in the service worker of 47; the server sends messages by the Web Push protocol (RFC 8030) with VAPID (RFC 8292) and message encryption (RFC 8291) through a library outside the Spring portfolio, because Spring has no Web Push support.
+The Push API and the Notifications API in the service worker of 46; the server sends messages by the Web Push protocol (RFC 8030) with VAPID (RFC 8292) and message encryption (RFC 8291) through a library outside the Spring portfolio, because Spring has no Web Push support.
 
 ## Proof
 

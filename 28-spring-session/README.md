@@ -1,4 +1,4 @@
-# 29 · Spring Session
+# 28 · Spring Session
 
 Level: middle. Status: not started.
 
@@ -8,7 +8,7 @@ Two instances run behind NGINX, and the session is kept in Redis.
 
 ## Why
 
-In 28 a session lives in one instance.
+In 27 a session lives in one instance.
 
 ## Tools
 

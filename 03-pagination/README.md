@@ -1,4 +1,4 @@
-# 04 · Pagination
+# 03 · Pagination
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ The list of notes is shown page by page in a stable order.
 
 ## Why
 
-In 03 the list shows every note at once.
+In 02 the list shows every note at once.
 
 ## Tools
 

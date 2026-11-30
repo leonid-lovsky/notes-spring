@@ -1,14 +1,14 @@
-# 30 · Redis Pub/Sub
+# 29 · Redis Pub/Sub
 
 Level: middle. Status: not started.
 
 ## Change
 
-The live feed and the presence of users on a note of 11 work across instances.
+The live feed and the presence of users on a note of 10 work across instances.
 
 ## Why
 
-In 29 a notification or a saved change reaches only the pages connected to its own instance.
+In 28 a notification or a saved change reaches only the pages connected to its own instance.
 
 ## Tools
 

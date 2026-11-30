@@ -1,4 +1,4 @@
-# 40 · Multi-Factor Authentication
+# 39 · Multi-Factor Authentication
 
 Level: middle. Status: not started.
 
@@ -8,7 +8,7 @@ Level: middle. Status: not started.
 
 ## Why
 
-In 39 a stolen password is enough.
+In 38 a stolen password is enough.
 
 ## Tools
 

@@ -1,4 +1,4 @@
-# 10 · Server-Sent Events
+# 09 · Server-Sent Events
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ Notifications reach open pages at once through a live feed.
 
 ## Why
 
-In 09 a new notification appears only after a reload.
+In 08 a new notification appears only after a reload.
 
 ## Tools
 

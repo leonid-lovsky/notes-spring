@@ -1,4 +1,4 @@
-# 38 · Email Verification
+# 37 · Email Verification
 
 Level: middle. Status: not started.
 
@@ -8,11 +8,11 @@ Level: middle. Status: not started.
 
 ## Why
 
-In 37 anyone can register with an address they do not own.
+In 36 anyone can register with an address they do not own.
 
 ## Tools
 
-Spring Boot mail support and Mailpit of 12, now in `auth-server`.
+Spring Boot mail support and Mailpit of 11, now in `auth-server`.
 
 ## Proof
 

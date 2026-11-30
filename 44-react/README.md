@@ -1,4 +1,4 @@
-# 45 · React
+# 44 · React
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ A single-page application works with the REST API behind the gateway.
 
 ## Why
 
-In 44 every action reloads a page.
+In 43 every action reloads a page.
 
 ## Tools
 

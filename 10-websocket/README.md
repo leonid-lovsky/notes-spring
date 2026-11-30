@@ -1,4 +1,4 @@
-# 11 · WebSocket
+# 10 · WebSocket
 
 Level: junior. Status: not started.
 
@@ -8,11 +8,11 @@ Users who have a note open see who else has it open and who is editing it, and a
 
 ## Why
 
-In 10 the server can only push to the browser, so an editor learns that someone else is working on the same note only when 08 refuses the save.
+In 09 the server can only push to the browser, so an editor learns that someone else is working on the same note only when 07 refuses the save.
 
 ## Tools
 
-Spring WebSocket with STOMP messaging: `@MessageMapping`, `SimpMessagingTemplate` and the simple broker in memory, secured by the message security of Spring Security; a STOMP client in the browser. The optimistic locking of 08 stays the guard of the data.
+Spring WebSocket with STOMP messaging: `@MessageMapping`, `SimpMessagingTemplate` and the simple broker in memory, secured by the message security of Spring Security; a STOMP client in the browser. The optimistic locking of 07 stays the guard of the data.
 
 ## Proof
 

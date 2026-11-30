@@ -1,4 +1,4 @@
-# 52 · Apache Kafka
+# 51 · Apache Kafka
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ Apache Kafka is the alternative broker, selected by configuration without a chan
 
 ## Why
 
-In 51 the system is bound to one broker.
+In 50 the system is bound to one broker.
 
 ## Tools
 

@@ -1,4 +1,4 @@
-# 68 · Horizontal Pod Autoscaling
+# 67 · Horizontal Pod Autoscaling
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ The services scale with load.
 
 ## Why
 
-In 67 the number of instances is fixed.
+In 66 the number of instances is fixed.
 
 ## Tools
 

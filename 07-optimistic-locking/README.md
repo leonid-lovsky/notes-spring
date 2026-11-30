@@ -1,4 +1,4 @@
-# 08 · Optimistic Locking
+# 07 · Optimistic Locking
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ A note that another user has changed since it was opened cannot be saved over th
 
 ## Why
 
-In 07 two editors of a shared note overwrite each other's changes without notice, and the change saved first is lost.
+In 06 two editors of a shared note overwrite each other's changes without notice, and the change saved first is lost.
 
 ## Tools
 

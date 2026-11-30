@@ -1,4 +1,4 @@
-# 20 · Docker
+# 19 · Docker
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ The application is packaged as a container image without a hand-written `Dockerf
 
 ## Why
 
-In 19 the application runs only from source code.
+In 18 the application runs only from source code.
 
 ## Tools
 

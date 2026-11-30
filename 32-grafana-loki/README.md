@@ -1,4 +1,4 @@
-# 33 · Grafana Loki
+# 32 · Grafana Loki
 
 Level: middle. Status: not started.
 
@@ -8,7 +8,7 @@ The logs of all instances are collected and shown in Grafana.
 
 ## Why
 
-In 32 the logs stay in the containers and are lost with them.
+In 31 the logs stay in the containers and are lost with them.
 
 ## Tools
 

@@ -1,4 +1,4 @@
-# 66 · Kubernetes
+# 65 · Kubernetes
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ The services run on Kubernetes instead of Docker Compose.
 
 ## Why
 
-In 65 running many services with Compose does not scale.
+In 64 running many services with Compose does not scale.
 
 ## Tools
 

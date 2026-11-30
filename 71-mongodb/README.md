@@ -1,4 +1,4 @@
-# 72 · MongoDB
+# 71 · MongoDB
 
 Level: architect. Status: not started.
 
@@ -8,7 +8,7 @@ A second adapter of the storage port runs on MongoDB.
 
 ## Why
 
-In 71 the port is tested only on relational stores.
+In 70 the port is tested only on relational stores.
 
 ## Tools
 
@@ -17,4 +17,4 @@ Spring Data MongoDB.
 ## Proof
 
 - The acceptance tests pass.
-- The contract test of 71 passes on MongoDB unchanged.
+- The contract test of 70 passes on MongoDB unchanged.

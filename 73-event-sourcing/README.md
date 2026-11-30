@@ -1,4 +1,4 @@
-# 74 · Event Sourcing
+# 73 · Event Sourcing
 
 Level: architect. Status: not started.
 
@@ -8,7 +8,7 @@ Notes are stored as a sequence of events, and the current state is derived from 
 
 ## Why
 
-In 73 the history of a note is lost.
+In 72 the history of a note is lost.
 
 ## Tools
 

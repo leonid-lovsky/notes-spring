@@ -1,4 +1,4 @@
-# 64 · GraphQL
+# 63 · GraphQL
 
 Level: senior. Status: not started.
 
@@ -8,7 +8,7 @@ A GraphQL API for reads across services is added next to the unchanged REST API.
 
 ## Why
 
-In 63 one screen needs several REST calls.
+In 62 one screen needs several REST calls.
 
 ## Tools
 

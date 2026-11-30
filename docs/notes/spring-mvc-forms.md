@@ -35,7 +35,7 @@ A flash attribute travels through the session:
 
 IntelliJ IDEA infers the variables of a template from the controller methods that return its name, so it does not see a flash attribute and reports `Cannot resolve`. The template declares such a variable with a hint in a parser-level comment, which Thymeleaf removes from the page, and names its type in full: `<!--/*@thymesVar id="message" type="java.lang.String"*/-->`. The hint is a declaration rather than a check, so its type is kept equal to the type that the controller puts into the flash attribute.
 
-The session is kept in the memory of one process, so a flash attribute is lost when the `GET` reaches another instance; Spring Session in 29 moves the session to Redis.
+The session is kept in the memory of one process, so a flash attribute is lost when the `GET` reaches another instance; Spring Session in 28 moves the session to Redis.
 
 A servlet container that does not yet know whether the browser accepts cookies writes the session identifier into the address of the redirect, as `;jsessionid=…`. Spring Security prevents this by default (`enableSessionUrlRewriting` is `false`), because an identifier in the address leaks to logs and other sites.
 
