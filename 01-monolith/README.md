@@ -27,7 +27,7 @@ docker run -d --name notes-mysql -e MYSQL_DATABASE=notes -e MYSQL_USER=notes -e 
 While the stage is in progress, it is built in the following order. Every step changes as few layers as it can, keeps the application working and adds one thing that can be tried in the browser with `bootRun`; the tests are written once the structure of the application is settled. A step that is still large is split before it starts, a question that a step depends on is decided before the step starts, and a finished step is marked as done. From the sign-in of the user's own account on, the application is also started on MySQL with `bootRun --args='--spring.profiles.active=mysql'` after every step that touches the storage, so that a difference between the DBMS shows at once.
 
 1. Sign-up without a password:
-    1. The sign-up page: `GET /signup` and a template with the username field and a button; submitting the form does nothing yet.
+    1. The sign-up page: `GET /signup` in a controller of the sign-up page and the template `signup.html` with the username field and a button; submitting the form does nothing yet. The page is tried at `http://localhost:8080/signup`.
     2. Creating a user: `POST /signup` calls `UserService.create` and redirects to the sign-up page with a flash message.
     3. A taken username in the service: `UserService` asks `UserRepository` whether the lowercase form exists and throws the exception of the domain; the page still shows the default error page.
     4. A taken username on the page: the form is shown again with the error.
