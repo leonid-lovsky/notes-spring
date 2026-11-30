@@ -22,6 +22,10 @@ public class UserService {
     @Transactional
     public User create(String username) {
         User user = new User(username);
+        String normalizedUsername = User.normalize(username);
+        if (userRepository.existsByNormalizedUsername(normalizedUsername)) {
+            throw new UsernameTakenException(username);
+        }
         return userRepository.save(user);
     }
 }

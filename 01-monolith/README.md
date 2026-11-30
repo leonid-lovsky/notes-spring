@@ -36,7 +36,7 @@ While the stage is in progress, it is built in the following order. Every step c
 1. Sign-up without a password:
     1. The sign-up page: `GET /signup` in a controller of the sign-up page and the template `signup.html` with the username field and a button; submitting the form does nothing yet. The page is tried at `http://localhost:8080/signup`. Done.
     2. Creating a user: `POST /signup` calls `UserService.create` and redirects to the sign-up page with a flash message. Done.
-    3. A taken username in the service: `UserService` asks `UserRepository` whether the lowercase form exists and throws the exception of the domain; the page still shows the default error page.
+    3. A taken username in the service: `UserService` asks `UserRepository` whether the lowercase form exists and throws the exception of the domain; the page still shows the default error page. Done.
     4. A taken username on the page: the form is shown again with the error.
     5. An invalid username on the page: the form is shown again with the message of the `IllegalArgumentException` of the model.
 2. The password and sign-in:
