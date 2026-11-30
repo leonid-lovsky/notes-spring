@@ -17,7 +17,9 @@ Spring Security ships the implementation `org.springframework.security.core.user
 
 ## UserDetailsService
 
-`UserDetailsService` has one method, `loadUserByUsername(String)`, which returns a `UserDetails` or throws `UsernameNotFoundException`. It is all that form login and HTTP Basic need: Spring Security loads the user by the typed name and checks the password with the `PasswordEncoder`. An application with its own user table implements it over its repository.
+`UserDetailsService` has one method, `loadUserByUsername(String)`, which returns a `UserDetails` or throws `UsernameNotFoundException`. It is all that form login and HTTP Basic need: `DaoAuthenticationProvider`, which checks a username and a password, "looks up the `UserDetails` from the `UserDetailsService`" and compares the password with the `PasswordEncoder`. An application with its own user table implements it over its repository; the reference documentation lists such "custom data stores with UserDetailsService" next to the in-memory and JDBC storage and states that an application "can define custom authentication by exposing a custom `UserDetailsService` as a bean".
+
+Spring Boot creates a `UserDetailsService` with an in-memory store and a single user named `user` with a password generated at startup, so that a secured application works without any configuration. The application replaces it by declaring a bean of its own: "To also switch off the UserDetailsService configuration, add a bean of type UserDetailsService, AuthenticationProvider, or AuthenticationManager."
 
 ## UserDetailsManager
 
@@ -32,11 +34,18 @@ Its implementations are `InMemoryUserDetailsManager`, `JdbcUserDetailsManager` a
 
 `JdbcUserDetailsManager` works with the schema that Spring Security ships in `users.ddl`: the tables `users` and `authorities`, keyed by the username. The project uses that schema as the reference and deviates from it on purpose: other tables refer to a user by the application's own key, the username is kept in two columns, and the model keeps its invariants in its constructor. A `UserDetailsManager` takes a `UserDetails` and so passes by the constructor of `User`.
 
-## The options for the project
+## Choosing between them
 
-- A `UserDetailsService` over `UserRepository` for sign-in, and sign-up in `UserService`, which creates the user through its constructor and hashes the password with the `PasswordEncoder`. The model keeps its invariants and its schema.
-- `User` implements `UserDetails` itself, or the service builds a separate `UserDetails` from it. The first is shorter; the second keeps the model free of Spring Security, which leaves the model unchanged when sign-in moves to an identity provider.
-- A `UserDetailsManager` of the application's own, over JPA. It gives the standard interface, but most of its methods would be unused, and `createUser` still bypasses the constructor.
+Sign-in needs only a `UserDetailsService`; a `UserDetailsManager` adds the storage of users, and its methods are called by the application, never by authentication. The choice therefore depends on who owns the users.
+
+- An application whose users are part of its domain, with a model and rules of its own, implements a `UserDetailsService` over its repository and creates users in its own service. This is the usual case for an application with users, and the case of this project.
+- A ready `UserDetailsManager` fits where a user is only an account for sign-in, a name, a password and roles, without a model of the application: test users in memory with `InMemoryUserDetailsManager`, the default user of Spring Boot, or access to an administrative tool through `JdbcUserDetailsManager` and `users.ddl`.
+
+The name `UserDetailsManager` and the order of the reference documentation, which describes the in-memory and JDBC storage first, suggest that it is the complete and expected form of `UserDetailsService`. It is not: it is a storage of accounts for applications that have no user model of their own, and an application with such a model does not work around Spring Security by leaving it out.
+
+## The user model and UserDetails
+
+`User` implements `UserDetails` itself, or the service builds a separate `UserDetails` from it. The first is shorter; the second keeps the model free of Spring Security, which leaves the model unchanged when sign-in moves to an identity provider.
 
 ## Several interfaces of access
 
@@ -46,3 +55,7 @@ The pages sign in through a form and a session, the REST API through HTTP Basic 
 
 - [UserDetails](https://docs.spring.io/spring-security/reference/api/java/org/springframework/security/core/userdetails/UserDetails.html), Spring Security 7.2.0 API
 - [UserDetailsManager](https://docs.spring.io/spring-security/reference/api/java/org/springframework/security/provisioning/UserDetailsManager.html), Spring Security 7.2.0 API
+- [Password Storage Mechanisms](https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/storage.html), Spring Security reference
+- [UserDetailsService](https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/user-details-service.html), Spring Security reference
+- [DaoAuthenticationProvider](https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/dao-authentication-provider.html), Spring Security reference
+- [Spring Security](https://docs.spring.io/spring-boot/reference/web/spring-security.html), Spring Boot reference
