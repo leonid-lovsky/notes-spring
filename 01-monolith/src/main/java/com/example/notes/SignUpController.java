@@ -1,5 +1,6 @@
 package com.example.notes;
 
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -25,7 +26,10 @@ public class SignUpController {
     }
 
     @PostMapping("/signup")
-    public String signUp(@ModelAttribute SignUpForm signUpForm, BindingResult bindingResult, RedirectAttributes redirectAttributes) {
+    public String signUp(@Valid @ModelAttribute SignUpForm signUpForm, BindingResult bindingResult, RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            return "signup";
+        }
         try {
             User user = this.userService.create(signUpForm.getUsername());
             String message = "Signed up as " + user.getUsername();
@@ -33,9 +37,6 @@ public class SignUpController {
             return "redirect:/signup";
         } catch (UsernameTakenException exception) {
             bindingResult.rejectValue("username", "taken", exception.getMessage());
-            return "signup";
-        } catch (InvalidUsernameException exception) {
-            bindingResult.rejectValue("username", "invalid", exception.getMessage());
             return "signup";
         }
     }

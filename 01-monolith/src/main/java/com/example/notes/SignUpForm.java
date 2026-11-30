@@ -2,6 +2,7 @@ package com.example.notes;
 
 public class SignUpForm {
 
+    @Username
     private String username;
 
     public String getUsername() {

@@ -21,11 +21,11 @@ public class UserService {
 
     @Transactional
     public User create(String username) {
-        User user = new User(username);
         String normalizedUsername = User.normalize(username);
         if (this.userRepository.existsByNormalizedUsername(normalizedUsername)) {
             throw new UsernameTakenException(username);
         }
+        User user = new User(username);
         return this.userRepository.save(user);
     }
 }

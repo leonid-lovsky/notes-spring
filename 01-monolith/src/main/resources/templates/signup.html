@@ -9,10 +9,10 @@
     <!--/*@thymesVar id="message" type="java.lang.String"*/-->
     <p th:if="${message}" th:text="${message}"></p>
     <form th:action="@{/signup}" th:object="${signUpForm}" method="post">
-        <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+        <p th:errors="*{username}"></p>
         <label for="username">Username</label>
-        <input type="text" id="username" th:field="*{username}">
-        <button type="submit">Sign up</button>
+        <input id="username" th:field="*{username}">
+        <button>Sign up</button>
     </form>
 </body>
 </html>
