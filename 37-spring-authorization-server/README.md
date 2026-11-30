@@ -4,7 +4,7 @@ Level: middle. Status: not started.
 
 ## Change
 
-Authentication moves to OAuth 2.0 / OpenID Connect: `auth-server` takes over the users and the sign-up form, the API becomes a Resource Server and the pages an OAuth2 Client. This is the only change of the authentication method in the project.
+Authentication moves to OAuth 2.0 / OpenID Connect: `auth-server` takes over the users and the sign-up form, the API becomes a Resource Server and the pages an OAuth2 Client. The check of the password moves to `auth-server` together with the `UserDetailsService`, while the pages of `notes` keep their session, now with the user that the identity provider confirmed. This is the only change of the authentication method in the project.
 
 ## Why
 

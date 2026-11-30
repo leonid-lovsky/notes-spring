@@ -21,6 +21,14 @@ Spring Security ships the implementation `org.springframework.security.core.user
 
 Spring Boot creates a `UserDetailsService` with an in-memory store and a single user named `user` with a password generated at startup, so that a secured application works without any configuration. The application replaces it by declaring a bean of its own: "To also switch off the UserDetailsService configuration, add a bean of type UserDetailsService, AuthenticationProvider, or AuthenticationManager."
 
+## UserDetails in sign-in
+
+`UserDetails` is not the core of Spring Security. The core is the chain of security filters, the `Authentication` that describes who sends a request with which authorities, the `SecurityContext` that "contains an Authentication object", the `AuthenticationManager` with its `AuthenticationProvider`s, and authorization. `UserDetails` serves one provider, `DaoAuthenticationProvider`, which checks a password that the application stores itself; its result "has a principal that is the UserDetails returned by the configured UserDetailsService".
+
+`UserDetails` is the contract between that provider and any storage of users — a database, LDAP, memory or the model of an application. The provider knows how to check a password but not where the users are, so the storage gives it the hash of the password, the authorities and the state of the account, which the provider checks itself: whether the account is enabled, not locked and not expired, and whether its password has not expired.
+
+`UserDetails` is not tied to sessions. HTTP Basic checks the password through it in every request without a session, and a session does not need it: `HttpSessionSecurityContextRepository` "associates the SecurityContext to the HttpSession", and the principal of the `Authentication` in it depends on the way of sign-in — "when authenticating with a username/password this is often an instance of UserDetails". OAuth 2.0 Login keeps a session with an `OAuth2User` or an `OidcUser` as the principal, and a Resource Server needs no session: its `Authentication` "is of type JwtAuthenticationToken and has a principal that is the Jwt returned by the configured JwtDecoder". The line runs between an application that checks passwords itself and one that trusts an identity provider, not between sessions and tokens.
+
 ## UserDetailsManager
 
 `UserDetailsManager` (`org.springframework.security.provisioning`) extends `UserDetailsService` with the management of users:
@@ -45,11 +53,19 @@ The name `UserDetailsManager` and the order of the reference documentation, whic
 
 ## The user model and UserDetails
 
-`User` implements `UserDetails` itself, or the service builds a separate `UserDetails` from it. The first is shorter; the second keeps the model free of Spring Security, which leaves the model unchanged when sign-in moves to an identity provider.
+`User` implements `UserDetails` itself, or the `UserDetailsService` builds a separate `UserDetails` from it, for example with `User.withUsername(...)` of Spring Security. The first is shorter, but it puts Spring Security into the model of the domain together with the authorities and the state of the account, which the domain does not need and which a move to an identity provider removes again. The second costs a few lines of conversion and keeps the model free of Spring Security, so the model stays unchanged when sign-in moves to an identity provider. The project builds a separate `UserDetails`.
 
 ## Several interfaces of access
 
 The pages sign in through a form and a session, the REST API through HTTP Basic and later tokens, and GraphQL and other interfaces in their own ways. Each way ends in the same `Authentication`, from which the interface takes the application's user and passes it to a service. A service therefore depends on the `User` of the application, not on a `UserDetails` or another type of Spring Security, which speaks for a `UserDetails` built separately from `User`.
+
+## Across the stages
+
+The pages with Thymeleaf and their sessions stay in every stage; `UserDetails` follows the check of the password, not the sessions.
+
+- In 01–36 the application `notes` checks the password: form login and HTTP Basic go through its `UserDetailsService`, and the session of the pages holds an `Authentication` with a `UserDetails`.
+- In 37–40 the password is checked by `auth-server`, which takes over the sign-in data and the sign-up form, and with them the `UserDetailsService` — the getting-started configuration of Spring Authorization Server declares one "for retrieving users to authenticate". `auth-server` keeps a user model of its own and builds a separate `UserDetails` from it, as `notes` did. The pages of `notes` become an OAuth2 Client and keep a session with an `OidcUser`, the REST API becomes a Resource Server with tokens, and `notes` keeps only the application's own key of a user and the subject identifier of the provider.
+- From 41 Keycloak replaces `auth-server` and checks the passwords, and no `UserDetails` remains in the code of the project.
 
 ## Sources
 
@@ -58,4 +74,9 @@ The pages sign in through a form and a session, the REST API through HTTP Basic 
 - [Password Storage Mechanisms](https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/storage.html), Spring Security reference
 - [UserDetailsService](https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/user-details-service.html), Spring Security reference
 - [DaoAuthenticationProvider](https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/dao-authentication-provider.html), Spring Security reference
+- [Servlet Authentication Architecture](https://docs.spring.io/spring-security/reference/servlet/authentication/architecture.html), Spring Security reference
+- [Persisting Authentication](https://docs.spring.io/spring-security/reference/servlet/authentication/persistence.html), Spring Security reference
+- [OAuth 2.0 Login — Advanced Configuration](https://docs.spring.io/spring-security/reference/servlet/oauth2/login/advanced.html), Spring Security reference
+- [OAuth 2.0 Resource Server JWT](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html), Spring Security reference
 - [Spring Security](https://docs.spring.io/spring-boot/reference/web/spring-security.html), Spring Boot reference
+- [Getting Started](https://docs.spring.io/spring-authorization-server/reference/getting-started.html), Spring Authorization Server reference
