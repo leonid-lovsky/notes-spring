@@ -61,6 +61,19 @@ The name in a separate `UserDetails` becomes the name of the `Authentication` (`
 
 The pages sign in through a form and a session, the REST API through HTTP Basic and later tokens, and GraphQL and other interfaces in their own ways. Each way ends in the same `Authentication`, from which the interface takes the application's user and passes it to a service. A service therefore depends on the `User` of the application, not on a `UserDetails` or another type of Spring Security, which speaks for a `UserDetails` built separately from `User`.
 
+## What Spring Security provides for sign-in
+
+Spring Security provides sign-in and sign-out but not sign-up.
+
+- Form login. While no page of its own is configured, Spring Security renders a default login page at `/login` and checks the username and the password that it receives there through the `UserDetailsService` and the `PasswordEncoder`; the reference adds that "most production applications require a custom login form", and that once the application names its own page, it is "responsible for rendering the page".
+- Logout. "By default, Spring Security stands up a `/logout` endpoint": `GET /logout` shows a confirmation page, and `POST /logout` signs the user out and redirects to `/login?logout`.
+- Sign-up. There is no form, endpoint or method that creates a user. The application writes its own form and service, and a `UserDetailsManager` only stores an account that the application has already built.
+- One-time token login (`oneTimeTokenLogin()`), such as a link sent by email. Spring Security generates the pages and checks the token, which expires after five minutes by default and is kept in memory or, for production, with `JdbcOneTimeTokenService`; the delivery is left to the application, because "it is not possible for Spring Security to reasonably determine the way the token should be delivered to your users", so the application provides a `OneTimeTokenGenerationSuccessHandler`, which the reference shows sending an email with `MailSender`.
+- Passkeys (WebAuthn, `spring-security-webauthn`). The device checks a fingerprint, a face or a PIN and signs a challenge, and the server checks the signature. Spring Security provides a page to register a passkey at `/webauthn/register` for a user who is already signed in and a sign-in with a passkey on the default login page; the passkeys are kept in memory by default or in the database with `JdbcPublicKeyCredentialUserEntityRepository` and `JdbcUserCredentialRepository`.
+- Multi-factor authentication. `@EnableMultiFactorAuthentication` requires several factors, such as a password together with a one-time token or a passkey, expressed as authorities like `FACTOR_PASSWORD`, `FACTOR_OTT` and `FACTOR_WEBAUTHN`.
+- OAuth 2.0 Login. `CommonOAuth2Provider` "pre-defines a set of default client properties" for Google, GitHub, Facebook, X and Okta, so a provider needs only `spring.security.oauth2.client.registration.<id>.client-id` and `client-secret`, and the default login page shows a link to it; its place in the project is described in [identity-providers.md](identity-providers.md).
+- Verification of an email address or a phone number. Spring Security has none; a one-time token can carry the confirmation, but the flow, the sending and the stored state of the confirmation belong to the application.
+
 ## Across the stages
 
 The pages with Thymeleaf and their sessions stay in every stage; `UserDetails` follows the check of the password, not the sessions.
@@ -80,5 +93,11 @@ The pages with Thymeleaf and their sessions stay in every stage; `UserDetails` f
 - [Persisting Authentication](https://docs.spring.io/spring-security/reference/servlet/authentication/persistence.html), Spring Security reference
 - [OAuth 2.0 Login — Advanced Configuration](https://docs.spring.io/spring-security/reference/servlet/oauth2/login/advanced.html), Spring Security reference
 - [OAuth 2.0 Resource Server JWT](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html), Spring Security reference
+- [Form Login](https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/form.html), Spring Security reference
+- [Handling Logouts](https://docs.spring.io/spring-security/reference/servlet/authentication/logout.html), Spring Security reference
+- [One-Time Token Login](https://docs.spring.io/spring-security/reference/servlet/authentication/onetimetoken.html), Spring Security reference
+- [Passkeys](https://docs.spring.io/spring-security/reference/servlet/authentication/passkeys.html), Spring Security reference
+- [Multi-Factor Authentication](https://docs.spring.io/spring-security/reference/servlet/authentication/mfa.html), Spring Security reference
+- [OAuth 2.0 Login — Core Configuration](https://docs.spring.io/spring-security/reference/servlet/oauth2/login/core.html), Spring Security reference
 - [Spring Security](https://docs.spring.io/spring-boot/reference/web/spring-security.html), Spring Boot reference
 - [Getting Started](https://docs.spring.io/spring-authorization-server/reference/getting-started.html), Spring Authorization Server reference
