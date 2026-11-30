@@ -6,6 +6,7 @@
 </head>
 <body>
     <h1>Sign up</h1>
+    <!--/*@thymesVar id="message" type="java.lang.String"*/-->
     <p th:if="${message}" th:text="${message}"></p>
     <form th:action="@{/signup}" method="post">
         <label for="username">Username</label>
