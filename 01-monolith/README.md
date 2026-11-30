@@ -72,6 +72,8 @@ The warnings are ordered by how critical they are and resolved in that order; a 
 3. Tomcat writes the session identifier into the address of the redirect after a form, as `;jsessionid=…`, while it does not yet know whether the browser accepts cookies; this is its default behaviour. Resolved in step 2.1 of the order of work: Spring Security does not let the container rewrite addresses by default.
 4. IntelliJ IDEA checks the names in `@Table` and `@Column` against the data source assigned to the JPA facet and reports `Cannot resolve table` while none is assigned, although Hibernate validates the schema at startup. The project settings of the IDE stay outside the repository, so each developer creates a DDL data source from `schema-postgresql.sql` once — by dragging the file into the Database tool window — and assigns it to the module with Assign Data Sources; unlike a connection to the server, it follows the schema script and needs no running server.
 
+5. IntelliJ IDEA reports the getters of `Note` and `User` that no code calls yet as unused, and the field `id` of both entities, which only Hibernate reads and writes, as assigned but never accessed. The getters serve the pages of the following steps of the order of work, which remove these warnings as they call them; the warning about `id` is still to be resolved.
+
 ## Proof
 
 - The tests pass on PostgreSQL and on MySQL that Testcontainers starts, with the local servers stopped.
