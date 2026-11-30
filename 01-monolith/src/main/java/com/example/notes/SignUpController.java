@@ -28,7 +28,7 @@ public class SignUpController {
             String message = "Signed up as " + user.getUsername();
             redirectAttributes.addFlashAttribute("message", message);
             return "redirect:/signup";
-        } catch (UsernameTakenException exception) {
+        } catch (UsernameTakenException | IllegalArgumentException exception) {
             model.addAttribute("username", username);
             model.addAttribute("error", exception.getMessage());
             return "signup";
