@@ -29,7 +29,7 @@ The template selects the form object with `th:object="${signUpForm}"` and refers
 
 An input with `th:field` keeps an explicit `id` as well, such as `<input id="username" th:field="*{username}">`. IntelliJ IDEA checks the source of the template rather than the rendered page, so without it the editor sees no target for `<label for="username">` and reports an invalid id reference and an input without a label. Thymeleaf leaves an `id` that is already present as it is, so the rendered page has one `id`.
 
-A form object rather than an entity of the domain receives the request: a form object holds what was typed for the answer of one request, and binding to an entity would set every property whose name a request sends, such as a key, which is known as mass assignment.
+A form object rather than an entity of the domain receives the request: it holds what was typed, even a wrong value, only for the answer to one request, while an entity is stored, and binding to an entity would set every property whose name a request sends, such as a key, which is known as mass assignment.
 
 ## Post/Redirect/Get
 
