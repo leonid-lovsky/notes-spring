@@ -1,16 +1,11 @@
 package com.example.notes;
 
+import jakarta.persistence.*;
+
 import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.regex.Pattern;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "user")
@@ -61,5 +56,9 @@ public class User {
 
     public String getUsername() {
         return username;
+    }
+
+    public String getNormalizedUsername() {
+        return normalizedUsername;
     }
 }
