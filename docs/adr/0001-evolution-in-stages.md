@@ -10,7 +10,7 @@ The goal is to learn Spring technologies and to demonstrate them to employers on
 
 The project is a sequence of independent applications in one repository, built strictly one after another. The first is an elementary monolith with server-rendered pages; each following stage starts as a copy of the previous one and adds one atomic step — a technology, a pattern or a function — motivated by a problem of the previous stage. Every requirement of the application is a visible stage of its own.
 
-The REST API appears in 16, gets its error format in 17 and is fixed by the acceptance tests in 18. From then on it grows only by addition; only the authentication method changes once, in 40, and GraphQL in 67 adds a second API without changing the REST API. One black-box suite in `acceptance-tests/` runs against every stage from 18 over HTTP only and knows nothing about the implementation.
+The REST API appears in 15, gets its error format in 16 and is fixed by the acceptance tests in 17. From then on it grows only by addition; only the authentication method changes once, in 39, and GraphQL in 66 adds a second API without changing the REST API. One black-box suite in `acceptance-tests/` runs against every stage from 17 over HTTP only and knows nothing about the implementation.
 
 The sequence follows these rules:
 
@@ -21,7 +21,7 @@ The sequence follows these rules:
 - a step that needs several processes comes after the system is distributed, and delivery and monitoring come before distribution (Martin Fowler, "MicroservicePrerequisites");
 - a stage is named after the full official name of its key technology, pattern or function, without abbreviations; only `monolith` names the baseline.
 
-The levels follow the roadmap of a Spring developer and have different numbers of stages: junior 01–29 grows the monolith and its delivery, middle 30–45 adds caching, sessions across instances, observability, modules, search and OAuth2, senior 46–72 distributes the system, and architect 73–79 decides on trade-offs and measurements.
+The levels follow the roadmap of a Spring developer and have different numbers of stages: junior 01–28 grows the monolith and its delivery, middle 29–44 adds caching, sessions across instances, observability, modules, search and OAuth2, senior 45–71 distributes the system, and architect 72–78 decides on trade-offs and measurements.
 
 The project uses the current Spring portfolio and the features of Spring Boot, with auto-configuration preferred over custom configuration. An outdated or feature-complete technology appears only as an intermediate stage that the next stage replaces. A technology outside the portfolio is used only when job postings critically require it or a function of the application cannot work without it, and always through a standard abstraction or protocol where one exists — Spring Data, Spring Cache Abstraction, Spring Modulith event externalization, Micrometer, OpenTelemetry, OAuth 2.0 / OpenID Connect — so that replacing it is a change of dependencies and settings rather than of code.
 
@@ -29,14 +29,14 @@ The database is designed so that a move to another DBMS, to an identity provider
 
 Open questions, answered when their stage starts:
 
-- how Keycloak confirms a phone number by SMS (44);
-- whether the components of the React client of 48 are developed and tested in isolation with Storybook;
-- whether Web Components, the browser standard for custom HTML elements, take a place in the browser interface next to React (48);
-- whether the interface of the single-page application of 48 is designed in Figma before it is built;
-- how the server of 49 obtains the merged Markdown text of a note from the updates of Yjs;
-- which library sends Web Push messages in 51, since Spring has no Web Push support;
-- whether Spring Cloud AWS supports the mobile push of Amazon SNS (53) or the AWS SDK is used directly;
-- how the second factor works with Spring WebFlux (79), since Spring Security does not support multi-factor authentication in reactive applications; the plan keeps the second factor in the identity provider.
+- how Keycloak confirms a phone number by SMS (43);
+- whether the components of the React client of 47 are developed and tested in isolation with Storybook;
+- whether Web Components, the browser standard for custom HTML elements, take a place in the browser interface next to React (47);
+- whether the interface of the single-page application of 47 is designed in Figma before it is built;
+- how the server of 48 obtains the merged Markdown text of a note from the updates of Yjs;
+- which library sends Web Push messages in 50, since Spring has no Web Push support;
+- whether Spring Cloud AWS supports the mobile push of Amazon SNS (52) or the AWS SDK is used directly;
+- how the second factor works with Spring WebFlux (78), since Spring Security does not support multi-factor authentication in reactive applications; the plan keeps the second factor in the identity provider.
 
 Considered and not included, because they are outside the current Spring portfolio and not critical for job postings, or duplicate a tool already in the plan:
 
@@ -52,7 +52,7 @@ Considered and not included, because they are outside the current Spring portfol
 - the ELK stack — Grafana with Grafana Loki covers logs
 - Maven and GitLab CI — Gradle and two pipelines cover the build
 - a hand-written `Dockerfile` — `bootBuildImage` builds layered images without one
-- an event sourcing framework — the event store of 77 is written for the stage on the existing storage
+- an event sourcing framework — the event store of 76 is written for the stage on the existing storage
 - managed services that cost money without load — Amazon RDS, Amazon MSK, Amazon EKS — are named as production alternatives but not used
 
 ## Consequences
@@ -68,16 +68,16 @@ Costs:
 
 - code is duplicated between stages on purpose, so the repository is large, and frozen stages still need dependency updates
 - some stages change only the build or the infrastructure
-- the acceptance tests start only in 18; stages 01–17 are checked by page tests
+- the acceptance tests start only in 17; stages 01–16 are checked by page tests
 - the prices of Amazon Web Services are checked when the deployment starts
 
 The project starts from what Spring Initializr generates and keeps the default behaviour of its tools. The known compromises, each with the point at which it is revisited:
 
 - the group `com.example` and the package `com.example.notes` are the placeholders of Spring Initializr; they are replaced in all stages at once before the project is published
-- the entities of Jakarta Persistence are the model of the domain: they keep their invariants in their constructors, but they carry the names of the tables and columns, need a protected constructor without arguments and fields that are not `final`, and are filled by Hibernate on loading without the constructor, so a row read from the database is guarded only by the constraints of the schema; the model is separated from the storage in 74, where a storage port with its adapter takes the mapping out of the domain
+- the entities of Jakarta Persistence are the model of the domain: they keep their invariants in their constructors, but they carry the names of the tables and columns, need a protected constructor without arguments and fields that are not `final`, and are filled by Hibernate on loading without the constructor, so a row read from the database is guarded only by the constraints of the schema; the model is separated from the storage in 73, where a storage port with its adapter takes the mapping out of the domain
 - the tests run with the default warnings of Mockito and the JVM; a `-javaagent` for Mockito and `-Xshare:off` would remove them, but both are custom build configuration and the warnings do not affect the results
 - until the first release the database holds only local test data, so no migrations are used: the schema script always describes the current schema, a change is made in the script and the entities, and the table is dropped by hand to be created again at the next start; migrations come with the first database whose data must be kept, and the script becomes the first migration
-- in 01–23 the URLs and the credentials of the local databases are written in the profile file of each DBMS, and in 24 in the Compose file; they leave the repository in 25
-- the application runs against a real DBMS server and the tests against the server that Testcontainers starts, so the image of a backing service is declared twice — in 01–23 in the `docker run` command of the stage `README.md` and in the Testcontainers configuration, from 24 in the Compose file and in the Testcontainers configuration — and kept equal by hand until a synchronisation that keeps automatic dependency updates is found; Dependabot does not see an image name in the Java code
-- the build reads `spring.profiles.default` from `application.properties`, so that `./gradlew check` runs the tests once against every DBMS while the standard `test` task keeps its default behaviour; reading the application settings from the build is not a standard Gradle practice, and the usual way, one DBMS per run selected by a parameter in a CI matrix, is reconsidered in 27, when the pipeline appears
+- in 01–22 the URLs and the credentials of the local databases are written in the profile file of each DBMS, and in 23 in the Compose file; they leave the repository in 24
+- the application runs against a real DBMS server and the tests against the server that Testcontainers starts, so the image of a backing service is declared twice — in 01–22 in the `docker run` command of the stage `README.md` and in the Testcontainers configuration, from 23 in the Compose file and in the Testcontainers configuration — and kept equal by hand until a synchronisation that keeps automatic dependency updates is found; Dependabot does not see an image name in the Java code
+- the build reads `spring.profiles.default` from `application.properties`, so that `./gradlew check` runs the tests once against every DBMS while the standard `test` task keeps its default behaviour; reading the application settings from the build is not a standard Gradle practice, and the usual way, one DBMS per run selected by a parameter in a CI matrix, is reconsidered in 26, when the pipeline appears
 - the repository ignores the whole `.claude/` directory; the rule is narrowed to `.claude/settings.local.json` when a file is to be shared with Claude Code

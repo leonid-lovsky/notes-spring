@@ -8,7 +8,7 @@ The schema is managed by versioned migrations, one set for every DBMS.
 
 ## Why
 
-Since 01 the schema scripts cannot change a database that already holds data, and the next stage must add an owner to every note.
+Since 01 the schema scripts cannot change a database that already holds data, and the next stage must add the roles of users on a note to a database that already holds notes.
 
 ## Tools
 
