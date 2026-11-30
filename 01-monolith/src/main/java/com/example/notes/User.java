@@ -36,10 +36,10 @@ public class User {
     public User(String username) {
         Objects.requireNonNull(username, "username must not be null");
         if (username.length() > USERNAME_MAX_LENGTH) {
-            throw new IllegalArgumentException("username must not be longer than " + USERNAME_MAX_LENGTH + " characters");
+            throw new InvalidUsernameException("username must not be longer than " + USERNAME_MAX_LENGTH + " characters");
         }
         if (!USERNAME_PATTERN.matcher(username).matches()) {
-            throw new IllegalArgumentException("username must start with a Latin letter and contain only Latin letters, digits and single hyphens, not at the end");
+            throw new InvalidUsernameException("username must start with a Latin letter and contain only Latin letters, digits and single hyphens, not at the end");
         }
         this.uuid = UUID.randomUUID();
         this.username = username;

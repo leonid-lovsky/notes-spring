@@ -1,6 +1,6 @@
 # Forms in Spring MVC
 
-A page with a form is served by a controller of Spring MVC and rendered by Thymeleaf. This note describes how the data of a request reaches the template, how a message survives the redirect after a form is submitted, and what a form needs once Spring Security protects it. The decisions stay in the stage `README.md` files.
+A page with a form is served by a controller of Spring MVC and rendered by Thymeleaf. This note describes how the data of a request reaches the template, how a form object carries the typed values and the errors, how a message survives the redirect after a form is submitted, and what a form needs once Spring Security protects it. The decisions stay in the stage `README.md` files.
 
 ## The model of the view
 
@@ -9,6 +9,25 @@ A method of a `@Controller` that returns a `String` returns the name of a view r
 The data for the template is the model of the view: a map from names to values that lives for one request. A controller adds to it through a `Model` parameter, and the template reads the values by name, such as `${message}`. This model is unrelated to the model of the domain, such as `User` and `Note`, so the documentation of the project names it the model of the view.
 
 Objects of the current request, such as `Model`, `RedirectAttributes`, `HttpSession` or `Authentication`, are parameters of the method rather than fields of the controller: a controller is a singleton shared by every request, and Spring MVC resolves each parameter for the current request through a `HandlerMethodArgumentResolver`.
+
+## The form object
+
+A form object is a class of the interface that holds what the user typed into a form, as strings and even when they are wrong. The official guide "Handling Form Submission" on spring.io shows the standard shape: a class with a field, a getter and a setter for every input of the form.
+
+A parameter `@ModelAttribute SignUpForm signUpForm` of a handler method is resolved by `ModelAttributeMethodProcessor`:
+
+1. The name of the attribute is taken from the annotation or, without one, derived from the type with a lowercase first letter: `SignUpForm` becomes `signUpForm`.
+2. The object is taken from the model of the view or, when it is not there, created through its constructor.
+3. A `WebDataBinder` copies every request parameter into the property of the same name through its setter, `username=Bob` into `username`, and converts the types; an error of the binding goes into the `BindingResult`.
+4. The object and its `BindingResult` are put into the model of the view, so a template that is rendered in the answer to the same request reads them without code in the controller.
+
+A `BindingResult` parameter must directly follow the form object; without it an error of the binding is not collected, and the request is answered with `400 Bad Request`. A controller adds an error of its own with `rejectValue(field, errorCode, defaultMessage)`: the error code is resolved through the `MessageSource` once the texts move into the messages, and the default message is shown until then.
+
+The template selects the form object with `th:object="${signUpForm}"` and refers to its properties as `*{...}`. `th:field="*{username}"` writes the `id`, the `name` and the `value` of the input, and after a rejected submission the value is the one that was typed, taken from the `BindingResult`. `th:errors="*{username}"` shows the errors of the field, and `${#fields.hasErrors('username')}` tells whether there are any. `th:object` needs the form object in the model on the first `GET` too, so the handler of the empty page puts a new one into the model, as the guide does; without it the template fails with "Neither BindingResult nor plain target object".
+
+An input with `th:field` keeps an explicit `id` as well, such as `<input type="text" id="username" th:field="*{username}">`. IntelliJ IDEA checks the source of the template rather than the rendered page, so without it the editor sees no target for `<label for="username">` and reports an invalid id reference and an input without a label. Thymeleaf leaves an `id` that is already present as it is, so the rendered page has one `id`.
+
+A form object rather than an entity of the domain receives the request: an entity keeps its invariants in its constructor and cannot hold a wrong value to show it again, and binding to an entity would set every property whose name a request sends, such as a key, which is known as mass assignment.
 
 ## Post/Redirect/Get
 
