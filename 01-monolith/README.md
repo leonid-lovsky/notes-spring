@@ -22,6 +22,24 @@ docker run -d --name notes-postgres -e POSTGRES_DB=notes -e POSTGRES_USER=notes 
 docker run -d --name notes-mysql -e MYSQL_DATABASE=notes -e MYSQL_USER=notes -e MYSQL_PASSWORD=notes -e MYSQL_RANDOM_ROOT_PASSWORD=yes -p 3306:3306 -v notes-mysql:/var/lib/mysql mysql:9.7
 ```
 
+## Order of work
+
+While the stage is in progress, it is built in the following order. Every step changes as few layers as it can, keeps the application working and adds one thing that can be tried in the browser with `bootRun`; the tests are written once the structure of the application is settled. A step that is still large is split before it starts, and a finished step is marked as done.
+
+1. Sign-up without a password:
+    1. The sign-up page: `GET /signup` and a template with the username field and a button; submitting the form does nothing yet.
+    2. Creating a user: `POST /signup` calls `UserService.create` and redirects to the sign-up page with a flash message.
+    3. A taken username in the service: `UserService` asks `UserRepository` whether the lowercase form exists and throws the exception of the domain; the page still shows the default error page.
+    4. A taken username on the page: the form is shown again with the error.
+    5. An invalid username on the page: the form is shown again with the message of the `IllegalArgumentException` of the model.
+2. The password and sign-in: `spring-boot-starter-security`, the hash of the password in `User` and in both schemas, the `PasswordEncoder` bean, the password field of the sign-up form, the `UserDetailsService`, and the `SecurityFilterChain` that opens the sign-up page; sign-in and sign-out through the default login page and the `/logout` endpoint.
+3. The list of the user's own notes and the creation of a note.
+4. Viewing an own note.
+5. Editing an own note, after the open question of the methods of a form is decided.
+6. Deleting an own note.
+
+The checks that a note belongs to the user live in `NoteService`, so that every interface obeys them.
+
 ## Open questions
 
 A question moves into the sections above once it is decided.
