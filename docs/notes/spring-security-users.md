@@ -40,7 +40,7 @@ Spring Boot creates a `UserDetailsService` with an in-memory store and a single 
 
 Its implementations are `InMemoryUserDetailsManager`, `JdbcUserDetailsManager` and `LdapUserDetailsManager`. It stores users; it is not a sign-up: there is no form, no validation and no flow that creates an account.
 
-`JdbcUserDetailsManager` works with the schema that Spring Security ships in `users.ddl`: the tables `users` and `authorities`, keyed by the username. The project uses that schema as the reference and deviates from it on purpose: other tables refer to a user by the application's own key, the username is kept in two columns, and the model keeps its invariants in its constructor. A `UserDetailsManager` takes a `UserDetails` and so passes by the constructor of `User`.
+`JdbcUserDetailsManager` works with the schema that Spring Security ships in `users.ddl`: the tables `users` and `authorities`, keyed by the username. The project uses that schema as the reference and deviates from it on purpose: other tables refer to a user by the application's own key, the username is kept in two columns, and the rules of the username are constraints of the model. A `UserDetailsManager` takes a `UserDetails` and so passes by `User` and its rules.
 
 ## Choosing between them
 

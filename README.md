@@ -8,7 +8,7 @@ Status: the plan is complete; work on 01 is in progress.
 
 | # | Project | Change | Level |
 |---|---|---|---|
-| 01 | [monolith](01-monolith) | notes owned by users in the browser, the user model with its invariants, sign-up and sign-in through a form, form validation, pages in English and Russian: Gradle, Spring MVC, Thymeleaf, Jakarta Validation, Spring Security, Spring Data JPA on Hibernate, PostgreSQL or MySQL selected by profile, its server in a Docker container, the schema from `schema-postgresql.sql` or `schema-mysql.sql`, `@Transactional`; tests against every DBMS with Testcontainers | junior |
+| 01 | [monolith](01-monolith) | notes owned by users in the browser, the user model with its rules, sign-up and sign-in through a form, form validation, pages in English and Russian: Gradle, Spring MVC, Thymeleaf, Jakarta Validation, Spring Security, Spring Data JPA on Hibernate, PostgreSQL or MySQL selected by profile, its server in a Docker container, the schema from `schema-postgresql.sql` or `schema-mysql.sql`, `@Transactional`; tests against every DBMS with Testcontainers | junior |
 | 02 | [markdown](02-markdown) | notes in Markdown | junior |
 | 03 | [pagination](03-pagination) | paginated and sorted list of notes | junior |
 | 04 | [command-query-separation](04-command-query-separation) | commands and queries separated in the services | junior |
