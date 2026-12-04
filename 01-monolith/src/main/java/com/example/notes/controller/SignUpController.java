@@ -19,7 +19,7 @@ public class SignUpController {
     private static final String SIGN_UP_PATH = "/signup";
     private static final String SIGN_UP_VIEW = "signup";
     private static final String SIGN_UP_FORM_ATTRIBUTE = "signUpForm";
-    private static final String MESSAGE_ATTRIBUTE = "message";
+    private static final String SIGNED_UP_USERNAME_ATTRIBUTE = "signedUpUsername";
     private static final String USERNAME_FIELD = "username";
     private static final String USERNAME_TAKEN_CODE = "signup.username.taken";
 
@@ -43,8 +43,7 @@ public class SignUpController {
         }
         try {
             User user = this.userService.create(signUpForm.getUsername());
-            String message = "Signed up as " + user.getUsername();
-            redirectAttributes.addFlashAttribute(MESSAGE_ATTRIBUTE, message);
+            redirectAttributes.addFlashAttribute(SIGNED_UP_USERNAME_ATTRIBUTE, user.getUsername());
             return UrlBasedViewResolver.REDIRECT_URL_PREFIX + SIGN_UP_PATH;
         } catch (UsernameTakenException exception) {
             Object[] messageArguments = {signUpForm.getUsername()};

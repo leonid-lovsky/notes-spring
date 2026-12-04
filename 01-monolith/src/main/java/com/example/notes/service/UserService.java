@@ -1,7 +1,5 @@
 package com.example.notes.service;
 
-import java.util.List;
-
 import com.example.notes.model.User;
 import com.example.notes.model.UsernameTakenException;
 import com.example.notes.repository.UserRepository;
@@ -15,11 +13,6 @@ public class UserService {
 
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
-    }
-
-    @Transactional(readOnly = true)
-    public List<User> findAll() {
-        return this.userRepository.findAll();
     }
 
     @Transactional

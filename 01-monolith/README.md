@@ -46,7 +46,7 @@ While the stage is in progress, it is built in the following order. Every step c
     2. Jakarta Validation: `spring-boot-starter-validation` and `@Valid` on the form object; the rules of the username move from the constructor of `User` into the constraint annotation `@Username`, which the field of `User` and the field of the form share, and `InvalidUsernameException` is removed. Done.
     3. The texts of the page: the title, the label and the button of the sign-up page move into `messages.properties` and are read with `#{...}`. Done.
     4. The error of a taken username: the controller passes the key of the text and the username, and the text comes from `messages.properties`, with the text of the exception as the fallback. Done.
-    5. The message about a success: the controller passes only the username, and the page takes the text from `messages.properties`.
+    5. The message about a success: the controller passes only the username, and the page takes the text from `messages.properties`. Done.
     6. The errors of the rules of `@Username`: their texts move into the messages.
     7. A second language: `messages_ru.properties`, chosen by the `Accept-Language` header of the browser.
 3. The password and sign-in:
@@ -55,7 +55,7 @@ While the stage is in progress, it is built in the following order. Every step c
     3. Sign-in with the user's own account: the `UserDetailsService`, which replaces the default user of Spring Boot; the sign-up page redirects to the login page.
 4. The signed-in user: a home page that shows the name of the user who is signed in, found from `Authentication.getName()` through `UserService`, and a button that signs out with `POST /logout`.
 5. Own notes:
-    1. The list of the user's own notes with an empty form; `NoteService.findAll` and `UserService.findAll`, which would show the data of other users, are replaced or removed.
+    1. The list of the user's own notes with an empty form.
     2. Creating a note.
 6. Viewing an own note, after the answer to a note of another user and the name of the search by UUID are decided.
 7. Editing an own note, after the methods of a form are decided.

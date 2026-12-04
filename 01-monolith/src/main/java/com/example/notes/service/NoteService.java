@@ -1,7 +1,5 @@
 package com.example.notes.service;
 
-import java.util.List;
-
 import com.example.notes.model.Note;
 import com.example.notes.model.User;
 import com.example.notes.repository.NoteRepository;
@@ -15,11 +13,6 @@ public class NoteService {
 
     public NoteService(NoteRepository noteRepository) {
         this.noteRepository = noteRepository;
-    }
-
-    @Transactional(readOnly = true)
-    public List<Note> findAll() {
-        return this.noteRepository.findAll();
     }
 
     @Transactional

@@ -6,7 +6,7 @@ A page with a form is served by a controller of Spring MVC and rendered by Thyme
 
 A method of a `@Controller` that returns a `String` returns the name of a view rather than the body of the response. Spring Boot configures a `ThymeleafViewResolver` with the prefix `classpath:/templates/` and the suffix `.html`, so `"signup"` becomes `templates/signup.html`. A `@RestController`, which adds `@ResponseBody`, writes the returned string into the body instead.
 
-The data for the template is the model of the view: a map from names to values that lives for one request. A controller adds to it through a `Model` parameter, and the template reads the values by name, such as `${message}`. A value may be any object, such as a string, a number, a list or an object of the application, whose property is read as `${user.username}` through its getter. `addAttribute(name, value)` replaces an earlier value of the same name, and `addAttribute(value)` derives the name from the type. `th:text` escapes HTML, so a text typed by a user cannot add a script to the page, while `th:utext` writes it as it is and is not used for such a text. A text of the page itself is read with `#{signup.title}` from `messages.properties`, which Spring Boot loads without configuration. This model is unrelated to the model of the domain, such as `User` and `Note`, so the documentation of the project names it the model of the view.
+The data for the template is the model of the view: a map from names to values that lives for one request. A controller adds to it through a `Model` parameter, and the template reads the values by name, such as `${signedUpUsername}`. A value may be any object, such as a string, a number, a list or an object of the application, whose property is read as `${user.username}` through its getter. `addAttribute(name, value)` replaces an earlier value of the same name, and `addAttribute(value)` derives the name from the type. `th:text` escapes HTML, so a text typed by a user cannot add a script to the page, while `th:utext` writes it as it is and is not used for such a text. A text of the page itself is read with `#{signup.title}` from `messages.properties`, which Spring Boot loads without configuration; a value is inserted into it as `#{signup.success(${signedUpUsername})}`. This model is unrelated to the model of the domain, such as `User` and `Note`, so the documentation of the project names it the model of the view.
 
 Objects of the current request, such as `Model`, `RedirectAttributes`, `HttpSession` or `Authentication`, are parameters of the method rather than fields of the controller: a controller is a singleton shared by every request, and Spring MVC resolves each parameter for the current request through a `HandlerMethodArgumentResolver`.
 
@@ -49,7 +49,7 @@ The controller, the form object and the template are connected by names that the
 | a name in `th:object` that is not in the model | `500`, "Neither BindingResult nor plain target object" |
 | a property in `th:field` that the form object does not have | `500` |
 | an input whose `name` is not a property of the form object | the value is ignored, and the field of the form object stays `null` |
-| a wrong name in `${...}`, such as `${mesage}` with `th:if` | the element silently disappears |
+| a wrong name in `${...}`, such as `${signedUpUser}` with `th:if` | the element silently disappears |
 | an unknown key in `#{...}` | the page shows the key, such as `??signup.titel_en??` |
 | a path without a handler | `404` |
 | a path without a handler for the HTTP method | `405` |
@@ -75,9 +75,9 @@ A flash attribute travels through the session:
 2. When the method returns `redirect:`, `RequestMappingHandlerAdapter` moves the flash attributes of `RedirectAttributes` into the output `FlashMap`.
 3. `RedirectView` marks the `FlashMap` with the target path and saves it through the `FlashMapManager`; the default `SessionFlashMapManager` keeps it in the `HttpSession` for 180 seconds.
 4. On the following `GET`, `DispatcherServlet` asks the `FlashMapManager` for the `FlashMap` that matches the request, removes it from the session and exposes it as the input `FlashMap`.
-5. `RequestMappingHandlerAdapter` copies the input `FlashMap` into the model of the view, so the template reads `${message}` without code in the controller, and a reload no longer shows it.
+5. `RequestMappingHandlerAdapter` copies the input `FlashMap` into the model of the view, so the template reads `${signedUpUsername}` without code in the controller, and a reload no longer shows it.
 
-IntelliJ IDEA infers the variables of a template from the controller methods that return its name, so it does not see a flash attribute and reports `Cannot resolve`. The template declares such a variable with a hint in a parser-level comment, which Thymeleaf removes from the page, and names its type in full: `<!--/*@thymesVar id="message" type="java.lang.String"*/-->`. The hint is a declaration rather than a check, so its type is kept equal to the type that the controller puts into the flash attribute.
+IntelliJ IDEA infers the variables of a template from the controller methods that return its name, so it does not see a flash attribute and reports `Cannot resolve`. The template declares such a variable with a hint in a parser-level comment, which Thymeleaf removes from the page, and names its type in full: `<!--/*@thymesVar id="signedUpUsername" type="java.lang.String"*/-->`. The hint is a declaration rather than a check, so its type is kept equal to the type that the controller puts into the flash attribute.
 
 The session is kept in the memory of one process, so a flash attribute is lost when the `GET` reaches another instance; Spring Session in 28 moves the session to Redis.
 
