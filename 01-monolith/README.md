@@ -69,8 +69,8 @@ The checks that a note belongs to the user live in `NoteService`, so that every 
 A question moves into the sections above once it is decided.
 
 - Equal names of the test tasks for every DBMS: `testPostgreSQL` next to `testMySQL` whichever DBMS is the default, the task of the default DBMS only depending on the standard `test` task, so that no DBMS runs twice. Not critical now.
-- The answer to the second of two concurrent sign-ups with the same username, considered after the next problem. It is not critical: the data stays intact, the case is very rare, and a second attempt shows the usual error, but the first one ends in an error page with `500`. The options:
-    1. Repeating the sign-up once after a `DataIntegrityViolationException`, with `@Retryable` on `UserService.create` and `@EnableResilientMethods`: the usual check then finds the taken username. Recommended; tried on PostgreSQL and MySQL, where every late sign-up got `UsernameTakenException`. These features of Spring Framework are the step of 60.
+- The answer to the second of two concurrent sign-ups with the same username, postponed until it starts to matter. It is not critical: the data stays intact, the case is very rare, and a second attempt shows the usual error, but the first one ends in an error page with `500`. The options:
+    1. Repeating the sign-up once after a `DataIntegrityViolationException`, with `@Retryable` on `UserService.create` and `@EnableResilientMethods`: the usual check then finds the taken username. Recommended; tried on PostgreSQL and MySQL, where every late sign-up got `UsernameTakenException`. These features of Spring Framework are the step of 60, but sign-up moves to an identity provider in 36 and 40, so the retry either comes earlier than its step or is no longer needed.
     2. The same by hand: a check of the username in a new transaction after the failed insert.
     3. A general error on the form that asks to try again.
     4. The name of the violated constraint, which ties the code to Hibernate and to the names in every DBMS.
