@@ -3,19 +3,10 @@ package com.example.notes.model;
 import jakarta.persistence.*;
 
 import java.util.Objects;
-import java.util.UUID;
 
 @Entity
 @Table(name = "note")
-public class Note {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Long id;
-
-    @Column(name = "uuid", nullable = false, unique = true, updatable = false)
-    private UUID uuid;
+public class Note extends BaseEntity {
 
     @Column(name = "content", nullable = false)
     private String content;
@@ -31,13 +22,8 @@ public class Note {
     public Note(String content, User owner) {
         Objects.requireNonNull(content, "content must not be null");
         Objects.requireNonNull(owner, "owner must not be null");
-        this.uuid = UUID.randomUUID();
         this.content = content;
         this.owner = owner;
-    }
-
-    public UUID getUUID() {
-        return this.uuid;
     }
 
     public String getContent() {

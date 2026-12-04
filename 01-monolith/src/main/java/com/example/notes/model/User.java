@@ -4,19 +4,10 @@ import jakarta.persistence.*;
 
 import java.util.Locale;
 import java.util.Objects;
-import java.util.UUID;
 
 @Entity
 @Table(name = "user")
-public class User {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Long id;
-
-    @Column(name = "uuid", nullable = false, unique = true, updatable = false)
-    private UUID uuid;
+public class User extends BaseEntity {
 
     @Username
     @Column(name = "username", nullable = false, unique = true, length = Username.MAX_LENGTH)
@@ -31,17 +22,12 @@ public class User {
 
     public User(String username) {
         Objects.requireNonNull(username, "username must not be null");
-        this.uuid = UUID.randomUUID();
         this.username = username;
         this.normalizedUsername = normalize(username);
     }
 
     public static String normalize(String username) {
         return username.toLowerCase(Locale.ROOT);
-    }
-
-    public UUID getUUID() {
-        return this.uuid;
     }
 
     public String getUsername() {
