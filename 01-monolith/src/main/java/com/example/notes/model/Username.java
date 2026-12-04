@@ -11,12 +11,12 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-@NotBlank(message = "Enter a username")
-@Size(max = Username.MAX_LENGTH, message = "Username must be at most {max} characters")
-@Pattern(regexp = "[a-zA-Z0-9-]*", message = "Username can contain only Latin letters, digits and hyphens")
-@Pattern(regexp = "[a-zA-Z].*", message = "Username must start with a Latin letter")
-@Pattern(regexp = "(?!.*--).*", message = "Username must not contain two hyphens in a row")
-@Pattern(regexp = "(?!.*-$).*", message = "Username must not end with a hyphen")
+@NotBlank(message = "{username.required}")
+@Size(max = Username.MAX_LENGTH, message = "{username.too-long}")
+@Pattern(regexp = "[a-zA-Z0-9-]*", message = "{username.characters}")
+@Pattern(regexp = "[a-zA-Z].*", message = "{username.first-letter}")
+@Pattern(regexp = "(?!.*--).*", message = "{username.double-hyphen}")
+@Pattern(regexp = "(?!.*-$).*", message = "{username.last-hyphen}")
 @Constraint(validatedBy = {})
 @Target(ElementType.FIELD)
 @Retention(RetentionPolicy.RUNTIME)
