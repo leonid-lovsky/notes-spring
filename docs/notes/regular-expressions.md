@@ -12,7 +12,6 @@ Validation rules such as those of a username are regular expressions in the `@Pa
 | `[^-]` | one character that is not a hyphen |
 | `.` | any character except a line break |
 | `*`, `+` | the previous part any number of times, or at least once |
-| `(…)?` | the group may be absent |
 | `(?!…)` | what follows must not match the group |
 | `$` | the end of the value |
 
@@ -21,13 +20,15 @@ The rules of a username read as follows:
 | Expression | Meaning |
 |---|---|
 | `[a-zA-Z0-9-]*` | only Latin letters, digits and hyphens |
-| `([a-zA-Z].*)?` | a Latin letter first, then anything, or an empty value |
+| `[a-zA-Z].*` | a Latin letter first, then anything |
 | `(?!.*--).*` | anything without two hyphens in a row |
 | `(?!.*-$).*` | anything without a hyphen at the end |
 
+An expression that may read nothing, such as `[a-zA-Z0-9-]*`, accepts an empty value: it contains no forbidden character. `@Pattern` and `@Size` also accept `null`, so a required value needs a constraint of its own, such as `@NotBlank`.
+
 ## Negative lookahead
 
-`(?!…)` checks what follows without consuming it. In `(?!.*--).*` the group looks from the start of the value for any number of characters followed by `--`; if they are found, the value does not match. The `.*` after the group then takes the whole value. "Any number" includes none, so `--bob` is rejected as well. The question mark after the opening bracket starts a special group and does not mean that something may be absent.
+`(?!…)` checks what follows without consuming it. In `(?!.*--).*` the group looks from the start of the value for any number of characters followed by `--`; if they are found, the value does not match. The `.*` after the group then takes the whole value; without it the expression would match only an empty value, because the group itself reads no character. "Any number" includes none, so `--bob` is rejected as well. The question mark after the opening bracket starts a special group and does not mean that something may be absent.
 
 The last two rules of a username have the same form, `(?!.*…).*`, which names what the value must not contain, so whoever understands one of them can read the other.
 

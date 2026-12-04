@@ -160,6 +160,8 @@ The rules below apply to every file of the project, whatever its format or langu
 - Intermediate results go into local variables with clear names instead of nested calls; a getter passed as an argument, such as `create(signUpForm.getUsername())`, needs no variable.
 - Abbreviations in identifiers are written in capitals, except `Id`.
 - Regular expressions are written to be read easily and cause no warnings in the editor: as POSIX extended regular expressions (ERE), with another feature of Java, such as a lookahead, only where it makes the expression clearer; similar rules have expressions of the same form.
+- Magic numbers and strings are avoided always and everywhere: such a value is a constant with a clear name, declared where its meaning belongs.
+- Classes and packages never refer to each other in a circle: a dependency goes one way.
 - An instance field is always accessed through `this.`, also where no parameter or local variable hides it.
 - A getter is added together with the first code that needs it, never in advance.
 

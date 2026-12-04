@@ -10,8 +10,6 @@ import java.util.UUID;
 @Table(name = "user")
 public class User {
 
-    public static final int USERNAME_MAX_LENGTH = 32;
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
@@ -21,10 +19,10 @@ public class User {
     private UUID uuid;
 
     @Username
-    @Column(name = "username", nullable = false, unique = true, length = USERNAME_MAX_LENGTH)
+    @Column(name = "username", nullable = false, unique = true, length = Username.MAX_LENGTH)
     private String username;
 
-    @Column(name = "normalized_username", nullable = false, unique = true, length = USERNAME_MAX_LENGTH)
+    @Column(name = "normalized_username", nullable = false, unique = true, length = Username.MAX_LENGTH)
     private String normalizedUsername;
 
     protected User() {
