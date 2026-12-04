@@ -37,7 +37,7 @@ public class SignUpController {
     }
 
     @PostMapping(SIGN_UP_PATH)
-    public String signUp(@Valid @ModelAttribute SignUpForm signUpForm, BindingResult bindingResult, RedirectAttributes redirectAttributes) {
+    public String signUp(@Valid @ModelAttribute(SIGN_UP_FORM_ATTRIBUTE) SignUpForm signUpForm, BindingResult bindingResult, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             return SIGN_UP_VIEW;
         }

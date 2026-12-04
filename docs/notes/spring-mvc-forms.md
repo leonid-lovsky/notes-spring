@@ -16,7 +16,7 @@ A form object is a class of the interface that holds what the user typed into a 
 
 A parameter `@ModelAttribute SignUpForm signUpForm` of a handler method is resolved by `ModelAttributeMethodProcessor`:
 
-1. The name of the attribute is taken from the annotation or, without one, derived from the type with a lowercase first letter: `SignUpForm` becomes `signUpForm`.
+1. The name of the attribute is taken from the annotation or, without one, derived from the type with a lowercase first letter: `SignUpForm` becomes `signUpForm`. `SignUpController` gives the name explicitly, with the constant that `GET` uses too, so that renaming the class cannot break the page.
 2. The object is taken from the model of the view or, when it is not there, created through its constructor.
 3. A `WebDataBinder` copies every request parameter into the property of the same name through its setter, `username=Bob` into `username`, and converts the types; an error of the binding goes into the `BindingResult`.
 4. The object and its `BindingResult` are put into the model of the view, so a template that is rendered in the answer to the same request reads them without code in the controller.
