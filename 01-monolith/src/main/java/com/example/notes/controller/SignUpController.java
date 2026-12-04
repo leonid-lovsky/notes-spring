@@ -15,32 +15,35 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class SignUpController {
 
+    private static final String SIGN_UP_PATH = "/signup";
+    private static final String SIGN_UP_VIEW = "signup";
+
     private final UserService userService;
 
     public SignUpController(UserService userService) {
         this.userService = userService;
     }
 
-    @GetMapping("/signup")
+    @GetMapping(SIGN_UP_PATH)
     public String signUpPage(Model model) {
         SignUpForm signUpForm = new SignUpForm();
         model.addAttribute("signUpForm", signUpForm);
-        return "signup";
+        return SIGN_UP_VIEW;
     }
 
-    @PostMapping("/signup")
+    @PostMapping(SIGN_UP_PATH)
     public String signUp(@Valid @ModelAttribute SignUpForm signUpForm, BindingResult bindingResult, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
-            return "signup";
+            return SIGN_UP_VIEW;
         }
         try {
             User user = this.userService.create(signUpForm.getUsername());
             String message = "Signed up as " + user.getUsername();
             redirectAttributes.addFlashAttribute("message", message);
-            return "redirect:/signup";
+            return "redirect:" + SIGN_UP_PATH;
         } catch (UsernameTakenException exception) {
             bindingResult.rejectValue("username", "taken", exception.getMessage());
-            return "signup";
+            return SIGN_UP_VIEW;
         }
     }
 }
