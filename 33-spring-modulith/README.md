@@ -4,11 +4,11 @@ Level: middle. Status: not started.
 
 ## Change
 
-The application is split into modules that talk through their APIs and events, and an event is delivered again until its listener succeeds.
+The packages by layer are replaced by modules that talk through their APIs and events, and an event is delivered again until its listener succeeds.
 
 ## Why
 
-In 32 the packages are entangled, and a failed notification is lost.
+In 32 the packages follow the layers, so the functions of the application are entangled, and a failed notification is lost.
 
 ## Tools
 

@@ -1,7 +1,10 @@
-package com.example.notes;
+package com.example.notes.service;
 
 import java.util.List;
 
+import com.example.notes.model.Note;
+import com.example.notes.model.User;
+import com.example.notes.repository.NoteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

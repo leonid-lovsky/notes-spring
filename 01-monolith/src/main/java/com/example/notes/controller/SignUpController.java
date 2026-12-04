@@ -1,5 +1,8 @@
-package com.example.notes;
+package com.example.notes.controller;
 
+import com.example.notes.model.User;
+import com.example.notes.model.UsernameTakenException;
+import com.example.notes.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

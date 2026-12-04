@@ -1,4 +1,6 @@
-package com.example.notes;
+package com.example.notes.controller;
+
+import com.example.notes.model.Username;
 
 public class SignUpForm {
 
