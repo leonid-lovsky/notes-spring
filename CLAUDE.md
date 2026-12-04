@@ -165,7 +165,7 @@ The rules below apply to every file of the project, whatever its format or langu
 - Magic numbers and strings are avoided always and everywhere: such a value is a constant with a clear name, declared where its meaning belongs.
 - Classes and packages never refer to each other in a circle: a dependency goes one way.
 - An instance field is always accessed through `this.`, also where no parameter or local variable hides it.
-- A getter is added together with the first code that needs it, never in advance.
+- A getter is added together with the first code that needs it, never in advance; the getters of the entities are the exception, because without them the editor reports the fields as unused.
 
 For now the rules are kept with the tools at hand — `.editorconfig` and the formatter of the editor — and with discipline. A later stage of its own, not yet placed in the sequence, chooses, adds and tries one flexible tool that both checks the formatting in the build and formats the code, and that integrates equally with every development environment, preferably highlighting violations while the code is edited rather than only in the build, so that no editor is the source of truth.
 
