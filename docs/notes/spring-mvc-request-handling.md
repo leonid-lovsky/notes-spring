@@ -84,6 +84,30 @@ A parameter that matches nothing else is treated as `@RequestParam` if its type 
 
 A controller of pages is longer than a REST controller for the same action, because it also decides what the user sees: it shows the form again with the typed values and the errors, redirects after a success and passes a message through the redirect. A REST controller accepts and returns data, and Spring MVC answers an invalid body with `400` by itself. That work does not disappear, it moves to the client that shows the page.
 
+## Error pages
+
+When no handler answers a request or an exception leaves a controller, Spring Boot forwards the request to `/error`, where its `BasicErrorController` answers in the format the client accepts: a page for `text/html`, otherwise JSON with the fields `timestamp`, `status`, `error` and `path`. An error page therefore does not affect a REST API. The page can be chosen in several ways:
+
+| Way | Fits when |
+|---|---|
+| the default page of Spring Boot | an English page without a design is enough |
+| the template `error.html` | one page serves every error; the model of the view contains `status` |
+| the templates `error/404.html` or `error/5xx.html` | some errors need a page of their own; they take precedence over `error.html` |
+| `@ExceptionHandler` in a `@ControllerAdvice` | one exception needs an answer of its own |
+| an own `ErrorController` | the whole handling of errors is replaced, which is rarely needed |
+
+## The language of the texts
+
+The language of a request comes from its `Accept-Language` header, for a page as well as for a REST API. The texts of the application and the texts of the libraries follow it differently:
+
+| Text | Source of the translation |
+|---|---|
+| the texts of the pages and the errors of the domain | `messages.properties` and its variants, such as `messages_ru.properties` |
+| the messages of the application's constraints | `ValidationMessages.properties` and its variants |
+| the default messages of the constraints, such as that of `@NotBlank` | Hibernate Validator, which contains a Russian translation |
+| a value of a wrong type, such as letters in a number field | none: a technical English text, until `messages.properties` has the key `typeMismatch` |
+| the field `error` of the JSON | none: the English name of the status; a client relies on `status` |
+
 ## Watching it in the log
 
 The trace log of the web layer shows the steps above:
