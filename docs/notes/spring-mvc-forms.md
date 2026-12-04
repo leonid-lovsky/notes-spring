@@ -6,7 +6,7 @@ A page with a form is served by a controller of Spring MVC and rendered by Thyme
 
 A method of a `@Controller` that returns a `String` returns the name of a view rather than the body of the response. Spring Boot configures a `ThymeleafViewResolver` with the prefix `classpath:/templates/` and the suffix `.html`, so `"signup"` becomes `templates/signup.html`. A `@RestController`, which adds `@ResponseBody`, writes the returned string into the body instead.
 
-The data for the template is the model of the view: a map from names to values that lives for one request. A controller adds to it through a `Model` parameter, and the template reads the values by name, such as `${message}`. This model is unrelated to the model of the domain, such as `User` and `Note`, so the documentation of the project names it the model of the view.
+The data for the template is the model of the view: a map from names to values that lives for one request. A controller adds to it through a `Model` parameter, and the template reads the values by name, such as `${message}`. A value may be any object, such as a string, a number, a list or an object of the application, whose property is read as `${user.username}` through its getter. `addAttribute(name, value)` replaces an earlier value of the same name, and `addAttribute(value)` derives the name from the type. `th:text` escapes HTML, so a text typed by a user cannot add a script to the page, while `th:utext` writes it as it is and is not used for such a text. This model is unrelated to the model of the domain, such as `User` and `Note`, so the documentation of the project names it the model of the view.
 
 Objects of the current request, such as `Model`, `RedirectAttributes`, `HttpSession` or `Authentication`, are parameters of the method rather than fields of the controller: a controller is a singleton shared by every request, and Spring MVC resolves each parameter for the current request through a `HandlerMethodArgumentResolver`.
 
@@ -30,6 +30,28 @@ The template selects the form object with `th:object="${signUpForm}"` and refers
 An input with `th:field` keeps an explicit `id` as well, such as `<input id="username" th:field="*{username}">`. IntelliJ IDEA checks the source of the template rather than the rendered page, so without it the editor sees no target for `<label for="username">` and reports an invalid id reference and an input without a label. Thymeleaf leaves an `id` that is already present as it is, so the rendered page has one `id`.
 
 A form object rather than an entity of the domain receives the request: it holds what was typed, even a wrong value, only for the answer to one request, while an entity is stored, and binding to an entity would set every property whose name a request sends, such as a key, which is known as mass assignment.
+
+## From the empty form to the submitted one
+
+The handlers of `GET` and `POST` do not call each other and share no object. The browser connects them, and only text travels between them:
+
+1. `GET /signup`: the handler creates an empty `SignUpForm` and puts it into the model of the view, because the template needs an object for `th:object`. The template turns it into HTML, and the object is no longer needed.
+2. The user types `Bob` and submits the form, and the browser sends `username=Bob`.
+3. `POST /signup`: Spring MVC creates another `SignUpForm`, fills it from the request and passes it to the handler. It also puts the object into the model of the view, so this handler needs no `addAttribute`.
+
+## Names that must match
+
+The controller, the form object and the template are connected by names that the compiler does not check, so a mistake shows only in the browser. When data gets lost without an error, these names are compared first.
+
+| Mistake | Result |
+|---|---|
+| the name of a view without a template | `500` |
+| a name in `th:object` that is not in the model | `500`, "Neither BindingResult nor plain target object" |
+| a property in `th:field` that the form object does not have | `500` |
+| an input whose `name` is not a property of the form object | the value is ignored, and the field of the form object stays `null` |
+| a wrong name in `${...}`, such as `${mesage}` with `th:if` | the element silently disappears |
+| a path without a handler | `404` |
+| a path without a handler for the HTTP method | `405` |
 
 ## Post/Redirect/Get
 

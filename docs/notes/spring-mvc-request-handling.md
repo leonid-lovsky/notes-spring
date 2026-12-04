@@ -1,0 +1,103 @@
+# Request handling in Spring MVC
+
+A controller contains no code that calls it: Spring MVC selects its method, supplies the arguments and interprets the result. This note follows one request through the application, explains how Spring MVC calls a controller, lists what a method may accept and return, and shows how to watch this in the log. Forms, their errors and redirects are described in [spring-mvc-forms.md](spring-mvc-forms.md).
+
+## The path of a request
+
+Each layer of the application has one task. The example is the sign-up of the user `Bob`:
+
+| Layer | Task | Example |
+|---|---|---|
+| template | renders the page | `signup.html` |
+| controller | accepts the request and chooses the answer | `SignUpController` |
+| service | performs the action by the rules of the application, in a transaction | `UserService` |
+| repository | reads and saves the data | `UserRepository` |
+| model | describes the data and its rules | `User`, `@Username` |
+
+1. The browser opens `/signup`, and the controller answers with the empty form.
+2. The user types `Bob` and submits the form; the browser sends `username=Bob` with `POST /signup`.
+3. Spring MVC puts the name into a `SignUpForm` and checks it against the rules of `@Username`. If a rule is broken, the controller shows the form again with the error.
+4. The controller passes the name to `UserService`.
+5. The service asks `UserRepository` whether the name is taken, creates a `User` and saves it. If the name is taken, the service throws `UsernameTakenException`, and the controller shows the form again with the error.
+6. The controller redirects the browser to `/signup`, which shows `Signed up as Bob`.
+
+## How Spring MVC calls a controller
+
+At startup Spring creates one object of each controller, passes the services to its constructor, and records which method handles which HTTP method and path. Every request then goes through `DispatcherServlet`:
+
+1. `RequestMappingHandlerMapping` finds the method for the request: `POST /signup` belongs to `SignUpController.signUp`.
+2. For each parameter of the method, Spring MVC looks for a `HandlerMethodArgumentResolver` that supports it and takes the value from that resolver.
+3. The method is called through reflection with the array of these values.
+4. A `HandlerMethodReturnValueHandler` interprets the result, such as the name of a view.
+
+Steps 2 and 3 amount to the following simplified code, which is why the methods of a controller may have any number of parameters:
+
+```java
+Object[] arguments = new Object[parameters.length];
+for (int i = 0; i < parameters.length; i++) {
+    HandlerMethodArgumentResolver resolver = findResolver(parameters[i]);
+    arguments[i] = resolver.resolveArgument(parameters[i], request);
+}
+Object result = method.invoke(controller, arguments);
+```
+
+The compiler does not check that a parameter can be resolved, so a mistake appears only when a request arrives.
+
+## What a method may accept
+
+The order of the parameters is free, except that a `BindingResult` directly follows the object whose errors it holds. The most common parameters are:
+
+| Parameter | Value |
+|---|---|
+| `Model` | the model of the view, the data for the template |
+| `@ModelAttribute SignUpForm` | an object filled from the parameters of the request |
+| `BindingResult` | the errors of the object before it |
+| `RedirectAttributes` | the data that passes through a redirect |
+| `@RequestParam` | a query parameter, a field of a form or an uploaded file |
+| `@PathVariable` | a part of the path, such as `{uuid}` in `/notes/{uuid}` |
+| `@RequestBody` | an object converted from the body, such as JSON |
+| `@RequestHeader`, `@CookieValue` | a header or a cookie |
+| `Principal` | the signed-in user |
+| `Locale` | the language of the request |
+| `HttpSession` | the session, created if there is none |
+| `HttpServletRequest`, `HttpServletResponse` | the whole request or response |
+
+A parameter that matches nothing else is treated as `@RequestParam` if its type is simple, such as `String`, `int` or `UUID`, and as `@ModelAttribute` otherwise. The full list is in the [reference documentation](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/arguments.html).
+
+## What a method may return
+
+| Return value | Answer |
+|---|---|
+| `"signup"` | the template `signup.html` |
+| `"redirect:/signup"` | a redirect: the browser opens another address |
+| `"forward:/signup"` | another handler on the server answers, and the address in the browser stays |
+| `ModelAndView` | a view together with its data |
+| `View`, such as `RedirectView` | the view object itself instead of its name |
+| `Model`, `Map` or `void` | the template whose name is derived from the path, unless a method returning `void` has written the response itself |
+| `ResponseEntity` | the given status, headers and body |
+| any object with `@ResponseBody` | the object itself, usually as JSON |
+| `CompletableFuture`, `SseEmitter` | an answer sent later or in parts |
+
+`@RestController` is `@Controller` with `@ResponseBody` for every method, so a string it returns is the body of the response rather than the name of a view. The full list is in the [reference documentation](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/return-types.html).
+
+## Pages and REST
+
+A controller of pages is longer than a REST controller for the same action, because it also decides what the user sees: it shows the form again with the typed values and the errors, redirects after a success and passes a message through the redirect. A REST controller accepts and returns data, and Spring MVC answers an invalid body with `400` by itself. That work does not disappear, it moves to the client that shows the page.
+
+## Watching it in the log
+
+The trace log of the web layer shows the steps above:
+
+```
+./gradlew bootRun --args='--logging.level.web=trace'
+```
+
+At startup it lists the methods of every controller with their paths. For the rejected username `-bob` it then shows, among other lines and shortened here:
+
+```
+POST "/signup", parameters={masked}, headers={masked} in DispatcherServlet 'dispatcherServlet'
+Mapped to com.example.notes.controller.SignUpController#signUp(SignUpForm, BindingResult, RedirectAttributes)
+Arguments: [com.example.notes.controller.SignUpForm@12a9a468, org.springframework.validation.BeanPropertyBindingResult: 1 errors ...
+Rendering view [org.thymeleaf.spring6.view.ThymeleafView@5b9c88a9]
+Completed 200 OK, headers={masked}
+```
