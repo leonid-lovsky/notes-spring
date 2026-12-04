@@ -11,12 +11,17 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.view.UrlBasedViewResolver;
 
 @Controller
 public class SignUpController {
 
     private static final String SIGN_UP_PATH = "/signup";
     private static final String SIGN_UP_VIEW = "signup";
+    private static final String SIGN_UP_FORM_ATTRIBUTE = "signUpForm";
+    private static final String MESSAGE_ATTRIBUTE = "message";
+    private static final String USERNAME_FIELD = "username";
+    private static final String USERNAME_TAKEN_CODE = "taken";
 
     private final UserService userService;
 
@@ -27,7 +32,7 @@ public class SignUpController {
     @GetMapping(SIGN_UP_PATH)
     public String signUpPage(Model model) {
         SignUpForm signUpForm = new SignUpForm();
-        model.addAttribute("signUpForm", signUpForm);
+        model.addAttribute(SIGN_UP_FORM_ATTRIBUTE, signUpForm);
         return SIGN_UP_VIEW;
     }
 
@@ -39,10 +44,10 @@ public class SignUpController {
         try {
             User user = this.userService.create(signUpForm.getUsername());
             String message = "Signed up as " + user.getUsername();
-            redirectAttributes.addFlashAttribute("message", message);
-            return "redirect:" + SIGN_UP_PATH;
+            redirectAttributes.addFlashAttribute(MESSAGE_ATTRIBUTE, message);
+            return UrlBasedViewResolver.REDIRECT_URL_PREFIX + SIGN_UP_PATH;
         } catch (UsernameTakenException exception) {
-            bindingResult.rejectValue("username", "taken", exception.getMessage());
+            bindingResult.rejectValue(USERNAME_FIELD, USERNAME_TAKEN_CODE, exception.getMessage());
             return SIGN_UP_VIEW;
         }
     }
