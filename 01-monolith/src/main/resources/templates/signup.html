@@ -2,17 +2,17 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Sign up</title>
+    <title th:text="#{signup.title}"></title>
 </head>
 <body>
-    <h1>Sign up</h1>
+    <h1 th:text="#{signup.title}"></h1>
     <!--/*@thymesVar id="message" type="java.lang.String"*/-->
     <p th:if="${message}" th:text="${message}"></p>
     <form th:action="@{/signup}" th:object="${signUpForm}" method="post">
         <p th:errors="*{username}"></p>
-        <label for="username">Username</label>
+        <label for="username" th:text="#{signup.username}"></label>
         <input id="username" th:field="*{username}">
-        <button>Sign up</button>
+        <button th:text="#{signup.submit}"></button>
     </form>
 </body>
 </html>

@@ -6,7 +6,7 @@ A page with a form is served by a controller of Spring MVC and rendered by Thyme
 
 A method of a `@Controller` that returns a `String` returns the name of a view rather than the body of the response. Spring Boot configures a `ThymeleafViewResolver` with the prefix `classpath:/templates/` and the suffix `.html`, so `"signup"` becomes `templates/signup.html`. A `@RestController`, which adds `@ResponseBody`, writes the returned string into the body instead.
 
-The data for the template is the model of the view: a map from names to values that lives for one request. A controller adds to it through a `Model` parameter, and the template reads the values by name, such as `${message}`. A value may be any object, such as a string, a number, a list or an object of the application, whose property is read as `${user.username}` through its getter. `addAttribute(name, value)` replaces an earlier value of the same name, and `addAttribute(value)` derives the name from the type. `th:text` escapes HTML, so a text typed by a user cannot add a script to the page, while `th:utext` writes it as it is and is not used for such a text. This model is unrelated to the model of the domain, such as `User` and `Note`, so the documentation of the project names it the model of the view.
+The data for the template is the model of the view: a map from names to values that lives for one request. A controller adds to it through a `Model` parameter, and the template reads the values by name, such as `${message}`. A value may be any object, such as a string, a number, a list or an object of the application, whose property is read as `${user.username}` through its getter. `addAttribute(name, value)` replaces an earlier value of the same name, and `addAttribute(value)` derives the name from the type. `th:text` escapes HTML, so a text typed by a user cannot add a script to the page, while `th:utext` writes it as it is and is not used for such a text. A text of the page itself is read with `#{signup.title}` from `messages.properties`, which Spring Boot loads without configuration. This model is unrelated to the model of the domain, such as `User` and `Note`, so the documentation of the project names it the model of the view.
 
 Objects of the current request, such as `Model`, `RedirectAttributes`, `HttpSession` or `Authentication`, are parameters of the method rather than fields of the controller: a controller is a singleton shared by every request, and Spring MVC resolves each parameter for the current request through a `HandlerMethodArgumentResolver`.
 
@@ -50,6 +50,7 @@ The controller, the form object and the template are connected by names that the
 | a property in `th:field` that the form object does not have | `500` |
 | an input whose `name` is not a property of the form object | the value is ignored, and the field of the form object stays `null` |
 | a wrong name in `${...}`, such as `${mesage}` with `th:if` | the element silently disappears |
+| an unknown key in `#{...}` | the page shows the key, such as `??signup.titel_en??` |
 | a path without a handler | `404` |
 | a path without a handler for the HTTP method | `405` |
 
