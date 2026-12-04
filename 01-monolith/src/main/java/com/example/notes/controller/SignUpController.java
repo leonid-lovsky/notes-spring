@@ -21,7 +21,7 @@ public class SignUpController {
     private static final String SIGN_UP_FORM_ATTRIBUTE = "signUpForm";
     private static final String MESSAGE_ATTRIBUTE = "message";
     private static final String USERNAME_FIELD = "username";
-    private static final String USERNAME_TAKEN_CODE = "taken";
+    private static final String USERNAME_TAKEN_CODE = "signup.username.taken";
 
     private final UserService userService;
 
@@ -47,7 +47,8 @@ public class SignUpController {
             redirectAttributes.addFlashAttribute(MESSAGE_ATTRIBUTE, message);
             return UrlBasedViewResolver.REDIRECT_URL_PREFIX + SIGN_UP_PATH;
         } catch (UsernameTakenException exception) {
-            bindingResult.rejectValue(USERNAME_FIELD, USERNAME_TAKEN_CODE, exception.getMessage());
+            Object[] messageArguments = {signUpForm.getUsername()};
+            bindingResult.rejectValue(USERNAME_FIELD, USERNAME_TAKEN_CODE, messageArguments, exception.getMessage());
             return SIGN_UP_VIEW;
         }
     }
