@@ -84,4 +84,6 @@ Status: the plan is complete; work on 01 is in progress.
 | 74 | [spring-ai](74-spring-ai) | semantic search with Spring AI, Ollama, Elasticsearch vector store | architect |
 | 75 | [spring-webflux](75-spring-webflux) | second web stack, choice by measurement | architect |
 
+Server-side rendering of single-page applications in React, Vue and similar frameworks is planned but not yet placed in the sequence.
+
 The black-box [acceptance tests](acceptance-tests) run against every stage from 14. Architecture decisions are recorded in [docs/adr](docs/adr), and reference notes on the technologies are in [docs/notes](docs/notes); the previous attempt of the project is kept under the tag `legacy-2026-11`.
