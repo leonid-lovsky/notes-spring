@@ -51,7 +51,7 @@ While the stage is in progress, it is built in the following order. Every step c
     7. A second language: `messages_ru.properties` and `ValidationMessages_ru.properties`, chosen by the `Accept-Language` header of the browser, and the error page in both languages. Done.
 3. The password and sign-in, which come before the notes because a note belongs to the user who is signed in:
     1. Security switched on:
-        1. The starter alone: `spring-boot-starter-security` and `spring-boot-starter-security-test`, as Spring Initializr adds them, without code of the project; every page, the sign-up page included, requires sign-in, which works through the default login page with the default user of Spring Boot and the password from the log.
+        1. The starter alone: `spring-boot-starter-security` and `spring-boot-starter-security-test`, as Spring Initializr adds them, without code of the project; every page, the sign-up page included, requires sign-in, which works through the default login page with the default user of Spring Boot and the password from the log. The starter comes alone, so that the defaults that the following steps replace are seen in the browser first.
         2. The open pages: a `SecurityFilterChain` that opens the sign-up page and the error page and keeps the default form login; every other page still requires sign-in. Before the step: how the error page is opened.
     2. The password at sign-up, after the encoder of the password, the column of the hash and the rules of the password are decided:
         1. The password field of the form with its rules; the password is checked but not stored yet.
