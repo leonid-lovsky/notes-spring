@@ -17,7 +17,7 @@ The session suits the pages of a browser: the browser keeps and sends cookies by
 
 The client sends proof of the user with each request in the `Authorization` header, and the server keeps no state between requests.
 
-- HTTP Basic sends the username and password with every request. It is simple and standard, but the password travels each time, so it needs TLS and suits tests and simple clients; the REST API of 12 starts with it.
+- HTTP Basic, defined in RFC 7617, sends the username and password with every request in the header `Authorization: Basic dXNlcjpzZWNyZXQ=`, where the value is `user:secret` encoded in Base64. A request without the header gets `401 Unauthorized` with `WWW-Authenticate: Basic`, to which a browser answers with its own dialog for the name and the password, and a client such as curl sends them with `-u user:secret`. It needs neither a form nor a session and is simple and standard, but Base64 is an encoding rather than encryption and the password travels each time, so it needs TLS and suits tests and simple clients; the REST API of 12 starts with it.
 - A bearer token, usually a JWT issued by an identity provider, carries the user, the scopes and the expiry, signed by the provider, so the server checks it without a database. It cannot be revoked before it expires without extra state, so its lifetime is short and a refresh token gets a new one. The Resource Server of 36 accepts such tokens.
 
 Tokens suit APIs, mobile clients and calls between services; they do not suit storage in a browser page as well as a cookie does, which is why the browser usually keeps a session with a backend that holds the tokens — the token relay of the gateway in 43.
