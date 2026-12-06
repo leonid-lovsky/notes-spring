@@ -36,8 +36,10 @@ An application that is only an API gets the same defaults until it declares a ch
 
 The servlet container marks every dispatch with a `DispatcherType`: `REQUEST` for a request of the client, `FORWARD` and `INCLUDE` when the server passes a request to another handler inside itself, `ERROR` when it sends a failed request to the error page, and `ASYNC` when an asynchronous request continues. Spring Security checks not only the request of the client but every dispatch inside the servlet container: "The `AuthorizationFilter` runs not just on every request, but on every dispatch. This means that the `REQUEST` dispatch needs authorization, but also `FORWARD`s, `ERROR`s, and `INCLUDE`s." When a handler fails, "Boot will dispatch it to the `ERROR` dispatch" at `/error`, so with the default chain an anonymous visitor whose request fails is sent to the login page instead of seeing the error. The chain of the application opens it in one of two ways:
 
-- by the address, `requestMatchers("/error").permitAll()`, which opens both the dispatch and a direct request to `/error`, and must follow `server.error.path` if the path of the error page changes;
+- by the address, `requestMatchers("/error").permitAll()`, which opens both the dispatch and a direct request to `/error`, and must follow `spring.web.error.path` if the path of the error page changes;
 - by the type of the dispatch, `dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()`, the form that the reference of Spring Security shows, which opens every error dispatch whatever its path and leaves a direct request to `/error` closed.
+
+The second rule works as follows in 7.2.0. `AuthorizationFilter`, the last filter of the chain, checks the error dispatch by default (its field `filterErrorDispatch` is `true`) and asks `RequestMatcherDelegatingAuthorizationManager`, which goes through the rules of `authorizeHttpRequests` in their order. The rule is a `DispatcherTypeRequestMatcher`, whose `matches` only compares `request.getDispatcherType()` with `ERROR` and does not look at the path; when it matches, `permitAll` grants access without looking at the user. A direct request to `/error` from a browser is a `REQUEST` dispatch, so this rule does not match it and the following rules close it. The dispatches themselves are described in [java-web-basics.md](java-web-basics.md).
 
 ## Opening a page
 

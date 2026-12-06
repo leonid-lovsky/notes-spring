@@ -86,7 +86,17 @@ A controller of pages is longer than a REST controller for the same action, beca
 
 ## Error pages
 
-When no handler answers a request or an exception leaves a controller, Spring Boot forwards the request to `/error`, where its `BasicErrorController` answers in the format the client accepts: a page for `text/html`, otherwise JSON with the fields `timestamp`, `status`, `error` and `path`. An error page therefore does not affect a REST API. The page can be chosen in several ways:
+When no handler answers a request or an exception leaves a controller, the servlet container dispatches the request to `/error`, the error page that Spring Boot registers, with the dispatch type `ERROR`, and `BasicErrorController` answers in the format the client accepts: a page for `text/html`, otherwise JSON with the fields `timestamp`, `status`, `error` and `path`. An error page therefore does not affect a REST API.
+
+In Spring Boot 4.2.0 `BasicErrorController` lives in the module `spring-boot-webmvc` (`org.springframework.boot.webmvc.autoconfigure.error`), and `ErrorMvcAutoConfiguration` of the same module creates it unless the application declares an `ErrorController` of its own. It is an ordinary controller of Spring MVC, mapped to `${spring.web.error.path:${error.path:/error}}`, so `DispatcherServlet` calls it like any other:
+
+- `errorHtml` answers a request that accepts `text/html` with a page, a `ModelAndView`;
+- `error` answers any other request with JSON, a `ResponseEntity<Map<String, Object>>`;
+- `DefaultErrorAttributes` collects the status, the exception and the path from the attributes that the servlet container puts into the request;
+- `DefaultErrorViewResolver` looks for a template by the status: `error/404`, then `error/4xx` or `error/5xx`, then the general `error`, and the default Whitelabel page of Spring Boot serves when none is found;
+- `ErrorPageCustomizer` of the same auto-configuration registers `/error` as the error page of the servlet container, which is why the container dispatches a failed request there.
+
+The page can be chosen in several ways:
 
 | Way | Fits when |
 |---|---|
