@@ -25,7 +25,7 @@ Three terms describe the characters of a password.
 
 A Java `String` is stored in UTF-16, so `length()` counts units of UTF-16 rather than characters — `"😀".length()` is 2 — while `codePointCount` counts code points and `getBytes(StandardCharsets.UTF_8).length` counts bytes. One visible character may also have several forms in Unicode: `й` is one code point U+0439 or the two code points `и` and the combining breve, which look the same but give different bytes and so different hashes, unless the text is normalized, for example to the form NFC.
 
-BCrypt hashes the bytes of the password in UTF-8 and rejects more than 72 of them; in 7.2.0 its message is `password cannot be more than 72 bytes`. The limit is therefore 72 Latin letters but 36 Cyrillic ones. With ASCII characters only, a character, a code point and a byte are the same, so a limit of length is stated in characters, and no normalization is needed.
+BCrypt hashes the bytes of the password in UTF-8 and rejects more than 72 of them; in 7.2.0 its message is `password cannot be more than 72 bytes`. The limit is therefore 72 Latin letters but 36 Cyrillic ones. It rejects them only when it hashes a password, at sign-up; when it checks a password at sign-in, it uses the first 72 bytes and ignores the rest. It also appends a terminating zero byte to the password, which fits into the 72 bytes only for a password of at most 71 bytes. Checked with 7.2.0: a password of 71 characters followed by `x` does not match its hash, but a password of 72 characters followed by `x` or `xyz` does, so a password of exactly 72 bytes is checked with truncation. An exact check, as ASVS 6.2.8 requires, therefore needs a maximum of at most 71 bytes. With ASCII characters only, a character, a code point and a byte are the same, so a limit of length is stated in characters, and no normalization is needed.
 
 ## The alphabet of a password
 
@@ -58,11 +58,19 @@ The Application Security Verification Standard of OWASP is the common standard f
 | 6.2.11 | L2 | a documented list of words of the context of the application prevents easy passwords |
 | 6.2.12 | L2 | a new password is checked against a set of breached passwords |
 
-The word Unicode does not occur in the English text of ASVS 5.0.0, and the space and the set of characters are not mentioned apart from 6.2.5. Its first sentence, "without rules limiting the type of characters permitted", can be read broadly, as any character, Unicode included, or narrowly, as the classes of characters — capital and small letters, digits, special characters — that its second sentence names; the text settles neither reading. A limit of 72 bytes, such as that of BCrypt, agrees with 6.2.8 when a longer password is rejected with a message rather than cut.
+The word Unicode does not occur in the English text of ASVS 5.0.0, and the space and the set of characters are not mentioned apart from 6.2.5. Its first sentence, "without rules limiting the type of characters permitted", can be read broadly, as any character, Unicode included, or narrowly, as the classes of characters — capital and small letters, digits, special characters — that its second sentence names; the text settles neither reading. A maximum length agrees with 6.2.8 when a longer password is rejected with a message rather than cut and when the hash checks every byte of a password up to that maximum, which BCrypt does up to 71 bytes, as described above.
 
 ## Spring Security
 
 Spring Security has no rules of a password, neither of its length nor of its characters; they are constraints of Jakarta Validation, composed into one annotation of the domain as the rules of the username are. For breached passwords it has the interface `CompromisedPasswordChecker` and its implementation `HaveIBeenPwnedRestApiPasswordChecker`, which asks the service Have I Been Pwned whether a password has leaked (7.2.0), and `DaoAuthenticationProvider` accepts such a checker for the sign-in.
+
+## The guidelines of OWASP
+
+The Cheat Sheet Series of OWASP gives practical guidance next to ASVS.
+
+- The Password Storage Cheat Sheet puts Argon2id first, "with a minimum configuration of 19 MiB of memory, an iteration count of 2, and 1 degree of parallelism", then scrypt, and says that bcrypt "should only be used for password storage in legacy systems where Argon2 and scrypt are not available", with a work factor of at least 10 and a password limit of 72 bytes, "or less if the bcrypt implementation in use has smaller limits". It warns against pre-hashing a long password for bcrypt because of null bytes and password shucking, unless the hash is an HMAC with a secret pepper encoded in base64.
+- The Authentication Cheat Sheet says that the maximum length "should be at least 64 characters to allow passphrases", that passwords are never silently truncated, and that a password shorter than 15 characters is weak while no second factor is enabled, shorter than 8 characters with one.
+- Appendix C of ASVS 5.0.0 approves bcrypt with "cost ≥ 10" and Argon2id with, for two iterations, "m ≥ 19456 (19 MiB)". The defaults of `Argon2PasswordEncoder` of Spring Security 7.2.0 are two iterations with 16 384 KiB, 16 MiB, below that minimum, so a move to Argon2id sets its parameters explicitly.
 
 ## The rules of large systems
 
@@ -93,6 +101,8 @@ Apart from Microsoft and Google, these pages state neither a maximum length nor 
 - [About account security](https://help.x.com/en/safety-and-security/account-security-tips), X Help Center
 - [Make a strong Facebook password](https://www.messenger.com/help/124904560921566), Meta
 - [pwquality.conf(5)](https://man.archlinux.org/man/pwquality.conf.5.en), libpwquality
+- [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) and [Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), OWASP
+- [OWASP ASVS 5.0, Appendix C: Cryptography](https://github.com/OWASP/ASVS/blob/v5.0.0_release/5.0/en/0x92-Appendix-C_Cryptography.md), OWASP
 - [Locale](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap07.html) and [Regular Expressions](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html), The Open Group Base Specifications Issue 8 (POSIX)
 - [Pattern](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/regex/Pattern.html), Java SE 25 API
 - [Password special characters](https://community.owasp.org/password-special-characters), OWASP
