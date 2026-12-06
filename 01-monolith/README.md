@@ -65,7 +65,9 @@ While the stage is in progress, it is built in the following order. Every step c
 6. Viewing an own note, after the answer to a note of another user and the name of the search by UUID are decided.
 7. Editing an own note, after the methods of a form are decided.
 8. Deleting an own note.
-9. Finishing the stage: the tests against every DBMS, the section "Proof" and the rest of this `README.md`, and a trial run on a server.
+9. Finishing the stage: the tests against every DBMS, the section "Proof" and the rest of this `README.md`, and a trial run on a server. The stage is then ready for publication: the placeholders of Spring Initializr are replaced in every stage, as recorded in [ADR 0001](../docs/adr/0001-evolution-in-stages.md), and the history of the repository starts anew from that state, as `CLAUDE.md` describes.
+
+The application works as a whole after step 8: a visitor signs up, signs in and works with their own notes. Steps 3.4 and 4 are not needed for that, because the login and logout pages of Spring Security serve until then, but they belong to the stage: step 4 shows who is signed in, and whether step 3.4 replaces the pages of Spring Security is decided by the open question of those pages below.
 
 Every later form and page is built the same way from its first step: a form object, Jakarta Validation and texts from the messages in both languages.
 
@@ -94,6 +96,10 @@ A question moves into the sections above once it is decided.
     2. `BCryptPasswordEncoder` directly: the hash has no prefix, and a change of the algorithm needs a migration of every hash.
 - The column of the hash (step 3.2): `varchar(500)`, as `password` in `users.ddl` of Spring Security, which leaves room for any algorithm and its prefix (recommended), or `varchar(68)`, the exact length of a BCrypt hash with the prefix `{bcrypt}`, which a change of the algorithm may outgrow.
 - The rules of the password (step 3.2): only a minimum and a maximum length, as NIST SP 800-63B recommends, with the numbers checked against its current revision when the step starts (recommended), or rules of the characters, such as a digit and a capital letter, which NIST advises against.
+- The role of a user (step 3.3): Spring Security lets no user sign in without an authority, and the section "Change" keeps one role in the database. The options:
+    1. A column `role` in `user`, set to `USER` at sign-up, which the `UserDetailsService` passes on: the role is kept in the database as the section "Change" says, and global roles move to the identity provider in 36 and 40 together with the other sign-in data.
+    2. The fixed role `USER` in the `UserDetailsService`, without a column, until a second global role is needed: less schema, but it departs from the section "Change".
+    3. A table of roles, as `authorities` in `users.ddl`: room for several roles of a user, which the stage does not need.
 - The pages of sign-in and sign-out: the texts of the pages that Spring Security generates, such as `Please sign in`, are fixed English strings in its code, while every page of the stage is in English and Russian.
     1. Own pages: `formLogin(form -> form.loginPage("/login").permitAll())`, a controller of `GET /login` and a template with the texts from the messages, as a step of its own after the sign-in with the user's own account (3.4); Spring Security still processes `POST /login` and `POST /logout`. Whether the generated sign-out page disappears together with the login page is checked in that step. Recommended.
     2. The default pages in English until a later stage, recorded as a known warning.
