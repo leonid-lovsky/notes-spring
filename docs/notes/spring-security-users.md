@@ -29,6 +29,36 @@ Spring Boot creates a `UserDetailsService` with an in-memory store and a single 
 
 `UserDetails` is not tied to sessions. HTTP Basic checks the password through it in every request without a session, and a session does not need it: `HttpSessionSecurityContextRepository` "associates the SecurityContext to the HttpSession", and the principal of the `Authentication` in it depends on the way of sign-in — "when authenticating with a username/password this is often an instance of UserDetails". OAuth 2.0 Login keeps a session with an `OAuth2User` or an `OidcUser` as the principal, and a Resource Server needs no session: its `Authentication` "is of type JwtAuthenticationToken and has a principal that is the Jwt returned by the configured JwtDecoder". The line runs between an application that checks passwords itself and one that trusts an identity provider, not between sessions and tokens.
 
+## Sign-in without UserDetails
+
+An application that relies on an identity provider has none of the three interfaces: the provider checks the password, and the application checks only its token. Every part of `UserDetails` then has a place elsewhere.
+
+| Way of sign-in | `Authentication` | Principal |
+|---|---|---|
+| Form login or HTTP Basic with a password | `UsernamePasswordAuthenticationToken` | `UserDetails` |
+| Resource Server with a JWT | `JwtAuthenticationToken` | `Jwt` |
+| OAuth 2.0 Login with OpenID Connect | `OAuth2AuthenticationToken` | `OidcUser` |
+
+- The password is checked by the provider, so the application needs neither `getPassword()` nor a `PasswordEncoder`.
+- The state of the account — enabled, locked, expired — is kept by the provider, which stops issuing tokens for an account that may not sign in.
+- The authorities come from the claims of the token, such as `scope` or the roles of the provider, through `JwtAuthenticationConverter`.
+- The username is replaced by the subject of the provider, the pair of the issuer (`iss`) and the `sub` claim; a name to show comes from a claim such as `preferred_username`.
+
+The interface finds the application's user by the issuer and the subject and creates it at the first request of that subject, and passes that user to the service. Alternatively, a converter of its own, a `Converter<Jwt, AbstractAuthenticationToken>` set with `jwtAuthenticationConverter(...)`, makes the application's user the principal of the `Authentication` at once.
+
+Spring Boot keeps out of the way: its `UserDetailsServiceAutoConfiguration` creates the default user only while there is no bean of type `AuthenticationManager`, `AuthenticationProvider`, `UserDetailsService`, `AuthenticationManagerResolver` or `JwtDecoder`, and while none of `ClientRegistrationRepository`, `OpaqueTokenIntrospector` and `RelyingPartyRegistrationRepository` is on the classpath, unless the name or the password of the default user is set in the properties (the bytecode of `spring-boot-security` 4.2.0). An application that is an OAuth2 Client or a Resource Server therefore has no default user without any configuration.
+
+## Password sign-in without UserDetailsService
+
+An application that checks passwords itself can also do without `UserDetailsService` by writing an `AuthenticationProvider` of its own that finds the user, compares the password with the `PasswordEncoder` and returns an `Authentication` with the application's user as its principal. The project rejects it, because the provider would repeat the protection that `DaoAuthenticationProvider` already has (the bytecode of `spring-security-core` 7.2.0):
+
+- a comparison with a dummy hash when the user is not found (`prepareTimingAttackProtection` and `mitigateAgainstTimingAttack`), so that the time of the answer does not reveal whether a username exists;
+- the checks of the account before and after the password: `isAccountNonLocked()`, `isEnabled()`, `isAccountNonExpired()` and `isCredentialsNonExpired()`;
+- the upgrade of an outdated hash through a `UserDetailsPasswordService`;
+- the check of a compromised password through a `CompromisedPasswordChecker`.
+
+A thin `UserDetailsService` costs a few lines of conversion and keeps all of this, and the auto-configuration with it.
+
 ## The legacy of the password
 
 Spring Security grew from sign-in with a username and a password, and that origin is built into its core abstractions rather than kept in one of its mechanisms. `UserDetails` requires `getUsername()` and `getPassword()` even of a user who has no password, the method of `UserDetailsService` is `loadUserByUsername`, its exception `UsernameNotFoundException`, and the token of form login `UsernamePasswordAuthenticationToken`. The later ways of sign-in did not get abstractions of their own: after its own check, each of them passes a name to the same `UserDetailsService` and builds the `Authentication` from the `UserDetails` it returns.
@@ -63,6 +93,8 @@ Sign-in needs only a `UserDetailsService`; a `UserDetailsManager` adds the stora
 
 - An application whose users are part of its domain, with a model and rules of its own, implements a `UserDetailsService` over its repository and creates users in its own service. This is the usual case for an application with users, and the case of this project.
 - A ready `UserDetailsManager` fits where a user is only an account for sign-in, a name, a password and roles, without a model of the application: test users in memory with `InMemoryUserDetailsManager`, the default user of Spring Boot, or access to an administrative tool through `JdbcUserDetailsManager` and `users.ddl`.
+
+- An application whose users sign in at an identity provider needs neither of them, as described above. This is the usual case in large companies, where a corporate or customer identity provider signs in the users of every application, and an application usually moves to it from its own passwords as the system grows; the project takes the same path from 01 to 36.
 
 The name `UserDetailsManager` and the order of the reference documentation, which describes the in-memory and JDBC storage first, suggest that it is the complete and expected form of `UserDetailsService`. It is not: it is a storage of accounts for applications that have no user model of their own, and an application with such a model does not work around Spring Security by leaving it out.
 

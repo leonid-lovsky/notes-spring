@@ -18,6 +18,8 @@ In the project single sign-on appears with the identity provider in 36: the page
 - Social providers: Google, GitHub, Apple, Microsoft, Facebook and X. They sign in their own users only and let other applications rely on that sign-in.
 - Corporate directories: Active Directory and LDAP. They are usually connected to an identity provider such as Keycloak rather than to an application.
 
+Large technology companies usually run identity providers of their own, which other applications see only through OpenID Connect. Banks and other regulated companies often run a self-hosted provider, such as Keycloak, which Red Hat supports as the Red Hat build of Keycloak within its subscriptions, or Ping Identity, into which ForgeRock was merged in 2023, because their data must stay in their own infrastructure. Cloud services are common in start-ups, in software sold as a service and in companies that already live in one ecosystem.
+
 Every provider of the first three kinds speaks OpenID Connect, so an application that relies only on the protocol replaces one provider with another by its settings — the issuer URL and the registration of the client — without a change of its code.
 
 ## Self-hosted and cloud providers
@@ -64,6 +66,15 @@ In short: Keycloak when a complete self-hosted product is needed, Spring Authori
 
 Spring Authorization Server is a framework for building an OAuth 2.1 and OpenID Connect 1.0 authorization server on Spring Security. It provides the protocol endpoints — authorization, token, JWK set, OpenID Connect discovery, user info, token introspection and revocation, client registration — and stores clients, authorizations and consents. It is not a ready product like Keycloak: the users, the sign-in and sign-up pages, the administration and the storage are written by the application that embeds it, which is why the project calls that application `auth-server`.
 
+A provider such as `auth-server` checks the passwords of its users itself, so it keeps the user model, the sign-up and the `UserDetailsService` that the applications behind it no longer need, as described in [spring-security-users.md](spring-security-users.md). Becoming a provider for applications of other teams, as Google, GitHub or X are for the rest of the world, adds:
+
+- the registration of their clients — a client identifier, a secret and the redirect URLs, usually through a page for developers;
+- a consent page where the user allows a client access to the data;
+- the scopes and claims that define which data about the user a client receives;
+- the public discovery document at `/.well-known/openid-configuration` and the JWK set with the keys that check the signature of the tokens.
+
+Spring Authorization Server provides the protocol part of all of them; the policy of who may register a client and what a client may see is decided by the team that runs the provider. The rest is work of that team rather than of the framework: protection against password guessing and bots and limits of the request rate, the recovery of an account, the audit and the revocation of granted access, and the availability of the provider, because while it is down no user signs in to any application behind it.
+
 Its last separate line is 1.5.x: it moved into Spring Security 7.0, and its former repository was archived on 26 August 2026. Spring Boot auto-configures it when `spring-security-oauth2-authorization-server` is on the classpath.
 
 ## Social providers
@@ -80,3 +91,5 @@ Either way a social provider needs a registered client with a real account at th
 - [OAuth 2.0 Login](https://docs.spring.io/spring-security/reference/servlet/oauth2/login/core.html), Spring Security reference
 - [OAuth2](https://docs.spring.io/spring-boot/reference/security/oauth2.html), Spring Boot reference
 - [Spring Authorization Server repository](https://github.com/spring-projects/spring-authorization-server)
+- [Subscriptions or Entitlements Requirements for Red Hat build of Keycloak](https://access.redhat.com/articles/7044244), Red Hat
+- [Thoma Bravo Completes Acquisition of ForgeRock, Combines ForgeRock into Ping Identity](https://www.thomabravo.com/press-releases/thoma-bravo-completes-acquisition-of-forgerock-combines-forgerock-into-ping-identity), Thoma Bravo
