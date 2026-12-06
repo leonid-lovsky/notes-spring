@@ -37,6 +37,8 @@ Open questions, answered when their stage starts:
 - whether social sign-in comes through the identity provider of 36 and 40 or directly to the application, and in which stage, as described in [docs/notes/identity-providers.md](../notes/identity-providers.md);
 - whether a cloud identity provider such as Amazon Cognito, which suits the deployment on Amazon Web Services, takes a stage next to the self-hosted Spring Authorization Server and Keycloak;
 - how Keycloak confirms a phone number by SMS (40);
+- whether further ways of sign-in, such as passkeys and one-time links, which Spring Security 7 provides, become stages of `auth-server`, and whether Keycloak then moves to the end of the plan; in any case the application knows only the `issuer-uri` of the provider, keeps only the subject identifier and the roles on notes, and reads only standard claims, and the password grant is not available, because Spring Security 7 removed it and Spring Authorization Server never supported it;
+- whether jMolecules marks the concepts of domain-driven design and hexagonal architecture in the code in 69 and 70, and whether Axon Framework is tried for the command and event side of 72 and 73 next to the hand-written event store;
 - whether the components of the React client of 44 are developed and tested in isolation with Storybook;
 - whether Web Components, the browser standard for custom HTML elements, take a place in the browser interface next to React (44);
 - whether the interface of the single-page application of 44 is designed in Figma before it is built;
