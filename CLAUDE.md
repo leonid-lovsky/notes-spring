@@ -160,6 +160,7 @@ Between commits existing records are only edited in place; new records are not a
 
 The rules below apply to every file of the project, whatever its format or language — Java, Gradle, properties or any other — including the files that a generator such as Spring Initializr produces, which are brought in line with them after generation.
 
+- A file is clear and complete for its reader and as concise as that allows: it says what the reader needs once, in the place where it belongs, and leaves the details to the file that describes them — a class does one thing without dead code, repeated logic or comments that repeat the code, and a stage `README.md` refers to a note rather than repeating it.
 - Indentation is four spaces; tabs are not used.
 - Two blank lines never stand in a row.
 - A file ends with exactly one line break after its last line, with no blank lines at its end.

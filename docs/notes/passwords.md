@@ -58,7 +58,7 @@ The Application Security Verification Standard of OWASP is the common standard f
 | 6.2.11 | L2 | a documented list of words of the context of the application prevents easy passwords |
 | 6.2.12 | L2 | a new password is checked against a set of breached passwords |
 
-The word Unicode does not occur in the English text of ASVS 5.0.0, and the space and the set of characters are not mentioned apart from 6.2.5. Its first sentence, "without rules limiting the type of characters permitted", can be read broadly, as any character, Unicode included, or narrowly, as the classes of characters — capital and small letters, digits, special characters — that its second sentence names; the text settles neither reading. A maximum length agrees with 6.2.8 when a longer password is rejected with a message rather than cut and when the hash checks every byte of a password up to that maximum, which BCrypt does up to 71 bytes, as described above.
+The word Unicode does not occur in the English text of ASVS 5.0.0, and the space and the set of characters are not mentioned apart from 6.2.5. Its first sentence, "without rules limiting the type of characters permitted", can be read broadly, as any character, Unicode included, or narrowly, as the classes of characters — capital and small letters, digits, special characters — that its second sentence names; the text settles neither reading. A maximum length agrees with 6.2.8 when a longer password is rejected with a message rather than cut and the hash checks every byte up to that maximum.
 
 ## Spring Security
 
@@ -86,7 +86,7 @@ The rules that large systems publish, as found on their pages:
 | Facebook | not stated | — |
 | Linux with `pam_pwquality` | 8 by default, never below 6 | none by default |
 
-Apart from Microsoft and Google, these pages state neither a maximum length nor whether a space is accepted. Google accepts "ASCII-standard characters only" and no password that "Starts or ends with a blank space"; Microsoft Entra ID allows the blank space and rejects "Unicode characters", but requires three of four categories of characters, a rule of composition that ASVS 6.2.5 excludes. Limiting a password to printable ASCII avoids the questions of bytes, keyboard layouts and normalization described above.
+Apart from Microsoft and Google, these pages state neither a maximum length nor whether a space is accepted. Google accepts "ASCII-standard characters only" and no password that "Starts or ends with a blank space"; Microsoft Entra ID allows the blank space and rejects "Unicode characters", but requires three of four categories of characters, a rule of composition that ASVS 6.2.5 excludes.
 
 ## Sources
 

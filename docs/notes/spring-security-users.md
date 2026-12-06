@@ -93,7 +93,6 @@ Sign-in needs only a `UserDetailsService`; a `UserDetailsManager` adds the stora
 
 - An application whose users are part of its domain, with a model and rules of its own, implements a `UserDetailsService` over its repository and creates users in its own service. This is the usual case for an application with users, and the case of this project.
 - A ready `UserDetailsManager` fits where a user is only an account for sign-in, a name, a password and roles, without a model of the application: test users in memory with `InMemoryUserDetailsManager`, the default user of Spring Boot, or access to an administrative tool through `JdbcUserDetailsManager` and `users.ddl`.
-
 - An application whose users sign in at an identity provider needs neither of them, as described above. This is the usual case in large companies, where a corporate or customer identity provider signs in the users of every application, and an application usually moves to it from its own passwords as the system grows; the project takes the same path from 01 to 36.
 
 The name `UserDetailsManager` and the order of the reference documentation, which describes the in-memory and JDBC storage first, suggest that it is the complete and expected form of `UserDetailsService`. It is not: it is a storage of accounts for applications that have no user model of their own, and an application with such a model does not work around Spring Security by leaving it out.

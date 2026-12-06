@@ -4,6 +4,8 @@ One application — notes in Markdown with users, sharing, collaborative editing
 
 The REST API appears in 12 and is fixed by the acceptance tests in 14; from then on it grows only by addition, and only the authentication method changes once, in 36. From 25 every stage is ready to be deployed on Amazon Web Services, with the deployment switched off until it is needed.
 
+The code follows the principles of object-oriented programming, SOLID, KISS and DRY, the security follows OWASP ASVS 5.0.0, and the way the system is built and run reaches The Twelve-Factor App in 21.
+
 Status: the plan is complete; work on 01 is in progress.
 
 | # | Project | Change | Level |
