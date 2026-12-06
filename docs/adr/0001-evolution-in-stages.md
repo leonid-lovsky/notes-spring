@@ -42,6 +42,7 @@ Open questions, answered when their stage starts:
 - whether the components of the React client of 44 are developed and tested in isolation with Storybook;
 - whether Web Components, the browser standard for custom HTML elements, take a place in the browser interface next to React (44);
 - whether the interface of the single-page application of 44 is designed in Figma before it is built;
+- which library of components the React client of 44 uses, such as React Bootstrap, MUI or shadcn/ui, and whether the pages, the single-page application and the mobile client of 48 share one design system; if the pages are styled with Bootstrap in 01, React Bootstrap keeps the single-page application in the same look;
 - where server-side rendering of single-page applications in React, Vue and similar frameworks takes its stages and which pages use it, since search engine optimisation and previews of links need public pages and every page of the application requires sign-in, so it may serve public pages of this application or a separate application;
 - how the server of 45 obtains the merged Markdown text of a note from the updates of Yjs;
 - which library sends Web Push messages in 47, since Spring has no Web Push support;

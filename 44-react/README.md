@@ -12,7 +12,7 @@ In 43 every action reloads a page.
 
 ## Tools
 
-React; whether Storybook, Web Components and Figma join it is an open question recorded in ADR 0001.
+React; which library of components it uses and whether Storybook, Web Components and Figma join it are open questions recorded in ADR 0001.
 
 ## Proof
 
