@@ -16,7 +16,7 @@ import org.springframework.web.servlet.view.UrlBasedViewResolver;
 @Controller
 public class SignUpController {
 
-    private static final String SIGN_UP_PATH = "/signup";
+    public static final String SIGN_UP_PATH = "/signup";
     private static final String SIGN_UP_VIEW = "signup";
     private static final String SIGN_UP_FORM_ATTRIBUTE = "signUpForm";
     private static final String SIGNED_UP_USERNAME_ATTRIBUTE = "signedUpUsername";
