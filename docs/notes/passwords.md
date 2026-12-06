@@ -1,6 +1,6 @@
 # Passwords
 
-An application that signs its users in with a password stores a hash of it, chooses the encoder that computes the hash, and sets the rules that a new password must follow. This note describes the encoders of Spring Security 7.2, the characters of a password and their bytes, and the rules of large systems, as the background of these choices in `01-monolith` and later in `auth-server`. The decisions stay in the `README.md` of the stages.
+An application that signs its users in with a password stores a hash of it, chooses the encoder that computes the hash, and sets the rules that a new password must follow. This note describes the encoders of Spring Security 7.2, the characters of a password and their bytes, the rules of OWASP ASVS and of large systems, as the background of these choices in `01-monolith` and later in `auth-server`. The decisions stay in the `README.md` of the stages.
 
 ## The encoder
 
@@ -27,30 +27,72 @@ A Java `String` is stored in UTF-16, so `length()` counts units of UTF-16 rather
 
 BCrypt hashes the bytes of the password in UTF-8 and rejects more than 72 of them; in 7.2.0 its message is `password cannot be more than 72 bytes`. The limit is therefore 72 Latin letters but 36 Cyrillic ones. With ASCII characters only, a character, a code point and a byte are the same, so a limit of length is stated in characters, and no normalization is needed.
 
+## The alphabet of a password
+
+The printable characters of ASCII are a set with standard names: the 95 characters from the space U+0020 to the tilde U+007E, that is the 52 Latin letters, the 10 digits, the 32 special characters `` !"#$%&'()*+,-./:;<=>?@[\]^_`{|}~ `` and the space. POSIX (Issue 8, the class keywords of `LC_CTYPE`) defines `print` as the "printable characters, including the <space>" and `graph` as the "printable characters, not including the <space>"; in the POSIX locale the space "cannot belong to punct or graph, but shall automatically belong to the print class", and no control character belongs to either. The list of password special characters of OWASP is the same 32 characters together with the space, "a selection of punctuation characters that are present on standard US keyboard and frequently used in passwords".
+
+| Set | POSIX class | Java (`java.util.regex`) | Characters |
+|---|---|---|---|
+| printable | `[:print:]` | `\p{Print}` | 95, the space included |
+| graphic | `[:graph:]` | `\p{Graph}` | 94, without the space |
+| punctuation | `[:punct:]` | `\p{Punct}` | the 32 special characters |
+
+Java names these classes with `\p{...}` in its table "POSIX character classes (US-ASCII only)", where `\p{Print}` is "A printable character: `[\p{Graph}\x20]`", and only the flag `UNICODE_CHARACTER_CLASS` extends them beyond ASCII, so `\p{Print}` rejects a Cyrillic letter; it does not support the bracket form of POSIX, in which `[[:print:]]` silently means the characters `:`, `p`, `r`, `i`, `n` and `t` (checked with Java 25). The range `[ -~]` expresses the same set in the syntax of POSIX extended regular expressions: checked with Java 25 against every code point of Unicode, `\p{Print}` and `[ -~]` accept the same 95 characters and differ on none. They differ in two other ways. With the flag `UNICODE_CHARACTER_CLASS`, or `(?U)` inside the expression, `\p{Print}` accepts the printable characters of all Unicode, 292 369 more code points, while `[ -~]` stays the same under any flag; `@Pattern` of Jakarta Validation sets no such flag by default. And `[ -~]` works unchanged in POSIX tools such as `grep -E`, in JavaScript and in SQL, while `\p{Print}` is the syntax of Java and Perl.
+
+## OWASP ASVS
+
+The Application Security Verification Standard of OWASP is the common standard for verifying the security of web applications; its latest stable version is 5.0.0 of 30 May 2025, and the project follows it, as recorded in ADR 0001. Its section V6.2 "Password Security" lists the rules of a password, each with a level: L1 for every application and L2 for applications with sensitive data. As read in the chapter `0x15-V6-Authentication.md` of its release `v5.0.0_release`:
+
+| Rule | Level | Requirement |
+|---|---|---|
+| 6.2.1 | L1 | at least 8 characters, "although a minimum of 15 characters is strongly recommended" |
+| 6.2.2 | L1 | the user can change the password |
+| 6.2.3 | L1 | a change requires the current and the new password |
+| 6.2.4 | L1 | a new password is checked against at least the top 3000 common passwords that match the policy of the application |
+| 6.2.5 | L1 | "passwords of any composition can be used, without rules limiting the type of characters permitted"; no minimum number of capital or small letters, digits or special characters |
+| 6.2.6 | L1 | the field is of the type `password`, and the user may view the password |
+| 6.2.7 | L1 | paste, the password helpers of the browser and external password managers are permitted |
+| 6.2.8 | L1 | the password is verified exactly as received, without truncation or a change of case |
+| 6.2.9 | L2 | passwords of at least 64 characters are permitted |
+| 6.2.10 | L2 | no periodic change of the password is required |
+| 6.2.11 | L2 | a documented list of words of the context of the application prevents easy passwords |
+| 6.2.12 | L2 | a new password is checked against a set of breached passwords |
+
+The word Unicode does not occur in the English text of ASVS 5.0.0, and the space and the set of characters are not mentioned apart from 6.2.5. Its first sentence, "without rules limiting the type of characters permitted", can be read broadly, as any character, Unicode included, or narrowly, as the classes of characters — capital and small letters, digits, special characters — that its second sentence names; the text settles neither reading. A limit of 72 bytes, such as that of BCrypt, agrees with 6.2.8 when a longer password is rejected with a message rather than cut.
+
+## Spring Security
+
+Spring Security has no rules of a password, neither of its length nor of its characters; they are constraints of Jakarta Validation, composed into one annotation of the domain as the rules of the username are. For breached passwords it has the interface `CompromisedPasswordChecker` and its implementation `HaveIBeenPwnedRestApiPasswordChecker`, which asks the service Have I Been Pwned whether a password has leaked (7.2.0), and `DaoAuthenticationProvider` accepts such a checker for the sign-in.
+
 ## The rules of large systems
 
 The rules that large systems publish, as found on their pages:
 
 | System | Minimum length | Composition |
 |---|---|---|
-| Google | 8 | no rules of composition; an administrator of Google Workspace sets the length between 8 and 100 |
+| Google | not stated for an account, at least 12 advised; between 8 and 100 as set by an administrator of Google Workspace | no rules of composition; ASCII only, without accented characters; no space at the start or the end |
+| Microsoft Entra ID | 8, at most 256 | three of the four categories capital letters, small letters, numbers and symbols; ASCII letters, digits, symbols and the blank space, no Unicode |
 | Apple | 8 | letters and numbers, no three identical characters in a row, not a common password |
 | GitHub | 15 of any characters, or 8 with a number and a lowercase letter | — |
 | X | 10 advised, not enforced | — |
 | Facebook | not stated | — |
 | Linux with `pam_pwquality` | 8 by default, never below 6 | none by default |
 
-None of these pages states a maximum length or whether a space is accepted. On the characters, Microsoft accounts do not accept Unicode in passwords, and a study of 2012 found Google rejecting characters outside ASCII. Limiting a password to printable ASCII avoids the questions of bytes, keyboard layouts and normalization described above.
+Apart from Microsoft and Google, these pages state neither a maximum length nor whether a space is accepted. Google accepts "ASCII-standard characters only" and no password that "Starts or ends with a blank space"; Microsoft Entra ID allows the blank space and rejects "Unicode characters", but requires three of four categories of characters, a rule of composition that ASVS 6.2.5 excludes. Limiting a password to printable ASCII avoids the questions of bytes, keyboard layouts and normalization described above.
 
 ## Sources
 
+- [OWASP ASVS 5.0, V6 Authentication](https://github.com/OWASP/ASVS/blob/v5.0.0_release/5.0/en/0x15-V6-Authentication.md), OWASP
 - [PasswordEncoderFactories](https://docs.spring.io/spring-security/reference/api/java/org/springframework/security/crypto/factory/PasswordEncoderFactories.html), Spring Security 7.2.0 API
 - [Password Storage](https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html), Spring Security reference
+- [Create a strong password & a more secure account](https://support.google.com/accounts/answer/32040), Google Account Help
+- [Combined password policy and check for weak passwords](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-password-ban-bad-combined-policy), Microsoft Entra ID
 - [Enforce and monitor password requirements for users](https://support.google.com/a/answer/139399), Google Workspace Admin Help
 - [Apple Account security](https://support.apple.com/en-ca/guide/security/apple-account-security-secbd5822138/web), Apple Platform Security
 - [Creating a strong password](https://docs.github.com/en/enterprise-cloud@latest/authentication/keeping-your-account-and-data-secure/creating-a-strong-password), GitHub Docs
 - [About account security](https://help.x.com/en/safety-and-security/account-security-tips), X Help Center
 - [Make a strong Facebook password](https://www.messenger.com/help/124904560921566), Meta
 - [pwquality.conf(5)](https://man.archlinux.org/man/pwquality.conf.5.en), libpwquality
-- [Allow any UTF-8 characters in Microsoft account passwords](https://techcommunity.microsoft.com/discussions/identityauth/allow-any-utf8-characters-in-microsoft-account-passwords/3045484), Microsoft Tech Community
-- [Character encoding issues for web passwords](https://jbonneau.com/doc/BX12-W2SP-passwords_character_encoding-slides.pdf), Bonneau and Xu, W2SP 2012
+- [Locale](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap07.html) and [Regular Expressions](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html), The Open Group Base Specifications Issue 8 (POSIX)
+- [Pattern](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/regex/Pattern.html), Java SE 25 API
+- [Password special characters](https://community.owasp.org/password-special-characters), OWASP
