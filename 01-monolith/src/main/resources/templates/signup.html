@@ -12,6 +12,9 @@
         <p th:errors="*{username}"></p>
         <label for="username">[[#{signup.username}]]</label>
         <input id="username" th:field="*{username}">
+        <p th:errors="*{password}"></p>
+        <label for="password">[[#{signup.password}]]</label>
+        <input id="password" type="password" th:field="*{password}">
         <button>[[#{signup.submit}]]</button>
     </form>
 </body>
