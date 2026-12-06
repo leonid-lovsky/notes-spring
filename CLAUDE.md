@@ -118,6 +118,8 @@ The `acceptance-tests/` directory contains one black-box test suite that runs ag
 
 ## Decision priorities
 
+The application follows three sets of standards: the principles of object-oriented programming, SOLID, KISS and DRY for its code; The Twelve-Factor App for building, configuring and running it; and the OWASP Application Security Verification Standard (ASVS) 5.0.0 for its security. The principles of the code and level 1 of ASVS bind from 01, every function meeting level 1 in the stage that adds it; level 2 of ASVS binds the identity provider from 36; The Twelve-Factor App is the state that 21 reaches, every earlier deviation recorded as a known limitation of its stage, as ADR 0001 explains.
+
 Technical decisions follow these priorities:
 
 1. **Spring Boot auto-configuration.** Standard starters and properties are used. Custom bean configuration is allowed only when a task cannot be solved without it, and the reason is stated.
