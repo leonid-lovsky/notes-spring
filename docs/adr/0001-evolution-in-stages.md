@@ -15,6 +15,7 @@ The REST API appears in 12, gets its error format in 13 and is fixed by the acce
 The sequence follows these rules:
 
 - each stage adds the smallest step that still gives a working result, and a stage that does two things is split;
+- at every stage the application is a whole, finished product: every part it has works, is complete and structured, styled and convenient to use, and a minimum viable product differs from a later version by fewer functions, not by rougher ones — the practice of the Scrum Guide, by which every increment is "thoroughly verified" and "must be usable", of Continuous Delivery, which keeps the code "always in a deployable state", of "Half, Not Half-Assed" in "Getting Real" by 37signals, and of the usable and lovable products that Henrik Kniberg puts in place of a rough MVP in "Making sense of MVP";
 - simple steps come before advanced ones, and a step comes after the step it builds on — Docker before Docker Compose;
 - the Spring way comes before an external technology for the same task — Spring Boot SQL initialization before Flyway, Spring REST Docs before OpenAPI, Spring Authorization Server before Keycloak;
 - alternatives stand next to each other — a cache in memory and in Redis, GitHub Actions and Jenkins, RabbitMQ and Apache Kafka, Spring Cloud OpenFeign and HTTP service clients;
