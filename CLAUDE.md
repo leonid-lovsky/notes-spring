@@ -166,7 +166,7 @@ The rules below apply to every file of the project, whatever its format or langu
 - A file ends with exactly one line break after its last line, with no blank lines at its end.
 - Exactly one blank line follows the line that opens a class.
 - No blank line precedes a closing brace, except in an empty class or method body, which holds exactly one blank line between its braces.
-- Intermediate results go into local variables with clear names instead of nested calls; a getter passed as an argument, such as `create(signUpForm.getUsername())`, needs no variable.
+- A call is not nested in the arguments of another call: its result first goes into an explaining variable, whose name says what the result is, so that each line does one thing and every intermediate value has a name. A call that only returns a value that already exists, such as a getter or `Customizer.withDefaults()`, is passed directly, because a variable would add no meaning to a name that already says what the value is: `create(signUpForm.getUsername(), signUpForm.getPassword())`.
 - Abbreviations in identifiers are written in capitals, except `Id`.
 - Regular expressions are written to be read easily and cause no warnings in the editor: as POSIX extended regular expressions (ERE), with another feature of Java, such as a lookahead, only where it makes the expression clearer; similar rules have expressions of the same form.
 - Magic numbers and strings are avoided always and everywhere: such a value is a constant with a clear name, declared where its meaning belongs.
