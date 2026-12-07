@@ -1,6 +1,6 @@
 # Java web basics
 
-A request of a browser passes several layers before it reaches a controller of the application: the Java platform, the Servlet specification, a servlet container, Spring MVC and Spring Boot. This note explains what each layer does and how they fit together, with the terms servlet, dispatch and `DispatcherServlet`, and lists the alternatives to each layer. The versions are those of `01-monolith`: Spring Boot 4.2.0, Spring MVC 7.1.0 and Tomcat 11.0.27, which implements Servlet 6.1 of Jakarta EE 11.
+A request of a browser passes several layers before it reaches a controller of the application: the Java platform, the Servlet specification, a servlet container, Spring MVC and Spring Boot. This note explains what each layer does and how they fit together, with the terms Servlet API, servlet, dispatch and `DispatcherServlet`, and lists the alternatives to each layer. The versions are those of `01-monolith`: Spring Boot 4.2.0, Spring MVC 7.1.0 and Tomcat 11.0.27, which implements Servlet 6.1 of Jakarta EE 11.
 
 ## The layers
 
@@ -13,6 +13,18 @@ A request of a browser passes several layers before it reaches a controller of t
 | Spring Boot | auto-configuration, starters and the embedded server, so the application starts as a plain Java program | `spring-boot-starter-webmvc` |
 
 Jakarta EE was called Java EE until it moved to the Eclipse Foundation; since Jakarta EE 9 its packages are named `jakarta.*` instead of `javax.*`, which is why the project imports `jakarta.servlet` and `jakarta.validation`.
+
+## Servlet API
+
+The Servlet API is the set of interfaces that the Servlet specification defines in the package `jakarta.servlet` and that a servlet container implements, so an application written against it runs in any container. Its main parts are described in the sections below:
+
+- `Servlet`, the object that answers requests;
+- `HttpServletRequest` and `HttpServletResponse`, the request with its path, headers, parameters and cookies, and the response with its status, headers and body;
+- `Filter`, which a request passes before it reaches a servlet;
+- `HttpSession`, the session of a user between requests, in which Spring Security keeps the user who is signed in, as described in [sessions-and-tokens.md](sessions-and-tokens.md);
+- `DispatcherType`, the type of a dispatch.
+
+Spring MVC and Spring Security are built on the Servlet API, so the code of the application rarely uses it directly; it appears where Spring passes it through, such as `DispatcherType` in the rules of access of `SecurityConfiguration`.
 
 ## Servlet
 
