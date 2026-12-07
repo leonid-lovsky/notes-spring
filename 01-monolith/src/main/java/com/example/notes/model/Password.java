@@ -16,7 +16,7 @@ import java.lang.annotation.Target;
 @Size(max = Password.MAX_LENGTH, message = "{password.too-long}")
 @Pattern(regexp = "\\p{Print}*", message = "{password.characters}")
 @Constraint(validatedBy = {})
-@Target(ElementType.FIELD)
+@Target({ElementType.FIELD, ElementType.PARAMETER})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface Password {
 
