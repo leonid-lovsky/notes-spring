@@ -18,7 +18,7 @@ import java.lang.annotation.Target;
 @Pattern(regexp = "(?!.*--).*", message = "{username.double-hyphen}")
 @Pattern(regexp = "(?!.*-$).*", message = "{username.last-hyphen}")
 @Constraint(validatedBy = {})
-@Target({ElementType.FIELD, ElementType.PARAMETER})
+@Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.ANNOTATION_TYPE})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface Username {
 

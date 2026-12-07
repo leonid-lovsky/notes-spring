@@ -15,6 +15,7 @@ public class User extends BaseEntity {
     @Column(name = "username", nullable = false, unique = true, length = Username.MAX_LENGTH)
     private String username;
 
+    @NormalizedUsername
     @Column(name = "normalized_username", nullable = false, unique = true, length = Username.MAX_LENGTH)
     private String normalizedUsername;
 
