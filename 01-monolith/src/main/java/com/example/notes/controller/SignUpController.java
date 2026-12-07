@@ -42,7 +42,7 @@ public class SignUpController {
             return SIGN_UP_VIEW;
         }
         try {
-            User user = this.userService.create(signUpForm.getUsername());
+            User user = this.userService.create(signUpForm.getUsername(), signUpForm.getPassword());
             redirectAttributes.addFlashAttribute(SIGNED_UP_USERNAME_ATTRIBUTE, user.getUsername());
             return UrlBasedViewResolver.REDIRECT_URL_PREFIX + SIGN_UP_PATH;
         } catch (UsernameTakenException exception) {
