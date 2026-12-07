@@ -115,6 +115,13 @@ A question moves into the sections above once it is decided.
 - The answer to a request for a note of another user: `404 Not Found`, which does not reveal that the note exists, or `403 Forbidden`; `404` is recommended.
 - The name of the search by UUID: Spring Data derives the query from the name of the field `uuid`, so `findByUuid` breaks the rule that abbreviations in identifiers are written in capitals, while whether `findByUUID` resolves to the field is still to be checked.
 - Editing and deleting from a form, which sends only `GET` and `POST`: separate `POST` endpoints such as `POST /notes/{id}/delete`, or the hidden method filter of Spring MVC (`spring.mvc.hiddenmethod.filter.enabled`, off by default).
+- The path of the sign-up page is written twice: in `SignUpController.SIGN_UP_PATH` and in `th:action="@{/signup}"` of `signup.html`, because a template does not see the constants of Java. The options, whose behaviour in Thymeleaf 3.1 is checked when the question is decided:
+    1. The repetition is accepted and recorded as forced.
+    2. The controller puts the path into the model of the view, which costs a line in every handler that shows the form.
+    3. The template builds the address from the handler with `#mvc.url` and the mapping name of Spring MVC (`MvcUriComponentsBuilder`), which replaces the path with the name of the controller and its method, a string that breaks silently on a rename.
+    4. The template reads the constant with the `T(...)` operator of SpEL, which Thymeleaf 3.1 may restrict for classes of the application.
+- Tests before step 9: the order of work writes the tests once the structure is settled, while the rules that are already settled, such as `@Username`, `@NormalizedUsername`, `@Password` and the validation of `UserService`, have no test yet; the method validation of `UserService` has not been exercised with an invalid value, because the form rejects such a value first. Whether some of the tests come earlier than step 9.
+- A change of the case of the shown username by its user, as Twitch allows: `username` changes while `normalized_username` stays, so the schema needs no change and no check of a taken name. Not in the plan; whether a finished product of 01 needs it.
 
 ## Known warnings
 
