@@ -2,7 +2,7 @@ package com.example.notes.model;
 
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -11,7 +11,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-@NotEmpty(message = "{password.required}")
+@NotBlank(message = "{password.required}")
 @Size(min = Password.MIN_LENGTH, message = "{password.too-short}")
 @Size(max = Password.MAX_LENGTH, message = "{password.too-long}")
 @Pattern(regexp = "\\p{Print}*", message = "{password.characters}")
