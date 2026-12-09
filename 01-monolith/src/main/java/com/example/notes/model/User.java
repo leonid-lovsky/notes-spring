@@ -9,14 +9,16 @@ import java.util.Objects;
 @Table(name = "user")
 public class User extends BaseEntity {
 
+    private static final int PASSWORD_HASH_MAX_LENGTH = 500;
+
     @Username
-    @Column(name = "username")
+    @Column(name = "username", nullable = false, length = Username.MAX_LENGTH)
     private String username;
 
-    @Column(name = "normalized_username")
+    @Column(name = "normalized_username", unique = true, nullable = false, length = Username.MAX_LENGTH)
     private String normalizedUsername;
 
-    @Column(name = "password_hash")
+    @Column(name = "password_hash", nullable = false, length = PASSWORD_HASH_MAX_LENGTH)
     private String passwordHash;
 
     protected User() {

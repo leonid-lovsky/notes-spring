@@ -12,7 +12,7 @@ public abstract class BaseEntity {
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "uuid", updatable = false)
+    @Column(name = "uuid", unique = true, nullable = false, updatable = false)
     private UUID uuid = UUID.randomUUID();
 
     public UUID getUUID() {
