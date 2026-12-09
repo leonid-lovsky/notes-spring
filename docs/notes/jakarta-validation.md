@@ -13,7 +13,9 @@ Each layer checks for a purpose of its own, and none replaces another:
 | Form | Helps the user: every error at its field, the typed values kept |
 | Service method | Binds every interface, including those without a form, and rejects an invalid value before any query |
 | Entity | Guards the stored state against any other way of writing it |
-| Schema | `not null` and `unique` guard the data against a row written past the application |
+| Schema | `not null`, `unique` and the lengths guard the data against a row written past the application |
+
+Jakarta Validation comes on top of the mapping of the entities rather than instead of it. The mapping states the constraints of the columns, `nullable`, `unique` and `length`, and without Bean Validation Hibernate itself rejects `null` in a column with `nullable = false`; the constraints of Jakarta Validation add what the mapping cannot state, such as the characters of a username, and do not repeat what it states, so the application keeps its guarantees if Jakarta Validation is removed. How Hibernate treats the mapping and compares it with the schema is described in [hibernate-mapping-and-schema.md](hibernate-mapping-and-schema.md).
 
 ## Constraint, `@Valid` and `@Validated`
 
