@@ -15,13 +15,13 @@
         <div class="alert alert-success" role="alert" th:if="${param.registered}">[[#{login.registered}]]</div>
         <p>
             <label for="username" class="screenreader">[[#{login.username}]]</label>
-            <input id="username" name="username" th:placeholder="#{login.username}" autofocus>
+            <input type="text" id="username" name="username" th:placeholder="#{login.username}" required autofocus>
         </p>
         <p>
             <label for="password" class="screenreader">[[#{login.password}]]</label>
-            <input type="password" id="password" name="password" th:placeholder="#{login.password}">
+            <input type="password" id="password" name="password" th:placeholder="#{login.password}" required>
         </p>
-        <button class="primary">[[#{login.submit}]]</button>
+        <button type="submit" class="primary">[[#{login.submit}]]</button>
     </form>
 </div>
 </body>

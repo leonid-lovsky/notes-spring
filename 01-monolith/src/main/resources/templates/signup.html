@@ -14,13 +14,13 @@
         <div class="alert alert-danger" role="alert" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
         <p>
             <label for="username" class="screenreader">[[#{signup.username}]]</label>
-            <input id="username" th:field="*{username}" th:placeholder="#{signup.username}" autofocus>
+            <input type="text" id="username" th:field="*{username}" th:placeholder="#{signup.username}" required autofocus>
         </p>
         <p>
             <label for="password" class="screenreader">[[#{signup.password}]]</label>
-            <input id="password" th:field="*{password}" type="password" th:placeholder="#{signup.password}">
+            <input type="password" id="password" th:field="*{password}" th:placeholder="#{signup.password}" required>
         </p>
-        <button class="primary">[[#{signup.submit}]]</button>
+        <button type="submit" class="primary">[[#{signup.submit}]]</button>
     </form>
 </div>
 </body>
