@@ -134,7 +134,6 @@ The warnings are ordered by how critical they are and resolved in that order; a 
 4. IntelliJ IDEA reports as unused the getters of `Note` and `User` that no code calls yet, the field `id` of `BaseEntity`, which only Hibernate reads and writes, and the setter of `SignUpForm`, which only the binding of Spring MVC calls. The getters of the entities stay although no code calls them yet, because without them the editor reports the fields themselves as unused. Such reports are accepted, as recorded in `CLAUDE.md`: the editor does not see calls through reflection, and the following steps of the order of work call the getters.
 5. IntelliJ IDEA reports the `public` modifier of `main` in `NotesApplication` as redundant since Java 25. Spring Initializr generates it, so it is kept as generated.
 6. The connection to the database, with its credentials, is kept in the profile files rather than taken from the environment, which departs from factor III, Config, of The Twelve-Factor App, followed as recorded in ADR 0001. The settings serve local development only; the connection leaves the profile files for Docker Compose support in 20, and 21 takes the configuration from the environment.
-7. IntelliJ IDEA reports that the fields `username` and `password` of `SignUpForm` are not initialized, because every package is `@NullMarked` while Spring MVC leaves a field without a parameter `null`. Resolved by a decision on the nullability of the form object.
 
 ## Proof
 

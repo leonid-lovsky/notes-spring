@@ -2,16 +2,19 @@ package com.example.notes.controller;
 
 import com.example.notes.model.Password;
 import com.example.notes.model.Username;
+import org.jspecify.annotations.Nullable;
 
 public class SignUpForm {
 
+    @Nullable
     @Username
     private String username;
 
+    @Nullable
     @Password
     private String password;
 
-    public String getUsername() {
+    public @Nullable String getUsername() {
         return this.username;
     }
 
@@ -19,7 +22,7 @@ public class SignUpForm {
         this.username = username;
     }
 
-    public String getPassword() {
+    public @Nullable String getPassword() {
         return this.password;
     }
 
