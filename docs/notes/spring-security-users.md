@@ -52,8 +52,8 @@ Spring Boot keeps out of the way: its `UserDetailsServiceAutoConfiguration` crea
 
 An application that checks passwords itself can also do without `UserDetailsService` by writing an `AuthenticationProvider` of its own that finds the user, compares the password with the `PasswordEncoder` and returns an `Authentication` with the application's user as its principal. The project rejects it, because the provider would repeat the protection that `DaoAuthenticationProvider` already has (the bytecode of `spring-security-core` 7.2.0):
 
-- a comparison with a dummy hash when the user is not found (`prepareTimingAttackProtection` and `mitigateAgainstTimingAttack`), so that the time of the answer does not reveal whether a username exists;
-- the same `BadCredentialsException` for an unknown username as for a wrong password (`hideUserNotFoundExceptions`), so that the answer does not reveal it either;
+- a comparison with a dummy hash when the user is not found (`prepareTimingAttackProtection` and `mitigateAgainstTimingAttack`), so that the time of the answer does not reveal whether a username exists; `loadUserByUsername` must therefore throw `UsernameNotFoundException` rather than return `null`: returning `null` skips `mitigateAgainstTimingAttack` and causes an `InternalAuthenticationServiceException`, while throwing the exception triggers it and then hides it behind `BadCredentialsException`; this protection has been in Spring Security since the fix of CVE-2012-5055 (SEC-2056, Spring Security 2.0.8 / 3.0.8 / 3.1.3);
+- the same `BadCredentialsException` for an unknown username as for a wrong password (`hideUserNotFoundExceptions`, `true` by default), so that the answer does not reveal it either;
 - the checks of the account before and after the password: `isAccountNonLocked()`, `isEnabled()`, `isAccountNonExpired()` and `isCredentialsNonExpired()`;
 - the upgrade of an outdated hash through a `UserDetailsPasswordService`;
 - the check of a compromised password through a `CompromisedPasswordChecker`;

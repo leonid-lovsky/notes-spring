@@ -172,6 +172,7 @@ The rules below apply to every file of the project, whatever its format or langu
 - Regular expressions are written to be read easily and cause no warnings in the editor: as POSIX extended regular expressions (ERE), with another feature of Java, such as a lookahead, only where it makes the expression clearer; similar rules have expressions of the same form.
 - Magic numbers and strings are avoided always and everywhere: such a value is a constant with a clear name, declared where its meaning belongs.
 - Classes and packages never refer to each other in a circle: a dependency goes one way.
+- A service is an interface and a repository-backed implementation named after its data source: `UserService` and `RepositoryUserService`, `NoteService` and `RepositoryNoteService`. Callers inject the interface. The name of an implementation states its source so that a second implementation — such as one backed by MongoDB — can be added without renaming; a name such as `CustomUserService` or `UserServiceImpl` says nothing about the source and cannot distinguish two implementations.
 - An instance field is always accessed through `this.`, also where no parameter or local variable hides it.
 - An enum is a flat list of names without fields; what its values allow or depend on is kept in a separate mapping, and a new value never needs a new flag column or field in every layer.
 - Code is clear at first sight even to a beginner: a plain guard `if` is preferred to a clever construction that hides the branch.
