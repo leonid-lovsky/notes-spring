@@ -17,18 +17,18 @@ public class SecurityConfiguration {
         http
             .authorizeHttpRequests(authorize -> authorize
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers(WebConstants.DEFAULT_UI_CSS_PATH).permitAll()
-                .requestMatchers(WebConstants.SIGN_UP_PATH).permitAll()
+                .requestMatchers(WebConstants.DEFAULT_UI_CSS_URL).permitAll()
+                .requestMatchers(WebConstants.SIGN_UP_URL).permitAll()
                 .anyRequest().authenticated()
             )
             .formLogin(login -> login
-                .loginPage(WebConstants.LOGIN_PATH)
-                .loginProcessingUrl(WebConstants.LOGIN_PATH)
+                .loginPage(WebConstants.LOGIN_URL)
+                .loginProcessingUrl(WebConstants.LOGIN_URL)
                 .failureUrl(WebConstants.LOGIN_FAILURE_URL)
                 .permitAll()
             )
             .logout(logout -> logout
-                .logoutUrl(WebConstants.LOGOUT_PATH)
+                .logoutUrl(WebConstants.LOGOUT_URL)
                 .logoutSuccessUrl(WebConstants.LOGOUT_SUCCESS_URL)
                 .permitAll()
             );

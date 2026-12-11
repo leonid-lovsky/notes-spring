@@ -21,14 +21,14 @@ public class SignUpController {
         this.userService = userService;
     }
 
-    @GetMapping(WebConstants.SIGN_UP_PATH)
+    @GetMapping(WebConstants.SIGN_UP_URL)
     public String signUpPage(Model model) {
         SignUpForm signUpForm = new SignUpForm();
         model.addAttribute(WebConstants.SIGN_UP_FORM_ATTRIBUTE, signUpForm);
         return WebConstants.SIGN_UP_VIEW;
     }
 
-    @PostMapping(WebConstants.SIGN_UP_PATH)
+    @PostMapping(WebConstants.SIGN_UP_URL)
     public String signUp(@Valid @ModelAttribute(WebConstants.SIGN_UP_FORM_ATTRIBUTE) SignUpForm signUpForm, BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {
             return WebConstants.SIGN_UP_VIEW;
