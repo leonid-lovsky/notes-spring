@@ -20,10 +20,8 @@ public class Note extends BaseEntity {
     }
 
     public Note(String content, User owner) {
-        Objects.requireNonNull(content, "content must not be null");
-        Objects.requireNonNull(owner, "owner must not be null");
-        this.content = content;
-        this.owner = owner;
+        this.content = Objects.requireNonNull(content, ModelConstants.NOTE_CONTENT_NULL_MESSAGE);
+        this.owner = Objects.requireNonNull(owner, ModelConstants.NOTE_OWNER_NULL_MESSAGE);
     }
 
     public String getContent() {

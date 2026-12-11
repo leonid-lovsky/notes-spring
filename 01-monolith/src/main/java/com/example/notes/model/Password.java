@@ -12,18 +12,15 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 @NotBlank(message = "{password.required}")
-@Size(min = Password.MIN_LENGTH, message = "{password.too-short}")
-@Size(max = Password.MAX_LENGTH, message = "{password.too-long}")
-@Pattern(regexp = "\\p{Print}*", message = "{password.characters}")
+@Size(min = ModelConstants.PASSWORD_MIN_LENGTH, message = "{password.too-short}")
+@Size(max = ModelConstants.PASSWORD_MAX_LENGTH, message = "{password.too-long}")
+@Pattern(regexp = ModelConstants.PASSWORD_CHARACTERS_PATTERN, message = "{password.characters}")
 @Constraint(validatedBy = {})
 @Target({ElementType.FIELD, ElementType.PARAMETER})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface Password {
 
-    int MIN_LENGTH = 8;
-    int MAX_LENGTH = 64;
-
-    String message() default "Invalid password";
+    String message() default ModelConstants.PASSWORD_INVALID_MESSAGE;
 
     Class<?>[] groups() default {};
 

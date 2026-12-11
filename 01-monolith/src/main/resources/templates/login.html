@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>[[#{login.title}]]</title>
+    <link th:href="@{/default-ui.css}" rel="stylesheet">
+</head>
+<body>
+<div class="content">
+    <form class="login-form" th:action="@{/login}" method="post">
+        <h2>[[#{login.title}]]</h2>
+        <div class="alert alert-danger" role="alert" th:if="${param.error}">[[#{login.error}]]</div>
+        <div class="alert alert-success" role="alert" th:if="${param.logout}">[[#{login.logout}]]</div>
+        <div class="alert alert-success" role="alert" th:if="${param.registered}">[[#{login.registered}]]</div>
+        <p>
+            <label for="username" class="screenreader">[[#{login.username}]]</label>
+            <input id="username" name="username" th:placeholder="#{login.username}" autofocus>
+        </p>
+        <p>
+            <label for="password" class="screenreader">[[#{login.password}]]</label>
+            <input type="password" id="password" name="password" th:placeholder="#{login.password}">
+        </p>
+        <button class="primary">[[#{login.submit}]]</button>
+    </form>
+</div>
+</body>
+</html>

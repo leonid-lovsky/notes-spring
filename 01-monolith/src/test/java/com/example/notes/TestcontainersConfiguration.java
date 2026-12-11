@@ -11,19 +11,24 @@ import org.testcontainers.utility.DockerImageName;
 @TestConfiguration(proxyBeanMethods = false)
 class TestcontainersConfiguration {
 
+    private static final String MYSQL_PROFILE = "mysql";
+    private static final String MYSQL_IMAGE = "mysql:9.7";
+    private static final String POSTGRES_PROFILE = "postgresql";
+    private static final String POSTGRES_IMAGE = "postgres:18";
+
     @Bean
     @ServiceConnection
-    @Profile("mysql")
+    @Profile(MYSQL_PROFILE)
     MySQLContainer mysqlContainer() {
-        DockerImageName mysqlImage = DockerImageName.parse("mysql:9.7");
+        DockerImageName mysqlImage = DockerImageName.parse(MYSQL_IMAGE);
         return new MySQLContainer(mysqlImage);
     }
 
     @Bean
     @ServiceConnection
-    @Profile("postgresql")
+    @Profile(POSTGRES_PROFILE)
     PostgreSQLContainer postgresContainer() {
-        DockerImageName postgresImage = DockerImageName.parse("postgres:18");
+        DockerImageName postgresImage = DockerImageName.parse(POSTGRES_IMAGE);
         return new PostgreSQLContainer(postgresImage);
     }
 }

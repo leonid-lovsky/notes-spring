@@ -1,6 +1,5 @@
 package com.example.notes.controller;
 
-import com.example.notes.model.User;
 import com.example.notes.model.UsernameTakenException;
 import com.example.notes.service.UserService;
 import jakarta.validation.Valid;
@@ -10,18 +9,11 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.springframework.web.servlet.view.UrlBasedViewResolver;
+
+import java.util.Objects;
 
 @Controller
 public class SignUpController {
-
-    public static final String SIGN_UP_PATH = "/signup";
-    private static final String SIGN_UP_VIEW = "signup";
-    private static final String SIGN_UP_FORM_ATTRIBUTE = "signUpForm";
-    private static final String SIGNED_UP_USERNAME_ATTRIBUTE = "signedUpUsername";
-    private static final String USERNAME_FIELD = "username";
-    private static final String USERNAME_TAKEN_CODE = "signup.username.taken";
 
     private final UserService userService;
 
@@ -29,26 +21,27 @@ public class SignUpController {
         this.userService = userService;
     }
 
-    @GetMapping(SIGN_UP_PATH)
+    @GetMapping(WebConstants.SIGN_UP_PATH)
     public String signUpPage(Model model) {
         SignUpForm signUpForm = new SignUpForm();
-        model.addAttribute(SIGN_UP_FORM_ATTRIBUTE, signUpForm);
-        return SIGN_UP_VIEW;
+        model.addAttribute(WebConstants.SIGN_UP_FORM_ATTRIBUTE, signUpForm);
+        return WebConstants.SIGN_UP_VIEW;
     }
 
-    @PostMapping(SIGN_UP_PATH)
-    public String signUp(@Valid @ModelAttribute(SIGN_UP_FORM_ATTRIBUTE) SignUpForm signUpForm, BindingResult bindingResult, RedirectAttributes redirectAttributes) {
+    @PostMapping(WebConstants.SIGN_UP_PATH)
+    public String signUp(@Valid @ModelAttribute(WebConstants.SIGN_UP_FORM_ATTRIBUTE) SignUpForm signUpForm, BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {
-            return SIGN_UP_VIEW;
+            return WebConstants.SIGN_UP_VIEW;
         }
+        String username = Objects.requireNonNull(signUpForm.getUsername());
+        String password = Objects.requireNonNull(signUpForm.getPassword());
         try {
-            User user = this.userService.create(signUpForm.getUsername(), signUpForm.getPassword());
-            redirectAttributes.addFlashAttribute(SIGNED_UP_USERNAME_ATTRIBUTE, user.getUsername());
-            return UrlBasedViewResolver.REDIRECT_URL_PREFIX + SIGN_UP_PATH;
+            this.userService.create(username, password);
+            return WebConstants.REGISTERED_REDIRECT;
         } catch (UsernameTakenException exception) {
-            Object[] messageArguments = {signUpForm.getUsername()};
-            bindingResult.rejectValue(USERNAME_FIELD, USERNAME_TAKEN_CODE, messageArguments, exception.getMessage());
-            return SIGN_UP_VIEW;
+            Object[] messageArguments = {username};
+            bindingResult.rejectValue(WebConstants.USERNAME_FIELD, WebConstants.USERNAME_TAKEN_CODE, messageArguments, exception.getMessage());
+            return WebConstants.SIGN_UP_VIEW;
         }
     }
 }

@@ -1,10 +1,9 @@
 package com.example.notes.configuration;
 
-import com.example.notes.controller.SignUpController;
+import com.example.notes.controller.WebConstants;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,10 +17,20 @@ public class SecurityConfiguration {
         http
             .authorizeHttpRequests(authorize -> authorize
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers(SignUpController.SIGN_UP_PATH).permitAll()
+                .requestMatchers(WebConstants.DEFAULT_UI_CSS_PATH).permitAll()
+                .requestMatchers(WebConstants.SIGN_UP_PATH).permitAll()
                 .anyRequest().authenticated()
             )
-            .formLogin(Customizer.withDefaults());
+            .formLogin(login -> login
+                .loginPage(WebConstants.LOGIN_PATH)
+                .loginProcessingUrl(WebConstants.LOGIN_PATH)
+                .failureUrl(WebConstants.LOGIN_FAILURE_URL)
+                .permitAll()
+            )
+            .logout(logout -> logout
+                .logoutUrl(WebConstants.LOGOUT_PATH)
+                .logoutSuccessUrl(WebConstants.LOGOUT_SUCCESS_URL)
+            );
         return http.build();
     }
 

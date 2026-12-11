@@ -2,20 +2,26 @@
 <html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>[[#{signup.title}]]</title>
+    <link th:href="@{/default-ui.css}" rel="stylesheet">
 </head>
 <body>
-    <h1>[[#{signup.title}]]</h1>
-    <!--/*@thymesVar id="signedUpUsername" type="java.lang.String"*/-->
-    <p th:if="${signedUpUsername}">[[#{signup.success(${signedUpUsername})}]]</p>
-    <form th:action="@{/signup}" th:object="${signUpForm}" method="post">
-        <p th:errors="*{username}"></p>
-        <label for="username">[[#{signup.username}]]</label>
-        <input id="username" th:field="*{username}">
-        <p th:errors="*{password}"></p>
-        <label for="password">[[#{signup.password}]]</label>
-        <input id="password" type="password" th:field="*{password}">
-        <button>[[#{signup.submit}]]</button>
+<div class="content">
+    <form class="login-form" th:action="@{/signup}" th:object="${signUpForm}" method="post">
+        <h2>[[#{signup.title}]]</h2>
+        <div class="alert alert-danger" role="alert" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+        <div class="alert alert-danger" role="alert" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+        <p>
+            <label for="username" class="screenreader">[[#{signup.username}]]</label>
+            <input id="username" th:field="*{username}" th:placeholder="#{signup.username}" autofocus>
+        </p>
+        <p>
+            <label for="password" class="screenreader">[[#{signup.password}]]</label>
+            <input id="password" th:field="*{password}" type="password" th:placeholder="#{signup.password}">
+        </p>
+        <button class="primary">[[#{signup.submit}]]</button>
     </form>
+</div>
 </body>
 </html>

@@ -14,7 +14,8 @@ public class SignUpForm {
     @Password
     private String password;
 
-    public @Nullable String getUsername() {
+    @Nullable
+    public String getUsername() {
         return this.username;
     }
 
@@ -22,7 +23,8 @@ public class SignUpForm {
         this.username = username;
     }
 
-    public @Nullable String getPassword() {
+    @Nullable
+    public String getPassword() {
         return this.password;
     }
 
