@@ -30,6 +30,7 @@ public class SecurityConfiguration {
             .logout(logout -> logout
                 .logoutUrl(WebConstants.LOGOUT_PATH)
                 .logoutSuccessUrl(WebConstants.LOGOUT_SUCCESS_URL)
+                .permitAll()
             );
         return http.build();
     }
