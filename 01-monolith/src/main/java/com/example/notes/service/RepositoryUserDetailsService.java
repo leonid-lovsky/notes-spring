@@ -8,13 +8,13 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 @Service
-public class CustomUserDetailsService implements UserDetailsService {
+public class RepositoryUserDetailsService implements UserDetailsService {
 
     private static final String USER_NOT_FOUND_MESSAGE = "User %s not found";
 
     private final UserRepository userRepository;
 
-    public CustomUserDetailsService(UserRepository userRepository) {
+    public RepositoryUserDetailsService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
