@@ -12,6 +12,8 @@ The project is a sequence of independent applications in one repository, built s
 
 The REST API appears in 12, gets its error format in 13 and is fixed by the acceptance tests in 14. From then on it grows only by addition; only the authentication method changes once, in 36, and GraphQL in 63 adds a second API without changing the REST API. One black-box suite in `acceptance-tests/` runs against every stage from 14 over HTTP only and knows nothing about the implementation.
 
+The password of a user is never passed through an API, neither a public nor an internal one, because a client can record it, a password opens the whole account, and an exception for own clients could be opened to others by mistake; RFC 9700 forbids the password grant for the same reason. It is typed only on the page of the one who keeps it, and an API accepts only tokens. HTTP Basic for own clients and tests until 36 was considered and rejected, because an API cannot tell an own client from another one. The plan of 12, 14 and 36 was made before this decision and is to be revised. The reasoning is in [docs/notes/passwords-and-apis.md](../notes/passwords-and-apis.md).
+
 The sequence follows these rules:
 
 - each stage adds the smallest step that still gives a working result, and a stage that does two things is split;
@@ -37,6 +39,7 @@ OWASP ASVS is taken in its latest stable version, 5.0.0 of 30 May 2025: it is wr
 
 Open questions, answered when their stage starts:
 
+- where the authorization server and the REST API stand in the sequence, since the API accepts only tokens, and how the acceptance tests get the token of a user; to be decided before the first of these stages, as described in [docs/notes/passwords-and-apis.md](../notes/passwords-and-apis.md);
 - whether the emails of 11 and the `ProblemDetail` responses of 13 take their texts from the messages of the application in the language of the user, as the pages do;
 - whether social sign-in comes through the identity provider of 36 and 40 or directly to the application, and in which stage, as described in [docs/notes/identity-providers.md](../notes/identity-providers.md);
 - whether a cloud identity provider such as Amazon Cognito, which suits the deployment on Amazon Web Services, takes a stage next to the self-hosted Spring Authorization Server and Keycloak;

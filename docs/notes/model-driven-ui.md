@@ -98,6 +98,8 @@ A representation, in the broad sense that REST gives the word, is the form in wh
 - No representation exposes an entity of JPA, because a change of a table would break a client.
 - An address meant for an own client is not protected by that: anyone can call it, so the service checks the permissions for every client, and the answer holds nothing superfluous.
 
+The password of a user is in no representation, as explained in [passwords-and-apis.md](passwords-and-apis.md).
+
 In the plan the public model is the REST API of 12 with its contract fixed in 14, and GraphQL in 63 lets a client choose the fields; between own services stand the events of 50 and 51, the contracts of 56 and gRPC in 64.
 
 ## The limits

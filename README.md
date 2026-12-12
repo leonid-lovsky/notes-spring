@@ -2,7 +2,7 @@
 
 One application — notes in Markdown with users, sharing, collaborative editing, notifications and search — evolves from a classic monolith into a distributed, configurable, resilient system. Each stage is a finished, tested application in its own directory that adds one step to the previous stage, so the sequence shows the development of the application, the mastering of Spring technologies and the path from junior to architect.
 
-The REST API appears in 12 and is fixed by the acceptance tests in 14; from then on it grows only by addition, and only the authentication method changes once, in 36. From 25 every stage is ready to be deployed on Amazon Web Services, with the deployment switched off until it is needed.
+The REST API appears in 12 and is fixed by the acceptance tests in 14; from then on it grows only by addition, and only the authentication method changes once, in 36. This part of the plan is to be revised, because the password of a user never passes through an API ([docs/notes/passwords-and-apis.md](docs/notes/passwords-and-apis.md)). From 25 every stage is ready to be deployed on Amazon Web Services, with the deployment switched off until it is needed.
 
 The code follows the principles of object-oriented programming, SOLID, KISS and DRY, the security follows OWASP ASVS 5.0.0, and the way the system is built and run reaches The Twelve-Factor App in 21.
 
@@ -21,7 +21,7 @@ Status: the plan is complete; work on 01 is in progress.
 | 09 | [server-sent-events](09-server-sent-events) | live notification feed | junior |
 | 10 | [websocket](10-websocket) | who has a note open and who edits it, saved changes at once on every open page | junior |
 | 11 | [email-notifications](11-email-notifications) | notifications by email | junior |
-| 12 | [rest-api](12-rest-api) | JSON REST API with HTTP Basic next to the pages | junior |
+| 12 | [rest-api](12-rest-api) | JSON REST API next to the pages; HTTP Basic is to be replaced by tokens | junior |
 | 13 | [problem-details](13-problem-details) | errors of the API as `ProblemDetail` (RFC 9457) | junior |
 | 14 | [rest-assured](14-rest-assured) | black-box acceptance tests; the contract of the API is fixed | junior |
 | 15 | [spring-rest-docs](15-spring-rest-docs) | API documentation from tests | junior |

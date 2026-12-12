@@ -93,6 +93,8 @@ Every later form and page is built the same way from its first step: a form obje
 
 The checks that a note belongs to the user live in `NoteService`, so that every interface obeys them.
 
+The stage has no API but is prepared for one through its boundaries: the services return data rather than anything fitted to a page, and an entity never goes into an answer. What is ready and what to watch is in [docs/notes/passwords-and-apis.md](../docs/notes/passwords-and-apis.md).
+
 ## Open questions
 
 A question moves into the sections above once it is decided.

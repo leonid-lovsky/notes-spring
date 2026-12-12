@@ -4,7 +4,9 @@ Level: junior. Status: not started.
 
 ## Change
 
-Every function of the pages, the live feed included, is also available through a JSON REST API with HTTP Basic.
+Every function of the pages, the live feed included, is also available through a JSON REST API.
+
+The plan named HTTP Basic as its authentication. This is to be revised: the password of a user never passes through an API, so the API accepts only tokens and an authorization server has to come before it. The place of both stages is open, as described in [docs/notes/passwords-and-apis.md](../docs/notes/passwords-and-apis.md).
 
 ## Why
 

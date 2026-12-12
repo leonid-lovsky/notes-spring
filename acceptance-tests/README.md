@@ -8,6 +8,8 @@ One black-box test suite runs against every stage from 14 and proves that behavi
 
 The suite receives as parameters the base URL of the system, the credentials of a test user, the capabilities to run and, for a system that accepts tokens, the issuer URL. It knows only the public API: HTTP, JSON, Server-Sent Events and OAuth 2.0 / OpenID Connect. Without an issuer URL it uses HTTP Basic; with one it discovers the provider through OpenID Connect and obtains a token with the password grant (RFC 6749, section 4.3), a deviation from RFC 9700 accepted for a test environment.
 
+To be revised: the password of a user never passes through an API, and Spring Security 7 has no password grant, so neither HTTP Basic nor this grant remains. How the suite gets the token of a user is open, as described in [docs/notes/passwords-and-apis.md](../docs/notes/passwords-and-apis.md).
+
 The tests are grouped by capability, one JUnit tag each: notes, sharing, notifications and live feed from 14, search from 34. A capability, once added, runs in every following stage. The export to Google Docs of 41 needs a real Google account and is tested inside its stage against a stub; the browser interface is checked by page tests inside the stages.
 
 The suite does not know the framework, the databases, the message broker or the authorization server product, whether the system is a monolith or a set of services, how it is run or which stage it tests.
