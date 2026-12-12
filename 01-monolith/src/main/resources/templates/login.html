@@ -4,19 +4,13 @@
     <title>[[#{login.title}]]</title>
 </head>
 <body>
-<form class="login-form" method="post" th:action="@{/login}">
+<form class="login-form" method="post" th:action="@{/login}" th:object="${loginForm}">
     <h2>[[#{login.title}]]</h2>
     <div class="alert alert-success" role="alert" th:if="${param.registered}">[[#{login.registered}]]</div>
     <div class="alert alert-success" role="alert" th:if="${param.logout}">[[#{login.logout}]]</div>
-    <div class="alert alert-danger" role="alert" th:if="${param.error}">[[#{login.error}]]</div>
-    <p>
-        <label for="username" class="screenreader">[[#{login.username}]]</label>
-        <input type="text" id="username" name="username" th:placeholder="#{login.username}" required autofocus>
-    </p>
-    <p>
-        <label for="password" class="screenreader">[[#{login.password}]]</label>
-        <input type="password" id="password" name="password" th:placeholder="#{login.password}" required>
-    </p>
+    <th:block th:replace="~{fragments/accountForm :: errors}" />
+    <p th:replace="~{fragments/accountForm :: field (type='text', name='username', label=#{login.username}, autofocus=true)}"></p>
+    <p th:replace="~{fragments/accountForm :: field (type='password', name='password', label=#{login.password}, autofocus=false)}"></p>
     <button type="submit" class="primary">[[#{login.submit}]]</button>
 </form>
 </body>

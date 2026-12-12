@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>accountForm</title>
+</head>
+<body>
+<th:block th:fragment="errors">
+    <!--/*@thymesVar id="error" type="java.lang.String"*/-->
+    <div class="alert alert-danger" role="alert" th:each="error : ${#lists.sort(#fields.allErrors())}">[[${error}]]</div>
+</th:block>
+<p th:fragment="field (type, name, label, autofocus)">
+    <!--/*@thymesVar id="label" type="java.lang.String"*/-->
+    <label for="field" class="screenreader" th:for="${name}">[[${label}]]</label>
+    <input id="field" th:type="${type}" th:id="${name}" th:field="*{__${name}__}" th:placeholder="${label}" required th:autofocus="${autofocus}">
+</p>
+</body>
+</html>

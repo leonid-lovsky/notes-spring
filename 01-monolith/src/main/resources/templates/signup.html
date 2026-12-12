@@ -6,16 +6,9 @@
 <body>
 <form class="login-form" method="post" th:action="@{/signup}" th:object="${signUpForm}">
     <h2>[[#{signup.title}]]</h2>
-    <div class="alert alert-danger" role="alert" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
-    <div class="alert alert-danger" role="alert" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
-    <p>
-        <label for="username" class="screenreader">[[#{signup.username}]]</label>
-        <input type="text" id="username" th:field="*{username}" th:placeholder="#{signup.username}" required autofocus>
-    </p>
-    <p>
-        <label for="password" class="screenreader">[[#{signup.password}]]</label>
-        <input type="password" id="password" th:field="*{password}" th:placeholder="#{signup.password}" required>
-    </p>
+    <th:block th:replace="~{fragments/accountForm :: errors}" />
+    <p th:replace="~{fragments/accountForm :: field (type='text', name='username', label=#{signup.username}, autofocus=true)}"></p>
+    <p th:replace="~{fragments/accountForm :: field (type='password', name='password', label=#{signup.password}, autofocus=false)}"></p>
     <button type="submit" class="primary">[[#{signup.submit}]]</button>
 </form>
 </body>
