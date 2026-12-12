@@ -99,7 +99,7 @@ A classic Java web application is a WAR file deployed into a server that runs se
 Each layer has alternatives, and the project uses a standard abstraction wherever it exists, so that a replacement changes dependencies and settings rather than code.
 
 - Servlet containers. Spring Boot 4 supports embedded Tomcat, the default, and Jetty, selected by replacing the starter. Undertow is no longer supported: "Spring Boot 4 requires a Servlet 6.1 baseline, with which Undertow is not yet compatible."
-- The reactive stack. Spring WebFlux does not use the Servlet API: it runs on Reactor Netty by default, and its counterpart of `DispatcherServlet` is `DispatcherHandler`, with `WebFilter` in place of the filters. The project compares the two stacks in 75.
+- The reactive stack. Spring WebFlux does not use the Servlet API: it runs on Reactor Netty by default, and its counterpart of `DispatcherServlet` is `DispatcherHandler`, with `WebFilter` in place of the filters. The project compares the two stacks in 80.
 - Other frameworks. Jakarta EE application servers, such as WildFly, Open Liberty, Payara and GlassFish, implement the whole platform, with Jakarta REST in place of Spring MVC and CDI in place of the container of Spring. Quarkus, Micronaut and Helidon are frameworks that, like Spring Boot, start an embedded server from the application; they move much of the work of Spring from the start of the application to its build. Javalin and Vert.x are lighter libraries without a container of beans.
 
 ## Sources

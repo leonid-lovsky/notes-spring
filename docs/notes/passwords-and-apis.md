@@ -84,13 +84,13 @@ The limit of the protection: a program can still ask a person for the password a
 
 ## What contradicts the rule in the plan
 
-- 12 brings the REST API with HTTP Basic, which sends the username and the password with every request.
-- 14 gives the acceptance tests the username and the password of a test user, and `acceptance-tests/README.md` obtains a token with the password grant, which RFC 9700 forbids and Spring Security 7 has removed.
-- 36 is described as the single change of the authentication method of the API; with tokens from the start there is nothing to change.
+- 17 brings the REST API with HTTP Basic, which sends the username and the password with every request.
+- 19 gives the acceptance tests the username and the password of a test user, and `acceptance-tests/README.md` obtains a token with the password grant, which RFC 9700 forbids and Spring Security 7 has removed.
+- 41 is described as the single change of the authentication method of the API; with tokens from the start there is nothing to change.
 
 Open, to be decided in this order:
 
-1. Where the authorization server and the REST API stand. The authorization server has to come before the API. Recommended: Spring Authorization Server first inside the application itself, moved out into `auth-server` in 36. The price is OAuth 2.0 already at the junior level. Before the rule was decided, the assistant proposed the REST API right after 03, earlier than 12, because it is a basic skill, a second client shows early whether something of the pages has leaked into the services, after 02 the API and the page show different forms of a text, and after 03 the shape of a list is known; this proposal has to be weighed again, since a difficult stage now stands before the API.
+1. Where the authorization server and the REST API stand. The authorization server has to come before the API. Recommended: Spring Authorization Server first inside the application itself, moved out into `auth-server` in 41. The price is OAuth 2.0 already at the junior level. Before the rule was decided, the assistant proposed the REST API right after 03, earlier than 17, because it is a basic skill, a second client shows early whether something of the pages has leaked into the services, after 02 the API and the page show different forms of a text, and after 03 the shape of a list is known; this proposal has to be weighed again, since a difficult stage now stands before the API.
 2. How the acceptance tests get the token of a user: by signing in through the page as a person does, or by receiving a ready token from outside.
 
 Personal access tokens, which a user creates on a page and gives to a client, as GitHub offers, are an alternative to the authorization server. They keep the password out of the API too, but their storage, page and revocation would be code of the project that OAuth 2.0 later replaces, so they are not recommended.
@@ -99,7 +99,7 @@ Personal access tokens, which a user creates on a page and gives to a client, as
 
 1. The user asked whether the REST API should be built at once, to have something against which the data of the public API and the models of the pages can be told apart. The assistant advised against it in 01, because there are no notes to serve yet, and proposed an earlier place in the plan.
 2. The user pointed out that sign-in, sign-up and sign-out should already be prepared for a public API, one of the most important parts of a public application. The code was read with this question; the findings are above.
-3. The user asked whether third-party applications should be kept from using passwords although many examples do so. The sources confirmed it. The assistant at first wanted to keep HTTP Basic for own clients and tests until 36.
+3. The user asked whether third-party applications should be kept from using passwords although many examples do so. The sources confirmed it. The assistant at first wanted to keep HTTP Basic for own clients and tests until 41.
 4. The user decided that the API gets no passwords at all. The assistant named the contradictions with the plan.
 5. The user noted that sign-in through Google or GitHub never lets an application see the password, and that a client application may record it; that leaving passwords out also prevents opening them to third parties by accident.
 6. The user extended the rule to every API and to internal needs. No objection was left, and the rule holds without exceptions.

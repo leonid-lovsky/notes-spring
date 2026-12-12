@@ -2,7 +2,7 @@
 
 Status: not started.
 
-One black-box test suite runs against every stage from 14 and proves that behaviour defined in an earlier stage does not change. It talks to a running system over HTTP only and does not know how the system is built.
+One black-box test suite runs against every stage from 19 and proves that behaviour defined in an earlier stage does not change. It talks to a running system over HTTP only and does not know how the system is built.
 
 ## Boundary
 
@@ -10,7 +10,7 @@ The suite receives as parameters the base URL of the system, the credentials of 
 
 To be revised: the password of a user never passes through an API, and Spring Security 7 has no password grant, so neither HTTP Basic nor this grant remains. How the suite gets the token of a user is open, as described in [docs/notes/passwords-and-apis.md](../docs/notes/passwords-and-apis.md).
 
-The tests are grouped by capability, one JUnit tag each: notes, sharing, notifications and live feed from 14, search from 34. A capability, once added, runs in every following stage. The export to Google Docs of 41 needs a real Google account and is tested inside its stage against a stub; the browser interface is checked by page tests inside the stages.
+The tests are grouped by capability, one JUnit tag each: notes, sharing, notifications and live feed from 19, search from 39. A capability, once added, runs in every following stage. The export to Google Docs of 46 needs a real Google account and is tested inside its stage against a stub; the browser interface is checked by page tests inside the stages.
 
 The suite does not know the framework, the databases, the message broker or the authorization server product, whether the system is a monolith or a set of services, how it is run or which stage it tests.
 
@@ -18,7 +18,7 @@ The suite does not know the framework, the databases, the message broker or the 
 
 - Test data is created and verified only through the API.
 - Asynchronous behaviour — notifications and search — is verified by polling the API until a timeout.
-- The suite does not start the system: the stage is started by its own command, from 23 by its pipeline, and its URLs are passed to the suite.
+- The suite does not start the system: the stage is started by its own command, from 28 by its pipeline, and its URLs are passed to the suite.
 
 ## Tools
 

@@ -95,7 +95,7 @@ Sign-in needs only a `UserDetailsService`; a `UserDetailsManager` adds the stora
 
 - An application whose users are part of its domain, with a model and rules of its own, implements a `UserDetailsService` over its repository and creates users in its own service. This is the usual case for an application with users, and the case of this project.
 - A ready `UserDetailsManager` fits where a user is only an account for sign-in, a name, a password and roles, without a model of the application: test users in memory with `InMemoryUserDetailsManager`, the default user of Spring Boot, or access to an administrative tool through `JdbcUserDetailsManager` and `users.ddl`.
-- An application whose users sign in at an identity provider needs neither of them, as described above. This is the usual case in large companies, where a corporate or customer identity provider signs in the users of every application, and an application usually moves to it from its own passwords as the system grows; the project takes the same path from 01 to 36.
+- An application whose users sign in at an identity provider needs neither of them, as described above. This is the usual case in large companies, where a corporate or customer identity provider signs in the users of every application, and an application usually moves to it from its own passwords as the system grows; the project takes the same path from 01 to 41.
 
 The name `UserDetailsManager` and the order of the reference documentation, which describes the in-memory and JDBC storage first, suggest that it is the complete and expected form of `UserDetailsService`. It is not: it is a storage of accounts for applications that have no user model of their own, and an application with such a model does not work around Spring Security by leaving it out.
 
@@ -133,9 +133,9 @@ Spring Security provides sign-in and sign-out but not sign-up.
 
 The pages with Thymeleaf and their sessions stay in every stage; `UserDetails` follows the check of the password, not the sessions.
 
-- In 01–35 the application `notes` checks the password: form login goes through its `UserDetailsService`, and the session of the pages holds an `Authentication` with a `UserDetails`.
-- In 36–39 the password is checked by `auth-server`, which takes over the sign-in data and the sign-up form, and with them the `UserDetailsService` — the getting-started configuration of Spring Authorization Server declares one "for retrieving users to authenticate". `auth-server` keeps a user model of its own and builds a separate `UserDetails` from it, as `notes` did. The pages of `notes` become an OAuth2 Client and keep a session with an `OidcUser`, the REST API becomes a Resource Server with tokens, and `notes` keeps only the application's own key of a user and the subject identifier of the provider.
-- From 40 Keycloak replaces `auth-server` and checks the passwords, and no `UserDetails` remains in the code of the project.
+- In 01–40 the application `notes` checks the password: form login goes through its `UserDetailsService`, and the session of the pages holds an `Authentication` with a `UserDetails`.
+- In 41–44 the password is checked by `auth-server`, which takes over the sign-in data and the sign-up form, and with them the `UserDetailsService` — the getting-started configuration of Spring Authorization Server declares one "for retrieving users to authenticate". `auth-server` keeps a user model of its own and builds a separate `UserDetails` from it, as `notes` did. The pages of `notes` become an OAuth2 Client and keep a session with an `OidcUser`, the REST API becomes a Resource Server with tokens, and `notes` keeps only the application's own key of a user and the subject identifier of the provider.
+- From 45 Keycloak replaces `auth-server` and checks the passwords, and no `UserDetails` remains in the code of the project.
 
 ## Sources
 

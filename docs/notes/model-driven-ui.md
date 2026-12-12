@@ -62,7 +62,7 @@ Data may be sent to a client in two ways:
 1. The model of the interface itself: the server sends the title, the messages and the fields, and the client only draws them. This is server-driven UI. A new screen needs no new version of the client, but the API is tied to the screens.
 2. The data of the domain: the server sends a note, and the client builds the model of its screen itself. The API does not depend on screens and serves any client, but every client repeats a part of the work.
 
-The REST API of 12 follows the second way in the present plan, and its contract is fixed in 14. The two ways can live side by side, as an API of the data and another one of the screens. The choice is not made now; both stay open as long as the model of the interface is plain data without HTML, the renderer and the entities.
+The REST API of 17 follows the second way in the present plan, and its contract is fixed in 19. The two ways can live side by side, as an API of the data and another one of the screens. The choice is not made now; both stay open as long as the model of the interface is plain data without HTML, the renderer and the entities.
 
 ## A model for a client
 
@@ -100,7 +100,7 @@ A representation, in the broad sense that REST gives the word, is the form in wh
 
 The password of a user is in no representation, as explained in [passwords-and-apis.md](passwords-and-apis.md).
 
-In the plan the public model is the REST API of 12 with its contract fixed in 14, and GraphQL in 63 lets a client choose the fields; between own services stand the events of 50 and 51, the contracts of 56 and gRPC in 64.
+In the plan the public model is the REST API of 17 with its contract fixed in 19, and GraphQL in 68 lets a client choose the fields; between own services stand the events of 55 and 56, the contracts of 61 and gRPC in 69.
 
 ## The limits
 
@@ -231,7 +231,7 @@ An unknown username and a wrong password are not told apart on the page, because
 | annotations on the fields, such as `@Order`, read through reflection | more machinery than a method that returns a list |
 | building the form from the JPA entity | the entity holds what is stored, such as a hash, rather than what is typed, and the interface would depend on the database |
 | a common parent of `SignUpForm` and `LoginForm` | the fields have equal names but different meanings: one name is chosen, the other one named |
-| a single-page application | the advantages of HTML built on the server would be lost; React comes in 44 as a stage of its own |
+| a single-page application | the advantages of HTML built on the server would be lost; React comes in 49 as a stage of its own |
 | Formaker, a dialect of Thymeleaf that expands a form from a bean | found by a search, not tried: its page offers no published package |
 
 Spring MVC and Thymeleaf have no generator of a form from a class; they bind a form to its model. Django and Symfony have one, and Vaadin builds forms in its own framework.

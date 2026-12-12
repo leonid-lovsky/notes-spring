@@ -4,7 +4,7 @@ Level: junior. Status: not started.
 
 ## Change
 
-A note is shared with other users in a role — owner, editor or viewer; a user has at most one role on a note, and the last owner cannot be demoted or removed.
+A note is shared with other users in a role: a viewer reads it, an editor reads and edits it. A user has at most one role on a note. The owner is not such a role but a field of the note, so a note always has exactly one owner, and only the owner deletes the note. In this stage only the owner shares it and revokes the access.
 
 ## Why
 
