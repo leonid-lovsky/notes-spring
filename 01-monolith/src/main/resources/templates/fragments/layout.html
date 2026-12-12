@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html th:fragment="layout (template, title)" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title th:replace="${title}"></title>
+    <link th:href="@{/default-ui.css}" rel="stylesheet">
+</head>
+<body>
+<div class="content">
+    <th:block th:insert="${template}" />
+</div>
+</body>
+</html>

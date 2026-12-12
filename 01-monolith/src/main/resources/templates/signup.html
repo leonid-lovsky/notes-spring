@@ -1,27 +1,22 @@
 <!DOCTYPE html>
-<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title})}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>[[#{signup.title}]]</title>
-    <link th:href="@{/default-ui.css}" rel="stylesheet">
 </head>
 <body>
-<div class="content">
-    <form class="login-form" th:action="@{/signup}" th:object="${signUpForm}" method="post">
-        <h2>[[#{signup.title}]]</h2>
-        <div class="alert alert-danger" role="alert" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
-        <div class="alert alert-danger" role="alert" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
-        <p>
-            <label for="username" class="screenreader">[[#{signup.username}]]</label>
-            <input type="text" id="username" th:field="*{username}" th:placeholder="#{signup.username}" required autofocus>
-        </p>
-        <p>
-            <label for="password" class="screenreader">[[#{signup.password}]]</label>
-            <input type="password" id="password" th:field="*{password}" th:placeholder="#{signup.password}" required>
-        </p>
-        <button type="submit" class="primary">[[#{signup.submit}]]</button>
-    </form>
-</div>
+<form class="login-form" method="post" th:action="@{/signup}" th:object="${signUpForm}">
+    <h2>[[#{signup.title}]]</h2>
+    <div class="alert alert-danger" role="alert" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+    <div class="alert alert-danger" role="alert" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+    <p>
+        <label for="username" class="screenreader">[[#{signup.username}]]</label>
+        <input type="text" id="username" th:field="*{username}" th:placeholder="#{signup.username}" required autofocus>
+    </p>
+    <p>
+        <label for="password" class="screenreader">[[#{signup.password}]]</label>
+        <input type="password" id="password" th:field="*{password}" th:placeholder="#{signup.password}" required>
+    </p>
+    <button type="submit" class="primary">[[#{signup.submit}]]</button>
+</form>
 </body>
 </html>

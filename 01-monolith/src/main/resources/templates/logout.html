@@ -1,17 +1,12 @@
 <!DOCTYPE html>
-<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title})}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>[[#{logout.title}]]</title>
-    <link th:href="@{/default-ui.css}" rel="stylesheet">
 </head>
 <body>
-<div class="content">
-    <form class="logout-form" th:action="@{/logout}" method="post">
-        <h2>[[#{logout.title}]]</h2>
-        <button type="submit" class="primary">[[#{logout.submit}]]</button>
-    </form>
-</div>
+<form class="logout-form" method="post" th:action="@{/logout}">
+    <h2>[[#{logout.title}]]</h2>
+    <button type="submit" class="primary">[[#{logout.submit}]]</button>
+</form>
 </body>
 </html>
