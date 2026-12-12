@@ -82,6 +82,24 @@ A part of the server that serves one kind of client is known as Backend for Fron
 - A model takes no decision of the application: it says what is shown to this client, while what is allowed, such as deleting a note, is decided by the service, and the model only carries the answer. Otherwise two clients would one day decide differently.
 - A model is written in the stage that brings its interface, never in advance.
 
+## Own and third-party clients
+
+A representation, in the broad sense that REST gives the word, is the form in which data are given to the one who asks for them, a person or a program. One entity has many representations, and a model of the interface is one kind of them. How precise a representation is depends on who controls the client:
+
+| Kind of client | Own | Third-party |
+|---|---|---|
+| page built on the server | model of the page | no such case: the application builds its pages itself |
+| web application in the browser, mobile or desktop application | fitted to its screens | public model |
+| service | fitted to its task: data or an event, without anything of a screen | public model |
+
+- An own client may be given a finished answer to its question, because its needs are known and the two sides change together. The kind of the client matters here. The table shows what is possible, not what is required: own clients with the same needs share a model, and an own client starts with the public API and gets a model of its own only when a concrete shortcoming is seen, such as three requests for one screen.
+- A third-party client gets the data of the domain, from which it builds what it needs: the whole text rather than its beginning, a date in a standard format rather than "yesterday", the code of an error and not only its text. Its kind does not matter, so there is one public model for all of them, and a new kind of client changes nothing in the application.
+- The public model is general, but not looser: it is documented, its contract is fixed, and it grows only by addition. The less a client is controlled, the closer its model comes to this. An own mobile application lies in between, because old versions stay installed, and so do own services, which are not updated at the same moment.
+- No representation exposes an entity of JPA, because a change of a table would break a client.
+- An address meant for an own client is not protected by that: anyone can call it, so the service checks the permissions for every client, and the answer holds nothing superfluous.
+
+In the plan the public model is the REST API of 12 with its contract fixed in 14, and GraphQL in 63 lets a client choose the fields; between own services stand the events of 50 and 51, the contracts of 56 and gRPC in 64.
+
 ## The limits
 
 - Every page has a model, but a common renderer serves only what repeats: forms now, the paging of 03, whose model `Page` Spring Data already provides, and lists once there are several alike. A part that exists once, such as the header or the page of a note, has its own template, which shows its model.
@@ -230,6 +248,7 @@ Spring MVC and Thymeleaf have no generator of a form from a class; they bind a f
 10. The user added that different devices, and possibly different ways of delivery, will have models of the interface of their own. The content was taken as the criterion for a separate model.
 11. The user set two modes side by side: the model of the interface with HTML built on the server now, and with REST and its alternatives later. The assistant had kept the REST API apart from the models of the interface; sending the model itself, server-driven UI, was recognised as the second possible way, and the choice was left open.
 12. The user concluded that the model differs with the client that asks. The paths divide after the service, and no model decides what is allowed.
+13. The user distinguished own clients from third-party ones: a service, a page or an application of the project gets a precise representation, while a third-party client gets general data to show in its own way. The assistant narrowed "representation" to the screen; the user meant it in the broad sense, in which a model of the interface is only one kind of representation.
 
 ## The next steps
 
