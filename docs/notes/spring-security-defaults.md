@@ -26,6 +26,8 @@ Form login without a page of the application is served by Spring Security itself
 
 The texts of the generated pages — `Please sign in`, `Username`, `Password`, `Sign in`, `You have been signed out` — are fixed English strings in the code of the filters, not messages of a `MessageSource`, so the pages cannot be translated or changed by settings. Spring Security calls the page a starting point: "Most production applications require a custom login form."
 
+By default every failure of form login leads to `/login?error`. `DaoAuthenticationProvider` wraps an unexpected exception of the `UserDetailsService`, such as an unreachable DBMS, into an `InternalAuthenticationServiceException`, and `AbstractAuthenticationProcessingFilter` logs it and then handles it as any other failure (7.2.0), so a user with the right password reads that the credentials are wrong. An `ExceptionMappingAuthenticationFailureHandler` in `failureHandler(...)` sends such a failure to an address of its own.
+
 ## Redirect or 401
 
 A request without authentication ends in the `AuthenticationEntryPoint`, which Spring Security chooses by content negotiation: "for web requests, redirects to the login page; for service requests, returns a `401 Unauthorized`". A browser, which asks for HTML, is redirected to `/login`; curl or another client of an API gets `401`. "Spring Boot relies on Spring Security's content-negotiation strategy to determine whether to use `httpBasic` or `formLogin`."
