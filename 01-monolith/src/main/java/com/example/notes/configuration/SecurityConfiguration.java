@@ -19,6 +19,7 @@ public class SecurityConfiguration {
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(WebConstants.DEFAULT_UI_CSS_URL).permitAll()
                 .requestMatchers(WebConstants.SIGN_UP_URL).permitAll()
+                .requestMatchers(WebConstants.LOGIN_URL).permitAll()
                 .anyRequest().authenticated()
             )
             .formLogin(login -> login
