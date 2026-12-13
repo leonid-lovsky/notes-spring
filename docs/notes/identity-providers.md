@@ -86,10 +86,87 @@ Social sign-in — "Sign in with Google" — fits the project in two ways.
 
 Either way a social provider needs a registered client with a real account at the provider and a redirect URL of the form `{baseUrl}/login/oauth2/code/{registrationId}`; the tests replace the provider with a stub.
 
+## Ways to sign in to one account
+
+State on 13 December 2026: the system described here is wanted; its tools, its stages and their order are open.
+
+An account is one, while the ways to sign in to it are many. The user and their UUID stay the same when a password, an account of Google or GitHub, a passkey or an application with codes is added or removed, so the notes and the access to them do not depend on it. Modern systems such as GitHub manage all of this on one page of the account, which consists of:
+
+- the ways to sign in: the password, the linked external accounts and the passkeys;
+- the second factors and the recovery codes;
+- the active sessions, any of which the user can end (ASVS 7.5.2);
+- the history of security events, a part of the record of changes described in [ADR 0001](../adr/0001-evolution-in-stages.md);
+- a notification about every change.
+
+All of it belongs to the one who is responsible for sign-in: `auth-server` from 41 and Keycloak after it. The application keeps knowing only its own provider.
+
+### Linking an external account
+
+1. The signed-in user chooses to link, for example, an account of Google and confirms the sign-in once more (ASVS 7.5.1).
+2. The provider returns the confirmed identity, and the pair of the issuer and the `sub` claim is stored with the user (ASVS 6.8.1).
+3. An external account that is already linked to another user is refused.
+4. The event is recorded, and the user is notified, as in "A Google identity was just linked to your account".
+
+Three rules protect the account:
+
+- accounts are never joined automatically because their emails are equal: whoever controls such an email at some provider would take over the account. The user signs in the usual way and links the external account explicitly;
+- the last way to sign in cannot be removed;
+- an external sign-in does not pass by the second factor without an explicit decision, because the strength of authentication has to be the same on every path (ASVS 6.3.4).
+
+### A link for sign-in and a link for the profile
+
+A linked external account serves one of two purposes, which are kept apart:
+
+- sign-in: it opens the account, as Google does, belongs to the identity provider and is seen only by its user;
+- a confirmed reference: it proves that an external identity belongs to the user and may be shown to others, but opens nothing. It belongs to the further data of a user, described in [user-data.md](user-data.md).
+
+An example of the second is the ORCID iD, a persistent identifier of a researcher that tells apart authors with equal or differently spelled names. GitHub lets a user connect it and shows it in the profile: the user signs in to ORCID and returns, so the identifier is confirmed rather than typed. The technology does not decide the purpose: ORCID is itself a provider of OpenID Connect with the issuer `https://orcid.org`, so other systems can use it for sign-in as well.
+
+This application does not need the ORCID iD, because notes are not scientific publications; it stands here only for the difference. A confirmed reference never becomes a way to sign in without an explicit choice of the user.
+
+### Second factors
+
+| Way | Protection | Spring Security 7.2.0 | Remark |
+|---|---|---|---|
+| passkey or security key (WebAuthn) | the best: it does not work on a forged site | `FACTOR_WEBAUTHN`, module `spring-security-webauthn` | needs HTTPS, except on `localhost` |
+| code of an application (TOTP) | good, but a forged page can ask for the code | not included | needs a library or code of the project |
+| code by SMS | weak: a number can be intercepted | not included | only to a confirmed number, next to a stronger way and with a warning about the risk; forbidden at level 3 (ASVS 6.6.1) |
+| one-time link by email | weak: it depends wholly on the mailbox | `FACTOR_OTT`, the sending is left to the application | not accepted as a factor at level 3 (ASVS 6.3.6); suits the recovery of access |
+| recovery codes | a spare way for a lost device | not included | each works once, only hashes are stored |
+
+For every way: a code works once (ASVS 6.5.1), a TOTP lives 30 seconds and a code that is sent at most 10 minutes (6.5.5), the attempts are limited (6.6.3), and the recovery of a password does not pass by the second factor (6.4.3). Recovery codes come together with the first factor that depends on a device, otherwise a lost device closes the account.
+
+### Security notifications
+
+A security notification tells the owner of an account about a change that the owner may not have made. ASVS requires it at level 3, for changes of the data of authentication (6.3.7) and for suspicious attempts to sign in (6.3.5), which is above the level that binds the project. It differs from a notification about a note:
+
+- it goes by email first, because a stranger who has signed in sees a notification on a page before the owner and can hide it;
+- a change of the email is reported to the old address as well;
+- it cannot be switched off;
+- it says what changed, when, on which device and what to do if it was not the user, and contains no secret.
+
+The events are a change of the username, the password or the email, an external account linked or unlinked, a second factor added or removed, and a sign-in on a new device. Each stage that adds an event adds its notification.
+
+### Recommended order
+
+Each step is a stage of its own, after the confirmation of the email in 42 and before Keycloak in 45:
+
+1. the page of sign-in and security: the change of the password, the active sessions, the history of events and the notifications;
+2. sign-in through Google and GitHub, linking and unlinking;
+3. passkeys, the strongest way and one that Spring Security provides;
+4. TOTP together with recovery codes;
+5. SMS as a spare way, after the confirmation of the phone number.
+
+Keycloak replaces most of what these stages build. The price is accepted knowingly if the order is: the stages show how such a system works inside and what a ready product gives. Which of these functions and notifications Keycloak provides itself is checked when its stage starts.
+
 ## Sources
 
+- [OWASP ASVS 5.0.0, V6 Authentication](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x15-V6-Authentication.md) and [V7 Session Management](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x16-V7-Session-Management.md)
+- [Multi-Factor Authentication](https://docs.spring.io/spring-security/reference/servlet/authentication/mfa.html), Spring Security reference
 - [OAuth 2.0 Login](https://docs.spring.io/spring-security/reference/servlet/oauth2/login/core.html), Spring Security reference
 - [OAuth2](https://docs.spring.io/spring-boot/reference/security/oauth2.html), Spring Boot reference
 - [Spring Authorization Server repository](https://github.com/spring-projects/spring-authorization-server)
+- [Personalizing your profile](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/personalizing-your-profile), GitHub Docs, on the ORCID iD
+- [ORCID and OpenID Connect](https://github.com/ORCID/ORCID-Source/blob/main/orcid-web/ORCID_AUTH_WITH_OPENID_CONNECT.md), ORCID
 - [Subscriptions or Entitlements Requirements for Red Hat build of Keycloak](https://access.redhat.com/articles/7044244), Red Hat
 - [Thoma Bravo Completes Acquisition of ForgeRock, Combines ForgeRock into Ping Identity](https://www.thomabravo.com/press-releases/thoma-bravo-completes-acquisition-of-forgerock-combines-forgerock-into-ping-identity), Thoma Bravo

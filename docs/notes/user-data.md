@@ -32,6 +32,8 @@ The first question to decide, because the others depend on it: whether the very 
 1. A public contact is a field of its own, and the value for sign-in is never shown. Recommended: a mistake in the visibility cannot reveal the data of sign-in, each value changes without the other, and nothing has to be divided when sign-in moves to an identity provider. The price is that a value is sometimes typed twice, and that the contact is confirmed separately or shown as not confirmed.
 2. One value with a setting of its visibility. It is typed once and already confirmed, but the protection rests on one setting, and from 41 the provider keeps the value while the application keeps its visibility.
 
+A linked external account is divided in the same way: one serves to sign in and is not shown, another is only a confirmed reference in the profile, such as the ORCID iD in GitHub, as described in [identity-providers.md](identity-providers.md).
+
 The username is the exception: it serves to sign in and is seen by others, because access to a note is given by it.
 
 ## Where the data are kept

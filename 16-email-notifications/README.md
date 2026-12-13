@@ -14,6 +14,8 @@ In 15 a notification reaches a user only while a page of the application is open
 
 Spring Boot mail support with `JavaMailSender`, called by a listener of the application events of 12 after the commit; Mailpit as the mail server, in a Docker container for `bootRun` and started by Testcontainers in the tests.
 
+A user has no email before this stage; which stage adds it is an open question of [ADR 0001](../docs/adr/0001-evolution-in-stages.md).
+
 ## Proof
 
 - The page tests pass.
