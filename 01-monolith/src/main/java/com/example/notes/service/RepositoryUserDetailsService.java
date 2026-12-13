@@ -22,7 +22,8 @@ public class RepositoryUserDetailsService implements UserDetailsService {
         String normalizedUsername = User.normalize(username);
         User account = this.userRepository.findByNormalizedUsername(normalizedUsername)
             .orElseThrow(() -> new UsernameNotFoundException(ModelConstants.USER_NOT_FOUND_MESSAGE.formatted(username)));
-        return org.springframework.security.core.userdetails.User.withUsername(account.getUsername())
+        String userUUID = account.getUUID().toString();
+        return org.springframework.security.core.userdetails.User.withUsername(userUUID)
             .password(account.getPasswordHash())
             .build();
     }

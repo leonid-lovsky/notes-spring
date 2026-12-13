@@ -13,6 +13,25 @@ The session suits the pages of a browser: the browser keeps and sends cookies by
 - Cross-site request forgery. A browser attaches the cookie to a request that another site makes, so pages with a session need CSRF protection, which Spring Security turns on by default.
 - An API is expected to be stateless: every request of REST carries everything needed to serve it, so any instance can answer it and nothing has to be cleaned up.
 
+## Remember-me
+
+A session is short: Spring Boot ends it after 30 minutes without a request by default (`server.servlet.session.timeout`), and the browser forgets its cookie when it is closed. Remember-me lets a user come back later without the password. Spring Security provides two ways, both with a second, long-lived cookie from which the server starts a new session, valid for 14 days by default (7.2.0, from the sources), and Spring Session a third one:
+
+| | Signed cookie | Token in the database | Long session |
+|---|---|---|---|
+| Class | `TokenBasedRememberMeServices` | `PersistentTokenBasedRememberMeServices` | `SpringSessionRememberMeServices` |
+| In the cookie | the username of the `UserDetails`, the expiry and a signature that includes the hash of the password | a random series and a random token | the identifier of the session |
+| Storage | none | the table `persistent_logins` | the store of the sessions |
+| Revoking one device | impossible | possible | possible |
+| A new password | makes every cookie invalid | the application removes the tokens | the application ends the sessions |
+| A stolen cookie | "usable from any user agent until such time as the token expires" | the token changes at every use, so a second use of an old one reveals the theft, and all tokens of the user are removed | usable while the session lives |
+
+The first two require a `UserDetailsService` and pass it the value of `UserDetails.getUsername()`. In this project it is the UUID, which the search by the username does not find: the signed cookie would fail already at sign-in, where the service is asked for the hash that has just been erased, and the token in the database at the first return of the user. The third one keeps the user in the session and looks nobody up.
+
+Whether the project offers remember-me is an open question of `01-monolith`. From 41 it is a matter of the identity provider, which keeps the sign-in of the user, and a mobile client uses a refresh token for the same purpose.
+
+Whichever way is chosen, the user switches it on, the cookie is `HttpOnly` and `Secure`, sign-out removes it, and a change of the password or the deletion of the account asks for the password again.
+
 ## Tokens and credentials in every request
 
 The client sends proof of the user with each request in the `Authorization` header, and the server keeps no state between requests.
@@ -25,3 +44,8 @@ Tokens suit APIs, mobile clients and calls between services; they do not suit st
 ## In the project
 
 The pages sign in with a form and keep a session from 01; the REST API has its own stateless security and accepts only bearer tokens, as decided in [passwords-and-apis.md](passwords-and-apis.md), which the plan of 17 and 41 does not reflect yet; the session moves to Redis in 33, when there are two instances. Each interface finds out who the user is in its own way and passes the application's user to the services.
+
+## Sources
+
+- [Remember-Me Authentication](https://docs.spring.io/spring-security/reference/servlet/authentication/rememberme.html), Spring Security 7.2.0 reference
+- [Spring Security Integration](https://docs.spring.io/spring-session/reference/spring-security.html), Spring Session 4.2.0 reference
