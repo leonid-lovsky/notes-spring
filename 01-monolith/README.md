@@ -84,7 +84,7 @@ While the stage is in progress, it is built in the following order. Every step c
     1. The list of the user's own notes with an empty form.
     2. Creating a note.
 6. Viewing an own note, after the answer to a note of another user and the name of the search by UUID are decided.
-7. Editing an own note, after the methods of a form are decided.
+7. Editing an own note, after the methods of a form and the protection of a change made in another open editor are decided.
 8. Deleting an own note, after the open question about deleting is decided. Until then `NoteService.delete(UUID noteUUID, User owner)` is only to be declared, without an implementation: it throws `UnsupportedOperationException`, because an empty method would report a success that did not happen, and no page offers deleting.
 9. The user's own account:
     1. The page of the account, which shows its data.
@@ -144,6 +144,15 @@ A question moves into the sections above once it is decided.
 - The answer to a request for a note of another user: `404 Not Found`, which does not reveal that the note exists, or `403 Forbidden`; `404` is recommended.
 - The name of the search by UUID: Spring Data derives the query from the name of the field `uuid`, so `findByUuid` breaks the rule that abbreviations in identifiers are written in capitals, while whether `findByUUID` resolves to the field is still to be checked.
 - Editing and deleting from a form, which sends only `GET` and `POST`: separate `POST` endpoints such as `POST /notes/{id}/delete`, or the hidden method filter of Spring MVC (`spring.mvc.hiddenmethod.filter.enabled`, off by default).
+- Editing one note in several open editors, on two devices or in two windows, to be decided before step 7. A page saves the whole text without knowing that the note has changed since it was opened, so without protection the last save wins and the earlier change is lost without notice; `@Transactional` does not prevent it, because the note is read and saved in different requests. It is decided that the application starts with a simple solution in which a change cannot be lost this way, and comes to simultaneous editing in real time later (50). The options for the simple one:
+    1. A check of the version at the save: a page opened before the latest change is refused, and the typed text stays in the form. It costs a column, a hidden field and a message, and the user sometimes brings two texts together by hand. It is built in two steps: first the refusal with the typed text kept, then the current text next to it, with a deliberate save over it as the other way out. Recommended: it excludes the loss by itself. The check then belongs to 01 rather than to 09, as the open question of [ADR 0001](../docs/adr/0001-evolution-in-stages.md) about the stages of a note says.
+    2. One editor at a time, while every other page only reads. It excludes simultaneous editing, but an editor that was closed without leaving keeps the note occupied, so the lock needs a time limit and a way to take it over; a page whose lock has expired can still send its old text, so the check of the first option is needed as well.
+    3. One active session of a user. A sign-in on a phone ends the session on a laptop, and two windows of one session still overwrite each other.
+    4. No protection until 09, where the last save wins. It contradicts the decision above.
+
+    The same question concerns the data of a user (steps 9.2 and 9.3): a change of the username and a change of the password that overlap must not undo each other. A double click on the button that creates a note (step 5.2) must not create two notes. The kinds of changes and their protection are described in [ADR 0001](../docs/adr/0001-evolution-in-stages.md).
+
+    Also open is the answer to saving a note that has been deleted on another device in the meantime, where the typed text should not be lost.
 - The URL of the sign-up page is written twice: in `WebConstants.SIGN_UP_URL` and in `th:action="@{/signup}"` of `signup.html`, because a template does not see the constants of Java. The options, whose behaviour in Thymeleaf 3.1 is checked when the question is decided:
     1. The repetition is accepted and recorded as forced.
     2. The controller puts the path into the model of the view, which costs a line in every handler that shows the form.

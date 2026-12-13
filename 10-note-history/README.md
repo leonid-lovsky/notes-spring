@@ -16,6 +16,8 @@ Spring Data Envers, checked when the stage starts: Hibernate writes the versions
 
 The author of a version may be absent, because 11 allows changes without sign-in. A user who may only read the note, and the holder of a link whatever it allows, do not see the history, because an older version may hold text that the owner removed before sharing the note.
 
+The client that made a change is recorded next to the author, under the rules of [ADR 0001](../docs/adr/0001-evolution-in-stages.md), and is shown only to the user whose client it is. The choice of the tool is also weighed by the record of changes of all other data, which Envers could serve and a table of the versions of a note could not.
+
 ## Proof
 
 - The page tests pass.

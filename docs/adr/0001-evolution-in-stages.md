@@ -46,6 +46,47 @@ The owner can hand the note over to another registered user, who has to accept i
 
 The history of a note is a function of its own, right after optimistic locking (10), rather than a by-product of event sourcing in 78: users need it as soon as several people edit a note, while event sourcing is a way of storage. It is shown only to the owner and to the users with the role of an editor, not to the holder of a link, because an older version may hold text that the owner removed before sharing it. The history does not bring back a deleted note.
 
+Several clients — windows, devices, users and applications that call an API — work with the same data at the same time, so any data may change between the moment when a client sees them and the moment when it changes them. This concerns all data of the application, not only the text of a note, and the protection follows from the kind of the change:
+
+| Change | Example | Protection |
+|---|---|---|
+| an edit of a value that the client has seen | the text of a note | the client sends back the version it has seen, and an outdated one is refused |
+| a command that does not depend on what was seen | revoking access, marking a notification as read | none from the client: a repeated command gives the same result |
+| a rule over several records | a unique username, one role of a user on a note | a constraint of the schema, with a clear answer to its violation |
+| an action allowed only in a certain state | accepting a handover that has been withdrawn, saving a note after the access was revoked | the state is checked in the transaction that makes the change and guarded against a parallel change |
+| a request sent twice | a double click on the button that creates a note, a request repeated after a lost connection | the repetition is recognised, so that no second record appears |
+
+The checks live in the services, the model and the schema, so every interface obeys them. Only the text of a note is merged in real time, because merging a username or a role has no meaning. How each protection is built is decided when it is needed; the open questions below name what is recommended.
+
+One user who works on several devices, or in several windows of a browser, is treated like several users: what takes part in editing is an open page or editor, not a user. A save is therefore checked against the version of the note from which the editing started, never against its author, because a user can overwrite their own newer change from another device as easily as someone else's. The application starts with a simple solution in which a change cannot be lost without notice, and comes to simultaneous editing in real time later. The stages give this step by step: a save over a newer change is refused (09), a saved change appears on every open page, the other devices of its author included, without erasing unsaved text in another editor (15), and text typed on several devices at once merges in real time (50). The last one works for a note that is not shared as well. How each step is built is decided when its stage starts.
+
+Editing in several open editors grows in the following steps, each of which leaves a working application and removes an inconvenience of the previous one. The order is the plan; the stages in brackets are those of the present sequence, and the open questions below name where they may change:
+
+1. a save from an outdated page is refused, and the typed text stays in the form (09);
+2. the current text is shown next to the typed one, and the user moves their changes into it or deliberately saves their own text over it (09);
+3. an earlier version is restored from the history, also after a deliberate save over it (10);
+4. an open editor learns at once, and not only at the save, that the note has changed (15);
+5. an open page without unsaved text takes the new text by itself (15);
+6. a page shows where else the note is open and edited (15);
+7. text typed by one user on two devices is seen on both at once and merges (50);
+8. the same works for several users, within their access to the note (50);
+9. the cursors of the other editors are shown, and undo takes back only the input of its own editor (50);
+10. changes made without a network merge after the connection returns (51, 53).
+
+Steps 1–3 protect the data and need neither JavaScript nor a lasting connection. Steps 4–6 tell what happens elsewhere but merge nothing, so the version of step 1 stays the guard. Steps 7–10 merge the input. A note is saved automatically only from step 7 on, because before that every automatic save would make the other open editors outdated.
+
+Every change of any data is worth recording together with the user and the client that made it. Two purposes are kept apart:
+
+- the history of a note, from which its owner and editors view and restore earlier texts (10);
+- a record of changes of all other data, such as access, the owner, the link and the username, which tells who changed what, when and from which client.
+
+Neither replaces the check of the version: a record explains a lost change but does not prevent it. It lets the answer to a refused save name an established cause, such as a change made by the same user on another device, instead of a guessed one. Whatever the implementation, the record follows these rules:
+
+- the user is recorded by the application's own key, not by the username, which can change, and may be absent when a note is edited by a link (11);
+- the client is recorded by a random identifier of its own, created at sign-in. The identifier of a session is a secret and is never recorded, `User-Agent` is only what the client says about itself, and the `client_id` of OAuth 2.0 names an application rather than a device;
+- a secret is never recorded, neither the hash of a password nor the secret of a link, only the fact that it changed;
+- the data about a client are personal: they are shown to the user whose client it is and not to the other editors of a note.
+
 The application follows three sets of standards, each for its own concern: the principles of object-oriented programming, SOLID, KISS and DRY for the structure of the code; The Twelve-Factor App for building, configuring and running it; and OWASP ASVS for its security. They complement each other and are each checked against a published list rather than against taste, so that the application can be shown at any stage and step of its development. The principles of the code bind from 01 in full. OWASP ASVS 5.0.0 binds at level 1 from 01, for every function in the stage that adds it, so that no function exists for a while below the standard, and at level 2 for the identity provider from 41. The Twelve-Factor App is the state that 26 reaches: every earlier deviation, such as the connection to the database in the profile files of 01, is recorded as a known limitation of its stage, so that 26 keeps its meaning as the step from the defaults of the tools to the twelve factors, in line with the rule that every technology starts from its defaults.
 
 OWASP ASVS is taken in its latest stable version, 5.0.0 of 30 May 2025: it is written for web applications, and its requirements are numbered and assigned to levels, so compliance is checked against a list. Other documents are rejected as the basis, because each is written for another scope: PCI DSS, the Payment Card Industry Data Security Standard, for systems that process payment cards; the CIS Benchmarks, "prescriptive configuration recommendations" for products such as operating systems and clouds, and the CIS Controls for the security of an organization; ISO/IEC 27001 and SOC 2 for the management of security and its audit rather than for the code of an application; and the practice of large systems differs between them and cannot be checked against a list. A deviation from ASVS is recorded with its reason in the stage that makes it, such as the limit of a password to the printable characters of ASCII in 01.
@@ -58,6 +99,7 @@ Open questions, answered when their stage starts:
     3. interaction of users: notifications on the pages, the live feed, who has a note open, and notifications by email.
 
     Command Query Separation and Flyway come before the first stage that changes the schema, which is the refusal of a save over a newer change;
+- whether the refusal of a save over a newer change moves from 09 into 01, to be decided before editing is built there. Recommended: the protection belongs to editing itself, and a finished product does not lose a text silently. The separate stage 09 would then leave the sequence, the numbers after it would shift, and the first stage that changes the schema would be a later one, such as the history;
 - where the authorization server and the REST API stand in the sequence, since the API accepts only tokens, and how the acceptance tests get the token of a user; to be decided before the first of these stages, as described in [docs/notes/passwords-and-apis.md](../notes/passwords-and-apis.md);
 - which further data a user gets, such as a name, an email, a phone number or a text about the user, which of them serve to sign in, who sees them and where they are kept; and how the application keeps the usernames of other users after 41, since sharing needs them and a token names only the user who has signed in; as described in [docs/notes/user-data.md](../notes/user-data.md);
 - whether the emails of 16 and the `ProblemDetail` responses of 18 take their texts from the messages of the application in the language of the user, as the pages do;
@@ -71,8 +113,16 @@ Open questions, answered when their stage starts:
 - whether the interface of the single-page application of 49 is designed in Figma before it is built;
 - which library of components the React client of 49 uses, such as React Bootstrap, MUI or shadcn/ui, and whether the pages, the single-page application and the mobile client of 53 share one design system; if the pages are styled with Bootstrap in 01, React Bootstrap keeps the single-page application in the same look;
 - where server-side rendering of single-page applications in React, Vue and similar frameworks takes its stages and which pages use it, since search engine optimisation and previews of links need public pages and every page of a note requires sign-in or the secret link of 08, so it may serve public pages of this application or a separate application;
-- how the history of 10 is kept: with Spring Data Envers, the Spring way, which depends on Jakarta Persistence, or in a table of the application, and what keeps it on MongoDB in 76;
+- how the history of 10 is kept: with Spring Data Envers, the Spring way, which depends on Jakarta Persistence, or in a table of the application, and what keeps it on MongoDB in 76. Envers would also serve the record of changes of the other data, because the user and the client can be added to each of its revisions and a field such as the hash of a password can be excluded, while a table of the versions of a note serves only the note; a change made past Hibernate, such as by hand-written SQL, escapes it;
+- in which stage the record of changes of the other data comes. Recommended is the order of growing complexity: the author and the time of the last change with the auditing of Spring Data JPA, which keeps no earlier values, then the history of a note in 10, then the record of the other data as a stage of its own; in 78 the events themselves become the history of a note;
+- how long the records of changes are kept, who besides the user sees them, and what happens to them when the user is deleted;
 - when a new version of a note appears in the history in 50, where text is typed together without separate saves;
+- whether every entity that can change gets a version attribute with `@Version`. Recommended, because the version guards at two levels: in the entity against transactions that overlap, and in a form or a request against a page opened long ago, which only an edit of a seen value needs. The first level concerns a user as well: Hibernate by default writes every updatable column in an `UPDATE`, not only the changed ones, so a change of the username that overlaps a change of the password could write the old hash back. `@DynamicUpdate` writes only the changed columns but does not notice two changes of the same one;
+- how a repeated request to create a record is recognised, on the pages and in the API of 17;
+- whether step 4 of editing in several open editors moves from 15 to 14, since a message from the server to the page needs only Server-Sent Events, so that WebSocket in 15 serves what needs both directions, the presence of users;
+- whether 50 is split, since steps 7, 8 and 9 of editing in several open editors are three steps and a stage that does several things is split; recommended is a stage for each;
+- what happens in 50 when a client saves the whole text of a note through the REST API while the note is open in editors: the save has to become a change of the shared document rather than replace it behind the editors;
+- whether a note can be edited without a network in 51 and 53, as step 10 of editing in several open editors needs while 51 plans only reading, where a change sent much later easily meets a newer one even with a single user, so the version from which a draft started would have to be kept with it;
 - how the server of 50 obtains the merged Markdown text of a note from the updates of Yjs;
 - which library sends Web Push messages in 52, since Spring has no Web Push support;
 - whether Spring Cloud AWS supports the mobile push of Amazon SNS (54) or the AWS SDK is used directly;
