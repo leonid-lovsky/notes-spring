@@ -2,7 +2,7 @@
 
 This note explains why the password of a user never passes through an API, what is passed instead, how the API of the application is prepared while only its pages exist, and what the rule changes in the plan. It also records the course of the reasoning, so that the work can be resumed without the discussion that led to it.
 
-State on 12 December 2026: the rule is decided. The order of the stages that follows from it is not, and the stages that contradict the rule are listed below.
+State on 13 December 2026: the rule is decided, and it holds for an own mobile application too. The order of the stages that follows from it is not, and the stages that contradict the rule are listed below.
 
 ## The rule
 
@@ -27,6 +27,16 @@ The standards and the practice agree:
 - RFC 8252, "OAuth 2.0 for Native Apps": a page of sign-in in a window embedded in an application has the drawback of "the host app being able to copy user credentials and cookies", so an application opens it in the browser.
 
 Many examples on the internet send a password to a REST API because this needs no authorization server and is easy to show; many of them silently assume that the client and the server belong to one owner. The common variant that sends the password to `/login` and gets a JWT back does not solve the problem, because the password still passes through the application.
+
+## Own applications
+
+The mobile application of a bank asks for the password in its own window, which seems to contradict the rule. The difference is not REST but the owner of the client: the bank writes both the application and the server, while nobody knows who wrote a third-party client. The published standards still do not make an exception for an own application:
+
+- RFC 8252, section 5: "native apps MUST use an external user-agent to perform OAuth authorization requests", so a mobile application opens the sign-in in the browser; section 8.12 adds that a window embedded in an application violates "the principle of least privilege" even when the application belongs to the same party as the authorization server.
+- RFC 9700, section 2.4, forbids the exchange of a password for a token, "even if the client is benign".
+- "OAuth 2.0 for First-Party Applications" is written for this very case: an own application shows the sign-in itself and talks to a separate endpoint of the authorization server, not to the API of the data, and the server must verify that the application is its own. On 13 December 2026 it is a draft of the IETF, version 04, and not a standard.
+
+The project follows the published standards: the mobile client of 53 signs in through the browser, and the draft is not used while it is a draft.
 
 ## What is passed instead
 
@@ -74,6 +84,15 @@ The difference between the public API and the model of a page, on a note:
 
 The test: a field that has a meaning only on a screen of the project does not belong in the public API. The representations for own and third-party clients are described in [model-driven-ui.md](model-driven-ui.md).
 
+## What the standards define for the API
+
+- The client gets a token through the authorization code grant with PKCE, after the user has signed in on the page of the authorization server.
+- The token travels in the header `Authorization: Bearer` (RFC 6750).
+- A request without a valid token gets `401` with the header `WWW-Authenticate` (RFC 9110), not a redirect to `/login`.
+- Errors are Problem Details (RFC 9457).
+
+An API that accepts the session of the pages was considered as a way to have the API before the tokens, because the password stays out of it as well. The standards do not forbid it, but a cookie suits only the own pages in a browser and needs the CSRF protection for every change, so it would not be an API for clients of every kind, and tokens would replace it later. It is rejected.
+
 ## Keeping the rule once the API exists
 
 - The models of requests and answers have no field for a password.
@@ -90,7 +109,7 @@ The limit of the protection: a program can still ask a person for the password a
 
 Open, to be decided in this order:
 
-1. Where the authorization server and the REST API stand. The authorization server has to come before the API. Recommended: Spring Authorization Server first inside the application itself, moved out into `auth-server` in 41. The price is OAuth 2.0 already at the junior level. Before the rule was decided, the assistant proposed the REST API right after 03, earlier than 17, because it is a basic skill, a second client shows early whether something of the pages has leaked into the services, after 02 the API and the page show different forms of a text, and after 03 the shape of a list is known; this proposal has to be weighed again, since a difficult stage now stands before the API.
+1. Where the authorization server and the REST API stand. The authorization server has to come before the API. Recommended: Spring Authorization Server first inside the application itself, moved out into `auth-server` in 41, and the REST API right after it, both early: `01-monolith`, `02-markdown`, `03-pagination`, `04-spring-authorization-server`, `05-rest-api`, with the other stages moved on in their present order. Markdown and pagination come first because they are simpler and serve the API: after Markdown the API and the page show different forms of a text, the source and the HTML, and after pagination the shape of a list is known. An early second client also shows whether something of the pages has leaked into the services. The price is OAuth 2.0 almost at the start of the junior level. The API is not part of 01, because OAuth 2.0 would come into the first stage with it. The place is also weighed together with the division of the stages that concern a note, an open question of [ADR 0001](../adr/0001-evolution-in-stages.md).
 2. How the acceptance tests get the token of a user: by signing in through the page as a person does, or by receiving a ready token from outside.
 
 Personal access tokens, which a user creates on a page and gives to a client, as GitHub offers, are an alternative to the authorization server. They keep the password out of the API too, but their storage, page and revocation would be code of the project that OAuth 2.0 later replaces, so they are not recommended.
@@ -103,3 +122,5 @@ Personal access tokens, which a user creates on a page and gives to a client, as
 4. The user decided that the API gets no passwords at all. The assistant named the contradictions with the plan.
 5. The user noted that sign-in through Google or GitHub never lets an application see the password, and that a client application may record it; that leaving passwords out also prevents opening them to third parties by accident.
 6. The user extended the rule to every API and to internal needs. No objection was left, and the rule holds without exceptions.
+7. The user returned to the REST API in 01, to tell the kinds of representation apart on an example, and pointed at the applications of banks, in which a user does type the password. The assistant separated the two questions, the owner of the client and the place of the API, and proposed an API with the session of the pages as a stage right after 01.
+8. The user chose to follow the existing standards. The rule therefore stays without exceptions, also for an own mobile application, the API waits for tokens, and the assistant changed its proposal of the order to the one above. The user has not decided on the order.
