@@ -32,6 +32,26 @@ The classes are those of Bootstrap. The PetClinic shares the markup of a field t
 
 A value of a type other than a string needs care: a date was shown again in the format of the language, `1/2/00`, which an input of the type `date` does not accept.
 
+### Pages composed from parts
+
+A page can be seen as a composition of parts, as is usual with React. Atomic Design by Brad Frost names five levels, which the pages of the project already have:
+
+| Level | In the project |
+|---|---|
+| atom | an input, a label, a button |
+| molecule | a field of a form: the label, the input and its error |
+| organism | the header, a form |
+| template | the fragment `layout` |
+| page | `signup.html`, `login.html` |
+
+The parts can be put together in three ways:
+
+1. The parts and their composition are HTML: fragments of Thymeleaf, which take parameters and other fragments, as `layout` does. This is the present way; it is not an interface in code.
+2. The parts are HTML and are composed in Java. The forms that described their fields in Java worked like this and were given up, because every part lived in two places, a class and a template, whose connection the editor did not see. Spring ViewComponent is a library for this way; with the version 0.9.1 and 233 stars it is little known.
+3. The parts and their composition are code: a part is one function or class, as in React, Compose HTML or Vaadin. An interface in code is natural only here.
+
+A molecule can leave its input open: a fragment for a field would take the input as a parameter and hold only the label, the spacing and the error, so fields with a different markup would not hold it back, which was the reason to remove `inputField`. This is an idea that was neither tried nor decided; the form of a note will show whether the repetition is worth it.
+
 ## Pages now, data for clients later
 
 The service stays the common part, and what follows it may change:
@@ -149,6 +169,34 @@ React rendered on the server, usually with Next.js, has finished HTML, an interf
 - Vaadin spares the API and the second language, and its views can be protected by annotations. What it costs, and where its own documentation recommends another tool, is described below.
 - The argument of search engines is weak for this application, because the notes are behind sign-in and only the home page, sign-in and sign-up are public. A mixture, public pages with Thymeleaf and the screens behind sign-in with Vaadin, is possible, but would add a second way to build pages before React.
 
+### One tool or two
+
+No single tool meets every wish; each candidate lacks one:
+
+| Tool | Interface in code | Finished HTML, search engines | Mature, ready for production | Integrated officially with Spring Boot | Popular |
+|---|---|---|---|---|---|
+| Vaadin | yes | **no** | yes | yes, by its own starter | yes |
+| Thymeleaf | **no** | yes | yes | yes | yes |
+| Compose HTML | yes | yes | **no** | experiment | **no** |
+| Groovy Markup Templates | yes | yes | yes | yes | **no** |
+
+Two tools in one application meet them together, because search engines matter only for the public pages. The proposal, which is not decided:
+
+| Pages | Tool |
+|---|---|
+| home, sign-up, sign-in | Thymeleaf |
+| a note opened by a link (08) | Thymeleaf: it opens at once and keeps no state on the server |
+| the notes and everything else behind sign-in | Vaadin |
+
+The stage 01 would stay with Thymeleaf and show Spring MVC, and a stage of its own right after it would bring Vaadin, as the project introduces an external technology after the way of Spring. The price:
+
+- Vaadin updates an open screen from the server itself, so Server-Sent Events (14), WebSocket (15) and Redis Pub/Sub (35) have to be reconsidered for the pages;
+- several instances (34) need sticky sessions, and a common session in Redis alone is not enough for the state of the screens;
+- every finished stage with Vaadin needs a new minor version about every three months to keep receiving free fixes;
+- React (50) later replaces these screens as a whole.
+
+The pair was not tried in this project. Before the plan changes, a trial on a copy has to show a common sign-in through Spring Security, the home page with Thymeleaf and the list of notes with Vaadin. With this pair the stage of Compose HTML would no longer be needed; an interface that is wholly in code and in one tool has to wait for the release of Compose HTML.
+
 ### Why a released tool is missing
 
 This is an explanation of the project, not a statement of a source. The strength of an interface in code is the state: the screen is a function of the data and is drawn again when they change. The state has to live somewhere: in the browser, which needs JavaScript and an API, as in React, or on the server, which then remembers every open screen, as in Vaadin. A server that sends a page and forgets it keeps no such state, so only another notation for HTML remains, for which a small library is enough. Java also lacks the means that make such a notation readable in Kotlin, Swift and JSX, and templates with fragments had already solved the task when React made the approach popular.
@@ -258,13 +306,16 @@ Not tried: MySQL, the sign-out and error pages, the tests of the pages and the s
 22. The assistant had answered from memory that no suitable tool exists. A search on the web, requested by the user, found Compose HTML with Spring MVC, announced six days before. It was tried on a copy with Spring Security and has what the user wants except a release, so the pages stay with Thymeleaf for now and move to Compose HTML in a stage of its own.
 23. The user asked for the use, the maturity and the stability of the tools, and the figures confirmed the decision. The user regretted the rejection of Vaadin, which is mature and widely mentioned. The assistant corrected its reasons: work without a connection and editing in real time do not speak for Thymeleaf against Vaadin, because React brings both. It named a closed section on Vaadin next to the pages of Spring MVC as a possible use; nothing is decided about it.
 24. The user required that the pages found by a search are opened and read rather than judged by their excerpts. The reading showed that Spring only considers the inclusion of Compose HTML, and how short the free maintenance of a version of Vaadin is.
+25. The user asked about pages composed from elements in code, as atoms, molecules and organisms. The present fragments already form such levels, but only a tool whose parts are code makes the composition in code natural.
+26. The user asked for an interface in code that is officially supported, mature and popular, at first without and then with finished HTML for search engines. The assistant answered that only Vaadin meets the first list and no single tool the second one, and proposed Thymeleaf for the public pages and Vaadin behind sign-in. The user has not decided yet.
 
 ## The next step
 
-Build the pages of the notes with Thymeleaf, the form of a note with markup of its own. When Compose HTML and its integration with Spring are released, find the place of the stage that replaces the templates with it.
+Decide whether Vaadin comes as a stage after 01, after a trial on a copy. In 01 the pages of the notes are built with Thymeleaf in either case, the form of a note with markup of its own. When Compose HTML and its integration with Spring are released, find the place of the stage that replaces the templates with it.
 
 ## Sources
 
+- [Atomic Design, chapter 2](https://atomicdesign.bradfrost.com/chapter-2/), Brad Frost; [Thymeleaf Page Layouts](https://www.thymeleaf.org/doc/articles/layouts.html), Thymeleaf; [Spring ViewComponent](https://github.com/tschuehly/spring-view-component)
 - [Fullstack rendering with Spring and Compose HTML](https://spring.io/blog/2026/12/08/fullstack-rendering-with-spring-and-compose-html/), Spring; [spring-compose-html](https://github.com/sdeleuze/spring-compose-html), the integration; [issue 37664](https://github.com/spring-projects/spring-framework/issues/37664) about its place in Spring Framework
 - [Exploring Compose HTML for Server Side Rendering](https://blog.jetbrains.com/kotlin/2026/08/exploring-compose-html-for-server-side-rendering/), JetBrains
 - [Spring PetClinic, Compose HTML Edition](https://github.com/danvega/spring-petclinic-compose-html), Dan Vega
