@@ -116,7 +116,7 @@ An unknown username and a wrong password are not told apart on the page, because
 | JTE, templates with typed parameters | little known as well, still a template, and its documentation describes no binding of forms |
 | Compose HTML with Spring MVC, HTML described in Kotlin | tried and has what is wanted, but is an experiment without a release; a stage of its own replaces Thymeleaf with it once it is stable |
 | Groovy Markup Templates, HTML described in Groovy | tried and works, but is little known, and Spring itself prepares Compose HTML for the same purpose |
-| HtmlFlow, HTML described in Java | not tried: maintained, with the release 5.2.2 of November 2026, but little known |
+| HtmlFlow, HTML described in Java | not tried: maintained, with the release 5.2.2 of November 2026 and a PetClinic of its own on Spring, but hardly used |
 | kotlinx.html, HTML described in Kotlin | not tried: a second language in the first stage, and the form support has to be written by hand |
 | Vaadin, whose screens are written in Java | hides the Spring MVC that the first stage is to show, keeps the state of the screens on the server and sends no content in its first answer; the section below weighs it |
 | React and similar libraries | need a client application and an API, and a server of their own to send finished HTML; React comes in 50 as a stage of its own |
@@ -153,6 +153,25 @@ React rendered on the server, usually with Next.js, has finished HTML, an interf
 
 This is an explanation of the project, not a statement of a source. The strength of an interface in code is the state: the screen is a function of the data and is drawn again when they change. The state has to live somewhere: in the browser, which needs JavaScript and an API, as in React, or on the server, which then remembers every open screen, as in Vaadin. A server that sends a page and forgets it keeps no such state, so only another notation for HTML remains, for which a small library is enough. Java also lacks the means that make such a notation readable in Kotlin, Swift and JSX, and templates with fragments had already solved the task when React made the approach popular.
 
+### Use, maturity and stability
+
+The figures were taken on 2026-12-14. The projects are public ones on GitHub that name the tool in a build file of Maven or Gradle; the search gives approximate numbers, includes study projects and does not see the private projects of companies. A star marks a figure of Maven alone.
+
+| Tool | Projects | Commits in a year | State |
+|---|---|---|---|
+| Thymeleaf | about 266,000 | 111 | stable, 85 versions in Maven Central |
+| Vaadin | about 5,000 | 1,976 | stable |
+| kotlinx.html | about 1,100 | 2 | hardly developed |
+| Groovy Markup Templates | about 630* | not counted | stable, supported by Spring Boot |
+| j2html | about 500* | at most 1 | hardly developed |
+| HtmlFlow | about 30* | 330 | developed, hardly used |
+| Compose HTML, the early access preview | about 35 | the integration with Spring began in October 2026 | experiment |
+
+- On Stack Overflow 54 questions about Thymeleaf and 49 about Vaadin were asked since the beginning of 2025, while j2html has 19 and kotlinx.html 18 in all years. The developer survey of Stack Overflow of 2026 lists neither Thymeleaf nor Vaadin.
+- The database OSV knows three vulnerabilities of Thymeleaf, all of 2026 and all in its expression language: CVE-2026-40477 and CVE-2026-40478, fixed in 3.1.4, and CVE-2026-41901, fixed in 3.1.5. None is known for 3.1.7, which the project uses. The version therefore has to be kept up to date, and an expression is never built from what a user typed. Compose HTML has no expression language, so by the words of Spring it is immune to such an injection by design.
+- No report of a company that runs Compose HTML or kotlinx.html with Spring in production was found.
+- Of the older frameworks, Apache Wicket has starters for Spring Boot 4 but keeps its markup in HTML files; JavaServer Faces with JoinFaces uses pages in XHTML, and its table of compatibility ends with Spring Boot 4.1; the starter of ZK expects markup files `.zul` by default and is little known.
+
 ### Vaadin according to its own documentation
 
 The page "When to Use Vaadin" of the documentation, read on 2026-12-14, describes Vaadin as "designed for business applications that users log in to", such as internal tools, back-office systems and portals for customers and partners. It recommends another tool, at least for a part of the application, when one of the following is a main requirement, and most of them are in the plan of this project:
@@ -171,6 +190,9 @@ The page "When to Use Vaadin" of the documentation, read on 2026-12-14, describe
 - The framework and its core components are free under the Apache License 2.0; some components and tools need a subscription.
 - In the survey of Vaadin of 2026, 67% of 691 respondents build internal applications. No independent figure of its share among Java developers was found.
 
+- The documentation describes how to add Vaadin to an existing Spring Boot application. Spring MVC gets every request first and Vaadin the rest, or Vaadin gets a path of its own through `vaadin.url-mapping`; its views call the services directly. `VaadinSecurityConfigurer` sets up the login view, the protection against CSRF and the access to the views in a filter chain of its own, and the other paths need rules of their own. It was not tried in this project.
+- A minor version is released every three months, and its free maintenance ends one month after the next one. A finished stage of this project is frozen, so a stage with Vaadin would need a new minor version every few months to keep receiving fixes.
+
 Independent articles agree on the use: Nicolas Fränkel recommends Vaadin for regular business applications with forms, and Vue or Alpine where an API is offered from the start.
 
 ### Compose HTML
@@ -188,7 +210,7 @@ It was tried on a copy of `01-monolith` with Spring Boot 4.2.0 and PostgreSQL, w
 
 Not tried: MySQL, the error page, the tests of the pages and the support of the editor.
 
-It is not used yet, because there is no release, its authors announce that the interface will change, and a finished stage has to build at any time. Spring plans to include the integration in Spring Framework 7.x once Compose HTML is stable, without a date.
+It is not used yet, because there is no release, its authors announce that the interface will change, and a finished stage has to build at any time. Spring promises nothing: the post says that the integration will be considered for Spring Framework once Compose HTML is a stable module, and the issue about it is assigned to 7.x without a date. JetBrains called its own article of August 2026 "an exploration instead of an official commitment". If no release comes, the interface in code still arrives with React in 50.
 
 ### Groovy Markup Templates on trial
 
@@ -234,6 +256,8 @@ Not tried: MySQL, the sign-out and error pages, the tests of the pages and the s
 20. The user confirmed the wish for an interface in code. The assistant first advised j2html, then withdrew the advice, because its latest release is of June 2022. Groovy Markup Templates, rejected before without a trial, were tried and met every condition but popularity. The choice between them and Thymeleaf is open.
 21. The official documentation of Vaadin and articles about it were read at the request of the user. The documentation itself recommends other tools for search engines, work without a connection, editing in real time and a public API, which confirmed the rejection.
 22. The assistant had answered from memory that no suitable tool exists. A search on the web, requested by the user, found Compose HTML with Spring MVC, announced six days before. It was tried on a copy with Spring Security and has what the user wants except a release, so the pages stay with Thymeleaf for now and move to Compose HTML in a stage of its own.
+23. The user asked for the use, the maturity and the stability of the tools, and the figures confirmed the decision. The user regretted the rejection of Vaadin, which is mature and widely mentioned. The assistant corrected its reasons: work without a connection and editing in real time do not speak for Thymeleaf against Vaadin, because React brings both. It named a closed section on Vaadin next to the pages of Spring MVC as a possible use; nothing is decided about it.
+24. The user required that the pages found by a search are opened and read rather than judged by their excerpts. The reading showed that Spring only considers the inclusion of Compose HTML, and how short the free maintenance of a version of Vaadin is.
 
 ## The next step
 
@@ -244,6 +268,10 @@ Build the pages of the notes with Thymeleaf, the form of a note with markup of i
 - [Fullstack rendering with Spring and Compose HTML](https://spring.io/blog/2026/12/08/fullstack-rendering-with-spring-and-compose-html/), Spring; [spring-compose-html](https://github.com/sdeleuze/spring-compose-html), the integration; [issue 37664](https://github.com/spring-projects/spring-framework/issues/37664) about its place in Spring Framework
 - [Exploring Compose HTML for Server Side Rendering](https://blog.jetbrains.com/kotlin/2026/08/exploring-compose-html-for-server-side-rendering/), JetBrains
 - [Spring PetClinic, Compose HTML Edition](https://github.com/danvega/spring-petclinic-compose-html), Dan Vega
+- [Add a Vaadin UI to an Existing Application](https://vaadin.com/docs/latest/getting-started/existing-application) and [Vaadin Spring Configuration](https://vaadin.com/docs/latest/flow/integrations/spring/configuration), Vaadin documentation
+- [How to Render Server-Side HTML with Spring MVC and Compose HTML](https://docs.bswen.com/blog/2026-12-09-server-side-html-spring-mvc-compose-html/), an independent article that warns against its use in production
+- [HtmlFlow](https://github.com/xmlet/HtmlFlow), [wicket-spring-boot-starter](https://github.com/danielbartl/wicket-spring-boot-starter), [JoinFaces](https://github.com/joinfaces/joinfaces) and [ZK Spring Boot](https://github.com/zkoss/zkspringboot), the descriptions of the projects
+- [Technology, Stack Overflow Developer Survey 2026](https://survey.stackoverflow.co/2026/technology/data) and [OSV](https://osv.dev/), the database of vulnerabilities
 - [When to Use Vaadin](https://vaadin.com/docs/latest/building-apps/architecture/when-to-use-vaadin), [How Vaadin applications handle state, threads, and latency](https://vaadin.com/docs/latest/building-apps/architecture/runtime-model), [distributed deployment](https://vaadin.com/docs/latest/flow/production/distributed-deployment) and [licensing](https://vaadin.com/docs/latest/building-apps/architecture/licensing-and-maintenance), Vaadin documentation
 - [Vaadin Scalability](https://vaadin.com/scalability) and [the community survey of 2026](https://blog.vaadin.com/vaadin-2026-community-survey-what-java-developers-told-us), Vaadin
 - [Vaadin & SEO](https://vaadin.com/forum/t/vaadin-seo/178440), Vaadin Forum
