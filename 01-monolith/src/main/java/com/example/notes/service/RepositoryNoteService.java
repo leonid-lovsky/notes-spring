@@ -6,6 +6,9 @@ import com.example.notes.repository.NoteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.UUID;
+
 @Service
 public class RepositoryNoteService implements NoteService {
 
@@ -20,5 +23,11 @@ public class RepositoryNoteService implements NoteService {
     public Note create(String content, User owner) {
         Note note = new Note(content, owner);
         return this.noteRepository.save(note);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Note> findByOwnerUUID(UUID ownerUUID) {
+        return this.noteRepository.findByOwnerUuid(ownerUUID);
     }
 }

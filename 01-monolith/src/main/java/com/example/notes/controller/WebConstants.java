@@ -25,6 +25,14 @@ public final class WebConstants {
     static final String LOGOUT_VIEW = "logout";
     static final String LOGOUT_FORM_ATTRIBUTE = "logoutForm";
 
+    static final String NOTES_URL = "/notes";
+    static final String NOTES_VIEW = "notes";
+    static final String NOTES_ATTRIBUTE = "notes";
+
+    static final String NEW_NOTE_URL = NOTES_URL + "/new";
+    static final String NOTE_FORM_VIEW = "note-form";
+    static final String NOTE_FORM_ATTRIBUTE = "noteForm";
+
     public static final String WEBJARS_URL_PATTERN = "/webjars/**";
 
     static final String SIGNED_IN_USERNAME_ATTRIBUTE = "signedInUsername";

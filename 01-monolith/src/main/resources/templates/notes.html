@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title}, 'notes')}">
+<head>
+    <title>[[#{notes.title}]]</title>
+</head>
+<body>
+<!--/*@thymesVar id="notes" type="java.util.List<com.example.notes.model.Note>"*/-->
+<h2>[[#{notes.title}]]</h2>
+<p th:if="${notes.isEmpty()}">[[#{notes.empty}]]</p>
+<ul class="list-group mb-3" th:unless="${notes.isEmpty()}">
+    <!--/*@thymesVar id="note" type="com.example.notes.model.Note"*/-->
+    <li class="list-group-item text-break" th:each="note : ${notes}">[[${note.content}]]</li>
+</ul>
+<a class="btn btn-primary" th:href="@{/notes/new}">[[#{notes.new}]]</a>
+</body>
+</html>

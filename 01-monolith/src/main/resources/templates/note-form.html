@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title}, 'notes')}">
+<head>
+    <title>[[#{note.new.title}]]</title>
+</head>
+<body>
+<!--/*@thymesVar id="noteForm" type="com.example.notes.controller.NoteForm"*/-->
+<form method="post" th:action="@{/notes/new}" th:object="${noteForm}">
+    <h2>[[#{note.new.title}]]</h2>
+    <div class="mb-3">
+        <label for="content" class="form-label">[[#{note.content}]]</label>
+        <textarea id="content" class="form-control" rows="10" th:field="*{content}" autofocus></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">[[#{note.new.submit}]]</button>
+</form>
+</body>
+</html>

@@ -25,6 +25,9 @@
             </ul>
             <ul class="navbar-nav me-auto">
                 <li th:replace="~{::menuItem ('/', 'welcome', #{menu.home})}"></li>
+                <th:block th:if="${signedInUsername != null}">
+                    <li th:replace="~{::menuItem ('/notes', 'notes', #{menu.notes})}"></li>
+                </th:block>
             </ul>
             <ul class="navbar-nav" th:if="${signedInUsername == null and menu != 'error'}">
                 <li th:replace="~{::menuItem ('/signup', 'signup', #{menu.signup})}"></li>
