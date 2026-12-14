@@ -2,7 +2,7 @@
 
 One application — notes in Markdown with users, sharing, collaborative editing, notifications and search — evolves from a classic monolith into a distributed, configurable, resilient system. Each stage is a finished, tested application in its own directory that adds one step to the previous stage, so the sequence shows the development of the application, the mastering of Spring technologies and the path from junior to architect.
 
-The REST API appears in 17 and is fixed by the acceptance tests in 19; from then on it grows only by addition, and only the authentication method changes once, in 41. This part of the plan is to be revised, because the password of a user never passes through an API ([docs/notes/passwords-and-apis.md](docs/notes/passwords-and-apis.md)). From 30 every stage is ready to be deployed on Amazon Web Services, with the deployment switched off until it is needed.
+The REST API appears in 17 and is fixed by the acceptance tests in 19; from then on it grows only by addition, and only the authentication method changes once, in 42. This part of the plan is to be revised, because the password of a user never passes through an API ([docs/notes/passwords-and-apis.md](docs/notes/passwords-and-apis.md)). From 31 every stage is ready to be deployed on Amazon Web Services, with the deployment switched off until it is needed.
 
 The code follows the principles of object-oriented programming, SOLID, KISS and DRY, the security follows OWASP ASVS 5.0.0, and the way the system is built and run reaches The Twelve-Factor App in 26.
 
@@ -37,59 +37,60 @@ Status: the plan is complete; work on 01 is in progress.
 | 25 | [docker-compose](25-docker-compose) | one Compose file: the DBMS servers for `bootRun`, the whole stage for `docker compose up` | junior |
 | 26 | [twelve-factor-app](26-twelve-factor-app) | configuration from the environment, stateless processes, one image for every environment | junior |
 | 27 | [nginx](27-nginx) | TLS reverse proxy in front of the application | junior |
-| 28 | [github-actions](28-github-actions) | build and test pipeline | junior |
-| 29 | [jenkins](29-jenkins) | second equal pipeline, Configuration as Code | junior |
-| 30 | [amazon-web-services](30-amazon-web-services) | deployment step to Amazon Web Services (OIDC, ECR, EC2), switched off | junior |
-| 31 | [spring-cache-abstraction](31-spring-cache-abstraction) | cache of frequent reads in memory | middle |
-| 32 | [redis-cache](32-redis-cache) | the same cache in Redis | middle |
-| 33 | [spring-session](33-spring-session) | session in Redis, two instances | middle |
-| 34 | [redis-pub-sub](34-redis-pub-sub) | live feed and note presence across instances | middle |
-| 35 | [prometheus](35-prometheus) | metrics collection and alerts | middle |
-| 36 | [grafana](36-grafana) | dashboards | middle |
-| 37 | [grafana-loki](37-grafana-loki) | logs collected in Grafana Loki | middle |
-| 38 | [spring-modulith](38-spring-modulith) | module boundaries, event publication registry | middle |
-| 39 | [elasticsearch](39-elasticsearch) | full-text search in a separate read model | middle |
-| 40 | [spring-batch](40-spring-batch) | rebuild of the search index by a batch job | middle |
-| 41 | [spring-authorization-server](41-spring-authorization-server) | OAuth2 instead of passwords: `auth-server`, Resource Server and Client | middle |
-| 42 | [email-verification](42-email-verification) | email confirmation in `auth-server` | middle |
-| 43 | [phone-verification](43-phone-verification) | phone confirmation in `auth-server` through Amazon SNS | middle |
-| 44 | [multi-factor-authentication](44-multi-factor-authentication) | second factor with Spring Security | middle |
-| 45 | [keycloak](45-keycloak) | Keycloak instead of `auth-server`, realm as code | middle |
-| 46 | [google-docs-export](46-google-docs-export) | export of a note to Google Docs | middle |
-| 47 | [spring-cloud-gateway](47-spring-cloud-gateway) | single entry point that hides how the system is split | senior |
-| 48 | [token-relay](48-token-relay) | browser sign-in at the gateway, token relay | senior |
-| 49 | [react](49-react) | single-page application behind the gateway | senior |
-| 50 | [collaborative-editing](50-collaborative-editing) | several editors type in one note at the same time, merged by a CRDT | senior |
-| 51 | [progressive-web-app](51-progressive-web-app) | installable application that works offline | senior |
-| 52 | [web-push](52-web-push) | desktop notifications by Web Push, also with the application closed | senior |
-| 53 | [react-native](53-react-native) | mobile client, public OAuth2 client with PKCE | senior |
-| 54 | [mobile-push-notifications](54-mobile-push-notifications) | push notifications to the mobile client through Amazon SNS | senior |
-| 55 | [rabbitmq](55-rabbitmq) | notifications as the first separate service | senior |
-| 56 | [apache-kafka](56-apache-kafka) | Apache Kafka as the alternative broker selected by configuration | senior |
-| 57 | [micrometer-tracing](57-micrometer-tracing) | trace context across processes, trace identifiers in the logs | senior |
-| 58 | [grafana-tempo](58-grafana-tempo) | traces stored and shown in Grafana | senior |
-| 59 | [spring-cloud-openfeign](59-spring-cloud-openfeign) | every module a service, calls through OpenFeign as an intermediate step | senior |
-| 60 | [http-service-clients](60-http-service-clients) | Spring HTTP service clients instead of OpenFeign | senior |
-| 61 | [spring-cloud-contract](61-spring-cloud-contract) | consumer-driven contract tests | senior |
-| 62 | [saga](62-saga) | sagas over broker events with compensation | senior |
-| 63 | [spring-cloud-config](63-spring-cloud-config) | central configuration and encrypted secrets | senior |
-| 64 | [eureka](64-eureka) | service discovery, Spring Cloud LoadBalancer | senior |
-| 65 | [spring-framework-resilience-features](65-spring-framework-resilience-features) | timeouts and retries with Spring Framework | senior |
-| 66 | [resilience4j](66-resilience4j) | circuit breakers and bulkheads through Spring Cloud Circuit Breaker | senior |
-| 67 | [gateway-rate-limiting](67-gateway-rate-limiting) | request rate limiter of the gateway | senior |
-| 68 | [graphql](68-graphql) | combined reads across services next to the unchanged REST API | senior |
-| 69 | [grpc](69-grpc) | hot internal call over gRPC | senior |
-| 70 | [kubernetes](70-kubernetes) | the same services on k3s (local, ready for EC2), manifests, probes | senior |
-| 71 | [kubernetes-service-discovery-and-configuration](71-kubernetes-service-discovery-and-configuration) | Kubernetes Services, ConfigMaps and Secrets instead of Eureka and Spring Cloud Config | senior |
-| 72 | [horizontal-pod-autoscaling](72-horizontal-pod-autoscaling) | services scale with load | senior |
-| 73 | [graalvm](73-graalvm) | native images with Spring AOT | senior |
-| 74 | [domain-driven-design](74-domain-driven-design) | aggregates, value objects, domain events | architect |
-| 75 | [hexagonal-architecture](75-hexagonal-architecture) | storage port and contract test; PostgreSQL and MySQL | architect |
-| 76 | [mongodb](76-mongodb) | second storage adapter on Spring Data MongoDB | architect |
-| 77 | [command-query-responsibility-segregation](77-command-query-responsibility-segregation) | separate read and write models of the notes service | architect |
-| 78 | [event-sourcing](78-event-sourcing) | notes stored as a sequence of events | architect |
-| 79 | [spring-ai](79-spring-ai) | semantic search with Spring AI, Ollama, Elasticsearch vector store | architect |
-| 80 | [spring-webflux](80-spring-webflux) | second web stack, choice by measurement | architect |
+| 28 | [progressive-web-app](28-progressive-web-app) | installable application with a page of its own for a missing connection | junior |
+| 29 | [github-actions](29-github-actions) | build and test pipeline | junior |
+| 30 | [jenkins](30-jenkins) | second equal pipeline, Configuration as Code | junior |
+| 31 | [amazon-web-services](31-amazon-web-services) | deployment step to Amazon Web Services (OIDC, ECR, EC2), switched off | junior |
+| 32 | [spring-cache-abstraction](32-spring-cache-abstraction) | cache of frequent reads in memory | middle |
+| 33 | [redis-cache](33-redis-cache) | the same cache in Redis | middle |
+| 34 | [spring-session](34-spring-session) | session in Redis, two instances | middle |
+| 35 | [redis-pub-sub](35-redis-pub-sub) | live feed and note presence across instances | middle |
+| 36 | [prometheus](36-prometheus) | metrics collection and alerts | middle |
+| 37 | [grafana](37-grafana) | dashboards | middle |
+| 38 | [grafana-loki](38-grafana-loki) | logs collected in Grafana Loki | middle |
+| 39 | [spring-modulith](39-spring-modulith) | module boundaries, event publication registry | middle |
+| 40 | [elasticsearch](40-elasticsearch) | full-text search in a separate read model | middle |
+| 41 | [spring-batch](41-spring-batch) | rebuild of the search index by a batch job | middle |
+| 42 | [spring-authorization-server](42-spring-authorization-server) | OAuth2 instead of passwords: `auth-server`, Resource Server and Client | middle |
+| 43 | [email-verification](43-email-verification) | email confirmation in `auth-server` | middle |
+| 44 | [phone-verification](44-phone-verification) | phone confirmation in `auth-server` through Amazon SNS | middle |
+| 45 | [multi-factor-authentication](45-multi-factor-authentication) | second factor with Spring Security | middle |
+| 46 | [keycloak](46-keycloak) | Keycloak instead of `auth-server`, realm as code | middle |
+| 47 | [google-docs-export](47-google-docs-export) | export of a note to Google Docs | middle |
+| 48 | [spring-cloud-gateway](48-spring-cloud-gateway) | single entry point that hides how the system is split | senior |
+| 49 | [token-relay](49-token-relay) | browser sign-in at the gateway, token relay | senior |
+| 50 | [react](50-react) | single-page application behind the gateway | senior |
+| 51 | [collaborative-editing](51-collaborative-editing) | several editors type in one note at the same time, merged by a CRDT | senior |
+| 52 | [offline-editing](52-offline-editing) | notes read, created and edited without a connection | senior |
+| 53 | [web-push](53-web-push) | desktop notifications by Web Push, also with the application closed | senior |
+| 54 | [react-native](54-react-native) | mobile client, public OAuth2 client with PKCE | senior |
+| 55 | [mobile-push-notifications](55-mobile-push-notifications) | push notifications to the mobile client through Amazon SNS | senior |
+| 56 | [rabbitmq](56-rabbitmq) | notifications as the first separate service | senior |
+| 57 | [apache-kafka](57-apache-kafka) | Apache Kafka as the alternative broker selected by configuration | senior |
+| 58 | [micrometer-tracing](58-micrometer-tracing) | trace context across processes, trace identifiers in the logs | senior |
+| 59 | [grafana-tempo](59-grafana-tempo) | traces stored and shown in Grafana | senior |
+| 60 | [spring-cloud-openfeign](60-spring-cloud-openfeign) | every module a service, calls through OpenFeign as an intermediate step | senior |
+| 61 | [http-service-clients](61-http-service-clients) | Spring HTTP service clients instead of OpenFeign | senior |
+| 62 | [spring-cloud-contract](62-spring-cloud-contract) | consumer-driven contract tests | senior |
+| 63 | [saga](63-saga) | sagas over broker events with compensation | senior |
+| 64 | [spring-cloud-config](64-spring-cloud-config) | central configuration and encrypted secrets | senior |
+| 65 | [eureka](65-eureka) | service discovery, Spring Cloud LoadBalancer | senior |
+| 66 | [spring-framework-resilience-features](66-spring-framework-resilience-features) | timeouts and retries with Spring Framework | senior |
+| 67 | [resilience4j](67-resilience4j) | circuit breakers and bulkheads through Spring Cloud Circuit Breaker | senior |
+| 68 | [gateway-rate-limiting](68-gateway-rate-limiting) | request rate limiter of the gateway | senior |
+| 69 | [graphql](69-graphql) | combined reads across services next to the unchanged REST API | senior |
+| 70 | [grpc](70-grpc) | hot internal call over gRPC | senior |
+| 71 | [kubernetes](71-kubernetes) | the same services on k3s (local, ready for EC2), manifests, probes | senior |
+| 72 | [kubernetes-service-discovery-and-configuration](72-kubernetes-service-discovery-and-configuration) | Kubernetes Services, ConfigMaps and Secrets instead of Eureka and Spring Cloud Config | senior |
+| 73 | [horizontal-pod-autoscaling](73-horizontal-pod-autoscaling) | services scale with load | senior |
+| 74 | [graalvm](74-graalvm) | native images with Spring AOT | senior |
+| 75 | [domain-driven-design](75-domain-driven-design) | aggregates, value objects, domain events | architect |
+| 76 | [hexagonal-architecture](76-hexagonal-architecture) | storage port and contract test; PostgreSQL and MySQL | architect |
+| 77 | [mongodb](77-mongodb) | second storage adapter on Spring Data MongoDB | architect |
+| 78 | [command-query-responsibility-segregation](78-command-query-responsibility-segregation) | separate read and write models of the notes service | architect |
+| 79 | [event-sourcing](79-event-sourcing) | notes stored as a sequence of events | architect |
+| 80 | [spring-ai](80-spring-ai) | semantic search with Spring AI, Ollama, Elasticsearch vector store | architect |
+| 81 | [spring-webflux](81-spring-webflux) | second web stack, choice by measurement | architect |
 
 Server-side rendering of single-page applications in React, Vue and similar frameworks is planned but not yet placed in the sequence.
 

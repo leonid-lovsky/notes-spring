@@ -12,7 +12,7 @@ In 09 nobody overwrites a newer change unnoticed, but an editor can still erase 
 
 ## Tools
 
-Spring Data Envers, checked when the stage starts: Hibernate writes the versions into tables of their own, which a Flyway migration creates. A hand-written table of versions is the alternative: it needs more code but does not depend on Jakarta Persistence, which matters for MongoDB in 76.
+Spring Data Envers, checked when the stage starts: Hibernate writes the versions into tables of their own, which a Flyway migration creates. A hand-written table of versions is the alternative: it needs more code but does not depend on Jakarta Persistence, which matters for MongoDB in 77.
 
 The author of a version may be absent, because 11 allows changes without sign-in. A user who may only read the note, and the holder of a link whatever it allows, do not see the history, because an older version may hold text that the owner removed before sharing the note.
 

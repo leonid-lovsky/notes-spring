@@ -91,7 +91,7 @@ A representation, in the broad sense that REST gives the word, is the form in wh
 
 The password of a user is in no representation, as explained in [passwords-and-apis.md](passwords-and-apis.md).
 
-In the plan the public model is the REST API of 17 with its contract fixed in 19, and GraphQL in 68 lets a client choose the fields; between own services stand the events of 55 and 56, the contracts of 61 and gRPC in 69.
+In the plan the public model is the REST API of 17 with its contract fixed in 19, and GraphQL in 69 lets a client choose the fields; between own services stand the events of 56 and 57, the contracts of 62 and gRPC in 70.
 
 ## Where an error is shown
 
@@ -114,8 +114,9 @@ An unknown username and a wrong password are not told apart on the page, because
 | a form that describes its fields in Java, from which a fragment of Thymeleaf builds it, and a class for every page with its title and messages | worked, with the same HTML, but is unnatural for Thymeleaf, which starts from a template and fills it with data: the types of the fields had to be compared as strings, the editor needed hints for every variable, and a constant text went through Java to reach the screen |
 | j2html, which builds HTML in Java | natural for a description in Java and tried with the same HTML for every path, but the library is little known, and the project chooses among the most popular tools |
 | JTE, templates with typed parameters | little known as well, still a template, and its documentation describes no binding of forms |
-| Vaadin, whose screens are written in Java | the first answer of the server, tried with Vaadin 25.3.8, holds only scripts and an empty element, so the content is not in the HTML that a search engine receives |
-| React and similar libraries | need a client application and an API, and a server of their own to send finished HTML; React comes in 49 as a stage of its own |
+| Groovy Markup Templates, HTML described in Groovy | configured by Spring Boot, but little known, and the pages would be written in another language |
+| Vaadin, whose screens are written in Java | hides the Spring MVC that the first stage is to show, keeps the state of the screens on the server and sends no content in its first answer; the section below weighs it |
+| React and similar libraries | need a client application and an API, and a server of their own to send finished HTML; React comes in 50 as a stage of its own |
 | Spring HATEOAS, whose `PropertyUtils` reads a class with its constraints and whose `@InputType` names the kind of a field | tried and works, but it is the wrong tool: it describes the actions of a REST API to a client program, and a whole library would serve one side function |
 | annotations on the fields, such as `@Order`, read through reflection | more machinery than a method that returns a list |
 | building the form from the JPA entity | the entity holds what is stored, such as a hash, rather than what is typed, and the interface would depend on the database |
@@ -123,6 +124,26 @@ An unknown username and a wrong password are not told apart on the page, because
 | Formaker, a dialect of Thymeleaf that expands a form from a bean | found by a search, not tried: its page offers no published package |
 
 Spring MVC and Thymeleaf have no generator of a form from a class; they bind a form to its object.
+
+## An interface in code with finished HTML
+
+An interface described in code rather than in templates, as in SwiftUI, Jetpack Compose or React, would suit the project if it also sent finished HTML from the server, which a search engine reads without running scripts, and worked with Spring Boot and Spring Security without additional code. No known Java tool has all of this, so one of the wishes has to be given up:
+
+| Tool | Finished HTML | Interface in code | Configured by Spring Boot | Forms connected with Spring Security | Popular for the interface of a Java application |
+|---|---|---|---|---|---|
+| Thymeleaf | yes | no, templates | yes | yes | yes |
+| Groovy Markup Templates | yes | yes, Groovy | yes | by hand | no |
+| j2html | yes | yes, Java | no | by hand | no |
+| Vaadin Flow | no | yes, Java | yes, by its own starter | yes, by `VaadinSecurityConfigurer` | yes |
+| React rendered on the server | yes | yes, JavaScript | no, runs on a server of its own, usually Node.js | through an API | a client for any backend, not compared here |
+
+- "By hand" concerns only the forms. Sign-in, the session and the protection of the addresses work with every tool, because Spring Security checks a request before the page is built. The token against CSRF is added by itself only where the view technology uses `RequestDataValueProcessor`, as Thymeleaf does; elsewhere it is added to every form, with the typed values and the errors, by a common method of the application.
+- Spring Boot 4.2.0 has starters for FreeMarker, Groovy Markup Templates, Mustache and Thymeleaf. Spring Initializr offers Vaadin for 4.2.0 as well, but JTE only for versions before 4.2.0.
+- Vaadin Flow and React without rendering on the server share the weakness of a single-page application: the first answer holds no content, and nothing works without JavaScript. Google is said to index such pages, while other search engines may not. For React the weakness has a remedy, rendering on the server.
+- Vaadin spares the API and the second language, and its views can be protected by annotations. In return the server keeps the user interface of every client in the HTTP session, and an action of the user needs an answer of the server.
+- The argument of search engines is weak for this application, because the notes are behind sign-in and only the home page, sign-in and sign-up are public. Thymeleaf is chosen mainly because the first stage shows Spring MVC, and because React comes later for what the pages cannot do. A mixture, public pages with Thymeleaf and the screens behind sign-in with Vaadin, is possible, but would add a second way to build pages before React.
+
+The popularity is an estimate from experience, not a measurement.
 
 ## The course of the reasoning
 
@@ -144,6 +165,7 @@ Spring MVC and Thymeleaf have no generator of a form from a class; they bind a f
 16. The user limited the choice to the most popular tools. Among them only Thymeleaf sends finished HTML without an API, so not the tool but the approach changed: the user chose the way of the Spring PetClinic. The separate representations for other clients remain.
 17. The fragment `inputField`, taken over from the PetClinic, was removed at the request of the user, because later forms need fields with a different markup.
 18. The header, the home page and Bootstrap were taken over from the PetClinic, so the markup of Spring Security was given up.
+19. The question returned whether an interface in code with finished HTML and ready support of Spring Boot and Spring Security exists. Groovy Markup Templates were added to the comparison, and no tool was found that has everything. The assistant had measured the popularity of Vaadin against React; the user objected that React serves any backend, and the popularity is now compared within the same environment. Thymeleaf stays, for other reasons than popularity.
 
 ## The next step
 

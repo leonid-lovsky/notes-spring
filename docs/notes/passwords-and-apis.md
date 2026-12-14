@@ -36,7 +36,7 @@ The mobile application of a bank asks for the password in its own window, which 
 - RFC 9700, section 2.4, forbids the exchange of a password for a token, "even if the client is benign".
 - "OAuth 2.0 for First-Party Applications" is written for this very case: an own application shows the sign-in itself and talks to a separate endpoint of the authorization server, not to the API of the data, and the server must verify that the application is its own. On 13 December 2026 it is a draft of the IETF, version 04, and not a standard.
 
-The project follows the published standards: the mobile client of 53 signs in through the browser, and the draft is not used while it is a draft.
+The project follows the published standards: the mobile client of 54 signs in through the browser, and the draft is not used while it is a draft.
 
 ## What is passed instead
 
@@ -105,11 +105,11 @@ The limit of the protection: a program can still ask a person for the password a
 
 - 17 brings the REST API with HTTP Basic, which sends the username and the password with every request.
 - 19 gives the acceptance tests the username and the password of a test user, and `acceptance-tests/README.md` obtains a token with the password grant, which RFC 9700 forbids and Spring Security 7 has removed.
-- 41 is described as the single change of the authentication method of the API; with tokens from the start there is nothing to change.
+- 42 is described as the single change of the authentication method of the API; with tokens from the start there is nothing to change.
 
 Open, to be decided in this order:
 
-1. Where the authorization server and the REST API stand. The authorization server has to come before the API. Recommended: Spring Authorization Server first inside the application itself, moved out into `auth-server` in 41, and the REST API right after it, both early: `01-monolith`, `02-markdown`, `03-pagination`, `04-spring-authorization-server`, `05-rest-api`, with the other stages moved on in their present order. Markdown and pagination come first because they are simpler and serve the API: after Markdown the API and the page show different forms of a text, the source and the HTML, and after pagination the shape of a list is known. An early second client also shows whether something of the pages has leaked into the services. The price is OAuth 2.0 almost at the start of the junior level. The API is not part of 01, because OAuth 2.0 would come into the first stage with it. The place is also weighed together with the division of the stages that concern a note, an open question of [ADR 0001](../adr/0001-evolution-in-stages.md).
+1. Where the authorization server and the REST API stand. The authorization server has to come before the API. Recommended: Spring Authorization Server first inside the application itself, moved out into `auth-server` in 42, and the REST API right after it, both early: `01-monolith`, `02-markdown`, `03-pagination`, `04-spring-authorization-server`, `05-rest-api`, with the other stages moved on in their present order. Markdown and pagination come first because they are simpler and serve the API: after Markdown the API and the page show different forms of a text, the source and the HTML, and after pagination the shape of a list is known. An early second client also shows whether something of the pages has leaked into the services. The price is OAuth 2.0 almost at the start of the junior level. The API is not part of 01, because OAuth 2.0 would come into the first stage with it. The place is also weighed together with the division of the stages that concern a note, an open question of [ADR 0001](../adr/0001-evolution-in-stages.md).
 2. How the acceptance tests get the token of a user: by signing in through the page as a person does, or by receiving a ready token from outside.
 
 Personal access tokens, which a user creates on a page and gives to a client, as GitHub offers, are an alternative to the authorization server. They keep the password out of the API too, but their storage, page and revocation would be code of the project that OAuth 2.0 later replaces, so they are not recommended.
@@ -118,7 +118,7 @@ Personal access tokens, which a user creates on a page and gives to a client, as
 
 1. The user asked whether the REST API should be built at once, to have something against which the data of the public API and the models of the pages can be told apart. The assistant advised against it in 01, because there are no notes to serve yet, and proposed an earlier place in the plan.
 2. The user pointed out that sign-in, sign-up and sign-out should already be prepared for a public API, one of the most important parts of a public application. The code was read with this question; the findings are above.
-3. The user asked whether third-party applications should be kept from using passwords although many examples do so. The sources confirmed it. The assistant at first wanted to keep HTTP Basic for own clients and tests until 41.
+3. The user asked whether third-party applications should be kept from using passwords although many examples do so. The sources confirmed it. The assistant at first wanted to keep HTTP Basic for own clients and tests until 42.
 4. The user decided that the API gets no passwords at all. The assistant named the contradictions with the plan.
 5. The user noted that sign-in through Google or GitHub never lets an application see the password, and that a client application may record it; that leaving passwords out also prevents opening them to third parties by accident.
 6. The user extended the rule to every API and to internal needs. No objection was left, and the rule holds without exceptions.

@@ -2,7 +2,7 @@
 
 This repository shows the evolution of one application from a classic monolith to a distributed, configurable, resilient system. Its purpose is to master Spring technologies and to demonstrate them to employers, following the path from junior to senior and architect with standard tools and without exotic choices.
 
-The application is the same in every stage: notes written in Markdown, users with registration, pages in several languages, note sharing with roles and by a link, editing of a note by several users or by one user on several devices, the history of a note, notifications on the pages with a live feed over Server-Sent Events, by email, on the desktop and on a mobile device, and full-text search of notes. The first stage is an elementary monolith with server-rendered pages; every following stage adds one step — a technology, a pattern or a function — so the functionality grows stage by stage. The HTTP API appears in stage 17, its contract is fixed by the acceptance tests in 19, and from then on it grows only by addition: behaviour defined in an earlier stage does not change. The plan still brings the API with HTTP Basic and changes it to OAuth 2.0 / OpenID Connect once, in 41; this contradicts the rule that a password never passes through an API, and the stages 17, 19 and 41 are to be revised, as `docs/notes/passwords-and-apis.md` explains.
+The application is the same in every stage: notes written in Markdown, users with registration, pages in several languages, note sharing with roles and by a link, editing of a note by several users or by one user on several devices, the history of a note, notifications on the pages with a live feed over Server-Sent Events, by email, on the desktop and on a mobile device, and full-text search of notes. The first stage is an elementary monolith with server-rendered pages; every following stage adds one step — a technology, a pattern or a function — so the functionality grows stage by stage. The HTTP API appears in stage 17, its contract is fixed by the acceptance tests in 19, and from then on it grows only by addition: behaviour defined in an earlier stage does not change. The plan still brings the API with HTTP Basic and changes it to OAuth 2.0 / OpenID Connect once, in 42; this contradicts the rule that a password never passes through an API, and the stages 17, 19 and 42 are to be revised, as `docs/notes/passwords-and-apis.md` explains.
 
 The code and the documentation of the previous attempt of the project are kept under the tag `legacy-2026-11` and serve as a reference only.
 
@@ -39,59 +39,60 @@ Every stage is a standalone application in its own directory. The first stage is
 | `25-docker-compose` | one Compose file: the DBMS servers for `bootRun`, the whole stage for `docker compose up` | junior |
 | `26-twelve-factor-app` | configuration from the environment, stateless processes, one image for every environment | junior |
 | `27-nginx` | TLS reverse proxy in front of the application | junior |
-| `28-github-actions` | build and test pipeline | junior |
-| `29-jenkins` | second equal pipeline, Configuration as Code | junior |
-| `30-amazon-web-services` | deployment step to Amazon Web Services (OIDC, ECR, EC2), switched off | junior |
-| `31-spring-cache-abstraction` | cache of frequent reads in memory | middle |
-| `32-redis-cache` | the same cache in Redis | middle |
-| `33-spring-session` | session in Redis, two instances | middle |
-| `34-redis-pub-sub` | live feed and note presence across instances | middle |
-| `35-prometheus` | metrics collection and alerts | middle |
-| `36-grafana` | dashboards | middle |
-| `37-grafana-loki` | logs collected in Grafana Loki | middle |
-| `38-spring-modulith` | module boundaries, event publication registry | middle |
-| `39-elasticsearch` | full-text search in a separate read model | middle |
-| `40-spring-batch` | rebuild of the search index by a batch job | middle |
-| `41-spring-authorization-server` | OAuth2 instead of passwords: `auth-server`, Resource Server and Client | middle |
-| `42-email-verification` | email confirmation in `auth-server` | middle |
-| `43-phone-verification` | phone confirmation in `auth-server` through Amazon SNS | middle |
-| `44-multi-factor-authentication` | second factor with Spring Security | middle |
-| `45-keycloak` | Keycloak instead of `auth-server`, realm as code | middle |
-| `46-google-docs-export` | export of a note to Google Docs | middle |
-| `47-spring-cloud-gateway` | single entry point that hides how the system is split | senior |
-| `48-token-relay` | browser sign-in at the gateway, token relay | senior |
-| `49-react` | single-page application behind the gateway | senior |
-| `50-collaborative-editing` | several editors type in one note at the same time, merged by a CRDT | senior |
-| `51-progressive-web-app` | installable application that works offline | senior |
-| `52-web-push` | desktop notifications by Web Push, also with the application closed | senior |
-| `53-react-native` | mobile client, public OAuth2 client with PKCE | senior |
-| `54-mobile-push-notifications` | push notifications to the mobile client through Amazon SNS | senior |
-| `55-rabbitmq` | notifications as the first separate service | senior |
-| `56-apache-kafka` | Apache Kafka as the alternative broker selected by configuration | senior |
-| `57-micrometer-tracing` | trace context across processes, trace identifiers in the logs | senior |
-| `58-grafana-tempo` | traces stored and shown in Grafana | senior |
-| `59-spring-cloud-openfeign` | every module a service, calls through OpenFeign as an intermediate step | senior |
-| `60-http-service-clients` | Spring HTTP service clients instead of OpenFeign | senior |
-| `61-spring-cloud-contract` | consumer-driven contract tests | senior |
-| `62-saga` | sagas over broker events with compensation | senior |
-| `63-spring-cloud-config` | central configuration and encrypted secrets | senior |
-| `64-eureka` | service discovery, Spring Cloud LoadBalancer | senior |
-| `65-spring-framework-resilience-features` | timeouts and retries with Spring Framework | senior |
-| `66-resilience4j` | circuit breakers and bulkheads through Spring Cloud Circuit Breaker | senior |
-| `67-gateway-rate-limiting` | request rate limiter of the gateway | senior |
-| `68-graphql` | combined reads across services next to the unchanged REST API | senior |
-| `69-grpc` | hot internal call over gRPC | senior |
-| `70-kubernetes` | the same services on k3s (local, ready for EC2), manifests, probes | senior |
-| `71-kubernetes-service-discovery-and-configuration` | Kubernetes Services, ConfigMaps and Secrets instead of Eureka and Spring Cloud Config | senior |
-| `72-horizontal-pod-autoscaling` | services scale with load | senior |
-| `73-graalvm` | native images with Spring AOT | senior |
-| `74-domain-driven-design` | aggregates, value objects, domain events | architect |
-| `75-hexagonal-architecture` | storage port and contract test; PostgreSQL and MySQL | architect |
-| `76-mongodb` | second storage adapter on Spring Data MongoDB | architect |
-| `77-command-query-responsibility-segregation` | separate read and write models of the notes service | architect |
-| `78-event-sourcing` | notes stored as a sequence of events | architect |
-| `79-spring-ai` | semantic search with Spring AI, Ollama, Elasticsearch vector store | architect |
-| `80-spring-webflux` | second web stack, choice by measurement | architect |
+| `28-progressive-web-app` | installable application with a page of its own for a missing connection | junior |
+| `29-github-actions` | build and test pipeline | junior |
+| `30-jenkins` | second equal pipeline, Configuration as Code | junior |
+| `31-amazon-web-services` | deployment step to Amazon Web Services (OIDC, ECR, EC2), switched off | junior |
+| `32-spring-cache-abstraction` | cache of frequent reads in memory | middle |
+| `33-redis-cache` | the same cache in Redis | middle |
+| `34-spring-session` | session in Redis, two instances | middle |
+| `35-redis-pub-sub` | live feed and note presence across instances | middle |
+| `36-prometheus` | metrics collection and alerts | middle |
+| `37-grafana` | dashboards | middle |
+| `38-grafana-loki` | logs collected in Grafana Loki | middle |
+| `39-spring-modulith` | module boundaries, event publication registry | middle |
+| `40-elasticsearch` | full-text search in a separate read model | middle |
+| `41-spring-batch` | rebuild of the search index by a batch job | middle |
+| `42-spring-authorization-server` | OAuth2 instead of passwords: `auth-server`, Resource Server and Client | middle |
+| `43-email-verification` | email confirmation in `auth-server` | middle |
+| `44-phone-verification` | phone confirmation in `auth-server` through Amazon SNS | middle |
+| `45-multi-factor-authentication` | second factor with Spring Security | middle |
+| `46-keycloak` | Keycloak instead of `auth-server`, realm as code | middle |
+| `47-google-docs-export` | export of a note to Google Docs | middle |
+| `48-spring-cloud-gateway` | single entry point that hides how the system is split | senior |
+| `49-token-relay` | browser sign-in at the gateway, token relay | senior |
+| `50-react` | single-page application behind the gateway | senior |
+| `51-collaborative-editing` | several editors type in one note at the same time, merged by a CRDT | senior |
+| `52-offline-editing` | notes read, created and edited without a connection | senior |
+| `53-web-push` | desktop notifications by Web Push, also with the application closed | senior |
+| `54-react-native` | mobile client, public OAuth2 client with PKCE | senior |
+| `55-mobile-push-notifications` | push notifications to the mobile client through Amazon SNS | senior |
+| `56-rabbitmq` | notifications as the first separate service | senior |
+| `57-apache-kafka` | Apache Kafka as the alternative broker selected by configuration | senior |
+| `58-micrometer-tracing` | trace context across processes, trace identifiers in the logs | senior |
+| `59-grafana-tempo` | traces stored and shown in Grafana | senior |
+| `60-spring-cloud-openfeign` | every module a service, calls through OpenFeign as an intermediate step | senior |
+| `61-http-service-clients` | Spring HTTP service clients instead of OpenFeign | senior |
+| `62-spring-cloud-contract` | consumer-driven contract tests | senior |
+| `63-saga` | sagas over broker events with compensation | senior |
+| `64-spring-cloud-config` | central configuration and encrypted secrets | senior |
+| `65-eureka` | service discovery, Spring Cloud LoadBalancer | senior |
+| `66-spring-framework-resilience-features` | timeouts and retries with Spring Framework | senior |
+| `67-resilience4j` | circuit breakers and bulkheads through Spring Cloud Circuit Breaker | senior |
+| `68-gateway-rate-limiting` | request rate limiter of the gateway | senior |
+| `69-graphql` | combined reads across services next to the unchanged REST API | senior |
+| `70-grpc` | hot internal call over gRPC | senior |
+| `71-kubernetes` | the same services on k3s (local, ready for EC2), manifests, probes | senior |
+| `72-kubernetes-service-discovery-and-configuration` | Kubernetes Services, ConfigMaps and Secrets instead of Eureka and Spring Cloud Config | senior |
+| `73-horizontal-pod-autoscaling` | services scale with load | senior |
+| `74-graalvm` | native images with Spring AOT | senior |
+| `75-domain-driven-design` | aggregates, value objects, domain events | architect |
+| `76-hexagonal-architecture` | storage port and contract test; PostgreSQL and MySQL | architect |
+| `77-mongodb` | second storage adapter on Spring Data MongoDB | architect |
+| `78-command-query-responsibility-segregation` | separate read and write models of the notes service | architect |
+| `79-event-sourcing` | notes stored as a sequence of events | architect |
+| `80-spring-ai` | semantic search with Spring AI, Ollama, Elasticsearch vector store | architect |
+| `81-spring-webflux` | second web stack, choice by measurement | architect |
 
 The stages that concern a note are to be revised so that access to a note and its interaction with other entities are not mixed in one stage; the number and the order of the stages may change. The proposed sequence is in the open questions of ADR 0001, and the table keeps the previous one until it is decided.
 
@@ -109,9 +110,9 @@ Inside a stage the work goes in vertical slices: each function is built through 
 
 Every stage is ready to be tested, operated and shown to an employer, and reflects one pragmatic step in skills and technology stack — no more than the step needs. At every stage the application is a whole, finished product: every part that it has works, is complete and structured, is styled and convenient to use, so a stage adds a function only together with everything that a user of a finished product expects of it, and a stage that adds only infrastructure leaves the product as whole as it was. The same holds for every level of maturity: a version with stubbed data is a working product whose data are not real yet, and a minimum viable product is complete, styled, structured and convenient, with fewer functions rather than rougher ones; neither is a draft with known defects. A stage is finished when the system starts with one command — in 01–23 the application through `bootRun` against the server of its DBMS started by hand in a Docker container with `docker run`, in 24 the application image with `docker run`, from 25 `bootRun` with the DBMS server started by Spring Boot Docker Compose support and the whole stage from the Compose file; the application always runs against a real DBMS server, and the tests against the server that Testcontainers starts — the acceptance tests (from 19) and the tests of the stage pass, the `README.md` is complete and the key decisions are recorded in ADRs. A finished stage is frozen: only bugs and vulnerabilities are fixed in it, and Dependabot keeps its dependencies up to date.
 
-Every stage is a standalone Gradle build with its own `settings.gradle` and wrapper, in the Groovy DSL that Spring Initializr generates; there is no root build and no shared `build-logic`. CI follows the same layout: one pipeline per stage, triggered only by changes in the stage directory. The pipeline appears in 28 (GitHub Actions); Jenkins joins in 29 as an equal pipeline with the same steps. Both pipelines call the same Gradle tasks, so the build logic is not duplicated.
+Every stage is a standalone Gradle build with its own `settings.gradle` and wrapper, in the Groovy DSL that Spring Initializr generates; there is no root build and no shared `build-logic`. CI follows the same layout: one pipeline per stage, triggered only by changes in the stage directory. The pipeline appears in 29 (GitHub Actions); Jenkins joins in 30 as an equal pipeline with the same steps. Both pipelines call the same Gradle tasks, so the build logic is not duplicated.
 
-Stages 25–69 run with Docker Compose, stages from 70 on Kubernetes (k3s), both locally and in CI. From 30 every stage is ready for deployment on Amazon Web Services: the Compose files or Kubernetes manifests and the deployment step of the pipelines are in place, but the deployment step stays switched off. It is switched on when the job search starts, because a link to a running system is worth more than a link to code.
+Stages 25–70 run with Docker Compose, stages from 71 on Kubernetes (k3s), both locally and in CI. From 31 every stage is ready for deployment on Amazon Web Services: the Compose files or Kubernetes manifests and the deployment step of the pipelines are in place, but the deployment step stays switched off. It is switched on when the job search starts, because a link to a running system is worth more than a link to code.
 
 ### Repository history
 
@@ -121,17 +122,17 @@ From then on the history stays linear: no merge commits, every change is rebased
 
 ### Acceptance tests
 
-The `acceptance-tests/` directory contains one black-box test suite that runs against every stage from 19 over HTTP only and proves that behaviour defined in an earlier stage does not change; only the authentication method changes once, in 41. It is grouped by capability — notes, sharing, notifications, live feed, search — and knows only the public API and its parameters: the base URL, the credentials of a test user, the issuer URL for a system that accepts tokens and the capabilities to run. It knows nothing about the implementation, creates and verifies test data only through the API and verifies asynchronous behaviour by polling. The browser interface and the technologies of a stage are checked by the unit, slice, page and integration tests inside the stage. Details are in `acceptance-tests/README.md`.
+The `acceptance-tests/` directory contains one black-box test suite that runs against every stage from 19 over HTTP only and proves that behaviour defined in an earlier stage does not change; only the authentication method changes once, in 42. It is grouped by capability — notes, sharing, notifications, live feed, search — and knows only the public API and its parameters: the base URL, the credentials of a test user, the issuer URL for a system that accepts tokens and the capabilities to run. It knows nothing about the implementation, creates and verifies test data only through the API and verifies asynchronous behaviour by polling. The browser interface and the technologies of a stage are checked by the unit, slice, page and integration tests inside the stage. Details are in `acceptance-tests/README.md`.
 
 ## Decision priorities
 
-The application follows three sets of standards: the principles of object-oriented programming, SOLID, KISS and DRY for its code; The Twelve-Factor App for building, configuring and running it; and the OWASP Application Security Verification Standard (ASVS) 5.0.0 for its security. The principles of the code and level 1 of ASVS bind from 01, every function meeting level 1 in the stage that adds it; level 2 of ASVS binds the identity provider from 41; The Twelve-Factor App is the state that 26 reaches, every earlier deviation recorded as a known limitation of its stage, as ADR 0001 explains.
+The application follows three sets of standards: the principles of object-oriented programming, SOLID, KISS and DRY for its code; The Twelve-Factor App for building, configuring and running it; and the OWASP Application Security Verification Standard (ASVS) 5.0.0 for its security. The principles of the code and level 1 of ASVS bind from 01, every function meeting level 1 in the stage that adds it; level 2 of ASVS binds the identity provider from 42; The Twelve-Factor App is the state that 26 reaches, every earlier deviation recorded as a known limitation of its stage, as ADR 0001 explains.
 
 Technical decisions follow these priorities:
 
 1. **Spring Boot auto-configuration.** Standard starters and properties are used. Custom bean configuration is allowed only when a task cannot be solved without it, and the reason is stated.
 2. **KISS and DRY.** When the principles conflict, the option that keeps auto-configuration and still avoids duplication wins. When both options keep auto-configuration, the simpler one wins.
-3. **Current Spring technologies only.** The project is limited to the current Spring portfolio and the features of Spring Boot — Spring Boot SQL initialization, Spring Boot Docker Compose support, Spring WebSocket, Spring Boot mail support, Spring Cache Abstraction, Spring Security multi-factor authentication, Spring Session, Spring REST Docs, Spring Authorization Server, Spring HTTP service clients, Spring Cloud Contract, Spring gRPC, Spring Batch, Spring AMQP, Spring AI, Spring Cloud Config encryption, Spring Cloud Circuit Breaker, Spring AOT, `bootBuildImage`, Spring Boot Kubernetes support. When two technologies are alternatives, the current one is chosen; an outdated or feature-complete technology appears only as an intermediate stage that the next stage replaces, such as Spring Cloud OpenFeign before Spring HTTP service clients. A technology outside the Spring portfolio is used only when matching job postings critically require it or a function of the application cannot work without it: PostgreSQL, MySQL, MongoDB, Testcontainers, Flyway, OpenAPI, REST Assured, Docker and Docker Compose, NGINX, GitHub Actions, Jenkins, Keycloak, Prometheus, Grafana, Grafana Loki and Grafana Tempo, Redis, Elasticsearch, Apache Kafka, RabbitMQ, Kubernetes, GraalVM, Amazon Web Services, React and React Native, Bootstrap for the styling of the pages, a CommonMark library for Markdown, Mailpit as the mail server of development and tests, Yjs for collaborative editing, a Web Push library for desktop notifications and the Google Docs API for export. Where several tools solve the same task, the choice is made only among the most popular ones: a little-known library is not taken even when it fits the task better, as j2html was not taken for the pages. Such a technology is introduced after the Spring way of solving the same task, as a separate stage — Flyway after Spring Boot SQL initialization, OpenAPI after Spring REST Docs, Keycloak after Spring Authorization Server. The set aims to be the complete toolkit of a Spring developer with the widest current outlook.
+3. **Current Spring technologies only.** The project is limited to the current Spring portfolio and the features of Spring Boot — Spring Boot SQL initialization, Spring Boot Docker Compose support, Spring WebSocket, Spring Boot mail support, Spring Cache Abstraction, Spring Security multi-factor authentication, Spring Session, Spring REST Docs, Spring Authorization Server, Spring HTTP service clients, Spring Cloud Contract, Spring gRPC, Spring Batch, Spring AMQP, Spring AI, Spring Cloud Config encryption, Spring Cloud Circuit Breaker, Spring AOT, `bootBuildImage`, Spring Boot Kubernetes support. When two technologies are alternatives, the current one is chosen; an outdated or feature-complete technology appears only as an intermediate stage that the next stage replaces, such as Spring Cloud OpenFeign before Spring HTTP service clients. A technology outside the Spring portfolio is used only when matching job postings critically require it or a function of the application cannot work without it: PostgreSQL, MySQL, MongoDB, Testcontainers, Flyway, OpenAPI, REST Assured, Docker and Docker Compose, NGINX, GitHub Actions, Jenkins, Keycloak, Prometheus, Grafana, Grafana Loki and Grafana Tempo, Redis, Elasticsearch, Apache Kafka, RabbitMQ, Kubernetes, GraalVM, Amazon Web Services, React and React Native, Bootstrap for the styling of the pages, a CommonMark library for Markdown, Mailpit as the mail server of development and tests, Yjs for collaborative editing, a Web Push library for desktop notifications and the Google Docs API for export. Where several tools solve the same task, the choice is made only among the most popular ones: a little-known library is not taken even when it fits the task better, as j2html was not taken for the pages. The popularity is compared only among tools for the same task in the same environment, such as the interface of a Java application with Spring: React serves a backend in any language, so its popularity says nothing about a choice between Java tools. Such a technology is introduced after the Spring way of solving the same task, as a separate stage — Flyway after Spring Boot SQL initialization, OpenAPI after Spring REST Docs, Keycloak after Spring Authorization Server. The set aims to be the complete toolkit of a Spring developer with the widest current outlook.
 
 The plan covers the technologies that Java/Spring job postings require almost always. The set of technologies is chosen pragmatically, but the project stays ready for an alternative choice: every technology is used through a standard abstraction or protocol where one exists — Spring Data, Spring Cache, Spring Modulith event externalization, Micrometer, OpenTelemetry, OAuth 2.0 / OpenID Connect — so replacing it with an alternative is a change of dependencies and settings rather than of code. Technologies that were considered and not included are listed with their reasons in ADR 0001.
 

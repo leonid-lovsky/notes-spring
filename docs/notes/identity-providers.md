@@ -1,6 +1,6 @@
 # Identity providers
 
-An identity provider (IdP) keeps the accounts of users, runs sign-up and sign-in, and gives applications tokens about who the user is. Applications talk to it through OAuth 2.0 and OpenID Connect, or SAML in older enterprise systems. The project moves sign-in from the application to an identity provider in 41 and 45, and this note describes the kinds of providers and how to choose between them. The decisions stay in ADR 0001 and the stage `README.md` files.
+An identity provider (IdP) keeps the accounts of users, runs sign-up and sign-in, and gives applications tokens about who the user is. Applications talk to it through OAuth 2.0 and OpenID Connect, or SAML in older enterprise systems. The project moves sign-in from the application to an identity provider in 42 and 46, and this note describes the kinds of providers and how to choose between them. The decisions stay in ADR 0001 and the stage `README.md` files.
 
 ## Single sign-on
 
@@ -8,7 +8,7 @@ Single sign-on (SSO) lets a user sign in once, at the identity provider, and the
 
 Single sign-on is a result of the protocols rather than a product: OpenID Connect and SAML give it to every application that relies on the same provider. It differs from a shared password, where each application still asks for the password and keeps its own sign-in, and from social sign-in, which is single sign-on with a provider that the team does not own.
 
-In the project single sign-on appears with the identity provider in 41: the pages, `auth-server` and later the single-page application and the mobile client sign in at one place, and the gateway of 47 with the token relay of 48 keeps one sign-in for every service behind it.
+In the project single sign-on appears with the identity provider in 42: the pages, `auth-server` and later the single-page application and the mobile client sign in at one place, and the gateway of 48 with the token relay of 49 keeps one sign-in for every service behind it.
 
 ## Kinds of providers
 
@@ -98,7 +98,7 @@ An account is one, while the ways to sign in to it are many. The user and their 
 - the history of security events, a part of the record of changes described in [ADR 0001](../adr/0001-evolution-in-stages.md);
 - a notification about every change.
 
-All of it belongs to the one who is responsible for sign-in: `auth-server` from 41 and Keycloak after it. The application keeps knowing only its own provider.
+All of it belongs to the one who is responsible for sign-in: `auth-server` from 42 and Keycloak after it. The application keeps knowing only its own provider.
 
 ### Linking an external account
 
@@ -149,7 +149,7 @@ The events are a change of the username, the password or the email, an external 
 
 ### Recommended order
 
-Each step is a stage of its own, after the confirmation of the email in 42 and before Keycloak in 45:
+Each step is a stage of its own, after the confirmation of the email in 43 and before Keycloak in 46:
 
 1. the page of sign-in and security: the change of the password, the active sessions, the history of events and the notifications;
 2. sign-in through Google and GitHub, linking and unlinking;

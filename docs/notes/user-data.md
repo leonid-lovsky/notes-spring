@@ -30,7 +30,7 @@ A single field for the name is preferred to a first and a last name, because not
 The first question to decide, because the others depend on it: whether the very value that is used for sign-in may be shown to others.
 
 1. A public contact is a field of its own, and the value for sign-in is never shown. Recommended: a mistake in the visibility cannot reveal the data of sign-in, each value changes without the other, and nothing has to be divided when sign-in moves to an identity provider. The price is that a value is sometimes typed twice, and that the contact is confirmed separately or shown as not confirmed.
-2. One value with a setting of its visibility. It is typed once and already confirmed, but the protection rests on one setting, and from 41 the provider keeps the value while the application keeps its visibility.
+2. One value with a setting of its visibility. It is typed once and already confirmed, but the protection rests on one setting, and from 42 the provider keeps the value while the application keeps its visibility.
 
 A linked external account is divided in the same way: one serves to sign in and is not shown, another is only a confirmed reference in the profile, such as the ORCID iD in GitHub, as described in [identity-providers.md](identity-providers.md).
 
@@ -40,7 +40,7 @@ The username is the exception: it serves to sign in and is seen by others, becau
 
 1. An entity of its own that refers to the user, as a note refers to its owner. Recommended: `User` stays the data of sign-in and does not change with every new field, at the price of one more table and query.
 2. Columns of `user`: simpler for one or two fields, but they mix with the data of sign-in and are divided when sign-in moves.
-3. The identity provider, which gives them as claims of OpenID Connect such as `name` and `picture`: there is no provider before 41, and the application would depend on the fields that the provider supports.
+3. The identity provider, which gives them as claims of OpenID Connect such as `name` and `picture`: there is no provider before 42, and the application would depend on the fields that the provider supports.
 
 Such data are an ordinary resource: they may be read and changed on a page and through the API with a token, while the username and the password change only on a page. The entity can be added later without a change of sign-in or of the notes, so it is not created in advance.
 
@@ -48,10 +48,10 @@ Such data are an ordinary resource: they may be read and changed on a page and t
 
 When a note is shared, the owner names the person who gets access, and that person sees whose note it is. The username is enough for both: it is unique, while several people may have the same name, and anyone can write the name of another person as their own. A name could therefore only complement the username and never replace it. In an answer of the API the owner of a note would be the UUID and the username, without the other data of the user.
 
-A token tells only about the user who has signed in, while sharing needs the names of other users. After sign-in moves to an identity provider in 41 and 45, the subject identifier alone is therefore not enough for the application: it also needs a copy of the username to show it and to find a user by it, updated for example when the user signs in. How the copy is kept is decided with 41.
+A token tells only about the user who has signed in, while sharing needs the names of other users. After sign-in moves to an identity provider in 42 and 46, the subject identifier alone is therefore not enough for the application: it also needs a copy of the username to show it and to find a user by it, updated for example when the user signs in. How the copy is kept is decided with 42.
 
 ## When the data could come
 
-- An email not before the application can send one (16), and a phone number together with its confirmation (43).
+- An email not before the application can send one (16), and a phone number together with its confirmation (44).
 - A name and a text about the user do not depend on other stages.
 - The choice of visibility comes with the first value that can be opened to others.
