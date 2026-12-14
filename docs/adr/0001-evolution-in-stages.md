@@ -54,7 +54,7 @@ Several clients â€” windows, devices, users and applications that call an API â€
 | a command that does not depend on what was seen | revoking access, marking a notification as read | none from the client: a repeated command gives the same result |
 | a rule over several records | a unique username, one role of a user on a note | a constraint of the schema, with a clear answer to its violation |
 | an action allowed only in a certain state | accepting a handover that has been withdrawn, saving a note after the access was revoked | the state is checked in the transaction that makes the change and guarded against a parallel change |
-| a request sent twice | a double click on the button that creates a note, a request repeated after a lost connection | the repetition is recognised, so that no second record appears |
+| a request sent twice | a double click on the button that creates a note, a request repeated after a lost connection | the client sends the UUID of the new record, and the unique constraint of the schema lets no second record appear |
 
 The checks live in the services, the model and the schema, so every interface obeys them. Only the text of a note is merged in real time, because merging a username or a role has no meaning. How each protection is built is decided when it is needed; the open questions below name what is recommended.
 
@@ -120,7 +120,7 @@ Open questions, answered when their stage starts:
 - how long the records of changes are kept, who besides the user sees them, and what happens to them when the user is deleted;
 - when a new version of a note appears in the history in 50, where text is typed together without separate saves;
 - whether every entity that can change gets a version attribute with `@Version`. Recommended, because the version guards at two levels: in the entity against transactions that overlap, and in a form or a request against a page opened long ago, which only an edit of a seen value needs. The first level concerns a user as well: Hibernate by default writes every updatable column in an `UPDATE`, not only the changed ones, so a change of the username that overlaps a change of the password could write the old hash back. `@DynamicUpdate` writes only the changed columns but does not notice two changes of the same one;
-- how a repeated request to create a record is recognised, on the pages and in the API of 17;
+- how the API of 17 recognises a repeated request to create a record. The pages do it from 01 by the UUID of the new record in a hidden field of the form, as the `README.md` of `01-monolith` describes, and the same UUID sent by the client of the API is the natural candidate;
 - whether step 4 of editing in several open editors moves from 15 to 14, since a message from the server to the page needs only Server-Sent Events, so that WebSocket in 15 serves what needs both directions, the presence of users;
 - whether 50 is split, since steps 7, 8 and 9 of editing in several open editors are three steps and a stage that does several things is split; recommended is a stage for each;
 - what happens in 50 when a client saves the whole text of a note through the REST API while the note is open in editors: the save has to become a change of the shared document rather than replace it behind the editors;
