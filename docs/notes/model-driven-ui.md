@@ -21,13 +21,14 @@ domain and database → service → controller → model of Spring MVC → templ
 Each page holds the whole markup of its form, the fields included:
 
 ```html
-<p>
-    <label for="username" class="screenreader">[[#{signup.username}]]</label>
-    <input type="text" id="username" th:field="*{username}" th:placeholder="#{signup.username}" required autofocus>
-</p>
+<div class="mb-3">
+    <label for="username" class="form-label">[[#{signup.username}]]</label>
+    <input type="text" id="username" class="form-control" th:errorclass="is-invalid" th:field="*{username}" required autofocus>
+    <div class="invalid-feedback" th:errors="*{username}"></div>
+</div>
 ```
 
-The pages of an account keep the markup of the pages of Spring Security. The PetClinic shares the markup of a field through the fragment `inputField`; the project does not, because later forms, such as the form of a note, need fields with a different markup, and a shared fragment would either gain conditions or hold them back. The price is the repeated markup of two fields in sign-up and sign-in. The same holds for other elements, such as a list or a header: each gets markup of its own.
+The classes are those of Bootstrap. The PetClinic shares the markup of a field through the fragment `inputField`; the project does not, because later forms, such as the form of a note, need fields with a different markup, and a shared fragment would either gain conditions or hold them back. The price is the repeated markup of two fields in sign-up and sign-in. The same holds for other elements, such as a list or a header: each gets markup of its own.
 
 A value of a type other than a string needs care: a date was shown again in the format of the language, `1/2/00`, which an input of the type `date` does not accept.
 
@@ -142,8 +143,8 @@ Spring MVC and Thymeleaf have no generator of a form from a class; they bind a f
 15. The model-driven pages were built in the project. The user found that the solution is not natural for Thymeleaf and was ready to replace the tool; j2html, JTE and Vaadin were tried on copies.
 16. The user limited the choice to the most popular tools. Among them only Thymeleaf sends finished HTML without an API, so not the tool but the approach changed: the user chose the way of the Spring PetClinic. The separate representations for other clients remain.
 17. The fragment `inputField`, taken over from the PetClinic, was removed at the request of the user, because later forms need fields with a different markup.
+18. The header, the home page and Bootstrap were taken over from the PetClinic, so the markup of Spring Security was given up.
 
-## The next steps
+## The next step
 
-1. Build the home page and the pages of the notes in the same way, the form of a note with markup of its own.
-2. Decide how the name of the user in the header reaches every page from one place.
+Build the pages of the notes in the same way, the form of a note with markup of its own.

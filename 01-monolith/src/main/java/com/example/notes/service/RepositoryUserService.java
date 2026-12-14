@@ -10,6 +10,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import java.util.Optional;
+import java.util.UUID;
+
 @Service
 @Validated
 public class RepositoryUserService implements UserService {
@@ -32,5 +35,11 @@ public class RepositoryUserService implements UserService {
         String passwordHash = this.passwordEncoder.encode(password);
         User user = new User(username, passwordHash);
         return this.userRepository.save(user);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<User> findByUUID(UUID uuid) {
+        return this.userRepository.findByUuid(uuid);
     }
 }

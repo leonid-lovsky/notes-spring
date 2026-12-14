@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title})}">
+<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title}, 'logout')}">
 <head>
     <title>[[#{logout.title}]]</title>
 </head>
 <body>
-<form class="logout-form" method="post" th:action="@{/logout}" th:object="${logoutForm}">
+<!--/*@thymesVar id="logoutForm" type="com.example.notes.controller.LogoutForm"*/-->
+<form class="col-md-6" method="post" th:action="@{/logout}" th:object="${logoutForm}">
     <h2>[[#{logout.title}]]</h2>
-    <button type="submit" class="primary">[[#{logout.submit}]]</button>
+    <button type="submit" class="btn btn-primary">[[#{logout.submit}]]</button>
 </form>
 </body>
 </html>

@@ -15,9 +15,7 @@ public class LoginController {
     }
 
     @GetMapping(WebConstants.LOGOUT_URL)
-    public String logoutPage(Model model) {
-        LogoutForm logoutForm = new LogoutForm();
-        model.addAttribute(WebConstants.LOGOUT_FORM_ATTRIBUTE, logoutForm);
+    public String logoutPage() {
         return WebConstants.LOGOUT_VIEW;
     }
 }

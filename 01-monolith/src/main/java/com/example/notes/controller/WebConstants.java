@@ -2,6 +2,9 @@ package com.example.notes.controller;
 
 public final class WebConstants {
 
+    public static final String WELCOME_URL = "/";
+    static final String WELCOME_VIEW = "welcome";
+
     public static final String SIGN_UP_URL = "/signup";
     static final String SIGN_UP_VIEW = "signup";
     static final String SIGN_UP_FORM_ATTRIBUTE = "signUpForm";
@@ -22,7 +25,9 @@ public final class WebConstants {
     static final String LOGOUT_VIEW = "logout";
     static final String LOGOUT_FORM_ATTRIBUTE = "logoutForm";
 
-    public static final String DEFAULT_UI_CSS_URL = "/default-ui.css";
+    public static final String WEBJARS_URL_PATTERN = "/webjars/**";
+
+    static final String SIGNED_IN_USERNAME_ATTRIBUTE = "signedInUsername";
 
     private WebConstants() {
 

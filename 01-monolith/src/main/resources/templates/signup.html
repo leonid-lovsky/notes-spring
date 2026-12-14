@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title})}">
+<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title}, 'signup')}">
 <head>
     <title>[[#{signup.title}]]</title>
 </head>
 <body>
-<form class="login-form" method="post" th:action="@{/signup}" th:object="${signUpForm}">
+<form class="col-md-6" method="post" th:action="@{/signup}" th:object="${signUpForm}">
     <h2>[[#{signup.title}]]</h2>
-    <p>
-        <label for="username" class="screenreader">[[#{signup.username}]]</label>
-        <input type="text" id="username" th:field="*{username}" th:placeholder="#{signup.username}" required autofocus>
-    </p>
-    <div class="alert alert-danger" role="alert" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
-    <p>
-        <label for="password" class="screenreader">[[#{signup.password}]]</label>
-        <input type="password" id="password" th:field="*{password}" th:placeholder="#{signup.password}" required>
-    </p>
-    <div class="alert alert-danger" role="alert" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
-    <button type="submit" class="primary">[[#{signup.submit}]]</button>
+    <div class="mb-3">
+        <label for="username" class="form-label">[[#{signup.username}]]</label>
+        <input type="text" id="username" class="form-control" th:errorclass="is-invalid" th:field="*{username}" required autofocus>
+        <div class="invalid-feedback" th:errors="*{username}"></div>
+    </div>
+    <div class="mb-3">
+        <label for="password" class="form-label">[[#{signup.password}]]</label>
+        <input type="password" id="password" class="form-control" th:errorclass="is-invalid" th:field="*{password}" required>
+        <div class="invalid-feedback" th:errors="*{password}"></div>
+    </div>
+    <button type="submit" class="btn btn-primary">[[#{signup.submit}]]</button>
 </form>
 </body>
 </html>

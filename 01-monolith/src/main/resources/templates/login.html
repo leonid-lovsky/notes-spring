@@ -1,23 +1,23 @@
 <!DOCTYPE html>
-<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title})}">
+<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title}, 'login')}">
 <head>
     <title>[[#{login.title}]]</title>
 </head>
 <body>
-<form class="login-form" method="post" th:action="@{/login}" th:object="${loginForm}">
+<form class="col-md-6" method="post" th:action="@{/login}" th:object="${loginForm}">
     <h2>[[#{login.title}]]</h2>
     <div class="alert alert-success" role="alert" th:if="${param.registered}">[[#{login.registered}]]</div>
     <div class="alert alert-success" role="alert" th:if="${param.logout}">[[#{login.logout}]]</div>
     <div class="alert alert-danger" role="alert" th:if="${param.error}">[[#{login.error}]]</div>
-    <p>
-        <label for="username" class="screenreader">[[#{login.username}]]</label>
-        <input type="text" id="username" th:field="*{username}" th:placeholder="#{login.username}" required autofocus>
-    </p>
-    <p>
-        <label for="password" class="screenreader">[[#{login.password}]]</label>
-        <input type="password" id="password" th:field="*{password}" th:placeholder="#{login.password}" required>
-    </p>
-    <button type="submit" class="primary">[[#{login.submit}]]</button>
+    <div class="mb-3">
+        <label for="username" class="form-label">[[#{login.username}]]</label>
+        <input type="text" id="username" class="form-control" th:field="*{username}" required autofocus>
+    </div>
+    <div class="mb-3">
+        <label for="password" class="form-label">[[#{login.password}]]</label>
+        <input type="password" id="password" class="form-control" th:field="*{password}" required>
+    </div>
+    <button type="submit" class="btn btn-primary">[[#{login.submit}]]</button>
 </form>
 </body>
 </html>

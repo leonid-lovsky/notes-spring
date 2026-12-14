@@ -1,14 +1,45 @@
 <!DOCTYPE html>
-<html th:fragment="layout (template, title)" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
+<html th:fragment="layout (template, title, menu)" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:replace="${title}"></title>
-    <link th:href="@{/default-ui.css}" rel="stylesheet">
+    <link th:href="@{/webjars/bootstrap/dist/css/bootstrap.min.css}" rel="stylesheet">
 </head>
 <body>
-<div class="content">
+<!--/*@thymesVar id="logoutForm" type="com.example.notes.controller.LogoutForm"*/-->
+<!--/*@thymesVar id="signedInUsername" type="java.lang.String"*/-->
+<nav class="navbar navbar-expand-md navbar-dark bg-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">[[#{menu.brand}]]</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="main-navbar">
+            <ul class="navbar-nav" th:remove="all">
+                <li class="nav-item" th:fragment="menuItem (link, active, text)">
+                    <!--/*@thymesVar id="menu" type="java.lang.String"*/-->
+                    <!--/*@thymesVar id="text" type="java.lang.String"*/-->
+                    <a class="nav-link" th:classappend="${active == menu} ? 'active'" th:href="@{${link}}">[[${text}]]</a>
+                </li>
+            </ul>
+            <ul class="navbar-nav me-auto">
+                <li th:replace="~{::menuItem ('/', 'welcome', #{menu.home})}"></li>
+            </ul>
+            <ul class="navbar-nav" th:if="${signedInUsername == null and menu != 'error'}">
+                <li th:replace="~{::menuItem ('/signup', 'signup', #{menu.signup})}"></li>
+                <li th:replace="~{::menuItem ('/login', 'login', #{menu.login})}"></li>
+            </ul>
+            <form class="d-flex align-items-center" method="post" th:if="${signedInUsername != null}" th:action="@{/logout}" th:object="${logoutForm}">
+                <span class="navbar-text me-3">[[${signedInUsername}]]</span>
+                <button type="submit" class="btn btn-outline-light btn-sm">[[#{menu.logout}]]</button>
+            </form>
+        </div>
+    </div>
+</nav>
+<div class="container">
     <th:block th:insert="${template}" />
 </div>
+<script th:src="@{/webjars/bootstrap/dist/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>
