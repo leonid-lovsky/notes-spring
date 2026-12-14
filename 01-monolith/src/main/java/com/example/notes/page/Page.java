@@ -6,5 +6,7 @@ public interface Page {
 
     Text title();
 
-    List<Message> messages();
+    default List<Message> messages() {
+        return List.of();
+    }
 }

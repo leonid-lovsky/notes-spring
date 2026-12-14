@@ -28,11 +28,13 @@ public interface Page {
 
     Text title();
 
-    List<Message> messages();
+    default List<Message> messages() {
+        return List.of();
+    }
 }
 ```
 
-`LoginPage`, `SignUpPage` and `LogoutPage` implement `Page`. A `Message` has a type, `SUCCESS` or `ERROR`, and a text; the renderer turns the type into a class of the style sheet. The choice of a message belongs to the controller, and the finished choice to the model. What is not content stays with the renderer: the elements, the classes, the arrangement, the style sheet, the address of the form and the CSRF token.
+`LoginPage`, `SignUpPage` and `LogoutPage` implement `Page`; a page without messages states only its title. A `Message` has a type, `SUCCESS` or `ERROR`, and a text; the renderer turns the type into a class of the style sheet. The messages are constants of `PageConstants`, where the type stands next to the text, so a controller only chooses a message. The choice of a message belongs to the controller, and the finished choice to the model. What is not content stays with the renderer: the elements, the classes, the arrangement, the style sheet, the address of the form and the CSRF token.
 
 The form is an attribute of the model of Spring MVC next to the page, not a part of it. With the form inside the page, as `${page.form}`, a trial showed that the errors of the form disappear without notice, because Spring MVC keeps the `BindingResult` under the name of the attribute, and that the inputs get names such as `form.username`. The page and its form therefore hold the content together.
 

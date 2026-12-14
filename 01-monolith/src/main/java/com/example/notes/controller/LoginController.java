@@ -5,7 +5,6 @@ import com.example.notes.page.LoginPage;
 import com.example.notes.page.LogoutForm;
 import com.example.notes.page.LogoutPage;
 import com.example.notes.page.Message;
-import com.example.notes.page.MessageType;
 import com.example.notes.page.PageConstants;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,20 +22,16 @@ public class LoginController {
     public String loginPage(@RequestParam Map<String, String> parameters, Model model) {
         List<Message> messages = new ArrayList<>();
         if (parameters.containsKey(WebConstants.LOGIN_REGISTERED_PARAMETER)) {
-            Message registered = new Message(MessageType.SUCCESS, PageConstants.LOGIN_REGISTERED);
-            messages.add(registered);
+            messages.add(PageConstants.LOGIN_REGISTERED);
         }
         if (parameters.containsKey(WebConstants.LOGIN_LOGOUT_PARAMETER)) {
-            Message logout = new Message(MessageType.SUCCESS, PageConstants.LOGIN_LOGOUT);
-            messages.add(logout);
+            messages.add(PageConstants.LOGIN_LOGOUT);
         }
         if (parameters.containsKey(WebConstants.LOGIN_ERROR_PARAMETER)) {
-            Message error = new Message(MessageType.ERROR, PageConstants.LOGIN_ERROR);
-            messages.add(error);
+            messages.add(PageConstants.LOGIN_ERROR);
         }
         if (parameters.containsKey(WebConstants.LOGIN_UNAVAILABLE_PARAMETER)) {
-            Message unavailable = new Message(MessageType.ERROR, PageConstants.LOGIN_UNAVAILABLE);
-            messages.add(unavailable);
+            messages.add(PageConstants.LOGIN_UNAVAILABLE);
         }
         LoginPage loginPage = new LoginPage(messages);
         LoginForm loginForm = new LoginForm();
