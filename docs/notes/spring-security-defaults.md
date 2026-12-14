@@ -26,7 +26,7 @@ Form login without a page of the application is served by Spring Security itself
 
 The texts of the generated pages — `Please sign in`, `Username`, `Password`, `Sign in`, `You have been signed out` — are fixed English strings in the code of the filters, not messages of a `MessageSource`, so the pages cannot be translated or changed by settings. Spring Security calls the page a starting point: "Most production applications require a custom login form."
 
-By default every failure of form login leads to `/login?error`. `DaoAuthenticationProvider` wraps an unexpected exception of the `UserDetailsService`, such as an unreachable DBMS, into an `InternalAuthenticationServiceException`, and `AbstractAuthenticationProcessingFilter` logs it and then handles it as any other failure (7.2.0), so a user with the right password reads that the credentials are wrong. An `ExceptionMappingAuthenticationFailureHandler` in `failureHandler(...)` sends such a failure to an address of its own.
+By default every failure of form login leads to `/login?error`. `DaoAuthenticationProvider` wraps an unexpected exception of the `UserDetailsService`, such as an unreachable DBMS, into an `InternalAuthenticationServiceException`, and `AbstractAuthenticationProcessingFilter` logs it and then handles it as any other failure (7.2.0), so on the generated page a user with the right password reads `Invalid credentials`. An `ExceptionMappingAuthenticationFailureHandler` in `failureHandler(...)` can send such a failure to an address of its own; the application keeps the default and shows a message that is true in both cases, as the `README.md` of `01-monolith` explains.
 
 ## Redirect or 401
 

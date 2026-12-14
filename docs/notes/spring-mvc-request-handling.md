@@ -131,7 +131,7 @@ At startup it lists the methods of every controller with their paths. For the re
 ```
 POST "/signup", parameters={masked}, headers={masked} in DispatcherServlet 'dispatcherServlet'
 Mapped to com.example.notes.controller.SignUpController#signUp(SignUpForm, BindingResult, RedirectAttributes)
-Arguments: [com.example.notes.page.SignUpForm@12a9a468, org.springframework.validation.BeanPropertyBindingResult: 1 errors ...
+Arguments: [com.example.notes.controller.SignUpForm@12a9a468, org.springframework.validation.BeanPropertyBindingResult: 1 errors ...
 Rendering view [org.thymeleaf.spring6.view.ThymeleafView@5b9c88a9]
 Completed 200 OK, headers={masked}
 ```

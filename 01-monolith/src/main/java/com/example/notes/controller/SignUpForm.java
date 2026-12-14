@@ -1,12 +1,10 @@
-package com.example.notes.page;
+package com.example.notes.controller;
 
 import com.example.notes.model.Password;
 import com.example.notes.model.Username;
 import org.jspecify.annotations.Nullable;
 
-import java.util.List;
-
-public class SignUpForm implements Form {
+public class SignUpForm {
 
     @Nullable
     @Username
@@ -32,17 +30,5 @@ public class SignUpForm implements Form {
 
     public void setPassword(String password) {
         this.password = password;
-    }
-
-    @Override
-    public List<FormField> fields() {
-        FormField username = new FormField(PageConstants.USERNAME_FIELD, FieldType.TEXT, PageConstants.SIGN_UP_USERNAME);
-        FormField password = new FormField(PageConstants.PASSWORD_FIELD, FieldType.PASSWORD, PageConstants.SIGN_UP_PASSWORD);
-        return List.of(username, password);
-    }
-
-    @Override
-    public Text submit() {
-        return PageConstants.SIGN_UP_SUBMIT;
     }
 }

@@ -1,10 +1,23 @@
 <!DOCTYPE html>
 <html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title})}">
 <head>
-    <!--/*@thymesVar id="page" type="com.example.notes.page.Page"*/-->
-    <title>[[#{${page.title().key()}}]]</title>
+    <title>[[#{login.title}]]</title>
 </head>
 <body>
-<form th:replace="~{fragments/accountForm :: accountForm (model='loginForm', action=@{/login}, style='login-form')}"></form>
+<form class="login-form" method="post" th:action="@{/login}" th:object="${loginForm}">
+    <h2>[[#{login.title}]]</h2>
+    <div class="alert alert-success" role="alert" th:if="${param.registered}">[[#{login.registered}]]</div>
+    <div class="alert alert-success" role="alert" th:if="${param.logout}">[[#{login.logout}]]</div>
+    <div class="alert alert-danger" role="alert" th:if="${param.error}">[[#{login.error}]]</div>
+    <p>
+        <label for="username" class="screenreader">[[#{login.username}]]</label>
+        <input type="text" id="username" th:field="*{username}" th:placeholder="#{login.username}" required autofocus>
+    </p>
+    <p>
+        <label for="password" class="screenreader">[[#{login.password}]]</label>
+        <input type="password" id="password" th:field="*{password}" th:placeholder="#{login.password}" required>
+    </p>
+    <button type="submit" class="primary">[[#{login.submit}]]</button>
+</form>
 </body>
 </html>

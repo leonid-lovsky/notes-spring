@@ -133,6 +133,7 @@ Open questions, answered when their stage starts:
 Considered and not included, because they are outside the current Spring portfolio and not critical for job postings, or duplicate a tool already in the plan:
 
 - MapStruct and Lombok — records with hand-written mapping cover the application
+- j2html, JTE and Vaadin — the choice is made among the most popular tools, and Thymeleaf is the one among them that sends finished HTML without an API; j2html and JTE are little known, and the first answer of Vaadin holds no content of the page, as [docs/notes/model-driven-ui.md](../notes/model-driven-ui.md) describes
 - Spring Java Format — it was tried and imposes the fixed style of Spring Framework, which does not allow the code style of the project
 - Liquibase — Flyway covers migrations
 - SonarQube and JaCoCo — static analysis and coverage are not a Spring concern

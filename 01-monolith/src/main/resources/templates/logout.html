@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title})}">
 <head>
-    <!--/*@thymesVar id="page" type="com.example.notes.page.Page"*/-->
-    <title>[[#{${page.title().key()}}]]</title>
+    <title>[[#{logout.title}]]</title>
 </head>
 <body>
-<form th:replace="~{fragments/accountForm :: accountForm (model='logoutForm', action=@{/logout}, style='logout-form')}"></form>
+<form class="logout-form" method="post" th:action="@{/logout}" th:object="${logoutForm}">
+    <h2>[[#{logout.title}]]</h2>
+    <button type="submit" class="primary">[[#{logout.submit}]]</button>
+</form>
 </body>
 </html>

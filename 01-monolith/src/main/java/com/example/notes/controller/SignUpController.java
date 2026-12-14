@@ -1,9 +1,6 @@
 package com.example.notes.controller;
 
 import com.example.notes.model.UsernameTakenException;
-import com.example.notes.page.Page;
-import com.example.notes.page.SignUpForm;
-import com.example.notes.page.SignUpPage;
 import com.example.notes.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -22,11 +19,6 @@ public class SignUpController {
 
     public SignUpController(UserService userService) {
         this.userService = userService;
-    }
-
-    @ModelAttribute(WebConstants.PAGE_ATTRIBUTE)
-    public Page page() {
-        return new SignUpPage();
     }
 
     @GetMapping(WebConstants.SIGN_UP_URL)

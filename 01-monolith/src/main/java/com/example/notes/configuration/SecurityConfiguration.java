@@ -4,21 +4,16 @@ import com.example.notes.controller.WebConstants;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.AuthenticationFailureHandler;
-import org.springframework.security.web.authentication.ExceptionMappingAuthenticationFailureHandler;
-
-import java.util.Map;
 
 @Configuration
 public class SecurityConfiguration {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationFailureHandler authenticationFailureHandler) {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) {
         http
             .authorizeHttpRequests(authorize -> authorize
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
@@ -30,7 +25,7 @@ public class SecurityConfiguration {
             .formLogin(login -> login
                 .loginPage(WebConstants.LOGIN_URL)
                 .loginProcessingUrl(WebConstants.LOGIN_URL)
-                .failureHandler(authenticationFailureHandler)
+                .failureUrl(WebConstants.LOGIN_FAILURE_URL)
                 .permitAll()
             )
             .logout(logout -> logout
@@ -39,16 +34,6 @@ public class SecurityConfiguration {
                 .permitAll()
             );
         return http.build();
-    }
-
-    @Bean
-    public AuthenticationFailureHandler authenticationFailureHandler() {
-        String internalErrorName = InternalAuthenticationServiceException.class.getName();
-        Map<String, String> failureURLs = Map.of(internalErrorName, WebConstants.LOGIN_UNAVAILABLE_URL);
-        ExceptionMappingAuthenticationFailureHandler failureHandler = new ExceptionMappingAuthenticationFailureHandler();
-        failureHandler.setDefaultFailureUrl(WebConstants.LOGIN_FAILURE_URL);
-        failureHandler.setExceptionMappings(failureURLs);
-        return failureHandler;
     }
 
     @Bean

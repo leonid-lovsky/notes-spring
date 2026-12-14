@@ -1,10 +1,22 @@
 <!DOCTYPE html>
 <html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title})}">
 <head>
-    <!--/*@thymesVar id="page" type="com.example.notes.page.Page"*/-->
-    <title>[[#{${page.title().key()}}]]</title>
+    <title>[[#{signup.title}]]</title>
 </head>
 <body>
-<form th:replace="~{fragments/accountForm :: accountForm (model='signUpForm', action=@{/signup}, style='login-form')}"></form>
+<form class="login-form" method="post" th:action="@{/signup}" th:object="${signUpForm}">
+    <h2>[[#{signup.title}]]</h2>
+    <p>
+        <label for="username" class="screenreader">[[#{signup.username}]]</label>
+        <input type="text" id="username" th:field="*{username}" th:placeholder="#{signup.username}" required autofocus>
+    </p>
+    <div class="alert alert-danger" role="alert" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+    <p>
+        <label for="password" class="screenreader">[[#{signup.password}]]</label>
+        <input type="password" id="password" th:field="*{password}" th:placeholder="#{signup.password}" required>
+    </p>
+    <div class="alert alert-danger" role="alert" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+    <button type="submit" class="primary">[[#{signup.submit}]]</button>
+</form>
 </body>
 </html>
