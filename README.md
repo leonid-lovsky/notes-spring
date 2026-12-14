@@ -92,6 +92,6 @@ Status: the plan is complete; work on 01 is in progress.
 | 80 | [spring-ai](80-spring-ai) | semantic search with Spring AI, Ollama, Elasticsearch vector store | architect |
 | 81 | [spring-webflux](81-spring-webflux) | second web stack, choice by measurement | architect |
 
-Server-side rendering of single-page applications in React, Vue and similar frameworks is planned but not yet placed in the sequence.
+Compose HTML with Spring MVC in place of the templates of Thymeleaf, and server-side rendering of single-page applications in React, Vue and similar frameworks, are planned but not yet placed in the sequence.
 
 The black-box [acceptance tests](acceptance-tests) run against every stage from 19. Architecture decisions are recorded in [docs/adr](docs/adr), and reference notes on the technologies are in [docs/notes](docs/notes); the previous attempt of the project is kept under the tag `legacy-2026-11`.
