@@ -2,7 +2,7 @@
 
 This note describes the approach chosen for the user interface of the application: every page is built on the server from a model of the interface written in Java, which holds the whole content of the page. It records the principle, its limits, a prototype that has been tried, the alternatives with the reasons for which they were rejected, and the course of the reasoning, so that the work can be resumed without the discussion that led to it.
 
-State on 12 December 2026: the approach is decided, the code is not in the project yet. The prototype covers the models of forms; the models of whole pages are a sketch that has not been tried. `01-monolith` holds an intermediate form, described in its `README.md`: every form of an account has a model, and the fragments `errors` and `field` of `fragments/accountForm.html` share the markup, but each page still lists its fields.
+State on 14 December 2026: the approach works in `01-monolith` for the pages of sign-in, sign-up and sign-out, whose models are in the package `page`. The error page keeps the model that Spring Boot prepares.
 
 ## The principle
 
@@ -21,25 +21,22 @@ The approach is known as model-driven UI or metadata-driven forms; the model of 
 
 ## The model of a page
 
-A text in the model is the key of a message with its arguments, not a finished string, so the language is still chosen by the browser when the page is rendered. A sketch that has not been tried:
+A text in the model is the key of a message, not a finished string, so the language is still chosen by the browser when the page is rendered. The type `Text` keeps such a key apart from data that are shown as they are, such as the content of a note; arguments are added to it with the first text that needs them.
 
 ```java
-public record LoginPage(Text title, List<Message> messages, LoginForm form, Text submit) {
+public interface Page {
 
+    Text title();
+
+    List<Message> messages();
 }
 ```
 
-What the templates take past a model now:
+`LoginPage`, `SignUpPage` and `LogoutPage` implement `Page`. A `Message` has a type, `SUCCESS` or `ERROR`, and a text; the renderer turns the type into a class of the style sheet. The choice of a message belongs to the controller, and the finished choice to the model. What is not content stays with the renderer: the elements, the classes, the arrangement, the style sheet, the address of the form and the CSRF token.
 
-| Page | In the model | Taken by the template itself |
-|---|---|---|
-| sign-in | the form and its errors | the title, the button and the messages about a sign-up and a sign-out, which the template chooses by the parameters of the address |
-| sign-up, sign-out | the form and its errors | the title, the button |
-| error | the status, put there by Spring Boot | the title |
+The form is an attribute of the model of Spring MVC next to the page, not a part of it. With the form inside the page, as `${page.form}`, a trial showed that the errors of the form disappear without notice, because Spring MVC keeps the `BindingResult` under the name of the attribute, and that the inputs get names such as `form.username`. The page and its form therefore hold the content together.
 
-The choice of a message belongs to the controller, and the finished choice to the model. What is not content stays with the renderer: the elements, the classes, the arrangement, the style sheet and the CSRF token.
-
-A technical point to check first: the tutorial of Thymeleaf for Spring requires `th:object` of a form to name an attribute of the model directly, without navigation such as `${page.form}`, and Spring MVC keeps the `BindingResult` next to the attribute of the form. The form may therefore have to be an attribute of its own next to the page.
+The error page is the exception: Spring Boot prepares its model, and a model of the project would need a bean of its own, such as an `ErrorViewResolver`, without showing anything more.
 
 ## From the model to the interface
 
@@ -110,103 +107,49 @@ In the plan the public model is the REST API of 17 with its contract fixed in 19
 - A text whose look depends on its meaning, such as a message about a success or an error, gets a model of its own, such as `Message` with a type and the key of its text; this has not been tried. The price of the whole content in the model is a class for every page and a way through Java for constant texts.
 - A form with a structure of its own, such as a sign-in in two steps, is written separately rather than served by conditions in the common fragment; it still has a model.
 
-## The prototype
+## The forms
 
-The prototype was tried on a copy of `01-monolith` with PostgreSQL: the three pages in English, the errors of the fields and of the form, the kept username, a taken username, the CSRF token, sign-up, sign-in and sign-out. MySQL, the pages in Russian and the warnings of the editor were not checked on it.
-
-The description, in the package `controller`:
+A form describes itself: its fields in the order of the page and the text of its button. The description is in the package `page`:
 
 ```java
-package com.example.notes.controller;
-
-import java.util.List;
-
 public interface Form {
 
     List<FormField> fields();
+
+    Text submit();
 }
 ```
 
 ```java
-package com.example.notes.controller;
-
-public enum FieldType {
-
-    TEXT, PASSWORD
-}
-```
-
-```java
-package com.example.notes.controller;
-
-public record FormField(String name, FieldType type) {
+public record FormField(String name, FieldType type, Text label) {
 
 }
 ```
 
-A form describes itself. `SignUpForm` and `LoginForm` implement `Form` in addition to their fields, getters and setters, and the order of the list is the order on the page:
+`FieldType` is `TEXT` or `PASSWORD`. `LogoutForm` returns `List.of()`, which says that signing out needs no data.
 
-```java
-    @Override
-    public List<FormField> fields() {
-        FormField username = new FormField("username", FieldType.TEXT);
-        FormField password = new FormField("password", FieldType.PASSWORD);
-        return List.of(username, password);
-    }
-```
-
-`LogoutForm` returns `List.of()`, which says that signing out needs no data; the class is then no longer empty, so the warning S2094 of SonarLint is expected to disappear.
-
-The renderer, `templates/fragments/form.html`:
+The renderer of the forms of an account is `templates/fragments/accountForm.html`; a page calls it with the name of the attribute of its form, the address and the class:
 
 ```html
-<!DOCTYPE html>
-<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>form</title>
-</head>
-<body>
-<form th:fragment="form (page, model, style, messages)" method="post" th:class="${style}" th:action="@{/{page}(page=${page})}" th:object="${__${model}__}">
-    <h2>[[#{${page + '.title'}}]]</h2>
-    <th:block th:replace="${messages}" />
-    <div class="alert alert-danger" role="alert" th:each="error : ${#lists.sort(#fields.allErrors())}">[[${error}]]</div>
-    <p th:each="field : *{fields()}" th:with="label=#{${page + '.' + field.name}}">
-        <label for="field" class="screenreader" th:for="${field.name}">[[${label}]]</label>
-        <input id="field" th:type="${field.type.name() == 'PASSWORD'} ? 'password' : 'text'" th:id="${field.name}" th:field="*{__${field.name}__}" th:placeholder="${label}" required th:autofocus="${fieldStat.first}">
-    </p>
-    <button type="submit" class="primary">[[#{${page + '.submit'}}]]</button>
-</form>
-</body>
-</html>
+<form th:replace="~{fragments/accountForm :: accountForm (model='loginForm', action=@{/login}, style='login-form')}"></form>
 ```
 
-The content of `<body>` of `signup.html`, `logout.html` and `login.html`:
-
-```html
-<form th:replace="~{fragments/form :: form (page='signup', model='signUpForm', style='login-form', messages=~{})}"></form>
-```
-
-```html
-<form th:replace="~{fragments/form :: form (page='logout', model='logoutForm', style='logout-form', messages=~{})}"></form>
-```
-
-```html
-<form th:replace="~{fragments/form :: form (page='login', model='loginForm', style='login-form', messages=~{::messages})}">
-    <th:block th:fragment="messages">
-        <div class="alert alert-success" role="alert" th:if="${param.registered}">[[#{login.registered}]]</div>
-        <div class="alert alert-success" role="alert" th:if="${param.logout}">[[#{login.logout}]]</div>
-    </th:block>
-</form>
-```
-
-What the prototype showed:
-
+- The markup, the classes and the order of the elements are those of the pages that Spring Security generates. The HTML of every path of sign-up, sign-in and sign-out was compared with the HTML before the change on PostgreSQL and MySQL in both languages: only the whitespace and the order of the attributes differ.
 - The method is named `fields()` and not `getFields()`. With `getFields()` Spring treats the description as a property of the form, and a forged request with a parameter such as `fields[0].name` ended in an error page with `500`; with `fields()` such a parameter is ignored.
 - The name of a field is written twice, as the field and in the description. If the two differ, `th:field` is expected to fail when the page is opened, so the mistake is seen at once.
-- The keys of the texts are composed from the name of the page and of the field, such as `signup.username`, so the editor may report the texts as unused and does not see a mistyped key.
+- The keys of the texts are constants of `PageConstants`, so the editor does not see a mistyped key.
 - Jakarta Validation defines no order of the errors, and the same input gave different orders, so the errors are sorted by their text.
-- Every field is required and has the same look. An optional field and a `textarea` for the text of a note extend the description when they are needed.
 - A value of a type other than a string needs care: a date was shown again in the format of the language, `1/2/00`, which an input of the type `date` does not accept.
+
+### Forms and other elements that look different
+
+The forms of an account are alike: the labels are hidden, every field is required, and the title stands inside the form. Later forms, such as the form of a note, differ in their look and in their elements. The description and the renderer are therefore kept apart:
+
+- `Form` and `FormField` say nothing about the look, so any form can use them. They are extended when a form needs more, such as a text of several lines or an optional field.
+- Each family of forms that look alike has its own fragment, and a form that exists once has its own template. `accountForm` gets no conditions for other forms.
+- Pieces shared by two families are extracted once the second family exists and shows what is really common.
+
+The same holds for every other element, such as a message, a list, a header or a button. Its model says what it means and never how it looks: a `Message` is a success or an error, and the template of the place where it stands decides whether that is a block above a form, a line in a list or something else. One model may therefore be drawn differently in different places, and an element with other content gets a model of its own rather than optional fields in an existing one.
 
 ## Where an error is shown
 
@@ -215,7 +158,8 @@ An error may arise in any layer. The layer reports it in its own language, the c
 | Kind | Where it lives | Example |
 |---|---|---|
 | error of a field | in the model, at the field | a taken username, a short password |
-| error of the form | in the model, at the whole form | wrong credentials, a failure that asks to try later |
+| error of the form | in the model, at the whole form | a rule that concerns several fields |
+| error reported by Spring Security after a redirect | in the model, as a message of the page | wrong credentials, a failure that asks to try later |
 | request rejected before the form | outside the model, on the error page | `403` for an outdated CSRF token |
 
 An unknown username and a wrong password are not told apart on the page, because the difference would help to find existing names. Inside the application the original `UsernameNotFoundException` stays the cause of the common `BadCredentialsException` (Spring Security 7.2.0). The protection is partial, because sign-up says that a name is taken.
@@ -226,7 +170,7 @@ An unknown username and a wrong password are not told apart on the page, because
 |---|---|
 | every page with its full markup, as in the reference of Spring Security | the pages of one user flow can drift apart unnoticed |
 | a common fragment of the whole form with parameters for its title, content and button | each page still lists its fields, and the call is harder to read than the form |
-| the fragments `errors` and `field`, as in the Spring PetClinic and in the login theme of Keycloak | in the project now as an intermediate state; the markup is shared, but the fields are still listed on the page instead of following from the model |
+| the fragments `errors` and `field`, as in the Spring PetClinic and in the login theme of Keycloak | used in the project as an intermediate state; the markup is shared, but the fields are still listed on the page instead of following from the model |
 | Spring HATEOAS, whose `PropertyUtils` reads a class with its constraints and whose `@InputType` names the kind of a field | tried and works, but it is the wrong tool: it describes the actions of a REST API to a client program, and a whole library would serve one side function |
 | annotations on the fields, such as `@Order`, read through reflection | more machinery than a method that returns a list |
 | building the form from the JPA entity | the entity holds what is stored, such as a hash, rather than what is typed, and the interface would depend on the database |
@@ -252,9 +196,9 @@ Spring MVC and Thymeleaf have no generator of a form from a class; they bind a f
 12. The user concluded that the model differs with the client that asks. The paths divide after the service, and no model decides what is allowed.
 13. The user distinguished own clients from third-party ones: a service, a page or an application of the project gets a precise representation, while a third-party client gets general data to show in its own way. The assistant narrowed "representation" to the screen; the user meant it in the broad sense, in which a model of the interface is only one kind of representation.
 
+14. The user required that the markup of Spring Security stays and that later forms and other elements may differ from those of the pages of an account in look and content. The common fragment was therefore limited to the forms of an account, while the models of all elements stay free of any look.
+
 ## The next steps
 
-1. Try the model of a whole page on a copy of `01-monolith`, sign-in first, because it has messages, a form and errors: `Text`, `Message`, `LoginPage`, and the place of the form that `th:object` requires.
-2. Move the result into `01-monolith` in place of `fragments/accountForm.html`, on an explicit command of the user: the models of the pages of sign-in, sign-up, sign-out and the error. Check it on both DBMS, in both languages and in the editor.
-3. Build the home page and the pages of the notes from their models from the first step, and extend the description of a form with what they need, such as a text of several lines that may be empty.
-4. Decide how the model of the header with its sign-out button reaches every page from one place.
+1. Build the home page and the pages of the notes from their models from the first step, and extend the description of a form with what they need, such as a text of several lines that may be empty.
+2. Decide how the model of the header with its sign-out button reaches every page from one place.
