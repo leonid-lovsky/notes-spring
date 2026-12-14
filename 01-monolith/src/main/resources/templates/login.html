@@ -1,17 +1,10 @@
 <!DOCTYPE html>
 <html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title})}">
 <head>
-    <title>[[#{login.title}]]</title>
+    <!--/*@thymesVar id="page" type="com.example.notes.page.Page"*/-->
+    <title>[[#{${page.title().key()}}]]</title>
 </head>
 <body>
-<form class="login-form" method="post" th:action="@{/login}" th:object="${loginForm}">
-    <h2>[[#{login.title}]]</h2>
-    <div class="alert alert-success" role="alert" th:if="${param.registered}">[[#{login.registered}]]</div>
-    <div class="alert alert-success" role="alert" th:if="${param.logout}">[[#{login.logout}]]</div>
-    <th:block th:replace="~{fragments/accountForm :: errors}" />
-    <p th:replace="~{fragments/accountForm :: field (type='text', name='username', label=#{login.username}, autofocus=true)}"></p>
-    <p th:replace="~{fragments/accountForm :: field (type='password', name='password', label=#{login.password}, autofocus=false)}"></p>
-    <button type="submit" class="primary">[[#{login.submit}]]</button>
-</form>
+<form th:replace="~{fragments/accountForm :: accountForm (model='loginForm', action=@{/login}, style='login-form')}"></form>
 </body>
 </html>

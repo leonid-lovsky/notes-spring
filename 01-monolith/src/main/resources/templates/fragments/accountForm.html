@@ -4,14 +4,21 @@
     <title>accountForm</title>
 </head>
 <body>
-<th:block th:fragment="errors">
+<form class="form" method="post" th:fragment="accountForm (model, action, style)" th:class="${style}" th:action="${action}" th:object="${__${model}__}" th:with="form=${__${model}__}">
+    <!--/*@thymesVar id="page" type="com.example.notes.page.Page"*/-->
+    <!--/*@thymesVar id="form" type="com.example.notes.page.Form"*/-->
+    <!--/*@thymesVar id="message" type="com.example.notes.page.Message"*/-->
     <!--/*@thymesVar id="error" type="java.lang.String"*/-->
-    <div class="alert alert-danger" role="alert" th:each="error : ${#lists.sort(#fields.allErrors())}">[[${error}]]</div>
-</th:block>
-<p th:fragment="field (type, name, label, autofocus)">
+    <!--/*@thymesVar id="field" type="com.example.notes.page.FormField"*/-->
     <!--/*@thymesVar id="label" type="java.lang.String"*/-->
-    <label for="field" class="screenreader" th:for="${name}">[[${label}]]</label>
-    <input id="field" th:type="${type}" th:id="${name}" th:field="*{__${name}__}" th:placeholder="${label}" required th:autofocus="${autofocus}">
-</p>
+    <h2>[[#{${page.title().key()}}]]</h2>
+    <div class="alert" role="alert" th:each="message : ${page.messages()}" th:class="${message.type().name() == 'ERROR'} ? 'alert alert-danger' : 'alert alert-success'">[[#{${message.text().key()}}]]</div>
+    <div class="alert alert-danger" role="alert" th:each="error : ${#lists.sort(#fields.allErrors())}">[[${error}]]</div>
+    <p th:each="field : ${form.fields()}" th:with="label=#{${field.label().key()}}">
+        <label for="field" class="screenreader" th:for="${field.name()}">[[${label}]]</label>
+        <input type="text" id="field" th:type="${field.type().name() == 'PASSWORD'} ? 'password' : 'text'" th:id="${field.name()}" th:field="*{__${field.name()}__}" th:placeholder="${label}" required th:autofocus="${fieldStat.first}">
+    </p>
+    <button type="submit" class="primary">[[#{${form.submit().key()}}]]</button>
+</form>
 </body>
 </html>
