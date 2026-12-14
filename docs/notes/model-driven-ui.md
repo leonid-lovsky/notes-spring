@@ -143,12 +143,32 @@ React rendered on the server, usually with Next.js, has finished HTML, an interf
 - "By hand" concerns only the forms. Sign-in, the session and the protection of the addresses work with every tool, because Spring Security checks a request before the page is built. The token against CSRF is added by itself only where the view technology uses `RequestDataValueProcessor`, as Thymeleaf does.
 - Spring Boot 4.2.0 has starters for FreeMarker, Groovy Markup Templates, Mustache and Thymeleaf. Spring Initializr offers Vaadin for 4.2.0 as well, but JTE only for versions before 4.2.0.
 - Vaadin Flow and React without rendering on the server share the weakness of a single-page application: the first answer holds no content, and nothing works without JavaScript. Google is said to index such pages, while other search engines may not. For React the weakness has a remedy, rendering on the server.
-- Vaadin spares the API and the second language, and its views can be protected by annotations. In return the server keeps the user interface of every client in the HTTP session, and an action of the user needs an answer of the server.
+- Vaadin spares the API and the second language, and its views can be protected by annotations. What it costs, and where its own documentation recommends another tool, is described below.
 - The argument of search engines is weak for this application, because the notes are behind sign-in and only the home page, sign-in and sign-up are public. A mixture, public pages with Thymeleaf and the screens behind sign-in with Vaadin, is possible, but would add a second way to build pages before React.
 
 ### Why such a tool is missing
 
 This is an explanation of the project, not a statement of a source. The strength of an interface in code is the state: the screen is a function of the data and is drawn again when they change. The state has to live somewhere: in the browser, which needs JavaScript and an API, as in React, or on the server, which then remembers every open screen, as in Vaadin. A server that sends a page and forgets it keeps no such state, so only another notation for HTML remains, for which a small library is enough. Java also lacks the means that make such a notation readable in Kotlin, Swift and JSX, and templates with fragments had already solved the task when React made the approach popular.
+
+### Vaadin according to its own documentation
+
+The page "When to Use Vaadin" of the documentation, read on 2026-12-14, describes Vaadin as "designed for business applications that users log in to", such as internal tools, back-office systems and portals for customers and partners. It recommends another tool, at least for a part of the application, when one of the following is a main requirement, and most of them are in the plan of this project:
+
+| Requirement | In this project |
+|---|---|
+| ranking in search engines: Vaadin "doesn't render pages to HTML on the server for search engines", neither its views in Java (Flow) nor those in React | wanted of the pages |
+| use without a connection, or mainly on a phone | 52; 28 and 54 |
+| an immediate answer to every keystroke, such as an editor in real time | 51 |
+| a public API for mobile applications and partners, with which the benefit of having no API mostly disappears | from 17 |
+| large volumes of anonymous visitors, or an interface designed in every detail | not a requirement now |
+
+- The server keeps the interface of every open tab in memory, 50 to 1000 KB for a concurrent user by the figures of Vaadin, and every interaction that runs Java code is a round trip.
+- Several instances work, but need sticky sessions. When a server stops, its users lose what they have not saved, unless the sessions are replicated, which requires the state of the interface to be serializable.
+- The views in React that Vaadin offers next to Flow keep their state in the browser and avoid these costs, but bring TypeScript.
+- The framework and its core components are free under the Apache License 2.0; some components and tools need a subscription.
+- In the survey of Vaadin of 2026, 67% of 691 respondents build internal applications. No independent figure of its share among Java developers was found.
+
+Independent articles agree on the use: Nicolas Fränkel recommends Vaadin for regular business applications with forms, and Vue or Alpine where an API is offered from the start.
 
 ### Groovy Markup Templates on trial
 
@@ -192,7 +212,17 @@ Not tried: MySQL, the sign-out and error pages, the tests of the pages and the s
 18. The header, the home page and Bootstrap were taken over from the PetClinic, so the markup of Spring Security was given up.
 19. The question returned whether an interface in code with finished HTML and ready support of Spring Boot and Spring Security exists. Groovy Markup Templates were added to the comparison, and no tool was found that has everything. The assistant had measured the popularity of Vaadin against React; the user objected that React serves any backend, and the popularity is now compared within the same environment. Thymeleaf stays, for other reasons than popularity.
 20. The user confirmed the wish for an interface in code. The assistant first advised j2html, then withdrew the advice, because its latest release is of June 2022. Groovy Markup Templates, rejected before without a trial, were tried and met every condition but popularity. The choice between them and Thymeleaf is open.
+21. The official documentation of Vaadin and articles about it were read at the request of the user. The documentation itself recommends other tools for search engines, work without a connection, editing in real time and a public API, which confirmed the rejection.
 
 ## The next step
 
 Decide between Thymeleaf and Groovy Markup Templates, then build the pages of the notes, the form of a note with markup of its own. Until the decision the pages stay with Thymeleaf.
+
+## Sources
+
+- [When to Use Vaadin](https://vaadin.com/docs/latest/building-apps/architecture/when-to-use-vaadin), [How Vaadin applications handle state, threads, and latency](https://vaadin.com/docs/latest/building-apps/architecture/runtime-model), [distributed deployment](https://vaadin.com/docs/latest/flow/production/distributed-deployment) and [licensing](https://vaadin.com/docs/latest/building-apps/architecture/licensing-and-maintenance), Vaadin documentation
+- [Vaadin Scalability](https://vaadin.com/scalability) and [the community survey of 2026](https://blog.vaadin.com/vaadin-2026-community-survey-what-java-developers-told-us), Vaadin
+- [Vaadin & SEO](https://vaadin.com/forum/t/vaadin-seo/178440), Vaadin Forum
+- [Summary of the AJAX frameworks comparison](https://dev.to/nfrankel/summary-of-the-ajax-frameworks-comparison-1a8o), Nicolas Fränkel
+- [Groovy Markup](https://docs.spring.io/spring-framework/reference/web/webmvc-view/mvc-groovymarkup.html), Spring Framework reference
+- [Cross Site Request Forgery](https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html), Spring Security reference
