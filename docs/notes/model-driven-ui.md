@@ -195,7 +195,18 @@ The stage 01 would stay with Thymeleaf and show Spring MVC, and a stage of its o
 - every finished stage with Vaadin needs a new minor version about every three months to keep receiving free fixes;
 - React (50) later replaces these screens as a whole.
 
-The pair was not tried in this project. Before the plan changes, a trial on a copy has to show a common sign-in through Spring Security, the home page with Thymeleaf and the list of notes with Vaadin. With this pair the stage of Compose HTML would no longer be needed; an interface that is wholly in code and in one tool has to wait for the release of Compose HTML.
+A progressive web application is no reason against Vaadin, by its documentation:
+
+| Function | Vaadin |
+|---|---|
+| installation (28) | yes: the annotation `@PWA` creates the manifest, the service worker and the icons |
+| a page for a missing connection (28) | yes, by `offlinePath` |
+| Web Push (53) | yes, by the module `flow-webpush`, so it would be possible before React |
+| reading and editing without a connection (52) | not with views in Java, only with views in TypeScript or React; 52 comes after React in any case |
+
+If the owner of a note can publish it for search engines, which is an open question of ADR 0001, the published page needs finished HTML. It would be built with Thymeleaf, while the note is edited in Vaadin; Vaadin alone for the whole application is then excluded.
+
+The pair was not tried in this project. Before the plan changes, a trial on a copy has to show a common sign-in through Spring Security, the home page with Thymeleaf, the list of notes with Vaadin, and an installed application that covers the pages of both. With this pair the stage of Compose HTML would no longer be needed; an interface that is wholly in code and in one tool has to wait for the release of Compose HTML.
 
 ### Why a released tool is missing
 
@@ -311,7 +322,7 @@ Not tried: MySQL, the sign-out and error pages, the tests of the pages and the s
 
 ## The next step
 
-Decide whether Vaadin comes as a stage after 01, after a trial on a copy. In 01 the pages of the notes are built with Thymeleaf in either case, the form of a note with markup of its own. When Compose HTML and its integration with Spring are released, find the place of the stage that replaces the templates with it.
+When 01 is finished and before the next stage is copied, choose the tool for the interface in code: check whether Compose HTML has been released, try Thymeleaf with Vaadin on a copy and decide. The user asked to be reminded of this choice. In 01 the pages of the notes are built with Thymeleaf in either case, the form of a note with markup of its own. When Compose HTML and its integration with Spring are released, find the place of the stage that replaces the templates with it.
 
 ## Sources
 
@@ -323,6 +334,7 @@ Decide whether Vaadin comes as a stage after 01, after a trial on a copy. In 01 
 - [How to Render Server-Side HTML with Spring MVC and Compose HTML](https://docs.bswen.com/blog/2026-12-09-server-side-html-spring-mvc-compose-html/), an independent article that warns against its use in production
 - [HtmlFlow](https://github.com/xmlet/HtmlFlow), [wicket-spring-boot-starter](https://github.com/danielbartl/wicket-spring-boot-starter), [JoinFaces](https://github.com/joinfaces/joinfaces) and [ZK Spring Boot](https://github.com/zkoss/zkspringboot), the descriptions of the projects
 - [Technology, Stack Overflow Developer Survey 2026](https://survey.stackoverflow.co/2026/technology/data) and [OSV](https://osv.dev/), the database of vulnerabilities
+- [Progressive Web Applications](https://vaadin.com/docs/latest/flow/configuration/pwa) and [Web Push Notifications](https://vaadin.com/docs/latest/flow/configuration/webpush), Vaadin documentation
 - [When to Use Vaadin](https://vaadin.com/docs/latest/building-apps/architecture/when-to-use-vaadin), [How Vaadin applications handle state, threads, and latency](https://vaadin.com/docs/latest/building-apps/architecture/runtime-model), [distributed deployment](https://vaadin.com/docs/latest/flow/production/distributed-deployment) and [licensing](https://vaadin.com/docs/latest/building-apps/architecture/licensing-and-maintenance), Vaadin documentation
 - [Vaadin Scalability](https://vaadin.com/scalability) and [the community survey of 2026](https://blog.vaadin.com/vaadin-2026-community-survey-what-java-developers-told-us), Vaadin
 - [Vaadin & SEO](https://vaadin.com/forum/t/vaadin-seo/178440), Vaadin Forum

@@ -116,6 +116,7 @@ The stage has no API but is prepared for one through its boundaries: the service
 
 A question moves into the sections above once it is decided.
 
+- To be decided when this stage is finished and before the next one is copied: the tool for an interface in code, described in [docs/notes/model-driven-ui.md](../docs/notes/model-driven-ui.md). It does not affect this stage, whose pages stay with Thymeleaf.
 - Equal names of the test tasks for every DBMS: `testPostgreSQL` next to `testMySQL` whichever DBMS is the default, the task of the default DBMS only depending on the standard `test` task, so that no DBMS runs twice. Not critical now.
 - The default language in the tests: `NotesApplication.main` sets English, but a test with `@SpringBootTest` does not call `main`, so a test of a page could get Russian texts on a machine with a Russian system. To be decided with the first test of a page.
 - The answer to the second of two concurrent sign-ups with the same username, postponed until it starts to matter. It is not critical: the data stays intact, the case is very rare, and a second attempt shows the usual error, but the first one ends in an error page with `500`. The options:
