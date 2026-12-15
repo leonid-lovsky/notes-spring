@@ -11,13 +11,13 @@ A note open in several editors is typed in all of them at the same time: each sh
 
 ## Why
 
-In 50 a note is edited in one place at a time: the other open pages show a change only after it is saved, and a save made in parallel is refused, even to the same user on another device, so the user has to bring the two texts together by hand.
+In 50 a note is edited in one place at a time: the other open pages show a change only after it is saved, and two texts typed in parallel are not merged, even for the same user on two devices: both are kept, but only one of them is the text of the note.
 
 ## Tools
 
 Yjs, a conflict-free replicated data type (CRDT), in the editor of the single-page application; the server relays the updates over the WebSocket endpoint of 15 through the gateway and stores the merged text of the note.
 
-The version of 09 cannot serve this, because it would refuse a save at almost every key; a lock would leave every device but one read-only; and sending the whole text would let the editors erase each other's input. A CRDT sends changes instead of the text and merges them in any order, also after a time without a network. It guarantees the same text everywhere, not its meaning: when one sentence is rewritten in two editors at once, parts of both versions may remain.
+The check of the version from 01 cannot serve this, because it would find a newer version at almost every key; a lock would leave every device but one read-only; and sending the whole text would let the editors erase each other's input. A CRDT sends changes instead of the text and merges them in any order, also after a time without a network. It guarantees the same text everywhere, not its meaning: when one sentence is rewritten in two editors at once, parts of both versions may remain.
 
 To be designed when the stage starts:
 
