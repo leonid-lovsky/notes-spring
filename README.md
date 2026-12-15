@@ -1,6 +1,6 @@
 # notes-spring
 
-One application — notes in Markdown with users, sharing, collaborative editing, notifications and search — evolves from a classic monolith into a distributed, configurable, resilient system. Each stage is a finished, tested application in its own directory that adds one step to the previous stage, so the sequence shows the development of the application, the mastering of Spring technologies and the path from junior to architect.
+One application — notes in Markdown with users, sharing, collaborative editing, notifications and search — evolves from a classic monolith into a distributed, configurable, resilient system. Each stage is a finished, tested application in its own directory that adds one step to the previous stage, so the sequence shows the development of the application, the mastering of Spring technologies and the path from junior to architect. The technologies follow the path of large systems such as Facebook: each one appears when the previous solution is no longer enough, as [ADR 0001](docs/adr/0001-evolution-in-stages.md) describes.
 
 The REST API appears in 17 and is fixed by the acceptance tests in 19; from then on it grows only by addition, and only the authentication method changes once, in 42. This part of the plan is to be revised, because the password of a user never passes through an API ([docs/notes/passwords-and-apis.md](docs/notes/passwords-and-apis.md)). From 31 every stage is ready to be deployed on Amazon Web Services, with the deployment switched off until it is needed.
 

@@ -26,6 +26,22 @@ The sequence follows these rules:
 - a step that needs several processes comes after the system is distributed, and delivery and monitoring come before distribution (Martin Fowler, "MicroservicePrerequisites");
 - a stage is named after the full official name of its key technology, pattern or function, without abbreviations; only `monolith` names the baseline.
 
+The sequence repeats the path along which the technologies of large systems such as Facebook develop: a technology appears when the previous solution is no longer enough. What is repeated is the path and its reasons, not the product or its tools. The application stays an application for notes, because a limit of a technology does not depend on the subject of the application, and the tools stay the standard ones of the Spring portfolio and of job postings, because tools that a company builds for itself answer a scale that this project does not have. The path is a chain of limits:
+
+| Limit | Answer | Stages |
+|---|---|---|
+| nothing yet: one application and one database are enough | a monolith | 01 |
+| the database does not keep up with the reads | indexes and better queries, a cache, read replicas | 32–33; indexes and replicas are not in the plan |
+| one instance of the application is not enough | several instances with a shared session and shared messages | 34–35 |
+| long work delays the answer to the user | background work and queues | 56–57 |
+| the main database does not serve full-text search well | a separate store for search | 40–41 |
+| the database does not keep up with the writes or the volume | partitioning, then sharding | not in the plan |
+| the parts of the system hinder each other in one application | modules, then services | 39, 56, 60 |
+| there are many services, and each of them can fail | tracing, resilience, orchestration | 58–59, 65–68, 71–73 |
+| the clients differ and need different data | a REST API, then GraphQL | 17, 69 |
+
+The chain explains the reasons and does not fix the order of the stages. The limits concern technologies; the reason of a stage that adds a function is a need of the user.
+
 The levels follow the roadmap of a Spring developer and have different numbers of stages: junior 01–31 grows the monolith and its delivery, middle 32–47 adds caching, sessions across instances, observability, modules, search and OAuth2, senior 48–74 distributes the system, and architect 75–81 decides on trade-offs and measurements.
 
 The project uses the current Spring portfolio and the features of Spring Boot, with auto-configuration preferred over custom configuration. An outdated or feature-complete technology appears only as an intermediate stage that the next stage replaces. A technology outside the portfolio is used only when job postings critically require it or a function of the application cannot work without it, and always through a standard abstraction or protocol where one exists — Spring Data, Spring Cache Abstraction, Spring Modulith event externalization, Micrometer, OpenTelemetry, OAuth 2.0 / OpenID Connect — so that replacing it is a change of dependencies and settings rather than of code.
@@ -101,6 +117,9 @@ Open questions, answered when their stage starts:
 
     Command Query Separation and Flyway come before the first stage that changes the schema, which is the refusal of a save over a newer change;
 - whether the refusal of a save over a newer change moves from 09 into 01, to be decided before editing is built there. Recommended: the protection belongs to editing itself, and a finished product does not lose a text silently. The separate stage 09 would then leave the sequence, the numbers after it would shift, and the first stage that changes the schema would be a later one, such as the history;
+- whether a stage that adds a technology for performance or scale starts with a measured limit of the previous stage. Recommended: a load test shows that the previous stage does not keep up and that the new one does, so the need for a cache or a second instance is proved rather than asserted. The tool for the load and the first stage that uses it are open;
+- which stages close the gaps in the chain of limits above, and where they stand. The work on the database itself — indexes and queries, read replicas, partitioning and sharding — is the most noticeable gap, and indexes and queries naturally come before the cache of 32;
+- whether background work and queues come before 56, where they appear together with the first separate service, since long work can delay the answers of a monolith as well;
 - where the authorization server and the REST API stand in the sequence, since the API accepts only tokens, and how the acceptance tests get the token of a user; to be decided before the first of these stages, as described in [docs/notes/passwords-and-apis.md](../notes/passwords-and-apis.md);
 - which further data a user gets, such as a name, an email, a phone number or a text about the user, which of them serve to sign in, who sees them and where they are kept; and how the application keeps the usernames of other users after 42, since sharing needs them and a token names only the user who has signed in; as described in [docs/notes/user-data.md](../notes/user-data.md);
 - whether the emails of 16 and the `ProblemDetail` responses of 18 take their texts from the messages of the application in the language of the user, as the pages do;
