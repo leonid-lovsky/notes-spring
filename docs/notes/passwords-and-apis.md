@@ -2,9 +2,32 @@
 
 This note explains why the password of a user never passes through an API, what is passed instead, how the API of the application is prepared while only its pages exist, and what the rule changes in the plan. It also records the course of the reasoning, so that the work can be resumed without the discussion that led to it.
 
-State on 13 December 2026: the rule is decided, and it holds for an own mobile application too. The order of the stages that follows from it is not, and the stages that contradict the rule are listed below.
+State on 15 December 2026: the rule is the goal, and the first version of the REST API departs from it on purpose: it accepts the username and the password with every request, as the next section describes. When and how the password leaves the API is to be decided later.
+
+## The temporary exception: HTTP Basic
+
+The REST API is built early, so that its problems are seen while there is little code, and it starts with HTTP Basic (RFC 7617): the client sends the username and the password in the header `Authorization` of every request. OAuth 2.0, JWT and similar technologies are left out for now, so that the API itself is learned first and the tokens afterwards. The services do not know how a user was recognised, so replacing Basic with tokens changes the security of the API and not its functions.
+
+The exception is narrow:
+
+- it concerns only the authentication of requests to the REST API. No body of a request or an answer has a field for the password of a user, and it passes neither between services nor through a broker;
+- sign-up and a change of the password stay on the pages;
+- the API has a security chain of its own for `/api/**`, with HTTP Basic, without a session, and answering `401` rather than redirecting to `/login`. The pages keep their form, their session and the CSRF protection;
+- Basic encodes the password and does not encrypt it, so it is used on the own computer or over HTTPS only;
+- the header `Authorization` is never written to a log.
+
+What it costs, and why it does not stay:
+
+- every client holds the password, with the consequences listed under "Why" below;
+- access cannot be taken from one client only: the password has to be changed for all;
+- a second factor and passkeys do not work with it;
+- BCrypt is slow on purpose, and the password is checked at every request, so each call pays for it. How much is to be measured.
+
+To be reconsidered, at the latest before a client that is not the project's own uses the API and before the API is reachable from the internet: the safer ways are described under "What is passed instead" and "What the standards define for the API", and the plan brings tokens in 42.
 
 ## The rule
+
+This is the goal, from which only the exception above departs.
 
 The password of a user is never passed through an API, neither a public nor an internal one, without exceptions. It is typed on the sign-up or sign-in page of the one who keeps it, goes to that server and becomes a hash; further on only tokens and identifiers move through the system.
 
@@ -93,26 +116,26 @@ The test: a field that has a meaning only on a screen of the project does not be
 
 An API that accepts the session of the pages was considered as a way to have the API before the tokens, because the password stays out of it as well. The standards do not forbid it, but a cookie suits only the own pages in a browser and needs the CSRF protection for every change, so it would not be an API for clients of every kind, and tokens would replace it later. It is rejected.
 
-## Keeping the rule once the API exists
+## Keeping the rule once the API accepts tokens
 
 - The models of requests and answers have no field for a password.
-- The API has a security chain of its own that accepts only tokens, without HTTP Basic and form login.
-- A test proves that a request with a correct username and password in HTTP Basic gets `401`, so enabling it later "for convenience" is noticed at once.
+- Once the API accepts tokens, its security chain has neither HTTP Basic nor form login.
+- From then on a test proves that a request with a correct username and password in HTTP Basic gets `401`, so enabling it again "for convenience" is noticed at once.
 
 The limit of the protection: a program can still ask a person for the password and send it to the sign-in page as if it were a browser. A second factor and passkeys make this less useful. The lawful way never needs a password, so an application that asks for one is suspicious by that alone.
 
-## What contradicts the rule in the plan
+## What follows for the plan
 
-- 17 brings the REST API with HTTP Basic, which sends the username and the password with every request.
-- 19 gives the acceptance tests the username and the password of a test user, and `acceptance-tests/README.md` obtains a token with the password grant, which RFC 9700 forbids and Spring Security 7 has removed.
-- 42 is described as the single change of the authentication method of the API; with tokens from the start there is nothing to change.
+- 17 brings the REST API with HTTP Basic, as the exception allows; the API is to come earlier than 17, and its place is open.
+- 19 gives the acceptance tests the username and the password of a test user, which suits HTTP Basic.
+- 42 replaces HTTP Basic with tokens, the single change of the authentication method of the API. `acceptance-tests/README.md` obtains a token with the password grant, which RFC 9700 forbids and Spring Security 7 has removed, so the tests need another way from 42 on.
 
-Open, to be decided in this order:
+Open:
 
-1. Where the authorization server and the REST API stand. The authorization server has to come before the API. Recommended: Spring Authorization Server first inside the application itself, moved out into `auth-server` in 42, and the REST API right after it, both early: `01-monolith`, `02-markdown`, `03-pagination`, `04-spring-authorization-server`, `05-rest-api`, with the other stages moved on in their present order. Markdown and pagination come first because they are simpler and serve the API: after Markdown the API and the page show different forms of a text, the source and the HTML, and after pagination the shape of a list is known. An early second client also shows whether something of the pages has leaked into the services. The price is OAuth 2.0 almost at the start of the junior level. The API is not part of 01, because OAuth 2.0 would come into the first stage with it. The place is also weighed together with the division of the stages that concern a note, an open question of [ADR 0001](../adr/0001-evolution-in-stages.md).
+1. When the password leaves the API: with the authorization server in 42 or earlier. An earlier option is Spring Authorization Server inside the application itself, moved out into `auth-server` in 42.
 2. How the acceptance tests get the token of a user: by signing in through the page as a person does, or by receiving a ready token from outside.
 
-Personal access tokens, which a user creates on a page and gives to a client, as GitHub offers, are an alternative to the authorization server. They keep the password out of the API too, but their storage, page and revocation would be code of the project that OAuth 2.0 later replaces, so they are not recommended.
+Personal access tokens, which a user creates on a page and gives to a client, as GitHub offers, are an alternative to the authorization server. They keep the password out of the API too, and the client sends them as simply as a password, but their storage, page and revocation would be code of the project that OAuth 2.0 later replaces.
 
 ## The course of the reasoning
 
@@ -124,3 +147,4 @@ Personal access tokens, which a user creates on a page and gives to a client, as
 6. The user extended the rule to every API and to internal needs. No objection was left, and the rule holds without exceptions.
 7. The user returned to the REST API in 01, to tell the kinds of representation apart on an example, and pointed at the applications of banks, in which a user does type the password. The assistant separated the two questions, the owner of the client and the place of the API, and proposed an API with the session of the pages as a stage right after 01.
 8. The user chose to follow the existing standards. The rule therefore stays without exceptions, also for an own mobile application, the API waits for tokens, and the assistant changed its proposal of the order to the one above. The user has not decided on the order.
+9. On 15 December 2026 the user decided to build the REST API early, in order to meet its problems at once, and to pass the password with every request for now, aware of the rule and of the risk of a leak. Safer ways are considered later.

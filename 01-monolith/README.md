@@ -135,6 +135,7 @@ The stage has no API but is prepared for one through its boundaries: the service
 
 A question moves into the sections above once it is decided.
 
+- The next one to decide: where the REST API with HTTP Basic and the support of MongoDB are tried, in this stage, in stages right after it or on a copy outside the repository, as the open questions of [ADR 0001](../docs/adr/0001-evolution-in-stages.md) describe.
 - To be decided when this stage is finished and before the next one is copied: the tool for an interface in code, described in [docs/notes/model-driven-ui.md](../docs/notes/model-driven-ui.md). It does not affect this stage, whose pages stay with Thymeleaf.
 - Equal names of the test tasks for every DBMS: `testPostgreSQL` next to `testMySQL` whichever DBMS is the default, the task of the default DBMS only depending on the standard `test` task, so that no DBMS runs twice. Not critical now.
 - The default language in the tests: `NotesApplication.main` sets English, but a test with `@SpringBootTest` does not call `main`, so a test of a page could get Russian texts on a machine with a Russian system. To be decided with the first test of a page.
