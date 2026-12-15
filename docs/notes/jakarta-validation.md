@@ -19,6 +19,8 @@ Jakarta Validation comes on top of the mapping of the entities rather than inste
 
 ## Constraint, `@Valid` and `@Validated`
 
+The places where a check silently does not start are listed in [data-annotations.md](data-annotations.md).
+
 Three kinds of annotations are easily confused. A question tells them apart: who starts the check.
 
 - A constraint, such as `@NotBlank`, `@Size` or a composed annotation of the domain, says what a value must be. It checks nothing by itself until something calls a `Validator`.

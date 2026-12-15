@@ -12,7 +12,7 @@ Delivery to foreign infrastructure may require a store that JPA does not cover. 
 
 ## Tools
 
-A storage port with one contract test.
+A storage port with one contract test. The domain has no annotations of a store; the mapped classes and the repositories belong to the adapter, because one annotated class cannot serve JPA and MongoDB alike, as [docs/notes/one-application-several-stores.md](../docs/notes/one-application-several-stores.md) shows.
 
 ## Proof
 
