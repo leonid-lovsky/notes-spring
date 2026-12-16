@@ -126,7 +126,7 @@ The limit of the protection: a program can still ask a person for the password a
 
 ## What follows for the plan
 
-- 17 brings the REST API with HTTP Basic, as the exception allows; the API is to come earlier than 17, and its place is open.
+- 01 brings the REST API with HTTP Basic, as the exception allows; what remains of 17 is open.
 - 19 gives the acceptance tests the username and the password of a test user, which suits HTTP Basic.
 - 42 replaces HTTP Basic with tokens, the single change of the authentication method of the API. `acceptance-tests/README.md` obtains a token with the password grant, which RFC 9700 forbids and Spring Security 7 has removed, so the tests need another way from 42 on.
 

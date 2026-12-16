@@ -12,7 +12,7 @@ The results marked "tried" were observed on 15 December 2026 in a separate appli
 - There are a date of creation and a date of the last change, in universal time that depends on neither a device nor a location.
 - A note keeps its creator. An owner is added later, so that the note can be handed over, and the creator stays recorded after that.
 
-These are requirements only. How they are met is decided later, after the options have been considered: the architecture, the creator and the owner, and the storage of the dates described below are proposals.
+All of these requirements are met in `01-monolith`. How they are met is decided later, after the options have been considered: the architecture, the creator and the owner, and the storage of the dates described below are proposals.
 
 ## One class with both sets of annotations
 
@@ -121,7 +121,7 @@ The API would give a date in ISO 8601 with `Z`, such as `2026-12-16T10:15:30.123
 
 ## What can be built when
 
-No technical obstacle is known, but the parts depend on different decisions, none of which has been made:
+No technical obstacle is known, but the parts depend on different decisions, which have not been made yet:
 
 | Part | Depends on the architecture | What has to be decided first |
 |---|---|---|
@@ -129,19 +129,23 @@ No technical obstacle is known, but the parts depend on different decisions, non
 | the dates of creation and of the last change | no | which records have them and how they are stored |
 | the version of a note | no | nothing new: it is planned in step 7 of 01 |
 | the UUID as the only key instead of the number `id` that the DBMS generates | no | whether the number is given up, since MongoDB generates none |
-| the REST API | no, it stands over the same services | its place in the plan; it needs the creation and the editing of a note to work first |
-| the storage port, the domain without JPA, the adapters for JDBC and MongoDB | yes | the architecture and its place in the plan |
+| the REST API | no, it stands over the same services | nothing new: it starts with HTTP Basic, and each function comes to it together with the page |
+| the storage port, the domain without JPA, the adapters for JDBC and MongoDB | yes | the architecture, first of all whether the domain is separated from JPA |
 
 The first four concern the fields of the model and fit the present code on JPA. It is proposed to settle them before step 5.2 of 01, the creation of a note, because the creation is built on these fields.
 
-The architecture can come at two places:
+All of them belong to 01. Bringing the architecture in stages right after 01 was rejected: 01 would have stayed what a junior writes first, but a part of its services would have been rewritten.
 
-| | In 01 | Right after 01 |
-|---|---|---|
-| For | the services are written once | 01 stays an elementary application, and the next stage shows why the port is needed |
-| Against | the first stage is no longer what a junior writes first | a part of the services of 01 is rewritten |
+The application would then start in five combinations, with the pages and the API in each of them: JPA or JDBC with PostgreSQL or MySQL, and MongoDB. The proposed order of work is:
 
-Proposed is the second one, because the project shows the way from the simple to the complex. In either case a trial on a copy outside the repository is proposed before the code of the project is changed: one port, three adapters, and the creation and the saving of a note.
+1. a trial on a copy outside the repository: one port, three adapters, and the creation and the saving of a note;
+2. the domain with its new fields, the port and the adapter for JPA, for what already works: sign-up, sign-in and the list of notes;
+3. the adapter for JDBC;
+4. the adapter for MongoDB;
+5. the REST API for the list of notes;
+6. the creation, the viewing and the editing of a note, each at once on the pages, in the API and in every adapter.
+
+The adapters come before the new functions, because they have few operations now, and a difference between the stores shows itself on little code.
 
 ## When the store is chosen
 

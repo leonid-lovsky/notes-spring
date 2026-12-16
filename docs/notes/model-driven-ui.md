@@ -73,7 +73,7 @@ Data may be sent to a client in two ways:
 1. The model of the interface itself: the server sends the title, the messages and the fields, and the client only draws them. This is server-driven UI. A new screen needs no new version of the client, but the API is tied to the screens.
 2. The data of the domain: the server sends a note, and the client builds the model of its screen itself. The API does not depend on screens and serves any client, but every client repeats a part of the work.
 
-The REST API of 17 follows the second way in the present plan, and its contract is fixed in 19. The two ways can live side by side, as an API of the data and another one of the screens. The choice is not made now; both stay open as long as the services return plain data without anything of a page.
+The REST API of 01 follows the second way in the present plan, and its contract is fixed in 19. The two ways can live side by side, as an API of the data and another one of the screens. The choice is not made now; both stay open as long as the services return plain data without anything of a page.
 
 ## A model for a client
 
@@ -111,7 +111,7 @@ A representation, in the broad sense that REST gives the word, is the form in wh
 
 The password of a user is in no representation, as explained in [passwords-and-apis.md](passwords-and-apis.md).
 
-In the plan the public model is the REST API of 17 with its contract fixed in 19, and GraphQL in 69 lets a client choose the fields; between own services stand the events of 56 and 57, the contracts of 62 and gRPC in 70.
+In the plan the public model is the REST API of 01 with its contract fixed in 19, and GraphQL in 69 lets a client choose the fields; between own services stand the events of 56 and 57, the contracts of 62 and gRPC in 70.
 
 ## Where an error is shown
 
@@ -240,7 +240,7 @@ The page "When to Use Vaadin" of the documentation, read on 2026-12-14, describe
 | ranking in search engines: Vaadin "doesn't render pages to HTML on the server for search engines", neither its views in Java (Flow) nor those in React | wanted of the pages |
 | use without a connection, or mainly on a phone | 52; 28 and 54 |
 | an immediate answer to every keystroke, such as an editor in real time | 51 |
-| a public API for mobile applications and partners, with which the benefit of having no API mostly disappears | from 17 |
+| a public API for mobile applications and partners, with which the benefit of having no API mostly disappears | from 01 |
 | large volumes of anonymous visitors, or an interface designed in every detail | not a requirement now |
 
 - The server keeps the interface of every open tab in memory, 50 to 1000 KB for a concurrent user by the figures of Vaadin, and every interaction that runs Java code is a round trip.
