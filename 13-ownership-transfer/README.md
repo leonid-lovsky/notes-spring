@@ -6,6 +6,8 @@ Level: junior. Status: not started.
 
 The owner of a note offers it to another registered user, who becomes the owner after accepting the offer. The previous owner keeps the role of an editor, which the new owner can revoke; the access of the other users stays.
 
+A note keeps its creator after the handover. How the creator and the owner are introduced is an open question of [ADR 0001](../docs/adr/0001-evolution-in-stages.md).
+
 ## Why
 
 In 12 a note belongs to its creator forever, so it cannot be handed over to the person who is now responsible for it.

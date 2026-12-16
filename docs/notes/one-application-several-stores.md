@@ -104,6 +104,30 @@ Besides the required fields, the proposal needs:
 
 Two guarantees remain with the store, because they concern requests that overlap: the uniqueness of a value, through a unique index, and the replacement only of the expected version, through an atomic write. The compiler also cannot see that an adapter confuses two fields or omits a condition, so a small test of each adapter is still needed as a check of its few lines. The cost is a set of mapped classes for each technology and their conversion to the domain and back.
 
+## The fields of the model
+
+The fields of a user and of a note are still to be decided as a whole. Only the key is decided, the UUID. The table tells the requirements from the proposals:
+
+| Field | User | Note | State |
+|---|---|---|---|
+| UUID | yes | yes | decided, the only key |
+| username | yes | – | required, in the code |
+| lowercase form of the username | yes | – | in the code |
+| hash of the password | yes | – | required as the password, in the code |
+| content | – | yes | required, in the code |
+| UUID of the creator, which never changes | – | yes | required; the code has an owner instead |
+| date of creation | yes | yes | required; that both records have it is a proposal |
+| date of the last change | yes | yes | required; that both records have it is a proposal |
+| version | yes | yes | planned for the note in step 7 of 01; for the user a proposal |
+
+To be decided are:
+
+- whether both records have the dates. For a user they would tell when the user signed up and last changed the data of the account;
+- who has the rights to a note until there is an owner, and how the owner is added later, as the next section describes;
+- whether a user has a version as well, so that a change of the username and a change of the password at the same time do not undo each other;
+- whether all fields are added at once. Proposed is yes, while the databases hold only test data, because a date of creation cannot be found out later for records that already exist;
+- in what form the dates are stored, as described below.
+
 ## The creator and the owner
 
 | | Creator | Owner |
@@ -150,12 +174,12 @@ No technical obstacle is known, but the parts depend on different decisions, mos
 |---|---|---|
 | the creator of a note | no | how it fits the access model of ADR 0001, which starts with an owner |
 | the dates of creation and of the last change | no | which records have them and how they are stored |
-| the version of a note | no | nothing new: it is planned in step 7 of 01 |
+| the version of a note | no | whether it comes with the other fields rather than in step 7 of 01, where it is planned |
 | the UUID as the only key instead of the number `id` that the DBMS generates | no | nothing: it is decided in [record-keys.md](record-keys.md) |
 | the REST API | no, it stands over the same services | nothing new: it starts with HTTP Basic, and each function comes to it together with the page |
 | the storage port, the domain without JPA, the adapters for JDBC and MongoDB | yes | the shape of the port and the place where the rules of the content are checked; the separation of the domain is decided |
 
-The first four concern the fields of the model and fit the present code on JPA. It is proposed to settle them before step 5.2 of 01, the creation of a note, because the creation is built on these fields.
+The first four concern the fields of the model, whose list is to be decided as a whole, and fit the present code on JPA. It is proposed to settle them before step 5.2 of 01, the creation of a note, because the creation is built on these fields.
 
 All of them belong to 01. Bringing the architecture in stages right after 01 was rejected: 01 would have stayed what a junior writes first, but a part of its services would have been rewritten.
 

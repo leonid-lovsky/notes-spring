@@ -6,6 +6,8 @@ Level: architect. Status: not started.
 
 A second adapter of the storage port runs on MongoDB.
 
+It is decided that MongoDB is supported already in 01, so what remains of this stage is an open question of [ADR 0001](../docs/adr/0001-evolution-in-stages.md); the text below describes the previous plan.
+
 ## Why
 
 In 76 the port is tested only on relational stores.
