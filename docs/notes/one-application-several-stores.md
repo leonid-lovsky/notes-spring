@@ -243,6 +243,17 @@ The application would then start in five combinations, with the pages and the AP
 
 The adapters come before the new functions, because they have few operations now, and a difference between the stores shows itself on little code.
 
+The trial is divided into parts, each of which ends with something that works. It has not been started:
+
+| Part | What is built | What it shows |
+|---|---|---|
+| 1 | `User` and `Note` without annotations of a store, the port with its check, the adapter for JPA on PostgreSQL and MySQL | whether the arrangement works and how much code the conversion takes |
+| 2 | the adapter for JDBC | whether it behaves alike on PostgreSQL and MySQL |
+| 3 | the adapter for MongoDB | the same without a schema and foreign keys |
+| 4 | the same actions in all five combinations | where the behaviour differs |
+
+Part 1 also tries to write a wrong username past the service, which the port has to stop. The names of the classes in the trial are temporary, and the databases run in containers of their own.
+
 ## When the store is chosen
 
 | Moment | Possible | How |
