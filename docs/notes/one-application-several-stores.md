@@ -2,7 +2,7 @@
 
 The application should run on PostgreSQL, MySQL or MongoDB, with the store chosen by configuration, and behave identically on each. This note states the requirements, explains what can be shared between Spring Data JPA and Spring Data MongoDB and what cannot, describes a possible architecture, and says at which moment the store can be chosen. The annotations themselves are compared in [data-annotations.md](data-annotations.md).
 
-The results marked "tried" were observed on 15 December 2026 in a separate application with Spring Boot 4.2.0, on PostgreSQL 18 and MongoDB 8.0: two classes, a note and its owner, with the annotations of both technologies, and a repository for each that extends `ListCrudRepository`.
+The results marked "tried" were observed on 15 December 2026 in a separate application with Spring Boot 4.2.0, on PostgreSQL 18 and MongoDB 8.0: two classes, a note and its owner, with the annotations of both technologies, and a repository for each that extends `ListCrudRepository`. The results of the trial of the architecture, made on 16 December 2026 on a copy of 01 with PostgreSQL 18 and MySQL 9.7, are in [What the trial showed](#what-the-trial-showed).
 
 ## Requirements
 
@@ -73,14 +73,14 @@ It is decided that the domain is separated from every store. The options were:
 
 An example of the lazy association: `note.getOwner()` returns a proxy that knows only the key of the user. `note.getOwner().getUsername()` then runs one more query inside a transaction and throws `LazyInitializationException` in a controller or a template, because `spring.jpa.open-in-view` is `false`, while an adapter for JDBC would have read the user at once and the same line would work.
 
-The rest of this section is a proposal and has not been tried. Its idea is that a store is left no decision in which it could behave in its own way: shared code decides, and an adapter only writes and reads finished data.
+The rest of this section is a proposal, of which the first part of the trial has tried what concerns JPA. Its idea is that a store is left no decision in which it could behave in its own way: shared code decides, and an adapter only writes and reads finished data.
 
 | Means | What it ensures |
 |---|---|
 | shared code creates the UUID and the dates, normalizes the username, checks the rights and does not save a text that has not changed | nothing that can be computed before the store depends on it |
 | the port checks an object before it is written, as the next section describes | an invalid value reaches no store |
 | a narrow port, whose operations are listed below | queries, lazy loading and the automatic saving of Hibernate stay inside the adapter |
-| the outcomes of an operation are a `sealed` type, handled by a `switch` without `default` | the compiler makes the pages and the API handle every outcome |
+| the outcomes of an operation are an `enum`, handled by a `switch` expression without `default`; a `sealed` type is needed only when an outcome carries data | the compiler makes the pages and the API handle every outcome |
 | the domain and the services are a Gradle module without JPA, JDBC and MongoDB among its dependencies | code that goes past the port does not compile |
 | JSpecify with a checker in the build, such as NullAway | `null` is checked by the build and not only by the editor |
 
@@ -142,7 +142,7 @@ The port takes the place of Hibernate, which checks the entity before it is writ
 - MongoDB has no such schema in this application, so its store guards only the uniqueness through an index, and the port guards the rest.
 - A username is checked three times at sign-up, which costs little next to the hashing of the password and the access to the store.
 
-How the check of the port behaves with Spring in front of three adapters has not been tried.
+The check is declared on the interface of the port, with `@Validated` on the interface and `@Valid` on the parameter, so Spring applies it to every adapter that is a bean, and an adapter cannot forget it. It stopped a wrong username that was written past the service, and the same username reached both DBMS once `@Validated` was removed (tried with the adapter for JPA). It has two limits: an adapter created by hand, such as in a unit test, checks nothing, and neither does the port without the starter of validation.
 
 ## The fields of the model
 
@@ -178,7 +178,7 @@ A note has one field, the creator, who is its owner as well: only the creator re
 
 Both fields from the start were rejected, because they would be equal until the first handover. The owner is then filled with the creator in every existing note, which is exact because no note has been handed over yet. The question who controls a note is best answered in one place of the shared code, so that the owner changes this rule and the query for the notes of a user, but neither the pages nor the API.
 
-That the creator never changes is best ensured by the structure: the domain offers no way to change it, the operation of the port that changes a note does not receive it, and the column of JPA is mapped with `updatable = false`, as the owner is now.
+That the creator never changes is best ensured by the structure: the domain offers no way to change it, the adapter does not write it when a note is changed, and the column of JPA is mapped with `updatable = false`, as the owner is now.
 
 Open is what a note keeps when its creator deletes the account after the note was handed over: no creator, or the UUID of a user who no longer exists.
 
@@ -243,7 +243,7 @@ The application would then start in five combinations, with the pages and the AP
 
 The adapters come before the new functions, because they have few operations now, and a difference between the stores shows itself on little code.
 
-The trial is divided into parts, each of which ends with something that works. It has not been started:
+The trial is divided into parts, each of which ends with something that works. Part 1 is done, the others have not been started:
 
 | Part | What is built | What it shows |
 |---|---|---|
@@ -252,7 +252,28 @@ The trial is divided into parts, each of which ends with something that works. I
 | 3 | the adapter for MongoDB | the same without a schema and foreign keys |
 | 4 | the same actions in all five combinations | where the behaviour differs |
 
-Part 1 also tries to write a wrong username past the service, which the port has to stop. The names of the classes in the trial are temporary, and the databases run in containers of their own.
+The names of the classes in the trial are temporary, and the databases run in containers of their own.
+
+### What the trial showed
+
+Part 1 was made on 16 December 2026 on a copy of 01. The same tests passed on PostgreSQL and MySQL, and the application itself was started on both: sign-up, a taken and a wrong username, sign-in and the list of notes worked alike.
+
+| Question | Result |
+|---|---|
+| does the port stop a wrong username written past the service | yes, as described in [Checks on every layer](#checks-on-every-layer) |
+| two users with one username at the same moment | one is created, the other is reported as taken, in each of 20 attempts |
+| two changes of one note at the same moment | one is written, the other is reported as outdated, in each of 20 attempts |
+| a second note with a UUID that is taken | reported as existing, and the stored note stays as it was |
+| dates | in UTC in the tables of both DBMS while the application ran in the time zone of Tokyo |
+| the cost of the separation | about 270 lines in seven files for the adapter for JPA |
+
+Three further results matter for the decision:
+
+- **The DBMS differed in one case.** PostgreSQL rejected a text with the character with the code zero and MySQL stored it. A rule on the content in the domain, which the port checks, made both reject it in the same way. Whether the rule is taken is an open question of 01.
+- **A transaction belongs to an operation of the port and not to a method of the service.** When the unique index refuses a username, the adapter asks whether the username is taken before it names this as the cause, and PostgreSQL accepts no further query in a transaction that has failed. An action that has to write two records together will need a transaction around both, and how the port offers it is open.
+- **An `enum` is enough for the outcomes**, because the compiler requires a `switch` expression to handle every value of it as well.
+
+The Gradle module that keeps JPA out of the domain and the services, and the check of `null` in the build, have not been tried, so at present nothing but discipline prevents code that goes past the port.
 
 ## When the store is chosen
 
