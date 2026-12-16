@@ -12,7 +12,7 @@ The results marked "tried" were observed on 15 December 2026 in a separate appli
 - There are a date of creation and a date of the last change, in universal time that depends on neither a device nor a location.
 - A note keeps its creator. An owner is added later, so that the note can be handed over, and the creator stays recorded after that.
 
-All of these requirements are met in `01-monolith`. How they are met is decided later, after the options have been considered: the architecture, the creator and the owner, and the storage of the dates described below are proposals. Two things are decided: the domain is separated from JPA, as the section on the architecture describes, and the UUID is the only key in every store, as [record-keys.md](record-keys.md) describes.
+All of these requirements are met in `01-monolith`. Decided are the separation of the domain from JPA, the UUID as the only key in every store, which [record-keys.md](record-keys.md) describes, the fields of the model, the creator as the owner for now, the dates in UTC, and the check of the data on every layer. The storage port and the rest of the architecture are proposals, to be decided after the options have been considered.
 
 ## One class with both sets of annotations
 
@@ -78,8 +78,8 @@ The rest of this section is a proposal and has not been tried. Its idea is that 
 | Means | What it ensures |
 |---|---|
 | shared code creates the UUID and the dates, normalizes the username, checks the rights and does not save a text that has not changed | nothing that can be computed before the store depends on it |
-| types of the domain, such as one for a username, check their value when they are created | an invalid value reaches no store. ADR 0001 set such constructors aside for 01, because a form needs constraints of its own, so this would reopen that decision |
-| a narrow port: insert, replace if the version matches, find by UUID, find the notes of a user in a stated order | queries, lazy loading and the automatic saving of Hibernate stay inside the adapter |
+| the port checks an object before it is written, as the next section describes | an invalid value reaches no store |
+| a narrow port, whose operations are listed below | queries, lazy loading and the automatic saving of Hibernate stay inside the adapter |
 | the outcomes of an operation are a `sealed` type, handled by a `switch` without `default` | the compiler makes the pages and the API handle every outcome |
 | the domain and the services are a Gradle module without JPA, JDBC and MongoDB among its dependencies | code that goes past the port does not compile |
 | JSpecify with a checker in the build, such as NullAway | `null` is checked by the build and not only by the editor |
@@ -96,7 +96,18 @@ One changed row means that the note was saved, none that it has been changed or 
 
 It is also proposed that the objects of the domain do not change after they are created: a changed note is a new object that has to be saved explicitly.
 
-Besides the required fields, the proposal needs:
+The port needs these operations for what 01 does:
+
+| User | Note |
+|---|---|
+| create | create |
+| find by the UUID | find by the UUID |
+| find by the lowercase form of the username | find all notes of a creator by the date of creation |
+| tell whether a username is taken | change, if the version matches |
+
+Creating never overwrites a stored record, and changing is refused when the record has changed in the meantime. Changing a user and deleting come with the functions that need them.
+
+Three of the fields described below serve this directly:
 
 - the UUID of the creator, and later of the owner, in the note instead of a reference to the user, so that no store copies the hash of the password into it;
 - a version, because two changes can fall into the same millisecond and the clocks of several servers differ, so a date cannot protect against a lost change;
@@ -104,31 +115,59 @@ Besides the required fields, the proposal needs:
 
 Two guarantees remain with the store, because they concern requests that overlap: the uniqueness of a value, through a unique index, and the replacement only of the expected version, through an atomic write. The compiler also cannot see that an adapter confuses two fields or omits a condition, so a small test of each adapter is still needed as a check of its few lines. The cost is a set of mapped classes for each technology and their conversion to the domain and back.
 
+## Checks on every layer
+
+It is decided that every layer checks the data for its own purpose and does not rely on the one before it. Each rule is written once, in an annotation such as `@Username`, and the layers only apply it, because copies of a rule would diverge in time.
+
+| Layer | What it checks | Purpose |
+|---|---|---|
+| form and REST API | the data of the request | every error at once, with a clear message |
+| service | the parameters of the method | the rules hold for every interface |
+| domain | required values are not `null` | no note exists without a creator |
+| storage port | the whole object before it is written | the last check of the rules, the same for every store |
+| store | `not null`, uniqueness and length | protection against writing past the application and against requests that overlap |
+
+The port takes the place of Hibernate, which checks the entity before it is written in the present code and no longer sees the domain once it is separated. The options for this last check were:
+
+| Option | Weakness |
+|---|---|
+| the form and the service are enough | a check forgotten in a new service lets wrong data through |
+| **the port checks**, taken | a wrong object can exist in memory until it is written |
+| the constructor of the domain checks every rule | a form needs all errors at once with their messages, so the rules would be written twice |
+| each adapter checks | a new adapter can lack the check |
+
+- The adapters have no checks of the content of their own, because they stand behind the port.
+- Only the store finally guarantees a unique username, because two requests at the same moment can both pass the check of the service.
+- The rules of a password concern the form and the service. Only its hash goes further, and they do not apply to it.
+- MongoDB has no such schema in this application, so its store guards only the uniqueness through an index, and the port guards the rest.
+- A username is checked three times at sign-up, which costs little next to the hashing of the password and the access to the store.
+
+How the check of the port behaves with Spring in front of three adapters has not been tried.
+
 ## The fields of the model
 
-The fields of a user and of a note are still to be decided as a whole. Only the key is decided, the UUID. The table tells the requirements from the proposals:
+Most tables have a common set of fields by default: a unique identifier, the date of creation, the date of the last change and a version. A departure has a reason, such as a record that is created once and never changes, like an event of a history, which needs neither a version nor a date of the last change.
 
-| Field | User | Note | State |
+| Field | User | Note | Changes |
 |---|---|---|---|
-| UUID | yes | yes | decided, the only key |
-| username | yes | – | required, in the code |
-| lowercase form of the username | yes | – | in the code |
-| hash of the password | yes | – | required as the password, in the code |
-| content | – | yes | required, in the code |
-| UUID of the creator, which never changes | – | yes | required; the code has an owner instead |
-| date of creation | yes | yes | required; that both records have it is a proposal |
-| date of the last change | yes | yes | required; that both records have it is a proposal |
-| version | yes | yes | planned for the note in step 7 of 01; for the user a proposal |
+| unique identifier, at present a UUID | yes | yes | never |
+| date of creation | yes | yes | never |
+| date of the last change | yes | yes | with every real change |
+| version | yes | yes | with every change |
+| username and its lowercase form | yes | – | when the user changes the username |
+| hash of the password | yes | – | when the user changes the password |
+| content | – | yes | when the note is edited |
+| creator, the UUID of a user | – | yes | never |
 
-To be decided are:
+- The date of the last change equals the date of creation at first, so it is never empty. A sign-in or a view of a note is not a change, nor is a save of an unchanged text.
+- The version of a user prevents a loss that nobody would notice: a change of the username that has read the record before a change of the password would otherwise write the old hash back.
+- All fields are added at once, while the databases hold only test data, because a date of creation cannot be found out later for records that already exist. Without the number `id` an empty version also tells a new record from a stored one.
 
-- whether both records have the dates. For a user they would tell when the user signed up and last changed the data of the account;
-- who has the rights to a note until there is an owner, and how the owner is added later, as the next section describes;
-- whether a user has a version as well, so that a change of the username and a change of the password at the same time do not undo each other;
-- whether all fields are added at once. Proposed is yes, while the databases hold only test data, because a date of creation cannot be found out later for records that already exist;
-- in what form the dates are stored, as described below.
+The code has none of this yet except the identifier, the fields of the username, the password and the content, and it has an owner in place of the creator.
 
 ## The creator and the owner
+
+A note has one field, the creator, who is its owner as well: only the creator reads, edits and deletes the note. The creator is set when the note is created and never changes. A separate owner comes with the handover of a note:
 
 | | Creator | Owner |
 |---|---|---|
@@ -137,55 +176,65 @@ To be decided are:
 | Appears | from the start | later, with the handover |
 | Gives the rights to the note | until there is an owner | from then on |
 
-The code of 01 and the access model of ADR 0001 use only an owner, who is at first the creator. The proposal for the way from one field to two:
+Both fields from the start were rejected, because they would be equal until the first handover. The owner is then filled with the creator in every existing note, which is exact because no note has been handed over yet. The question who controls a note is best answered in one place of the shared code, so that the owner changes this rule and the query for the notes of a user, but neither the pages nor the API.
 
-- only the creator is stored at first, because both fields would be equal until the first handover;
-- the question who controls a note is answered in one place of the shared code, so that the owner changes this rule and the query for the notes of a user, but neither the pages nor the API;
-- when the owner is added, it is filled with the creator in every existing note, which is exact because no note has been handed over yet.
-
-The opposite order, only an owner at first, as in the present code, loses nothing either if the creator is added and filled before the first handover.
+That the creator never changes is best ensured by the structure: the domain offers no way to change it, the operation of the port that changes a note does not receive it, and the column of JPA is mapped with `updatable = false`, as the owner is now.
 
 Open is what a note keeps when its creator deletes the account after the note was handed over: no creator, or the UUID of a user who no longer exists.
 
 ## Dates in universal time
 
-In Java the proposal is an `Instant`, a moment in UTC without a time zone, taken from a `Clock` of the server and never from the client, and truncated to milliseconds, the precision of MongoDB. The stores differ:
+Every date is a moment in UTC. The time zone in which a record was written is stored nowhere and cannot be found out; a time zone appears only when a page shows a date in the local time of its reader.
 
-| Type | Precision | Time zone |
+| Where | Type |
+|---|---|
+| Java | `Instant`, truncated to milliseconds, the precision of MongoDB |
+| PostgreSQL | `timestamp(3) with time zone`, which despite its name converts to UTC and stores no time zone |
+| MySQL | `datetime(3)` with the setting below; without the number the type keeps whole seconds and rounds |
+| MongoDB | `Date`, the number of milliseconds since 1970-01-01T00:00:00Z |
+| REST API | ISO 8601 with `Z`, such as `2026-12-16T10:15:30.123Z` |
+
+`datetime` of MySQL knows no time zone, and by default its driver assumes that the DBMS is in the zone of the application (`connectionTimeZone=LOCAL`), as the driver did already in version 5.1. The profile of MySQL therefore gets one setting:
+
+```properties
+spring.datasource.hikari.data-source-properties.connectionTimeZone=UTC
+```
+
+Spring Boot hands it to the connection pool HikariCP, and the pool to the driver, so it serves JPA and JDBC alike. The same parameter in the URL works too, but is lost without an error when the URL is replaced, as Testcontainers does in the tests and the environment on a server.
+
+Three dates were written in the time zone of Jerusalem and read in those of Jerusalem and New York, by JPA and by JDBC, with Spring Boot 4.2.0, PostgreSQL 18 and MySQL 9.7 (tried on 16 December 2026):
+
+| Storage | PostgreSQL | MySQL |
 |---|---|---|
-| `timestamp with time zone` of PostgreSQL | microseconds | does not exist in MySQL under this name and meaning |
-| `timestamp` of MySQL | up to microseconds | converted from the time zone of the connection to UTC and back; ends on 19 January 2038 |
-| `datetime` of MySQL | up to microseconds | none, so the driver and Hibernate decide how a moment is converted |
-| `Date` of MongoDB | milliseconds | none: the number of milliseconds since 1970-01-01T00:00:00Z |
-| `bigint` of PostgreSQL and MySQL | as written | none: a number is not converted |
+| the types above, without the setting | right | shifted by 2 to 7 hours when JDBC took part, or an error while reading |
+| the types above, with the setting | not needed | right, in the zone of Tokyo as well |
+| a local date and time without a zone, holding UTC | JPA shifted one date by an hour | the same |
+| the number of milliseconds in a `bigint` | right | right wherever the record could be read |
 
-There are two options for PostgreSQL and MySQL:
+One of the dates fell into the hour that is skipped when summer time begins in Jerusalem, which is where the local date and time failed. The `bigint` was not taken, because the usual types are exact as well with the setting, and they can be read in the console and in reports. `timestamp` of MySQL was not taken, because it ends on 19 January 2038.
 
-- **the number of milliseconds in a `bigint`**, proposed, because no setting of a time zone can change it, whichever of JPA and JDBC reads it. A date is then not readable in the console of the DBMS without a function, and reports in SQL are less convenient;
-- **the date types of each DBMS**, readable and usual, with identity that depends on the right setting of UTC in every adapter.
+The time comes from the clock of the server and never from the client. The zones of several servers do not matter, but their clocks differ, usually by milliseconds while they are synchronised. Two notes created at almost the same moment on different servers may therefore stand in the list in the other order, and a date of the last change should not be set earlier than the one before it. No text is lost, because the version and not the date decides which save is outdated.
 
-The API would give a date in ISO 8601 with `Z`, such as `2026-12-16T10:15:30.123Z`. A browser does not send its time zone with a request, so a page would give the time in UTC in a `<time>` element, and a few lines of JavaScript would show it in the local time of the reader.
+A browser does not send its time zone with a request, so a page gives the time in UTC in a `<time>` element, and a few lines of JavaScript can show it in the local time of the reader.
 
 ## What can be built when
 
-No technical obstacle is known, but the parts depend on different decisions, most of which have not been made yet:
+No technical obstacle is known, but the parts depend on different decisions, a part of which has been made:
 
 | Part | Depends on the architecture | What has to be decided first |
 |---|---|---|
-| the creator of a note | no | how it fits the access model of ADR 0001, which starts with an owner |
-| the dates of creation and of the last change | no | which records have them and how they are stored |
-| the version of a note | no | whether it comes with the other fields rather than in step 7 of 01, where it is planned |
+| the creator of a note, the dates and the version | no | nothing: they are decided above |
 | the UUID as the only key instead of the number `id` that the DBMS generates | no | nothing: it is decided in [record-keys.md](record-keys.md) |
 | the REST API | no, it stands over the same services | nothing new: it starts with HTTP Basic, and each function comes to it together with the page |
-| the storage port, the domain without JPA, the adapters for JDBC and MongoDB | yes | the shape of the port and the place where the rules of the content are checked; the separation of the domain is decided |
+| the storage port, the domain without JPA, the adapters for JDBC and MongoDB | yes | the port, which a trial is to prove; the separation of the domain and the checks on every layer are decided |
 
-The first four concern the fields of the model, whose list is to be decided as a whole, and fit the present code on JPA. It is proposed to settle them before step 5.2 of 01, the creation of a note, because the creation is built on these fields.
+The first two concern the fields of the model. They come before step 5.2 of 01, the creation of a note, because the creation is built on them.
 
 All of them belong to 01. Bringing the architecture in stages right after 01 was rejected: 01 would have stayed what a junior writes first, but a part of its services would have been rewritten.
 
 The application would then start in five combinations, with the pages and the API in each of them: JPA or JDBC with PostgreSQL or MySQL, and MongoDB. The proposed order of work is:
 
-1. a trial on a copy outside the repository: one port, three adapters, and the creation and the saving of a note;
+1. a trial on a copy outside the repository: the domain with the decided fields, the port with its check and three adapters, tried with the same actions in all five combinations — sign-up, a taken username, the creation, the list and the change of a note, and a save with an outdated version;
 2. the domain with its new fields, the port and the adapter for JPA, for what already works: sign-up, sign-in and the list of notes;
 3. the adapter for JDBC;
 4. the adapter for MongoDB;
@@ -224,6 +273,7 @@ With several instances step 4 needs no interruption for reading.
 - [The DATE, DATETIME, and TIMESTAMP Types](https://dev.mysql.com/doc/refman/9.7/en/datetime.html), MySQL
 - [BSON Types](https://www.mongodb.com/docs/manual/reference/bson-types/), MongoDB
 - [Null-safety](https://docs.spring.io/spring-framework/reference/core/null-safety.html), with NullAway for applications, Spring Framework
+- [Preserving Time Instants](https://dev.mysql.com/doc/connector-j/en/connector-j-time-instants.html) and [Datetime types processing](https://dev.mysql.com/doc/connector-j/en/connector-j-connp-props-datetime-types-processing.html), MySQL Connector/J
 - [Profiles](https://docs.spring.io/spring-boot/reference/features/profiles.html), Spring Boot
 - [`AbstractRoutingDataSource`](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/jdbc/datasource/lookup/AbstractRoutingDataSource.html), Spring Framework
 - [Application Context Services](https://docs.spring.io/spring-cloud-commons/reference/spring-cloud-commons/application-context-services.html), with `@RefreshScope`, Spring Cloud Commons
