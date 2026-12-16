@@ -45,6 +45,21 @@ The decision was made on 16 December 2026 and is not yet carried out: the code a
 
 What they share is that the key seen by the application is unique in the whole system rather than on one server.
 
+## Several servers and NoSQL
+
+What happens to a key depends on how many servers of the DBMS accept writes, rather than on SQL or NoSQL:
+
+| Arrangement | The number `id` | The UUID |
+|---|---|---|
+| several servers of the application, one DBMS server | works, the DBMS gives out the numbers | works |
+| one DBMS server writes, its replicas serve reads | works, the replicas receive finished numbers | works |
+| several DBMS servers write the same data | the servers have to give out numbers with a step, as MySQL does with `auto_increment_increment` and `auto_increment_offset` | works |
+| the data are divided between servers (sharding) | every server counts on its own, so equal numbers meet when data are moved or joined | works |
+
+The key only does not hinder growth; it does not spread the load. Replicas bring a difficulty of another kind: a replica lags behind, so a note that was just saved may be missing from a list read there.
+
+An automatic number is a feature of relational DBMS. MongoDB creates an `ObjectId` in the driver when `_id` is absent, Cassandra has functions that return UUIDs, and Redis and DynamoDB offer atomic counters that the application keeps itself. In MongoDB the UUID of a record is stored as its `_id`, so no second key is needed.
+
 ## Measurement
 
 Two million notes of 200 characters were inserted into an empty table in batches of 10,000, with an index on the user of a note, on PostgreSQL 18 and MySQL 9.7 in containers with 128 MB of memory for the data, so that the table did not fit into it. Each case ran twice; the two runs differed by one second at most.
@@ -74,6 +89,7 @@ A key names a record and is not a secret, whether or not it is the primary key. 
 
 - The session keeps the UUID of the signed-in user on the server, and the browser holds only the random identifier of the session. A UUID sent by a client is never taken as a proof of who the client is.
 - Every operation on a note checks the rights of the user. The link of 08 carries a random secret of its own rather than the UUID of the note.
+- After a move to an identity provider the provider assigns `sub`, which may differ from the UUID of the application. The user then gets a field of its own for it, and the key and the references to it stay.
 - The UUID may stand in a JWT as `sub`: the signature protects it from a change, and what has to be kept secret is the whole token. A usual JWT is signed and not encrypted, so it holds no password and no private data.
 - A 64-bit number with the time is as safe while the rights are checked, but it is much easier to guess when a check is forgotten, because it has no random part.
 
@@ -94,5 +110,7 @@ A key names a record and is not a secret, whether or not it is the primary key. 
 - [Sequences](https://vitess.io/docs/reference/features/vitess-sequences/), Vitess
 - [SERIAL](https://www.cockroachlabs.com/docs/stable/serial), CockroachDB
 - [Documents](https://www.mongodb.com/docs/manual/core/document/), with the `_id` field, MongoDB
+- [Functions](https://cassandra.apache.org/doc/latest/cassandra/developing/cql/functions.html), Apache Cassandra, [INCR](https://redis.io/docs/latest/commands/incr/), Redis, and [Working with items](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/WorkingWithItems.html), Amazon DynamoDB
+- [Replication Source Options and Variables](https://dev.mysql.com/doc/refman/9.7/en/replication-options-source.html), MySQL
 - `java.util.UUID` of Java 25.0.3, whose only generator of a new unique value is `randomUUID`, and [of Java 26](https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/UUID.html), with `ofEpochMillis`
 - [Java SE Support Roadmap](https://www.oracle.com/java/technologies/java-se-support-roadmap.html), Oracle, and [Support](https://adoptium.net/support/), Eclipse Adoptium

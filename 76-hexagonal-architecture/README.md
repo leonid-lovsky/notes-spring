@@ -8,7 +8,7 @@ A storage port separates the domain from the persistence technology.
 
 ## Why
 
-Delivery to foreign infrastructure may require a store that JPA does not cover. Until this stage the entities of Jakarta Persistence are the model of the domain, so the domain carries the mapping and a row read from the database is filled without the constructors and without the constraints of the model.
+Delivery to foreign infrastructure may require a store that JPA does not cover. It is decided that the domain is separated from Jakarta Persistence already in 01, so what remains of this stage is an open question of [ADR 0001](../docs/adr/0001-evolution-in-stages.md).
 
 ## Tools
 
