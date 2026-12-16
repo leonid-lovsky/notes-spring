@@ -134,7 +134,7 @@ Timestamps and authors tell about the last change only. To keep the earlier stat
 | to record who made the change | `@CreatedBy` and `@LastModifiedBy` |
 | to see and restore earlier texts | a history rather than any of these annotations |
 
-One does not replace another: an entity may have a version and both dates.
+One does not replace another: an entity may have a version and both dates. How the dates could be stored alike in every store, and why shared code rather than an annotation would set them, is described in [one-application-several-stores.md](one-application-several-stores.md).
 
 ## Sources
 
