@@ -12,7 +12,7 @@ The results marked "tried" were observed on 15 December 2026 in a separate appli
 - There are a date of creation and a date of the last change, in universal time that depends on neither a device nor a location.
 - A note keeps its creator. An owner is added later, so that the note can be handed over, and the creator stays recorded after that.
 
-All of these requirements are met in `01-monolith`. How they are met is decided later, after the options have been considered: the architecture, the creator and the owner, and the storage of the dates described below are proposals.
+All of these requirements are met in `01-monolith`. How they are met is decided later, after the options have been considered: the architecture, the creator and the owner, and the storage of the dates described below are proposals. Only the key is decided: the UUID is the only one in every store, as [record-keys.md](record-keys.md) describes.
 
 ## One class with both sets of annotations
 
@@ -121,14 +121,14 @@ The API would give a date in ISO 8601 with `Z`, such as `2026-12-16T10:15:30.123
 
 ## What can be built when
 
-No technical obstacle is known, but the parts depend on different decisions, which have not been made yet:
+No technical obstacle is known, but the parts depend on different decisions, most of which have not been made yet:
 
 | Part | Depends on the architecture | What has to be decided first |
 |---|---|---|
 | the creator of a note | no | how it fits the access model of ADR 0001, which starts with an owner |
 | the dates of creation and of the last change | no | which records have them and how they are stored |
 | the version of a note | no | nothing new: it is planned in step 7 of 01 |
-| the UUID as the only key instead of the number `id` that the DBMS generates | no | whether the number is given up, since MongoDB generates none |
+| the UUID as the only key instead of the number `id` that the DBMS generates | no | nothing: it is decided in [record-keys.md](record-keys.md) |
 | the REST API | no, it stands over the same services | nothing new: it starts with HTTP Basic, and each function comes to it together with the page |
 | the storage port, the domain without JPA, the adapters for JDBC and MongoDB | yes | the architecture, first of all whether the domain is separated from JPA |
 

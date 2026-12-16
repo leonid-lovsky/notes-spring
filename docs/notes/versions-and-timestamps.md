@@ -57,7 +57,7 @@ The two annotations are not interchangeable, and the import decides which one is
 | version of a primitive type, such as `long` | does not help, the identifier decides | new while it is `0` |
 | no version | new while the identifier is `null` | new while the identifier is `null` |
 
-An identifier that the application assigns itself, such as a UUID, is never `null`. A document with such an identifier and without a version is taken for a stored one: `save` overwrites a document with the same identifier, and `@CreatedDate` is not set (tried). A version of the type `Long` removes both problems and tells a new record alike in JPA and MongoDB; `save` then reports a taken identifier with `DuplicateKeyException` (tried). In JPA the entities of this project have a separate primary key that the DBMS generates, so a new one is recognised in any case.
+An identifier that the application assigns itself, such as a UUID, is never `null`. A document with such an identifier and without a version is taken for a stored one: `save` overwrites a document with the same identifier, and `@CreatedDate` is not set (tried). A version of the type `Long` removes both problems and tells a new record alike in JPA and MongoDB; `save` then reports a taken identifier with `DuplicateKeyException` (tried). In JPA the entities of this project still have a separate primary key that the DBMS generates, so a new one is recognised in any case; once the UUID is the only key, as [record-keys.md](record-keys.md) describes, the empty version is what tells a new record in JPA as well.
 
 ### A number or a timestamp
 
