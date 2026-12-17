@@ -97,6 +97,8 @@ Two changes within the precision get an equal timestamp, so the second one is no
 
 With `@Version @CurrentTimestamp` the time of the DBMS becomes the version itself.
 
+The two annotations take the time separately, so the dates of one insert differ by a fraction of a millisecond. A column with a precision of milliseconds then holds different dates when a millisecond ended between them: of 20 users signed up on 17 December 2026 two had a date of the last change one millisecond later than the date of the creation on MySQL, none on PostgreSQL. The object in memory also keeps the time to the nanosecond, while the column keeps milliseconds, so the two differ until the record is read again. A callback of Jakarta Persistence, `@PrePersist` and `@PreUpdate`, needs no configuration either, takes the time once and can truncate it, so it writes one date into both fields at the insert.
+
 Alone they write the value and check nothing: an update sets the new time whatever time the record had, so the second of two overlapping saves replaces the first one. The time of the creation never changes and cannot show a change at all.
 
 ## Auditing of Spring Data
