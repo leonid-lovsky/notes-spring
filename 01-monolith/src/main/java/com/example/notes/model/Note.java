@@ -12,7 +12,7 @@ public class Note extends BaseEntity {
     private String content;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "owner_id", nullable = false, updatable = false)
+    @JoinColumn(name = "owner_uuid", nullable = false, updatable = false)
     private User owner;
 
     protected Note() {

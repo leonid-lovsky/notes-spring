@@ -40,6 +40,6 @@ public class RepositoryUserService implements UserService {
     @Override
     @Transactional(readOnly = true)
     public Optional<User> findByUUID(UUID uuid) {
-        return this.userRepository.findByUuid(uuid);
+        return this.userRepository.findById(uuid);
     }
 }

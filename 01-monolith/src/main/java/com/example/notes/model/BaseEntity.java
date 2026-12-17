@@ -1,6 +1,7 @@
 package com.example.notes.model;
 
 import jakarta.persistence.*;
+import org.jspecify.annotations.Nullable;
 
 import java.util.UUID;
 
@@ -8,12 +9,13 @@ import java.util.UUID;
 public abstract class BaseEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Long id;
-
-    @Column(name = "uuid", unique = true, nullable = false, updatable = false)
+    @Column(name = "uuid", nullable = false, updatable = false)
     private UUID uuid = UUID.randomUUID();
+
+    @Nullable
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
 
     public UUID getUUID() {
         return this.uuid;

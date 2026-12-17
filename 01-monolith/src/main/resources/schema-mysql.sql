@@ -1,14 +1,14 @@
 create table if not exists `user` (
-    `id` bigint auto_increment primary key,
-    `uuid` binary(16) not null unique,
+    `uuid` binary(16) primary key,
+    `version` bigint not null,
     `username` varchar(32) not null,
     `normalized_username` varchar(32) not null unique,
     `password_hash` varchar(500) not null
 );
 
 create table if not exists `note` (
-    `id` bigint auto_increment primary key,
-    `uuid` binary(16) not null unique,
+    `uuid` binary(16) primary key,
+    `version` bigint not null,
     `content` longtext not null,
-    `owner_id` bigint not null references `user` (`id`)
+    `owner_uuid` binary(16) not null references `user` (`uuid`)
 );
