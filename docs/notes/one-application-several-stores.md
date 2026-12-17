@@ -2,7 +2,7 @@
 
 The application should run on PostgreSQL, MySQL or MongoDB, with the store chosen by configuration, and behave identically on each. This note states the requirements, explains what can be shared between Spring Data JPA and Spring Data MongoDB and what cannot, describes a possible architecture, and says at which moment the store can be chosen. The annotations themselves are compared in [data-annotations.md](data-annotations.md).
 
-The results marked "tried" were observed on 15 December 2026 in a separate application with Spring Boot 4.2.0, on PostgreSQL 18 and MongoDB 8.0: two classes, a note and its owner, with the annotations of both technologies, and a repository for each that extends `ListCrudRepository`. The results of the trial of the architecture, made on 16 December 2026 on a copy of 01 with PostgreSQL 18 and MySQL 9.7, are in [What the trial showed](#what-the-trial-showed).
+The results marked "tried" were observed on 15 December 2026 in a separate application with Spring Boot 4.2.0, on PostgreSQL 18 and MongoDB 8.0: two classes, a note and its owner, with the annotations of both technologies, and a repository for each that extends `ListCrudRepository`. The results of the trial of the architecture, made on 16 and 17 December 2026 on a copy of 01 with PostgreSQL 18 and MySQL 9.7, are in [What the trial showed](#what-the-trial-showed).
 
 ## Requirements
 
@@ -54,7 +54,7 @@ controller ──> service ──> storage port <── adapter for JPA      ─
 | the storage port | one, with one contract test |
 | mapped classes, repositories, schema or indexes | one set for each technology |
 
-Two DBMS of one technology need no second model: PostgreSQL and MySQL share the entities and differ by the schema and the driver, as in 01.
+Two DBMS of one technology need no second model: PostgreSQL and MySQL share the mapped classes and differ by the schema and the driver, as in 01. Spring Data JDBC needs one more difference, converters for MySQL, which [What the trial showed](#what-the-trial-showed) describes.
 
 A contract test runs the same cases against every adapter, such as an outdated save, a taken identifier, a save without a change and the notes of one owner. It shows a difference but does not prevent one, so by itself it does not meet the requirement; the next section describes an architecture that leaves less to differ.
 
@@ -73,7 +73,7 @@ It is decided that the domain is separated from every store. The options were:
 
 An example of the lazy association: `note.getOwner()` returns a proxy that knows only the key of the user. `note.getOwner().getUsername()` then runs one more query inside a transaction and throws `LazyInitializationException` in a controller or a template, because `spring.jpa.open-in-view` is `false`, while an adapter for JDBC would have read the user at once and the same line would work.
 
-The rest of this section is a proposal, of which the first part of the trial has tried what concerns JPA. Its idea is that a store is left no decision in which it could behave in its own way: shared code decides, and an adapter only writes and reads finished data.
+The rest of this section is a proposal, of which the trial has tried what concerns JPA and JDBC. Its idea is that a store is left no decision in which it could behave in its own way: shared code decides, and an adapter only writes and reads finished data.
 
 | Means | What it ensures |
 |---|---|
@@ -208,6 +208,8 @@ Three dates were written in the time zone of Jerusalem and read in those of Jeru
 |---|---|---|
 | the types above, without the setting | right | shifted by 2 to 7 hours when JDBC took part, or an error while reading |
 | the types above, with the setting | not needed | right, in the zone of Tokyo as well |
+
+The trial of the architecture contradicts the first row for JPA: on 17 December 2026 its tests in the zone of Tokyo passed on MySQL without the setting, with JPA and with Spring Data JDBC and its converters. Why JPA needs no setting has not been checked in the sources of Hibernate, so the setting stays until this is checked.
 | a local date and time without a zone, holding UTC | JPA shifted one date by an hour | the same |
 | the number of milliseconds in a `bigint` | right | right wherever the record could be read |
 
@@ -243,7 +245,7 @@ The application would then start in five combinations, with the pages and the AP
 
 The adapters come before the new functions, because they have few operations now, and a difference between the stores shows itself on little code.
 
-The trial is divided into parts, each of which ends with something that works. Part 1 is done, the others have not been started:
+The trial is divided into parts, each of which ends with something that works. Parts 1 and 2 are done, the others have not been started:
 
 | Part | What is built | What it shows |
 |---|---|---|
@@ -256,7 +258,7 @@ The names of the classes in the trial are temporary, and the databases run in co
 
 ### What the trial showed
 
-Part 1 was made on 16 December 2026 on a copy of 01. The same tests passed on PostgreSQL and MySQL, and the application itself was started on both: sign-up, a taken and a wrong username, sign-in and the list of notes worked alike.
+Part 1 was made on 16 December 2026 on a copy of 01, part 2 on 17 December 2026 on the same copy. The technology is selected by a profile, `jpa` or `jdbc`, next to the profile of the DBMS, and the repositories of the other technology are switched off by a setting in the file of its profile. The same tests passed in the four combinations of PostgreSQL or MySQL with JPA or Spring Data JDBC, in the time zone of Tokyo, and the application itself was started in each of them: sign-up, a taken and a wrong username, sign-in and the list of notes worked alike. The domain, the port, the services and the pages did not change for JDBC.
 
 | Question | Result |
 |---|---|
@@ -265,13 +267,19 @@ Part 1 was made on 16 December 2026 on a copy of 01. The same tests passed on Po
 | two changes of one note at the same moment | one is written, the other is reported as outdated, in each of 20 attempts |
 | a second note with a UUID that is taken | reported as existing, and the stored note stays as it was |
 | dates | in UTC in the tables of both DBMS while the application ran in the time zone of Tokyo |
-| the cost of the separation | about 270 lines in seven files for the adapter for JPA |
+| the cost of the separation | about 270 lines in seven files for the adapter for JPA, about 350 lines in nine files for the adapter for JDBC |
 
 Three further results matter for the decision:
 
 - **The DBMS differed in one case.** PostgreSQL rejected a text with the character with the code zero and MySQL stored it. A rule on the content in the domain, which the port checks, made both reject it in the same way. Whether the rule is taken is an open question of 01.
 - **A transaction belongs to an operation of the port and not to a method of the service.** When the unique index refuses a username, the adapter asks whether the username is taken before it names this as the cause, and PostgreSQL accepts no further query in a transaction that has failed. An action that has to write two records together will need a transaction around both, and how the port offers it is open.
 - **An `enum` is enough for the outcomes**, because the compiler requires a `switch` expression to handle every value of it as well.
+
+Part 2 added three more:
+
+- **Spring Data JDBC does not work on MySQL by itself.** It writes a UUID as text, which does not fit into `binary(16)`, and reads a `datetime` in the time zone of the JVM: the dates were written right and read shifted by nine hours. Hibernate handles both by itself, and Spring Data JDBC on PostgreSQL needs nothing. The adapter for JDBC therefore declares its own `JdbcCustomConversions` for the profiles `jdbc` and `mysql`, with converters of a UUID to 16 bytes and of an `Instant` to a `LocalDateTime` in UTC, and back. This is custom bean configuration, needed because no setting solves it; Spring Boot backs off from its own bean, which carries `@ConditionalOnMissingBean` in version 4.2.0, and `JdbcCustomConversions.of` keeps the converters of the dialect.
+- **A change with an expected version needs no query of its own in Spring Data JDBC.** Saving a mapped class whose version is the expected one updates the row only where the version matches, writes the version increased by one and otherwise throws `OptimisticLockingFailureException`, which the adapter reports as outdated. So the adapter has no SQL with the quotes of one DBMS. That the creator does not change is ensured by `@InsertOnlyProperty`, the counterpart of `updatable = false` in JPA.
+- **The setting of the time zone of MySQL turned out not to be needed**, as the section on dates describes.
 
 The Gradle module that keeps JPA out of the domain and the services, and the check of `null` in the build, have not been tried, so at present nothing but discipline prevents code that goes past the port.
 
