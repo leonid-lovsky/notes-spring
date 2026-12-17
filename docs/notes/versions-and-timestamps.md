@@ -36,12 +36,13 @@ The two annotations are not interchangeable, and the import decides which one is
 
 | | Jakarta Persistence | Spring Data |
 |---|---|---|
-| read by | Hibernate, and Spring Data JPA | Spring Data MongoDB |
+| read by | Hibernate, and Spring Data JPA | Spring Data JDBC and Spring Data MongoDB |
+| the version that is compared | the one with which the record was read into the persistence context | the one of the object that is saved, because there is no persistence context |
 | types | `int`, `Integer`, `short`, `Short`, `long`, `Long`, `java.sql.Timestamp`, `Instant`, `LocalDateTime` | a number: the code reads the version as a `Number` and adds one |
 | first value | `0` in Hibernate | `0` for a wrapper type such as `Long`, `1` for a primitive type |
 
 - The first value differs, so the application takes the version from the stored record and never assumes it.
-- The application never sets the version of a stored entity: the guide of Hibernate says that it "is forbidden from altering the version number set by Hibernate". A version that came from a form is therefore compared with the stored one rather than written into the entity.
+- The application never sets the version of a stored entity: the guide of Hibernate says that it "is forbidden from altering the version number set by Hibernate". A version that came from a form is therefore compared with the stored one rather than written into the entity: Hibernate ignores a version set on an entity that was just read, and the newer text is overwritten (tried). Spring Data JDBC compares the version of the object that is saved, so a mapped class with the expected version is enough there (tried); an adapter for JPA compares the version of the client itself, or merges a detached object that carries it.
 - The version covers every field of the entity and every association that the entity owns, such as the owner of a note, so a change of the owner increases it as well.
 - An update by a query bypasses this. In JPA a method with `@Modifying` and `@Query` changed neither the version nor `@UpdateTimestamp` (tried); the specification leaves the version there to the application. In MongoDB `updateFirst` increased the version but did not set `@LastModifiedDate` (tried).
 - Saving without a change differs. Hibernate writes nothing and keeps the version, while Spring Data MongoDB writes the document, increases the version and sets `@LastModifiedDate` (tried). For an equal behaviour the service does not save a text that has not changed.
@@ -62,7 +63,7 @@ An identifier that the application assigns itself, such as a UUID, is never `nul
 The version therefore stays `null` until the insert, although its column is `not null`. Three other ways were considered:
 
 - **A version assigned when the object is created**, such as `private Long version = 0L`, an assignment in the constructor or the domain's own version: the record is taken for a stored one, `save` calls `merge`, `merge` reads the record by its key and finds nothing, and Hibernate throws `ObjectOptimisticLockingFailureException`, "Row was already updated or deleted by another transaction", so no user is created (tried on 17 December 2026). A primitive `long` changes nothing, because Spring Data JPA then decides by the identifier, which is never `null`.
-- **`EntityManager.persist` called directly** in a fragment of the repository: it inserts whatever the version is, but replaces the standard `save` with code of the project.
+- **`EntityManager.persist` called directly** in a fragment of the repository: it inserts whatever the version is, but replaces the standard `save` with code of the project. Once the domain is separated, the adapter is code of the project anyway, and an explicit insert in every technology is proposed there, as [one-application-several-stores.md](one-application-several-stores.md#identical-behaviour-by-architecture) describes.
 - **`Persistable` with a flag of its own**: it works as well, but every entity gets a field and a method that repeat what the empty version already tells.
 
 ### A number or a timestamp
@@ -76,6 +77,20 @@ Jakarta Persistence allows a timestamp as a version, but a number is the one tha
 | MongoDB | [1 millisecond](https://www.mongodb.com/docs/manual/reference/bson-types/) |
 
 Two changes within the precision get an equal timestamp, so the second one is not noticed. The clocks of several servers of the application also differ, so a later change can get an earlier timestamp. A number has neither limit, and Spring Data MongoDB expects one. The guide of Hibernate also calls timestamps "a less reliable way of optimistic locking than version numbers".
+
+### Without a version
+
+A save from an outdated page can be detected without a version only in worse ways:
+
+- **No check**: the last save wins, and a text saved from an outdated page silently replaces the newer one, which the rule that a typed text is never lost silently forbids.
+- **A comparison of the content**, such as `update ... where "uuid" = ? and "content" = ?` with the text that the client has seen: the form has to send back the whole earlier text or its hash, every field that can change has to be compared, and a change from A to B and back to A is not noticed.
+- **A comparison of the date of the last change**: rejected for the reasons of the previous section.
+
+The version is therefore kept. It is a plain number in the domain, which the domain reads but never changes, and which the adapter returns increased after a write: the client sends it back, and the rule of the application about a save from an outdated page depends on it, so it is data of the application rather than a detail of the store. The way it is checked and increased stays in the adapter. A port that returns a record together with its version and accepts the expected version as a separate parameter keeps the version out of the domain, but was rejected, because it adds a wrapper to every read and write and the client still needs the version.
+
+### A store without a version
+
+A version is not a feature of a DBMS but of a library: Hibernate and Spring Data keep it in an ordinary column and check it with a condition of the write. What a store has to offer is a write with a condition in one atomic operation, "write only if the version is N". The DBMS of the project offer it, and so do, for example, Elasticsearch with `if_seq_no` and `if_primary_term` and Cassandra with `IF`; to be considered: these two examples are given from memory and have not been checked against their documentation. Where a library has no `@Version`, the adapter writes the condition itself, such as `update ... set "version" = ? where "uuid" = ? and "version" = ?`, and no changed row means a conflict. A store without such a write cannot protect data that are changed concurrently, so such data are not kept in it.
 
 ### What a version does not see
 

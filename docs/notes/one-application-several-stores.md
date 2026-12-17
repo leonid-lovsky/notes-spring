@@ -12,7 +12,7 @@ The results marked "tried" were observed on 15 December 2026 in a separate appli
 - There are a date of creation and a date of the last change, in universal time that depends on neither a device nor a location.
 - A note keeps its creator. An owner is added later, so that the note can be handed over, and the creator stays recorded after that.
 
-All of these requirements are met in `01-monolith`. Decided are the separation of the domain from JPA, the UUID as the only key in every store, which [record-keys.md](record-keys.md) describes, the fields of the model, the creator as the owner for now, the dates in UTC, and the check of the data on every layer. The storage port and the rest of the architecture are proposals, to be decided after the options have been considered.
+All of these requirements are met in `01-monolith`. Decided are the separation of the domain from JPA, the UUID as the only key in every store, which [record-keys.md](record-keys.md) describes, the fields of the model, the creator as the owner for now, the dates in UTC, the values of the fields given by the shared code, and the check of the data on every layer. The storage port and the rest of the architecture are proposals, to be decided after the options have been considered.
 
 ## One class with both sets of annotations
 
@@ -56,7 +56,7 @@ controller ──> service ──> storage port <── adapter for JPA      ─
 
 Two DBMS of one technology need no second model: PostgreSQL and MySQL share the mapped classes and differ by the schema and the driver, as in 01. Spring Data JDBC needs one more difference, converters for MySQL, which [What the trial showed](#what-the-trial-showed) describes.
 
-A contract test runs the same cases against every adapter, such as an outdated save, a taken identifier, a save without a change and the notes of one owner. It shows a difference but does not prevent one, so by itself it does not meet the requirement; the next section describes an architecture that leaves less to differ.
+A contract test runs the same cases against every adapter, such as an outdated save, two saves with one version at the same moment, of which exactly one is written, a save to a deleted record, a taken identifier, a save without a change and the notes of one owner. A decision of the shared code, such as the copy of a note saved from an outdated page, is tested once at the service. It shows a difference but does not prevent one, so by itself it does not meet the requirement; the next section describes an architecture that leaves less to differ.
 
 ## Identical behaviour by architecture
 
@@ -77,7 +77,9 @@ The rest of this section is a proposal, of which the trial has tried what concer
 
 | Means | What it ensures |
 |---|---|
-| shared code creates the UUID and the dates, normalizes the username, checks the rights and does not save a text that has not changed | nothing that can be computed before the store depends on it |
+| shared code creates the UUID, takes one moment for the dates and truncates it to milliseconds, normalizes the username, checks the rights, compares the version that the client has seen and does not save a text that has not changed | nothing that can be computed before the store depends on it, and the version grows alike, although Spring Data JDBC and MongoDB increase it at every save and Hibernate only at a change |
+| the creation in the port calls an explicit insert of its library — `persist` in JPA, `insert` in Spring Data JDBC and MongoDB — rather than `save`; to be considered: the names of these methods are given from memory and are to be checked | no store guesses whether a record is new by its own rule, the version need not be empty until the insert, and a taken key never overwrites a record |
+| a method of the domain that changes data takes the moment as a parameter, the version in the domain has no setter, and the change in the port takes the expected version as a parameter | the date of the last change cannot be forgotten, and only the store increases the version |
 | the port checks an object before it is written, as the next section describes | an invalid value reaches no store |
 | a narrow port, whose operations are listed below | queries, lazy loading and the automatic saving of Hibernate stay inside the adapter |
 | the outcomes of an operation are an `enum`, handled by a `switch` expression without `default`; a `sealed` type is needed only when an outcome carries data | the compiler makes the pages and the API handle every outcome |
@@ -113,7 +115,27 @@ Three of the fields described below serve this directly:
 - a version, because two changes can fall into the same millisecond and the clocks of several servers differ, so a date cannot protect against a lost change;
 - the lowercase form of the username, as in 01, so that uniqueness does not depend on the collation.
 
-Two guarantees remain with the store, because they concern requests that overlap: the uniqueness of a value, through a unique index, and the replacement only of the expected version, through an atomic write. The compiler also cannot see that an adapter confuses two fields or omits a condition, so a small test of each adapter is still needed as a check of its few lines. The cost is a set of mapped classes for each technology and their conversion to the domain and back.
+The application relies on the features of a store and of the library of an adapter as little as possible, and the architecture rather than the adapters reduces the differences between the implementations. Three guarantees remain with the store, the last two because they concern requests that overlap, which only the store sees:
+
+1. a value is kept and returned unchanged;
+2. the uniqueness of a value, such as the key and the lowercase form of the username, through a unique index;
+3. the replacement only of the expected version, through an atomic write of one record with a condition. This is what a store must offer, rather than an annotation of a version, as [versions-and-timestamps.md](versions-and-timestamps.md#a-store-without-a-version) explains; the adapter uses the `@Version` of its library where there is one, because the library is tested itself, and writes the condition only where there is none.
+
+Every other feature of a store is taken over by the application:
+
+| Feature of a store | Taken over by | State |
+|---|---|---|
+| generating the key | the UUID given by the application | done |
+| the time of the DBMS, default values and triggers | the values given by the service | decided |
+| the precision of dates | the moment truncated to milliseconds by the service | decided |
+| comparing strings and case, the collation | the lowercase form of the username computed by the application | done |
+| characters that a store rejects and the limits of the length of a text | rules of the domain, checked by the port before the write | open in 01 |
+| `not null`, lengths and foreign keys, which MongoDB does not have | the check of the port before the write; the schema stays a safety net rather than a part of the behaviour | decided |
+| cascading deletes | explicit deletion by the application, without `on delete cascade` | recommended in 01 |
+| the order of rows | an explicit order by the date of creation | proposed |
+| transactions and their isolation: the default levels differ between PostgreSQL and MySQL, PostgreSQL accepts no further statement in a transaction that has failed, and MongoDB is expected to need a replica set for a transaction over several documents | one write of one record in every operation of the port, so no decision of the application depends on a transaction over several records; a check before the write only prepares a clear answer, while guarantees 2 and 3 do not depend on the level of isolation; to be considered: the deletion of a user together with their notes in one transaction, recommended in 01, and the transaction around two records described in [What the trial showed](#what-the-trial-showed) contradict this, so a transaction over several records may have to be an exception that is checked in every store rather than excluded | proposed |
+
+All of this is still to be checked, each guarantee and each row in every store of the project, before the port is decided: whether PostgreSQL, MySQL and MongoDB offer the three guarantees alike, whether the application indeed takes over every row, and whether a row is missing. The statements about the levels of isolation and about the replica set of MongoDB come from memory and are to be checked against the documentation of the versions in use; part 3 of the trial is to show the latter in work. The compiler also cannot see that an adapter confuses two fields or omits a condition, so a small test of each adapter is still needed as a check of its few lines: whether the condition works and whether the values are kept unchanged, as the converters of Spring Data JDBC on MySQL showed. The cost is a set of mapped classes for each technology and their conversion to the domain and back.
 
 ## Checks on every layer
 
@@ -160,6 +182,7 @@ Most tables have a common set of fields by default: a unique identifier, the dat
 | creator, the UUID of a user | – | yes | never |
 
 - The date of the last change equals the date of creation at first, so it is never empty. A sign-in or a view of a note is not a change, nor is a save of an unchanged text.
+- The UUID, the creator and the dates are given by the shared code, as decided in ADR 0001, and the adapter only stores them; the version is a plain number in the domain that only the store increases, as [versions-and-timestamps.md](versions-and-timestamps.md#without-a-version) explains.
 - The version of a user prevents a loss that nobody would notice: a change of the username that has read the record before a change of the password would otherwise write the old hash back.
 - All fields are added in 01, while the databases hold only test data, because a date of creation cannot be found out later for records that already exist. Without the number `id` an empty version also tells a new record from a stored one, so that Spring Data JPA inserts it without reading it first (tried).
 
@@ -210,10 +233,10 @@ Three dates were written in the time zone of Jerusalem and read in those of Jeru
 |---|---|---|
 | the types above, without the setting | right | shifted by 2 to 7 hours when JDBC took part, or an error while reading |
 | the types above, with the setting | not needed | right, in the zone of Tokyo as well |
-
-The trial of the architecture contradicts the first row for JPA: on 17 December 2026 its tests in the zone of Tokyo passed on MySQL without the setting, with JPA and with Spring Data JDBC and its converters. Why JPA needs no setting has not been checked in the sources of Hibernate, so the setting stays until this is checked.
 | a local date and time without a zone, holding UTC | JPA shifted one date by an hour | the same |
 | the number of milliseconds in a `bigint` | right | right wherever the record could be read |
+
+The trial of the architecture contradicts the first row for JPA: on 17 December 2026 its tests in the zone of Tokyo passed on MySQL without the setting, with JPA and with Spring Data JDBC and its converters. Why JPA needs no setting has not been checked in the sources of Hibernate, so the setting stays until this is checked.
 
 One of the dates fell into the hour that is skipped when summer time begins in Jerusalem, which is where the local date and time failed. The `bigint` was not taken, because the usual types are exact as well with the setting, and they can be read in the console and in reports. `timestamp` of MySQL was not taken, because it ends on 19 January 2038.
 
@@ -254,7 +277,7 @@ The trial is divided into parts, each of which ends with something that works. P
 | 1 | `User` and `Note` without annotations of a store, the port with its check, the adapter for JPA on PostgreSQL and MySQL | whether the arrangement works and how much code the conversion takes |
 | 2 | the adapter for JDBC | whether it behaves alike on PostgreSQL and MySQL |
 | 3 | the adapter for MongoDB | the same without a schema and foreign keys |
-| 4 | the same actions in all five combinations | where the behaviour differs |
+| 4 | the same actions in all five combinations, and a check of every row of the table of the features of a store in [Identical behaviour by architecture](#identical-behaviour-by-architecture) | where the behaviour differs, whether every store gives the three guarantees alike, and whether the application indeed takes over every other feature |
 
 The names of the classes in the trial are temporary, and the databases run in containers of their own.
 
