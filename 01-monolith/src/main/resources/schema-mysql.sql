@@ -10,5 +10,5 @@ create table if not exists `note` (
     `uuid` binary(16) primary key,
     `version` bigint not null,
     `content` longtext not null,
-    `owner_uuid` binary(16) not null references `user` (`uuid`)
+    `creator_uuid` binary(16) not null references `user` (`uuid`)
 );

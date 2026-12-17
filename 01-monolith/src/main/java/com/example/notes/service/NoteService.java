@@ -8,7 +8,7 @@ import java.util.UUID;
 
 public interface NoteService {
 
-    Note create(String content, User owner);
+    Note create(String content, User creator);
 
-    List<Note> findByOwnerUUID(UUID ownerUUID);
+    List<Note> findByCreatorUUID(UUID creatorUUID);
 }

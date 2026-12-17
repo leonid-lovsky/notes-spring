@@ -3,7 +3,7 @@ package com.example.notes.model;
 public final class ModelConstants {
 
     static final String NOTE_CONTENT_NULL_MESSAGE = "content must not be null";
-    static final String NOTE_OWNER_NULL_MESSAGE = "owner must not be null";
+    static final String NOTE_CREATOR_NULL_MESSAGE = "creator must not be null";
 
     public static final int USERNAME_MAX_LENGTH = 32;
     static final String USERNAME_CHARACTERS_PATTERN = "[a-zA-Z0-9-]*";

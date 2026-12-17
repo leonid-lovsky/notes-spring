@@ -20,14 +20,14 @@ public class RepositoryNoteService implements NoteService {
 
     @Override
     @Transactional
-    public Note create(String content, User owner) {
-        Note note = new Note(content, owner);
+    public Note create(String content, User creator) {
+        Note note = new Note(content, creator);
         return this.noteRepository.save(note);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Note> findByOwnerUUID(UUID ownerUUID) {
-        return this.noteRepository.findByOwnerUuid(ownerUUID);
+    public List<Note> findByCreatorUUID(UUID creatorUUID) {
+        return this.noteRepository.findByCreatorUuid(creatorUUID);
     }
 }

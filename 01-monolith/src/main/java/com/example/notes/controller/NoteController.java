@@ -21,8 +21,8 @@ public class NoteController {
 
     @GetMapping(WebConstants.NOTES_URL)
     public String notesPage(Principal principal, Model model) {
-        UUID ownerUUID = UUID.fromString(principal.getName());
-        List<Note> notes = this.noteService.findByOwnerUUID(ownerUUID);
+        UUID creatorUUID = UUID.fromString(principal.getName());
+        List<Note> notes = this.noteService.findByCreatorUUID(creatorUUID);
         model.addAttribute(WebConstants.NOTES_ATTRIBUTE, notes);
         return WebConstants.NOTES_VIEW;
     }

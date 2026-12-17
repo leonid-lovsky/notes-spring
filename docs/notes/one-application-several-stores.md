@@ -163,7 +163,7 @@ Most tables have a common set of fields by default: a unique identifier, the dat
 - The version of a user prevents a loss that nobody would notice: a change of the username that has read the record before a change of the password would otherwise write the old hash back.
 - All fields are added in 01, while the databases hold only test data, because a date of creation cannot be found out later for records that already exist. Without the number `id` an empty version also tells a new record from a stored one, so that Spring Data JPA inserts it without reading it first (tried).
 
-The code has none of this yet except the identifier, the version, the fields of the username, the password and the content, and it has an owner in place of the creator.
+The code has none of this yet except the identifier, the version, the fields of the username, the password and the content, and the creator is a `@ManyToOne` of the entity rather than a UUID of the domain.
 
 ## The creator and the owner
 
@@ -178,7 +178,9 @@ A note has one field, the creator, who is its owner as well: only the creator re
 
 Both fields from the start were rejected, because they would be equal until the first handover. The owner is then filled with the creator in every existing note, which is exact because no note has been handed over yet. The question who controls a note is best answered in one place of the shared code, so that the owner changes this rule and the query for the notes of a user, but neither the pages nor the API.
 
-That the creator never changes is best ensured by the structure: the domain offers no way to change it, the adapter does not write it when a note is changed, and the column of JPA is mapped with `updatable = false`, as the owner is now.
+That the creator never changes is best ensured by the structure: the domain offers no way to change it, the adapter does not write it when a note is changed, and the column of JPA is mapped with `updatable = false`, as it is now.
+
+The domain holds the UUID of the creator, while each technology of storage keeps the reference in the way that is natural for it, inside its adapter: a `@ManyToOne` to its mapped class of a user in JPA, which `EntityManager.getReference` fills from a UUID without a query and whose `getUUID()` does not load the user; an `AggregateReference` in Spring Data JDBC, which refers to another aggregate only by its identifier; and a `@DocumentReference` in Spring Data MongoDB, which stores the identifier instead of copying the user into the note. A lazy association does no harm there, because it never leaves the adapter. Until the domain is separated the entity of JPA is the domain, so 01 keeps the `@ManyToOne` with the creator in its place.
 
 Open is what a note keeps when its creator deletes the account after the note was handed over: no creator, or the UUID of a user who no longer exists.
 

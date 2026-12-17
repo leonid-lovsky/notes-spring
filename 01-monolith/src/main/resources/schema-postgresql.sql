@@ -10,5 +10,5 @@ create table if not exists "note" (
     "uuid" uuid primary key,
     "version" bigint not null,
     "content" text not null,
-    "owner_uuid" uuid not null references "user" ("uuid")
+    "creator_uuid" uuid not null references "user" ("uuid")
 );

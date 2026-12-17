@@ -8,5 +8,5 @@ import java.util.UUID;
 
 public interface NoteRepository extends JpaRepository<Note, UUID> {
 
-    List<Note> findByOwnerUuid(UUID ownerUUID);
+    List<Note> findByCreatorUuid(UUID creatorUUID);
 }
