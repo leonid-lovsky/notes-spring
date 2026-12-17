@@ -1,6 +1,9 @@
 package com.example.notes.model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Id;
+import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.Version;
 import org.jspecify.annotations.Nullable;
 
 import java.util.UUID;
