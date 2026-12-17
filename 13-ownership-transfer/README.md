@@ -14,7 +14,7 @@ In 12 a note belongs to its creator forever, so it cannot be handed over to the 
 
 ## Tools
 
-An offer kept in a table of its own and shown to the recipient as a notification of 12; one transaction that changes the owner of the note and the role of the previous owner. `updatable = false` leaves the mapping of the owner.
+An offer kept in a table of its own and shown to the recipient as a notification of 12; one transaction that changes the owner of the note and the role of the previous owner. The owner is a column of its own, mapped without `updatable = false`, because it changes with every handover, while the column of the creator keeps `updatable = false`, because the creator never changes.
 
 ## Proof
 
