@@ -57,7 +57,13 @@ The two annotations are not interchangeable, and the import decides which one is
 | version of a primitive type, such as `long` | does not help, the identifier decides | new while it is `0` |
 | no version | new while the identifier is `null` | new while the identifier is `null` |
 
-An identifier that the application assigns itself, such as a UUID, is never `null`. A document with such an identifier and without a version is taken for a stored one: `save` overwrites a document with the same identifier, and `@CreatedDate` is not set (tried). A version of the type `Long` removes both problems and tells a new record alike in JPA and MongoDB; `save` then reports a taken identifier with `DuplicateKeyException` (tried). In JPA the entities of this project still have a separate primary key that the DBMS generates, so a new one is recognised in any case; once the UUID is the only key, as [record-keys.md](record-keys.md) describes, the empty version is what tells a new record in JPA as well.
+An identifier that the application assigns itself, such as a UUID, is never `null`. A document with such an identifier and without a version is taken for a stored one: `save` overwrites a document with the same identifier, and `@CreatedDate` is not set (tried). A version of the type `Long` removes both problems and tells a new record alike in JPA and MongoDB; `save` then reports a taken identifier with `DuplicateKeyException` (tried). Since the UUID became the only key of 01, as [record-keys.md](record-keys.md) describes, the empty version is what tells a new record in JPA as well: `save` of a new user runs one `insert` without reading the record first, and Hibernate writes `0` into the version (tried on 17 December 2026). `JpaMetamodelEntityInformation.isNew` of Spring Data JPA 4.2.0 decides by the version when it has a wrapper type and by the identifier otherwise, as its bytecode shows.
+
+The version therefore stays `null` until the insert, although its column is `not null`. Three other ways were considered:
+
+- **A version assigned when the object is created**, such as `private Long version = 0L`, an assignment in the constructor or the domain's own version: the record is taken for a stored one, `save` calls `merge`, `merge` reads the record by its key and finds nothing, and Hibernate throws `ObjectOptimisticLockingFailureException`, "Row was already updated or deleted by another transaction", so no user is created (tried on 17 December 2026). A primitive `long` changes nothing, because Spring Data JPA then decides by the identifier, which is never `null`.
+- **`EntityManager.persist` called directly** in a fragment of the repository: it inserts whatever the version is, but replaces the standard `save` with code of the project.
+- **`Persistable` with a flag of its own**: it works as well, but every entity gets a field and a method that repeat what the empty version already tells.
 
 ### A number or a timestamp
 
@@ -69,7 +75,7 @@ Jakarta Persistence allows a timestamp as a version, but a number is the one tha
 | MySQL | [1 second by default](https://dev.mysql.com/doc/refman/8.4/en/fractional-seconds.html), up to a microsecond with `datetime(6)`; the rest is rounded without a warning |
 | MongoDB | [1 millisecond](https://www.mongodb.com/docs/manual/reference/bson-types/) |
 
-Two changes within the precision get an equal timestamp, so the second one is not noticed. A number has no such limit, and Spring Data MongoDB expects one. The guide of Hibernate also calls timestamps "a less reliable way of optimistic locking than version numbers".
+Two changes within the precision get an equal timestamp, so the second one is not noticed. The clocks of several servers of the application also differ, so a later change can get an earlier timestamp. A number has neither limit, and Spring Data MongoDB expects one. The guide of Hibernate also calls timestamps "a less reliable way of optimistic locking than version numbers".
 
 ### What a version does not see
 
