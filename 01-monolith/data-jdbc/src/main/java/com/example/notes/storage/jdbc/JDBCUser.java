@@ -1,7 +1,6 @@
 package com.example.notes.storage.jdbc;
 
 import com.example.notes.model.User;
-import com.example.notes.storage.StorageConstants;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
@@ -12,13 +11,13 @@ import java.util.Objects;
 import java.util.UUID;
 
 // the version is null until the insert, which tells Spring Data that the record is new
-@Table(StorageConstants.USER)
+@Table(JDBCConstants.USER)
 record JDBCUser(
-    @Id @Column(StorageConstants.UUID) UUID uuid,
-    @Nullable @Version @Column(StorageConstants.VERSION) Long version,
-    @Column(StorageConstants.USERNAME) String username,
-    @Column(StorageConstants.NORMALIZED_USERNAME) String normalizedUsername,
-    @Column(StorageConstants.PASSWORD_HASH) String passwordHash
+    @Id @Column(JDBCConstants.UUID) UUID uuid,
+    @Nullable @Version @Column(JDBCConstants.VERSION) Long version,
+    @Column(JDBCConstants.USERNAME) String username,
+    @Column(JDBCConstants.NORMALIZED_USERNAME) String normalizedUsername,
+    @Column(JDBCConstants.PASSWORD_HASH) String passwordHash
 ) {
 
     static JDBCUser from(User user) {

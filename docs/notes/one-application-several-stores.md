@@ -137,6 +137,39 @@ Every other feature of a store is taken over by the application:
 
 All of this is still to be checked, each guarantee and each row in every store of the project, before the port is decided: whether PostgreSQL, MySQL and MongoDB offer the three guarantees alike, whether the application indeed takes over every row, and whether a row is missing. The statements about the levels of isolation and about the replica set of MongoDB come from memory and are to be checked against the documentation of the versions in use; part 3 of the trial is to show the latter in work. The compiler also cannot see that an adapter confuses two fields or omits a condition, so a small test of each adapter is still needed as a check of its few lines: whether the condition works and whether the values are kept unchanged, as the converters of Spring Data JDBC on MySQL showed. The cost is a set of mapped classes for each technology and their conversion to the domain and back.
 
+## What the structure guarantees and what it does not
+
+The modules of 01 were reviewed on 18 December 2026 for the direction of their dependencies and for how far reliability rests on the structure rather than on tests. Every dependency points to `core`, at the build and at the start, there is no circle between modules or packages, and no critical mistake was found. Only sign-up, sign-in, the creation and the list of notes have been tried, the creation of a note by tests alone.
+
+| Guarantee | Held by |
+|---|---|
+| a service cannot use JPA, JDBC or MongoDB | the compiler: the libraries are not among the dependencies of `core` |
+| nobody uses the classes of an adapter directly | the compiler: they are visible only in their package |
+| a taken username cannot be left without an answer | the compiler: a `switch` over an `enum` without `default` |
+| a changed object is not saved by itself | the fields of `User` and `Note` do not change |
+| an invalid username reaches no store | the check on the interface of the storage, shared by every adapter |
+| the UUID and the lowercase form of the username are equal in every store | `core` computes them |
+
+The following still rests on tests or on care:
+
+| Weak point | What can happen | What would move it into the structure |
+|---|---|---|
+| the content of a note has no rule | PostgreSQL rejects the character with the code zero, MySQL stores it (tried on the copy); MongoDB has not been tried | one rule in `core`, before notes are created on a page |
+| the list of notes has no order | the stores may return it differently | an order by the date of creation, once the dates exist |
+| `null` is checked only by the editor | a mistake gets into the build | a check in the build, such as NullAway |
+| the username and the hash of the password are both a `String` | a conversion can swap them | types of their own, considered in 75 |
+| no `@Transactional` may surround the creation of a user | PostgreSQL would answer a taken username with an error | an adapter that refuses to work inside a foreign transaction |
+| a page could call `UserStorage` past the service, because both are public in `core` | the rules of the service would be passed by; no such call exists | a test of the dependencies, if it ever happens |
+| the names of columns in JDBC | a wrong one fails only at the query, while JPA checks the names at the start | stays with the tests |
+| the unique index of MongoDB | without its setting equal usernames are stored silently | stays with the tests |
+
+Two parts of the architecture are untried, and a serious mistake is possible only there:
+
+- **The change of a note with the expected version.** It worked on the copy with JPA and JDBC and has not been tried with MongoDB. A mistake here would silently overwrite a newer text. To be decided before step 7 of 01.
+- **An action on several records**, such as deleting a user with their notes. One operation of the storage changes one record, and nothing joins several of them, so a failure in the middle would leave a part of the data. MongoDB has no foreign keys either, and whether its transactions need a replica set is still to be checked in its documentation. To be decided before step 9.4 of 01.
+
+Accepted compromises: a new field changes `core`, three adapters and two schemas, which the dates will show first; and `core` contains annotations of Spring and the `UserDetailsService`, an adapter of sign-in in the strict sense, because the pages and the REST API both need it until sign-in moves to `auth-server` in 42. The structure is reviewed again with the REST API, the second interface over the same services.
+
 ## Checks on every layer
 
 It is decided that every layer checks the data for its own purpose and does not rely on the one before it. Each rule is written once, in an annotation such as `@Username`, and the layers only apply it, because copies of a rule would diverge in time.

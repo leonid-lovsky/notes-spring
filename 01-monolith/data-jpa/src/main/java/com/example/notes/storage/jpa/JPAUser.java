@@ -2,7 +2,6 @@ package com.example.notes.storage.jpa;
 
 import com.example.notes.model.ModelConstants;
 import com.example.notes.model.User;
-import com.example.notes.storage.StorageConstants;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -14,26 +13,26 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
-@Table(name = StorageConstants.USER)
+@Table(name = JPAConstants.USER)
 class JPAUser {
 
     @Id
-    @Column(name = StorageConstants.UUID, nullable = false, updatable = false)
+    @Column(name = JPAConstants.UUID, nullable = false, updatable = false)
     private UUID uuid;
 
     // null until the insert, which tells Spring Data that the record is new
     @Nullable
     @Version
-    @Column(name = StorageConstants.VERSION, nullable = false)
+    @Column(name = JPAConstants.VERSION, nullable = false)
     private Long version;
 
-    @Column(name = StorageConstants.USERNAME, nullable = false, length = ModelConstants.USERNAME_MAX_LENGTH)
+    @Column(name = JPAConstants.USERNAME, nullable = false, length = ModelConstants.USERNAME_MAX_LENGTH)
     private String username;
 
-    @Column(name = StorageConstants.NORMALIZED_USERNAME, unique = true, nullable = false, length = ModelConstants.USERNAME_MAX_LENGTH)
+    @Column(name = JPAConstants.NORMALIZED_USERNAME, unique = true, nullable = false, length = ModelConstants.USERNAME_MAX_LENGTH)
     private String normalizedUsername;
 
-    @Column(name = StorageConstants.PASSWORD_HASH, nullable = false, length = ModelConstants.PASSWORD_HASH_MAX_LENGTH)
+    @Column(name = JPAConstants.PASSWORD_HASH, nullable = false, length = ModelConstants.PASSWORD_HASH_MAX_LENGTH)
     private String passwordHash;
 
     protected JPAUser() {

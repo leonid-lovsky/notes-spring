@@ -1,7 +1,6 @@
 package com.example.notes.storage.jdbc;
 
 import com.example.notes.model.Note;
-import com.example.notes.storage.StorageConstants;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
@@ -14,12 +13,12 @@ import java.util.Objects;
 import java.util.UUID;
 
 // the version is null until the insert, which tells Spring Data that the record is new
-@Table(StorageConstants.NOTE)
+@Table(JDBCConstants.NOTE)
 record JDBCNote(
-    @Id @Column(StorageConstants.UUID) UUID uuid,
-    @Nullable @Version @Column(StorageConstants.VERSION) Long version,
-    @Column(StorageConstants.CONTENT) String content,
-    @InsertOnlyProperty @Column(StorageConstants.CREATOR_UUID) AggregateReference<JDBCUser, UUID> creator
+    @Id @Column(JDBCConstants.UUID) UUID uuid,
+    @Nullable @Version @Column(JDBCConstants.VERSION) Long version,
+    @Column(JDBCConstants.CONTENT) String content,
+    @InsertOnlyProperty @Column(JDBCConstants.CREATOR_UUID) AggregateReference<JDBCUser, UUID> creator
 ) {
 
     static JDBCNote from(Note note) {

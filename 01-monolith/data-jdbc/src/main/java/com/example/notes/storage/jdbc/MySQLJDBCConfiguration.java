@@ -1,6 +1,5 @@
 package com.example.notes.storage.jdbc;
 
-import com.example.notes.storage.StorageConstants;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -16,7 +15,7 @@ import java.util.UUID;
 
 // MySQL has no type for a UUID: Hibernate converts it to binary(16) by itself, while Spring Data JDBC writes it as text
 @Configuration(proxyBeanMethods = false)
-@Profile(StorageConstants.MYSQL_PROFILE)
+@Profile(JDBCConstants.MYSQL_PROFILE)
 class MySQLJDBCConfiguration {
 
     @Bean

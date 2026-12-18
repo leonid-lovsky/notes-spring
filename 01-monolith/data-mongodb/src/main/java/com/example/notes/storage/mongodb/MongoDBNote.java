@@ -1,7 +1,6 @@
 package com.example.notes.storage.mongodb;
 
 import com.example.notes.model.Note;
-import com.example.notes.storage.StorageConstants;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
@@ -13,12 +12,12 @@ import java.util.Objects;
 import java.util.UUID;
 
 // the version is null until the insert, which tells Spring Data that the record is new
-@Document(StorageConstants.NOTE)
+@Document(MongoDBConstants.NOTE)
 record MongoDBNote(
     @Id UUID uuid,
-    @Nullable @Version @Field(StorageConstants.VERSION) Long version,
-    @Field(StorageConstants.CONTENT) String content,
-    @Indexed @Field(StorageConstants.CREATOR_UUID) UUID creatorUUID
+    @Nullable @Version @Field(MongoDBConstants.VERSION) Long version,
+    @Field(MongoDBConstants.CONTENT) String content,
+    @Indexed @Field(MongoDBConstants.CREATOR_UUID) UUID creatorUUID
 ) {
 
     static MongoDBNote from(Note note) {
