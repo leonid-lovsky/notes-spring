@@ -11,14 +11,14 @@ Each layer of the application has one task. The example is the sign-up of the us
 | template | renders the page | `signup.html` |
 | controller | accepts the request and chooses the answer | `SignUpController` |
 | service | performs the action by the rules of the application, in a transaction | `UserService` |
-| repository | reads and saves the data | `UserRepository` |
+| storage | reads and saves the data | `UserStorage` |
 | model | describes the data and its rules | `User`, `@Username` |
 
 1. The browser opens `/signup`, and the controller answers with the empty form.
 2. The user types `Bob` and submits the form; the browser sends `username=Bob` with `POST /signup`.
 3. Spring MVC puts the name into a `SignUpForm` and checks it against the rules of `@Username`. If a rule is broken, the controller shows the form again with the error.
 4. The controller passes the name to `UserService`.
-5. The service asks `UserRepository` whether the name is taken, creates a `User` and saves it. If the name is taken, the service throws `UsernameTakenException`, and the controller shows the form again with the error.
+5. The service asks `UserStorage` whether the name is taken, creates a `User` and saves it. If the name is taken, the service throws `UsernameTakenException`, and the controller shows the form again with the error.
 6. The controller redirects the browser to `/signup`, which shows `Signed up as Bob`.
 
 ## How Spring MVC calls a controller

@@ -1,0 +1,11 @@
+package com.example.notes.storage.jpa;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.UUID;
+
+interface JPANoteRepository extends JpaRepository<JPANote, UUID> {
+
+    List<JPANote> findByCreatorUuid(UUID creatorUUID);
+}

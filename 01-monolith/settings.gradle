@@ -1,1 +1,11 @@
 rootProject.name = 'notes'
+
+include 'core'
+include 'webmvc'
+include 'postgresql'
+include 'mysql'
+include 'mongodb'
+include 'data-jpa'
+include 'data-jdbc'
+include 'data-mongodb'
+include 'application'

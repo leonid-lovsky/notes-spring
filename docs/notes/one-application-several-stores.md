@@ -12,7 +12,7 @@ The results marked "tried" were observed on 15 December 2026 in a separate appli
 - There are a date of creation and a date of the last change, in universal time that depends on neither a device nor a location.
 - A note keeps its creator. An owner is added later, so that the note can be handed over, and the creator stays recorded after that.
 
-All of these requirements are met in `01-monolith`. Decided are the separation of the domain from JPA, the UUID as the only key in every store, which [record-keys.md](record-keys.md) describes, the fields of the model, the creator as the owner for now, the dates in UTC, the values of the fields given by the shared code, and the check of the data on every layer. The storage port and the rest of the architecture are proposals, to be decided after the options have been considered.
+All of these requirements are met in `01-monolith`. Decided are the separation of the domain from JPA, the UUID as the only key in every store, which [record-keys.md](record-keys.md) describes, the fields of the model, the creator as the owner for now, the dates in UTC, the values of the fields given by the shared code, and the check of the data on every layer. The storage port with its adapters for JPA, JDBC and MongoDB is built in 01; the technology is chosen when the application is built and PostgreSQL or MySQL at the start; the rest is to be decided after the options have been considered.
 
 ## One class with both sets of annotations
 
@@ -86,7 +86,7 @@ The rest of this section is a proposal, of which the trial has tried what concer
 | the domain and the services are a Gradle module without JPA, JDBC and MongoDB among its dependencies | code that goes past the port does not compile |
 | JSpecify with a checker in the build, such as NullAway | `null` is checked by the build and not only by the editor |
 
-The present code of 01 differs from this in several places: `Note` refers to a whole `User`, the services use `JpaRepository`, the entity is checked by Hibernate, the list of notes has no stated order, and the content has no rule of its own, although PostgreSQL cannot store the character with the code zero.
+The present code of 01 differs from this in several places: the list of notes has no stated order, and the content has no rule of its own, although PostgreSQL cannot store the character with the code zero. The port has no operation for a change yet, because no function changes a record.
 
 An outdated save can be refused in the same way in every store, by one update with a condition instead of reading the record and saving it:
 
@@ -186,7 +186,7 @@ Most tables have a common set of fields by default: a unique identifier, the dat
 - The version of a user prevents a loss that nobody would notice: a change of the username that has read the record before a change of the password would otherwise write the old hash back.
 - All fields are added in 01, while the databases hold only test data, because a date of creation cannot be found out later for records that already exist. Without the number `id` an empty version also tells a new record from a stored one, so that Spring Data JPA inserts it without reading it first (tried).
 
-The code has none of this yet except the identifier, the version, the fields of the username, the password and the content, and the creator is a `@ManyToOne` of the entity rather than a UUID of the domain.
+The code has all of this except the dates.
 
 ## The creator and the owner
 
@@ -203,7 +203,7 @@ Both fields from the start were rejected, because they would be equal until the 
 
 That the creator never changes is best ensured by the structure: the domain offers no way to change it, the adapter does not write it when a note is changed, and the column of JPA is mapped with `updatable = false`, as it is now.
 
-The domain holds the UUID of the creator, while each technology of storage keeps the reference in the way that is natural for it, inside its adapter: a `@ManyToOne` to its mapped class of a user in JPA, which `EntityManager.getReference` fills from a UUID without a query and whose `getUUID()` does not load the user; an `AggregateReference` in Spring Data JDBC, which refers to another aggregate only by its identifier; and a `@DocumentReference` in Spring Data MongoDB, which stores the identifier instead of copying the user into the note. A lazy association does no harm there, because it never leaves the adapter. Until the domain is separated the entity of JPA is the domain, so 01 keeps the `@ManyToOne` with the creator in its place.
+The domain holds the UUID of the creator, while each technology of storage keeps the reference in the way that is natural for it, inside its adapter: a `@ManyToOne` to its mapped class of a user in JPA, which `getReferenceById` fills from a UUID without a query and whose key is read without loading the user, provided that its getter is public and named after the field, `getUuid()` for `uuid`: a getter visible only in its package ended in a `LazyInitializationException` (tried); an `AggregateReference` in Spring Data JDBC, which refers to another aggregate only by its identifier; and the plain UUID in MongoDB. `@DocumentReference` of Spring Data MongoDB stores the identifier as well, but reading that identifier loads the user with a query of its own for every note, even with `lazy = true` (tried with Spring Data MongoDB 5.2.0 on 18 December 2026). A lazy association does no harm there, because it never leaves the adapter.
 
 Open is what a note keeps when its creator deletes the account after the note was handed over: no creator, or the UUID of a user who no longer exists.
 
@@ -270,7 +270,7 @@ The application would then start in five combinations, with the pages and the AP
 
 The adapters come before the new functions, because they have few operations now, and a difference between the stores shows itself on little code.
 
-The trial is divided into parts, each of which ends with something that works. Parts 1 and 2 are done, the others have not been started:
+The trial is divided into parts, each of which ends with something that works. Parts 1 and 2 were done on the copy. Part 3 was made at once in 01, where the same tests and the application itself passed in all five combinations on 18 December 2026; the check of the table of features in part 4 is still to be done:
 
 | Part | What is built | What it shows |
 |---|---|---|
@@ -306,17 +306,17 @@ Part 2 added three more:
 - **A change with an expected version needs no query of its own in Spring Data JDBC.** Saving a mapped class whose version is the expected one updates the row only where the version matches, writes the version increased by one and otherwise throws `OptimisticLockingFailureException`, which the adapter reports as outdated. So the adapter has no SQL with the quotes of one DBMS. That the creator does not change is ensured by `@InsertOnlyProperty`, the counterpart of `updatable = false` in JPA.
 - **The setting of the time zone of MySQL turned out not to be needed**, as the section on dates describes.
 
-The Gradle module that keeps JPA out of the domain and the services, and the check of `null` in the build, have not been tried, so at present nothing but discipline prevents code that goes past the port.
+The Gradle module that keeps JPA out of the domain and the services, and the check of `null` in the build, have not been tried, on the copy; 01 has the module now, while NullAway is still untried.
 
 ## When the store is chosen
 
 | Moment | Possible | How |
 |---|---|---|
-| building | yes | only one adapter is put into the application |
-| deployment or start | yes, recommended | a profile or a property selects the adapter and the connection; one image contains both |
+| building | yes, taken for the technology | only one adapter is put into the application, so Spring Boot configures only that one |
+| deployment or start | yes, taken for PostgreSQL or MySQL | a profile selects the connection; a choice of the technology at the start was tried and needs the auto-configuration of every other one to be switched off |
 | while the application runs | not recommended | see below |
 
-At the start Spring creates only the beans of the chosen profile, so the other store needs no server. The auto-configuration of the other technology has to be switched off as well, because an application with JPA on the classpath and without a database does not start. Spring Boot has `spring.data.jpa.repositories.enabled=false` and `spring.data.mongodb.repositories.type=none` for the repositories.
+If every technology were in one build, Spring would create only the beans of the chosen profile at the start, so the other store would need no server. The auto-configuration of the other technology would have to be switched off as well, because an application with JPA on the classpath and without a database does not start. Spring Boot has `spring.data.jpa.repositories.enabled=false` and `spring.data.mongodb.repositories.type=none` for the repositories.
 
 A change while the application runs is technically possible in parts. `AbstractRoutingDataSource` routes each connection to one of several databases by a key, which serves replicas or tenants of one technology and knows nothing of MongoDB. Spring Cloud can rebuild beans with `@RefreshScope`, but its documentation says that the default `HikariDataSource` "can not be refreshed". Both adapters could be created and a switch put before them. None of this solves the main difficulty: **the data stay in the old store**. Users would see no notes until the data are moved, and a change saved during the move would be lost without additional measures.
 
