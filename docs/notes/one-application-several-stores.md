@@ -133,9 +133,9 @@ Every other feature of a store is taken over by the application:
 | `not null`, lengths and foreign keys, which MongoDB does not have | the check of the port before the write; the schema stays a safety net rather than a part of the behaviour | decided |
 | cascading deletes | explicit deletion by the application, without `on delete cascade` | recommended in 01 |
 | the order of rows | an explicit order by the date of creation | proposed |
-| transactions and their isolation: the default levels differ between PostgreSQL and MySQL, PostgreSQL accepts no further statement in a transaction that has failed, and MongoDB is expected to need a replica set for a transaction over several documents | one write of one record in every operation of the port, so no decision of the application depends on a transaction over several records; a check before the write only prepares a clear answer, while guarantees 2 and 3 do not depend on the level of isolation; to be considered: the deletion of a user together with their notes in one transaction, recommended in 01, and the transaction around two records described in [What the trial showed](#what-the-trial-showed) contradict this, so a transaction over several records may have to be an exception that is checked in every store rather than excluded | proposed |
+| transactions and their isolation: the default levels differ between PostgreSQL and MySQL, PostgreSQL accepts no further statement in a transaction that has failed, and MongoDB needs a replica set for a transaction over several documents | one write of one record in every operation of the port, so no decision of the application depends on a transaction over several records; a check before the write only prepares a clear answer, while guarantees 2 and 3 do not depend on the level of isolation; to be considered: the deletion of a user together with their notes in one transaction, recommended in 01, and the transaction around two records described in [What the trial showed](#what-the-trial-showed) contradict this, so a transaction over several records may have to be an exception that is checked in every store rather than excluded | proposed |
 
-All of this is still to be checked, each guarantee and each row in every store of the project, before the port is decided: whether PostgreSQL, MySQL and MongoDB offer the three guarantees alike, whether the application indeed takes over every row, and whether a row is missing. The statements about the levels of isolation and about the replica set of MongoDB come from memory and are to be checked against the documentation of the versions in use; part 3 of the trial is to show the latter in work. The compiler also cannot see that an adapter confuses two fields or omits a condition, so a small test of each adapter is still needed as a check of its few lines: whether the condition works and whether the values are kept unchanged, as the converters of Spring Data JDBC on MySQL showed. The cost is a set of mapped classes for each technology and their conversion to the domain and back.
+All of this is still to be checked, each guarantee and each row in every store of the project, before the port is decided: whether PostgreSQL, MySQL and MongoDB offer the three guarantees alike, whether the application indeed takes over every row, and whether a row is missing. The statement about the levels of isolation comes from memory and is to be checked against the documentation of the versions in use; that MongoDB needs a replica set for transactions was checked in its documentation on 18 December 2026. The compiler also cannot see that an adapter confuses two fields or omits a condition, so a small test of each adapter is still needed as a check of its few lines: whether the condition works and whether the values are kept unchanged, as the converters of Spring Data JDBC on MySQL showed. The cost is a set of mapped classes for each technology and their conversion to the domain and back.
 
 ## What the structure guarantees and what it does not
 
@@ -166,9 +166,24 @@ The following still rests on tests or on care:
 Two parts of the architecture are untried, and a serious mistake is possible only there:
 
 - **The change of a note with the expected version.** It worked on the copy with JPA and JDBC and has not been tried with MongoDB. A mistake here would silently overwrite a newer text. To be decided before step 7 of 01.
-- **An action on several records**, such as deleting a user with their notes. One operation of the storage changes one record, and nothing joins several of them, so a failure in the middle would leave a part of the data. MongoDB has no foreign keys either, and whether its transactions need a replica set is still to be checked in its documentation. To be decided before step 9.4 of 01.
+- **An action on several records**, such as deleting a user with their notes. One operation of the storage changes one record, and nothing joins several of them, so a failure in the middle would leave a part of the data. MongoDB has no foreign keys either, and its documentation says that "standalone deployments do not support transactions", while the server of 01 is a standalone one, in the local container as well as in the command of the `README.md`. A common transaction would therefore need a replica set. To be decided before step 9.4 of 01.
 
 Accepted compromises: a new field changes `core`, three adapters and two schemas, which the dates will show first; and `core` contains annotations of Spring and the `UserDetailsService`, an adapter of sign-in in the strict sense, because the pages and the REST API both need it until sign-in moves to `auth-server` in 42. The structure is reviewed again with the REST API, the second interface over the same services.
+
+### Proposed improvements
+
+The structure needs no larger change: more modules or layers would only add code. The proposals move into the structure what now rests on care, in the order of their use. None of them is decided.
+
+| | Proposal | What it gives | Price |
+|---|---|---|---|
+| 1 | a rule for the content of a note in `core`, an annotation of its own like `@Username`: no character with the code zero and a maximum length that every store accepts | removes the only known difference between the stores | small; the length has to be chosen |
+| 2 | a check of `null` in the build, such as NullAway | the compiler finds a whole class of mistakes; the packages are `@NullMarked` already | a dependency of the build and perhaps corrections of the code |
+| 3 | an adapter that refuses to work inside a foreign transaction | a `@Transactional` added to a service by mistake fails at once and in every store, not only in PostgreSQL with a taken username | small, but an action on several records will need an exception |
+| 4 | one class for each service in place of an interface with a single implementation | less code and no outdated names `RepositoryUserService` and `RepositoryNoteService`, because the interface of the storage now makes the source of the data replaceable | small, but it changes a rule of `CLAUDE.md` |
+
+Recommended first is the rule of the content, before notes are created on a page. The tightest limit of its length is set by MongoDB, whose document may take [16 mebibytes](https://www.mongodb.com/docs/manual/reference/limits/) with all its fields, counted in bytes rather than characters.
+
+Not recommended now are types of their own for the username and the hash, which belong to 75, modules by function, which belong to 39, and a common transaction prepared in advance, whose form only the deletion of an account will show.
 
 ## Checks on every layer
 
@@ -364,6 +379,7 @@ With several instances step 4 needs no interruption for reading.
 
 ## Sources
 
+- [Production Considerations](https://www.mongodb.com/docs/manual/core/transactions-production-consideration/) of transactions and [MongoDB Limits and Thresholds](https://www.mongodb.com/docs/manual/reference/limits/), MongoDB
 - [Using Repositories with Multiple Spring Data Modules](https://docs.spring.io/spring-data/commons/reference/repositories/definition.html), Spring Data Commons
 - [Using DBRefs](https://docs.spring.io/spring-data/mongodb/reference/mongodb/mapping/document-references.html), Spring Data MongoDB
 - [Embedded data and references](https://www.mongodb.com/docs/manual/data-modeling/concepts/embedding-vs-references/), MongoDB

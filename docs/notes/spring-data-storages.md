@@ -35,7 +35,7 @@ Everything here was observed on 18 December 2026 with Spring Boot 4.2.0, Hiberna
 
 Every technology reports a taken key or username as a `DataIntegrityViolationException`, so the shared code sees no difference. To name the cause, the adapter asks afterwards whether the username is taken.
 
-This second query needs a transaction of its own: PostgreSQL accepts no further statement in a transaction that has failed. **A `@Transactional` on the service around the creation of a user would break this answer**, so the services have none, and every operation of the storage is one transaction. An action that writes several records needs a decision of its own, in MongoDB as well.
+This second query needs a transaction of its own: PostgreSQL accepts no further statement in a transaction that has failed. **A `@Transactional` on the service around the creation of a user would break this answer**, so the services have none, and every operation of the storage is one transaction. An action that writes several records needs a decision of its own; a standalone server of MongoDB, as in 01, supports no transactions at all.
 
 ## What MongoDB does not guard
 
