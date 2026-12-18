@@ -1,6 +1,6 @@
 dependencies {
     implementation project(':core')
     implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
-    runtimeOnly project(':mysql')
-    runtimeOnly project(':postgresql')
+    runtimeOnly project(':database-mysql')
+    runtimeOnly project(':database-postgresql')
 }

@@ -20,16 +20,17 @@ Every later stage is measured against a working, tested, conventional Spring app
     | Module | Content | Depends on |
     |---|---|---|
     | `core` | the model with its rules, the services, the interfaces of the storage | – |
-    | `webmvc` | Spring MVC, the templates of Thymeleaf, the forms, the security of the pages | `core` |
-    | `data-jpa` | the storage with Spring Data JPA | `core`, `postgresql`, `mysql` |
-    | `data-jdbc` | the storage with Spring Data JDBC | `core`, `postgresql`, `mysql` |
-    | `postgresql` | the driver, the connection and the schema of PostgreSQL | – |
-    | `mysql` | the driver, the connection and the schema of MySQL | – |
-    | `mongodb` | the connection of MongoDB, whose driver comes with the starter and which has no schema | – |
-    | `data-mongodb` | the storage with Spring Data MongoDB | `core`, `mongodb` |
-    | `application` | the start, `application.properties` and the tests of the whole application | `core`, `webmvc` and the chosen storage |
+    | `web-thymeleaf` | Spring MVC, the templates of Thymeleaf, the forms, the security of the pages | `core` |
+    | `data-jpa` | the storage with Spring Data JPA | `core`, `database-postgresql`, `database-mysql` |
+    | `data-jdbc` | the storage with Spring Data JDBC | `core`, `database-postgresql`, `database-mysql` |
+    | `database-postgresql` | the driver, the connection and the schema of PostgreSQL | – |
+    | `database-mysql` | the driver, the connection and the schema of MySQL | – |
+    | `database-mongodb` | the connection of MongoDB, whose driver comes with the starter and which has no schema | – |
+    | `data-mongodb` | the storage with Spring Data MongoDB | `core`, `database-mongodb` |
+    | `application` | the start, `application.properties` and the tests of the whole application | `core`, `web-thymeleaf` and the chosen storage |
 
-    - A module is named after the Spring Boot starter that it is built on, without `spring-boot-starter-`: `webmvc`, `data-jpa`, `data-jdbc`, `data-mongodb`. `postgresql`, `mysql` and `mongodb`, which have no starter and no code, are named after their DBMS; they share nothing, so each is a module of its own. `postgresql` and `mysql` are both in every build with JPA or JDBC, where the profile chooses one at the start. `core` and `application` are named after their role, because a starter does not describe them: `core` uses `validation`, but holds the model and the services. The full names of the libraries, such as `spring-data-jpa`, were not taken, because the files of the modules would be mistaken for those of Spring.
+    - The name of a module begins with its kind, so that modules of one kind stand together in a list sorted by name, and ends with its central technology: `data-` with the technology of the storage, as in the Spring Boot starters `data-jpa`, `data-jdbc` and `data-mongodb`; `database-` with the DBMS, whose module holds only its connection, schema and driver; and `web-` with the interface, `thymeleaf` for the pages. `web-mvc` was rejected, because the REST API will use Spring MVC as well, so the name would not tell the two apart. `core` and `application` are the only ones of their kind and have no prefix. The full names of the libraries, such as `spring-data-jpa`, were not taken, because the files of the modules would be mistaken for those of Spring.
+    - `database-postgresql` and `database-mysql` are both in every build with JPA or JDBC, where the profile chooses one at the start.
     - What every module shares, the version of Java and the versions of Spring Boot, stands once in the root `build.gradle`.
     - `core` uses Spring for its beans, Jakarta Validation for the rules and `spring-security-core` for the `PasswordEncoder` and the `UserDetailsService`, but neither Spring MVC nor Spring Data.
     - What to watch in JPA, JDBC, MongoDB and their auto-configuration is collected in [docs/notes/spring-data-storages.md](../docs/notes/spring-data-storages.md).
@@ -212,6 +213,7 @@ A question moves into the sections above once it is decided.
     3. A visitor who opens `/logout` is sent to sign-in and, by the mechanism of the saved request, is expected to be asked to sign out right after signing in.
     4. A failure of the DBMS during sign-up ends in an error page with `500`, and what was typed is lost.
     5. The username has to be typed again after a failed sign-in, because Spring Security redirects to the login page.
+- To be considered with the REST API: the bean of the `PasswordEncoder` stands in `web-thymeleaf` next to the security of the pages, although the services of `core` need it, so an application without the pages would not start.
 - To be considered: `StorageConstants` lies in `core`, so the core knows the names of tables, columns and the profile of MySQL, although it uses none of them. They stand there so that the schemas of three technologies cannot drift apart in the code; a module of its own for the names would cost one more module.
 - To be considered: a user is checked in every store by the same rules, but only the relational stores refuse a note of a user who does not exist. It matters once users can be deleted (step 9.4).
 - The rules of the content of a note, which has none now except that it is not `null`: the longest text, because the limits of PostgreSQL, MySQL and MongoDB differ, and the characters that are not allowed, because PostgreSQL cannot store the character with the code zero, while MySQL stores it. The rules have to be the same for every store, so they belong to the domain.

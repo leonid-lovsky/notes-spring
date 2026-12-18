@@ -6,7 +6,7 @@ def selectedStorage = providers.gradleProperty('storage').get()
 
 dependencies {
     implementation project(':core')
-    implementation project(':webmvc')
+    implementation project(':web-thymeleaf')
     implementation 'org.springframework.boot:spring-boot-starter'
     testImplementation 'org.springframework:spring-tx'
     testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
