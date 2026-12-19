@@ -34,7 +34,7 @@ Command query responsibility segregation, an event-driven architecture and micro
 | replacement of the store | 9 | three adapters behind the same ports, of which the services know nothing |
 | direction of dependencies | 9 | everything points to `core`, and the compiler guards the boundaries between modules |
 | readiness for the REST API | 7 | the services do not depend on the web, but return a `User` together with the hash of the password |
-| price of a change | 6 | a new field changes `core`, three adapters and two schemas |
+| price of a change | 6 | a new field changes `core`, three adapters and two schemas, as the dates showed on the same day |
 | simplicity | 5 | nine modules for two entities |
 | integrity of the data under change | none yet | the change of a note with the expected version and an action on several records are not built |
 

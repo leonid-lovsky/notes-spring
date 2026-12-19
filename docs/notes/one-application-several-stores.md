@@ -155,7 +155,7 @@ The following still rests on tests or on care:
 | Weak point | What can happen | What would move it into the structure |
 |---|---|---|
 | the content of a note has no rule | PostgreSQL rejects the character with the code zero, MySQL stores it (tried on the copy); MongoDB has not been tried | one rule in `core`, before notes are created on a page |
-| the list of notes has no order | the stores may return it differently | an order by the date of creation, once the dates exist |
+| the list of notes has no order | the stores may return it differently | an order by the date of creation, possible since the dates exist |
 | `null` is checked only by the editor | a mistake gets into the build | a check in the build, such as NullAway |
 | the username and the hash of the password are both a `String` | a conversion can swap them | types of their own, considered in 75 |
 | no `@Transactional` may surround the creation of a user | PostgreSQL would answer a taken username with an error | an adapter that refuses to work inside a foreign transaction |
@@ -169,7 +169,7 @@ Two parts of the architecture are untried, and a serious mistake is possible onl
 - **The change of a note with the expected version.** It worked on the copy with JPA and JDBC and has not been tried with MongoDB. A mistake here would silently overwrite a newer text. To be decided before step 7 of 01.
 - **An action on several records**, such as deleting a user with their notes. One operation of the storage changes one record, and nothing joins several of them, so a failure in the middle would leave a part of the data. MongoDB has no foreign keys either, and its documentation says that "standalone deployments do not support transactions", while the server of 01 is a standalone one, in the local container as well as in the command of the `README.md`. A common transaction would therefore need a replica set. To be decided before step 9.4 of 01.
 
-Accepted compromises: a new field changes `core`, three adapters and two schemas, which the dates will show first; and `core` contains annotations of Spring and the `UserDetailsService`, an adapter of sign-in in the strict sense, because the pages and the REST API both need it until sign-in moves to `auth-server` in 42. The structure is reviewed again with the REST API, the second interface over the same services. Its comparison with the main architectural approaches and its evaluation are in [architectural-approaches.md](architectural-approaches.md).
+Accepted compromises: a new field changes `core`, three adapters and two schemas, as the dates have shown; and `core` contains annotations of Spring and the `UserDetailsService`, an adapter of sign-in in the strict sense, because the pages and the REST API both need it until sign-in moves to `auth-server` in 42. The structure is reviewed again with the REST API, the second interface over the same services. Its comparison with the main architectural approaches and its evaluation are in [architectural-approaches.md](architectural-approaches.md).
 
 ### Proposed improvements
 
@@ -300,12 +300,12 @@ No technical obstacle is known, but the parts depend on different decisions, a p
 
 | Part | Depends on the architecture | What has to be decided first |
 |---|---|---|
-| the creator of a note, the dates and the version | no | nothing: they are decided above |
-| the UUID as the only key instead of the number `id` that the DBMS generates | no | nothing: it is decided in [record-keys.md](record-keys.md) |
+| the creator of a note, the dates and the version | no | nothing: they are built |
+| the UUID as the only key instead of the number `id` that the DBMS generates | no | nothing: it is built, as [record-keys.md](record-keys.md) describes |
 | the REST API | no, it stands over the same services | nothing new: it starts with HTTP Basic, and each function comes to it together with the page |
-| the storage port, the domain without JPA, the adapters for JDBC and MongoDB | yes | the port, which a trial is to prove; the separation of the domain and the checks on every layer are decided |
+| the storage port, the domain without JPA, the adapters for JDBC and MongoDB | yes | nothing for creating and reading, which are built; the change with an expected version and an action on several records are open |
 
-The first two concern the fields of the model. They come before step 5.2 of 01, the creation of a note, because the creation is built on them.
+The first two concern the fields of the model. They were built before the creation of a note, step 5.2 of 01, because the creation is built on them.
 
 All of them belong to 01. Bringing the architecture in stages right after 01 was rejected: 01 would have stayed what a junior writes first, but a part of its services would have been rewritten.
 

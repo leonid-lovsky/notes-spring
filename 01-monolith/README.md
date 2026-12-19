@@ -2,6 +2,53 @@
 
 Level: junior. Status: in progress.
 
+## Now
+
+The state of the work, updated with every commit. The answer to "what next" starts here.
+
+| | |
+|---|---|
+| Milestone | 1, the application grows |
+| Function | creating a note (step 5.2), not started; the dates it is built on are done |
+| Next action | explain the code of the dates line by line: `CurrentTime`, then `User`, then `JPAUser` |
+| Whose action | the author explains, the assistant asks |
+| Done when | the author can say why the dates are truncated to milliseconds, why they are given by the service, and why only MySQL with JDBC needs converters |
+| After it | the rest of the existing code in the same way: the model, the services, one adapter, the pages, the security |
+| Decision needed before the function | the rules of the content of a note: the longest text and the characters that are not allowed |
+
+## Road to publication
+
+The goal of the stage is a tested and documented application that runs on a server and whose link and repository can stand in a resume, a cover letter and a post. While the application is still being rewritten, complete tests, polished documentation and a server would be made again with every change, so they grow in four milestones. A milestone starts when the one before it is done; the steps are those of [Order of work](#order-of-work).
+
+| Milestone | Work | Tests | Documentation | Deployment |
+|---|---|---|---|---|
+| 1. Grows | steps 5 to 9 and the REST API: one function at a time, through every layer | every operation of the storage in all five combinations, every settled rule, every mistake that was found | "Now", the decisions with their reasons, the open questions | starts with one command on the author's computer; no real secret in the repository |
+| 2. Settles | nothing is added: structure and names are put right, superfluous code is removed, the author goes through all of the code | the tests still pass after every change | records that no longer hold are removed | the same |
+| 3. Is proved | step 10: the gaps in the flow of an account, the security, the errors | complete: the services, the pages, the sign-in, the access to a note of another user, one test of the whole application | a reader who does not know the project starts the application by this file alone | the connection and the secrets come from the environment; tried on a server over HTTPS |
+| 4. Is published | the placeholder `com.example` is replaced, the history starts anew, the `LICENSE` is added, the links are given out | pass on a clean copy of the repository | a short start of the root `README.md`: what it is, a picture, the link, how to start it, what is worth looking at | runs permanently; the data are backed up, and a failure is noticed |
+
+Done means:
+
+1. **Grows**: a user signs up, signs in, creates, reads, edits and deletes their own notes and manages their own account, on the pages and through the API.
+2. **Settles**: the author can explain every class: why it exists, which alternatives there were and what fails without it.
+3. **Is proved**: `./gradlew clean build` passes on a clean copy, every rule of level 1 of ASVS that concerns the stage is met or named as a known limitation, and a person from outside has signed up and written a note on the server.
+4. **Is published**: both links open on a foreign device without an explanation, and the texts of the post, the resume and the letter say only what the application does today.
+
+The application is published when it is ready, as milestone 3 defines, and not at a stage chosen in advance. It may be monetised later, because a server has to be paid for; how is open. Recommended is to take the cost of the server as the price of the portfolio and to think of paid functions once there are users, so nothing is prepared for payments in the code now.
+
+Decisions that each milestone needs, taken one at a time, when the work reaches them; the details are in [Open questions](#open-questions):
+
+| Before | Decision |
+|---|---|
+| 5.2 creating a note | the rules of the content; the answer to a form sent again; where 5.2 ends and 7 begins |
+| 6 viewing | the answer to a request for a note of another user |
+| 7 editing | the change with an expected version in every store; the change of a field in the domain; the addresses of the forms; a note deleted in the meantime |
+| 8 and 9 deleting, the account | whether a note can be restored; what happens to the notes of a deleted user; an action on several records; overlapping changes of an account |
+| the REST API | its place among the steps; what a service returns about a user |
+| milestone 2 | the names of the services; the repeated address of the sign-up page; the lengths in the model and the mapping |
+| milestone 3 | common passwords; the algorithm of the hash; a forgotten password; the language of the tests; the gaps in the flow of an account |
+| milestone 4 | the server, its address and its cost, for which a fixed price is recommended rather than payment by load; the limits that keep the cost and an open sign-up from abuse, such as the length and the number of notes and the rate of requests; the license, which decides whether others may run the application for money |
+
 ## Change
 
 The baseline: a Spring Boot monolith with server-rendered pages and one database, selected among PostgreSQL, MySQL and MongoDB. It is layered like the application a junior writes first, except that the storage stands behind ports with an adapter for each technology, which the requirement of several stores calls for; [docs/notes/architectural-approaches.md](../docs/notes/architectural-approaches.md) compares it with the main architectural approaches and evaluates it. Every note belongs to the user who created it: in a browser a user creates notes, sees the list of their own notes, and reads, edits and deletes only their own notes. A user manages their own account in the same way, and only their own: sees it, changes the username and the password, and deletes it. How a note and an account are deleted is an open question below. Giving others access to a note is not part of this stage. The model of a user with its rules is laid down here as well, so that the schema is designed from the start for a move to another DBMS and to an identity provider, a visitor creates an account through a sign-up form, and a user signs in through a form with Spring Security, with a session and a BCrypt password hash, because only the application that knows who is working can keep each user to their own notes. How a session differs from the stateless security of the API is described in [docs/notes/sessions-and-tokens.md](../docs/notes/sessions-and-tokens.md). Sign-up belongs here as well: Spring Security authenticates and authorizes but has no sign-up of its own, and without it nobody could sign in. Sign-up and sign-in manage accounts, so they stay together and move together to the identity provider in 42 and 46. Forms are validated with Jakarta Validation, and every text of the pages and every error is a message of the application in English and Russian, chosen by the language of the browser: every form and page needs both from the first one, and adding them later would rewrite every page. Everything else arrives one step per stage.
@@ -217,7 +264,6 @@ A question moves into the sections above once it is decided.
 - To be considered: a user is checked in every store by the same rules, but only the relational stores refuse a note of a user who does not exist. It matters once users can be deleted (step 9.4).
 - Before step 7: the change of a note with the expected version, which the storage does not offer yet and which has not been tried with MongoDB. Before step 9.4: how an action on several records, such as deleting a user with their notes, stays whole in every store. Both are the untried parts of the architecture; the review is in [docs/notes/one-application-several-stores.md](../docs/notes/one-application-several-stores.md#what-the-structure-guarantees-and-what-it-does-not), together with four [proposed improvements](../docs/notes/one-application-several-stores.md#proposed-improvements), of which none is decided.
 - Before the REST API: what a service returns about a user. `UserService` returns a `User` together with the hash of the password, which the web layer does not need; the reasons are in [docs/notes/architectural-approaches.md](../docs/notes/architectural-approaches.md#departures).
-- Proposed before the next function: the user goes through the code of 01 that exists in small parts — the model, the services, one adapter, the pages, the security — until every line can be explained, beginning with the dates: `CurrentTime`, `User`, `JPAUser`.
 - To be considered: the names `RepositoryUserService` and `RepositoryNoteService`, which told implementations apart by their source of data. The source is now hidden behind the interfaces of the storage, so each service has one implementation, and the rule of `CLAUDE.md` about these names may be revised.
 - Before the creation of a note on a page (step 5.2): the rules of the content of a note, which has none now except that it is not `null`: the longest text, because the limits of PostgreSQL, MySQL and MongoDB differ, and the characters that are not allowed, because PostgreSQL cannot store the character with the code zero, while MySQL stores it. The rules have to be the same for every store, so they belong to the domain.
 - The length of the content of a note in the mapping, `Integer.MAX_VALUE` for now, practically unlimited like `text` in PostgreSQL and `longtext` in MySQL: the validation of the schema accepts both, while the type that Hibernate generates from it is not checked yet. The alternative is the constant `Length.LONG32` of Hibernate, equal in value, whose name states the meaning but ties the model to Hibernate.
