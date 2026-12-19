@@ -19,11 +19,11 @@ The marks, out of 10, are a judgement from reading the code and not a measuremen
 | Approach | Mark | What corresponds | What does not | Needed more fully in 01 |
 |---|---|---|---|---|
 | Hexagonal | 9 | the ports of the storage belong to `core` and have three adapters; `UserService` and `NoteService` are the entry ports; a service cannot use JPA, because the library is not among the dependencies of `core` | the pages see the ports of the storage and could pass by the services | yes, by the time the services hold rules of access |
-| Layered | 8 | the packages `controller`, `service`, `storage` and `model`, with dependencies in one direction | the same possible bypass; the storage depends on the core rather than the service on the storage, which is deliberate | yes, for the same reason |
+| Layered | 8 | the layers of a page, a service and a storage, with dependencies in one direction; since 20 December 2026 the names of the classes tell them apart and no longer the packages | the same possible bypass; the storage depends on the core rather than the service on the storage, which is deliberate | yes, for the same reason |
 | Onion | 8 | dependencies point inwards, and the domain knows nothing about the storage | the domain, the services and the ports share one module, so the compiler does not check the boundaries between them | no |
 | Clean | 6 | the rule of dependencies | `core` uses Spring and Spring Security, and the services return the domain objects themselves | only for the hash of the password, described below |
 | Domain-driven design | 4 | a note refers to its creator by the UUID; the objects do not change | the model has almost no behaviour, and a `User` with an invalid username can be created | no, 75 |
-| Modules by function | 3 | – | the modules are divided by technology, and `core` holds users and notes together | no, 39 |
+| Modules by function | 5 | since 20 December 2026 the packages follow the functions, `user` and `note`, which do not know each other; 3 before | the modules are divided by technology, and `core` holds users and notes together | no, 39 |
 
 Command query responsibility segregation, an event-driven architecture and microservices are deliberately absent and get no mark: they belong to 78, to 39 and 56, and to 60.
 
