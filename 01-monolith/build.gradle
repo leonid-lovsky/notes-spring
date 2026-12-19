@@ -9,8 +9,12 @@ subprojects {
     apply plugin: 'java-library'
     apply plugin: 'io.spring.dependency-management'
 
-    group = 'com.example'
     version = '0.0.1-SNAPSHOT'
+
+    // the whole path, because data:mongodb, database:mongodb and application:mongodb share a name
+    base {
+        archivesName = path.substring(1).replace(':', '-')
+    }
 
     java {
         toolchain {
@@ -26,6 +30,10 @@ subprojects {
         imports {
             mavenBom SpringBootPlugin.BOM_COORDINATES
         }
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
     }
 
     // the names of the parameters, which Spring reads, as the plugin of Spring Boot sets it in the application

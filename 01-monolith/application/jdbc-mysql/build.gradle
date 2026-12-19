@@ -1,0 +1,15 @@
+plugins {
+    id 'org.springframework.boot'
+}
+
+dependencies {
+    implementation project(':core')
+    implementation project(':web:thymeleaf')
+    implementation project(':data:jdbc')
+    implementation project(':data:jdbc-mysql')
+    implementation project(':database:mysql')
+    implementation 'org.springframework.boot:spring-boot-starter'
+    testImplementation testFixtures(project(':core'))
+    testImplementation testFixtures(project(':database:mysql'))
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
