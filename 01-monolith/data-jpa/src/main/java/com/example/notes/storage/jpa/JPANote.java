@@ -11,6 +11,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import org.jspecify.annotations.Nullable;
 
+import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -28,6 +29,12 @@ class JPANote {
     @Column(name = JPAConstants.VERSION, nullable = false)
     private Long version;
 
+    @Column(name = JPAConstants.CREATED_AT, nullable = false, updatable = false, secondPrecision = JPAConstants.DATE_PRECISION)
+    private Instant createdAt;
+
+    @Column(name = JPAConstants.UPDATED_AT, nullable = false, secondPrecision = JPAConstants.DATE_PRECISION)
+    private Instant updatedAt;
+
     @Column(name = JPAConstants.CONTENT, nullable = false, length = Integer.MAX_VALUE)
     private String content;
 
@@ -42,6 +49,8 @@ class JPANote {
     static JPANote from(Note note, JPAUser creator) {
         JPANote newNote = new JPANote();
         newNote.uuid = note.getUUID();
+        newNote.createdAt = note.getCreatedAt();
+        newNote.updatedAt = note.getUpdatedAt();
         newNote.content = note.getContent();
         newNote.creator = creator;
         return newNote;
@@ -50,6 +59,6 @@ class JPANote {
     Note toNote() {
         long storedVersion = Objects.requireNonNull(this.version);
         UUID creatorUUID = this.creator.getUuid();
-        return new Note(this.uuid, storedVersion, this.content, creatorUUID);
+        return new Note(this.uuid, storedVersion, this.createdAt, this.updatedAt, this.content, creatorUUID);
     }
 }

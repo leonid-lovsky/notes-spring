@@ -4,6 +4,8 @@ public final class ModelConstants {
 
     static final long INITIAL_VERSION = 0;
     static final String UUID_NULL_MESSAGE = "uuid must not be null";
+    static final String CREATED_AT_NULL_MESSAGE = "createdAt must not be null";
+    static final String UPDATED_AT_NULL_MESSAGE = "updatedAt must not be null";
 
     static final String NOTE_CONTENT_NULL_MESSAGE = "content must not be null";
     static final String NOTE_CREATOR_NULL_MESSAGE = "creatorUUID must not be null";

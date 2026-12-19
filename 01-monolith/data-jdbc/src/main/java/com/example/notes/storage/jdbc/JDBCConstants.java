@@ -9,6 +9,8 @@ final class JDBCConstants {
 
     static final String UUID = "uuid";
     static final String VERSION = "version";
+    static final String CREATED_AT = "created_at";
+    static final String UPDATED_AT = "updated_at";
     static final String USERNAME = "username";
     static final String NORMALIZED_USERNAME = "normalized_username";
     static final String PASSWORD_HASH = "password_hash";

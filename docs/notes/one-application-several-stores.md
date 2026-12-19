@@ -235,7 +235,7 @@ Most tables have a common set of fields by default: a unique identifier, the dat
 - The version of a user prevents a loss that nobody would notice: a change of the username that has read the record before a change of the password would otherwise write the old hash back.
 - All fields are added in 01, while the databases hold only test data, because a date of creation cannot be found out later for records that already exist. Without the number `id` an empty version also tells a new record from a stored one, so that Spring Data JPA inserts it without reading it first (tried).
 
-The code has all of this except the dates.
+The code has all of this.
 
 ## The creator and the owner
 
@@ -264,19 +264,18 @@ Every date is a moment in UTC. The time zone in which a record was written is st
 |---|---|
 | Java | `Instant`, truncated to milliseconds, the precision of MongoDB |
 | PostgreSQL | `timestamp(3) with time zone`, which despite its name converts to UTC and stores no time zone |
-| MySQL | `datetime(3)` with the setting below; without the number the type keeps whole seconds and rounds |
+| MySQL | `datetime(3)`, holding UTC; without the number the type keeps whole seconds and rounds |
 | MongoDB | `Date`, the number of milliseconds since 1970-01-01T00:00:00Z |
 | REST API | ISO 8601 with `Z`, such as `2026-12-16T10:15:30.123Z` |
 
-`datetime` of MySQL knows no time zone, and by default its driver assumes that the DBMS is in the zone of the application (`connectionTimeZone=LOCAL`), as the driver did already in version 5.1. The profile of MySQL therefore gets one setting:
+`datetime` of MySQL knows no time zone, so whoever writes and reads it has to know that it holds UTC:
 
-```properties
-spring.datasource.hikari.data-source-properties.connectionTimeZone=UTC
-```
+- **Hibernate** knows it by itself: it passes the driver a calendar in UTC with every date (read in the bytecode of Hibernate 7.4.15).
+- **Spring Data JDBC** does not: the driver returns a `LocalDateTime`, and the default converter of Spring Data reads it in the time zone of the JVM. The adapter therefore declares two converters, of an `Instant` to a `LocalDateTime` in UTC and back, in `JdbcCustomConversions`, the means that Spring Data offers for this.
 
-Spring Boot hands it to the connection pool HikariCP, and the pool to the driver, so it serves JPA and JDBC alike. The same parameter in the URL works too, but is lost without an error when the URL is replaced, as Testcontainers does in the tests and the environment on a server.
+No setting of the driver is needed. `connectionTimeZone=UTC` was planned and left out: without it and with the JVM in the time zone of Tokyo the dates were stored in UTC and read back right, by JPA and by JDBC (tried on 19 December 2026 with Connector/J 26.10.0). It does not replace the converters either, without which the dates were read wrong in spite of it. `treatMysqlDatetimeAsTimestamp`, which changes the type that the driver returns, was not taken, because its description advises against it unless a framework expects exactly that type. An SQL query that passes a `java.sql.Timestamp` to the driver past Hibernate and Spring Data would be converted to the time zone of the JVM, so such a query has to take care of UTC itself.
 
-Three dates were written in the time zone of Jerusalem and read in those of Jerusalem and New York, by JPA and by JDBC, with Spring Boot 4.2.0, PostgreSQL 18 and MySQL 9.7 (tried on 16 December 2026):
+Before the architecture was chosen, three dates were written in the time zone of Jerusalem and read in those of Jerusalem and New York, by JPA and by JDBC without the converters, and the setting in the table is `connectionTimeZone=UTC`, with Spring Boot 4.2.0, PostgreSQL 18 and MySQL 9.7 (tried on 16 December 2026):
 
 | Storage | PostgreSQL | MySQL |
 |---|---|---|
@@ -285,9 +284,7 @@ Three dates were written in the time zone of Jerusalem and read in those of Jeru
 | a local date and time without a zone, holding UTC | JPA shifted one date by an hour | the same |
 | the number of milliseconds in a `bigint` | right | right wherever the record could be read |
 
-The trial of the architecture contradicts the first row for JPA: on 17 December 2026 its tests in the zone of Tokyo passed on MySQL without the setting, with JPA and with Spring Data JDBC and its converters. Why JPA needs no setting has not been checked in the sources of Hibernate, so the setting stays until this is checked.
-
-One of the dates fell into the hour that is skipped when summer time begins in Jerusalem, which is where the local date and time failed. The `bigint` was not taken, because the usual types are exact as well with the setting, and they can be read in the console and in reports. `timestamp` of MySQL was not taken, because it ends on 19 January 2038.
+One of the dates fell into the hour that is skipped when summer time begins in Jerusalem, which is where the local date and time failed. The `bigint` was not taken, because the usual types are exact as well, and they can be read in the console and in reports. `timestamp` of MySQL was not taken, because it ends on 19 January 2038.
 
 The time comes from the clock of the server and never from the client. The zones of several servers do not matter, but their clocks differ, usually by milliseconds while they are synchronised. Two notes created at almost the same moment on different servers may therefore stand in the list in the other order, and a date of the last change should not be set earlier than the one before it. No text is lost, because the version and not the date decides which save is outdated.
 
@@ -351,9 +348,9 @@ Three further results matter for the decision:
 
 Part 2 added three more:
 
-- **Spring Data JDBC does not work on MySQL by itself.** It writes a UUID as text, which does not fit into `binary(16)`, and reads a `datetime` in the time zone of the JVM: the dates were written right and read shifted by nine hours. Hibernate handles both by itself, and Spring Data JDBC on PostgreSQL needs nothing. The adapter for JDBC therefore declares its own `JdbcCustomConversions` for the profiles `jdbc` and `mysql`, with converters of a UUID to 16 bytes and of an `Instant` to a `LocalDateTime` in UTC, and back. This is custom bean configuration, needed because no setting solves it; Spring Boot backs off from its own bean, which carries `@ConditionalOnMissingBean` in version 4.2.0, and `JdbcCustomConversions.of` keeps the converters of the dialect.
+- **Spring Data JDBC does not work on MySQL by itself.** It writes a UUID as text, which does not fit into `binary(16)`, and reads a `datetime` in the time zone of the JVM: the dates were written right and read shifted by nine hours. Hibernate handles both by itself, and Spring Data JDBC on PostgreSQL needs nothing. The adapter for JDBC therefore declares its own `JdbcCustomConversions` for the profile `mysql`, with converters of a UUID to 16 bytes and of an `Instant` to a `LocalDateTime` in UTC, and back. This is custom bean configuration, needed because no setting solves it; Spring Boot backs off from its own bean, which carries `@ConditionalOnMissingBean` in version 4.2.0, and `JdbcCustomConversions.of` keeps the converters of the dialect.
 - **A change with an expected version needs no query of its own in Spring Data JDBC.** Saving a mapped class whose version is the expected one updates the row only where the version matches, writes the version increased by one and otherwise throws `OptimisticLockingFailureException`, which the adapter reports as outdated. So the adapter has no SQL with the quotes of one DBMS. That the creator does not change is ensured by `@InsertOnlyProperty`, the counterpart of `updatable = false` in JPA.
-- **The setting of the time zone of MySQL turned out not to be needed**, as the section on dates describes.
+- **The setting of the time zone of MySQL is not needed**, as the section on [dates](#dates-in-universal-time) describes.
 
 The Gradle module that keeps JPA out of the domain and the services, and the check of `null` in the build, have not been tried, on the copy; 01 has the module now, while NullAway is still untried.
 

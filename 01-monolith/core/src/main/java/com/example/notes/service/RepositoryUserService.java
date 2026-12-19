@@ -10,6 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -33,7 +34,8 @@ public class RepositoryUserService implements UserService {
         }
         String passwordHash = this.passwordEncoder.encode(password);
         UUID userUUID = UUID.randomUUID();
-        User user = new User(userUUID, username, passwordHash);
+        Instant createdAt = CurrentTime.now();
+        User user = new User(userUUID, createdAt, username, passwordHash);
         UserCreation creation = this.userStorage.create(user);
         return switch (creation) {
             case CREATED -> user;

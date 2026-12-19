@@ -9,6 +9,7 @@ import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.InsertOnlyProperty;
 import org.springframework.data.relational.core.mapping.Table;
 
+import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -17,18 +18,20 @@ import java.util.UUID;
 record JDBCNote(
     @Id @Column(JDBCConstants.UUID) UUID uuid,
     @Nullable @Version @Column(JDBCConstants.VERSION) Long version,
+    @InsertOnlyProperty @Column(JDBCConstants.CREATED_AT) Instant createdAt,
+    @Column(JDBCConstants.UPDATED_AT) Instant updatedAt,
     @Column(JDBCConstants.CONTENT) String content,
     @InsertOnlyProperty @Column(JDBCConstants.CREATOR_UUID) AggregateReference<JDBCUser, UUID> creator
 ) {
 
     static JDBCNote from(Note note) {
         AggregateReference<JDBCUser, UUID> creator = AggregateReference.to(note.getCreatorUUID());
-        return new JDBCNote(note.getUUID(), null, note.getContent(), creator);
+        return new JDBCNote(note.getUUID(), null, note.getCreatedAt(), note.getUpdatedAt(), note.getContent(), creator);
     }
 
     Note toNote() {
         long storedVersion = Objects.requireNonNull(this.version);
         UUID creatorUUID = Objects.requireNonNull(this.creator.getId());
-        return new Note(this.uuid, storedVersion, this.content, creatorUUID);
+        return new Note(this.uuid, storedVersion, this.createdAt, this.updatedAt, this.content, creatorUUID);
     }
 }

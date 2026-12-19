@@ -5,8 +5,10 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
 import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.InsertOnlyProperty;
 import org.springframework.data.relational.core.mapping.Table;
 
+import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -15,17 +17,19 @@ import java.util.UUID;
 record JDBCUser(
     @Id @Column(JDBCConstants.UUID) UUID uuid,
     @Nullable @Version @Column(JDBCConstants.VERSION) Long version,
+    @InsertOnlyProperty @Column(JDBCConstants.CREATED_AT) Instant createdAt,
+    @Column(JDBCConstants.UPDATED_AT) Instant updatedAt,
     @Column(JDBCConstants.USERNAME) String username,
     @Column(JDBCConstants.NORMALIZED_USERNAME) String normalizedUsername,
     @Column(JDBCConstants.PASSWORD_HASH) String passwordHash
 ) {
 
     static JDBCUser from(User user) {
-        return new JDBCUser(user.getUUID(), null, user.getUsername(), user.getNormalizedUsername(), user.getPasswordHash());
+        return new JDBCUser(user.getUUID(), null, user.getCreatedAt(), user.getUpdatedAt(), user.getUsername(), user.getNormalizedUsername(), user.getPasswordHash());
     }
 
     User toUser() {
         long storedVersion = Objects.requireNonNull(this.version);
-        return new User(this.uuid, storedVersion, this.username, this.passwordHash);
+        return new User(this.uuid, storedVersion, this.createdAt, this.updatedAt, this.username, this.passwordHash);
     }
 }

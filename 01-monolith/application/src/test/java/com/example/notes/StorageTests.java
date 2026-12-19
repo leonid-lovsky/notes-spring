@@ -14,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,6 +34,8 @@ class StorageTests {
     private static final String PASSWORD = "correct horse";
     private static final String PASSWORD_HASH = "{noop}correct horse";
     private static final String CONTENT = "Купить молоко 😀";
+    // this hour does not exist in the local time of Jerusalem, where summer time begins
+    private static final Instant CREATED_AT = Instant.parse("2026-03-27T00:30:00.123Z");
     private static final int ROUNDS = 20;
 
     @Autowired
@@ -113,7 +116,7 @@ class StorageTests {
     void creationNeverOverwritesANote() {
         User creator = createUser();
         Note note = createNote(creator);
-        Note sameNote = new Note(note.getUUID(), "", creator.getUUID());
+        Note sameNote = new Note(note.getUUID(), CREATED_AT, "", creator.getUUID());
 
         assertThatThrownBy(() -> this.noteStorage.create(sameNote)).isInstanceOf(DataIntegrityViolationException.class);
 
@@ -129,14 +132,14 @@ class StorageTests {
 
     private Note createNote(User creator) {
         UUID noteUUID = UUID.randomUUID();
-        Note note = new Note(noteUUID, CONTENT, creator.getUUID());
+        Note note = new Note(noteUUID, CREATED_AT, CONTENT, creator.getUUID());
         this.noteStorage.create(note);
         return note;
     }
 
     private static User newUser(String username) {
         UUID userUUID = UUID.randomUUID();
-        return new User(userUUID, username, PASSWORD_HASH);
+        return new User(userUUID, CREATED_AT, username, PASSWORD_HASH);
     }
 
     private static String uniqueUsername() {

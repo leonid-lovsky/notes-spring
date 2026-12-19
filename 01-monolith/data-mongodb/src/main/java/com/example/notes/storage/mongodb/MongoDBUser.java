@@ -8,6 +8,7 @@ import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
+import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -16,17 +17,19 @@ import java.util.UUID;
 record MongoDBUser(
     @Id UUID uuid,
     @Nullable @Version @Field(MongoDBConstants.VERSION) Long version,
+    @Field(MongoDBConstants.CREATED_AT) Instant createdAt,
+    @Field(MongoDBConstants.UPDATED_AT) Instant updatedAt,
     @Field(MongoDBConstants.USERNAME) String username,
     @Indexed(unique = true) @Field(MongoDBConstants.NORMALIZED_USERNAME) String normalizedUsername,
     @Field(MongoDBConstants.PASSWORD_HASH) String passwordHash
 ) {
 
     static MongoDBUser from(User user) {
-        return new MongoDBUser(user.getUUID(), null, user.getUsername(), user.getNormalizedUsername(), user.getPasswordHash());
+        return new MongoDBUser(user.getUUID(), null, user.getCreatedAt(), user.getUpdatedAt(), user.getUsername(), user.getNormalizedUsername(), user.getPasswordHash());
     }
 
     User toUser() {
         long storedVersion = Objects.requireNonNull(this.version);
-        return new User(this.uuid, storedVersion, this.username, this.passwordHash);
+        return new User(this.uuid, storedVersion, this.createdAt, this.updatedAt, this.username, this.passwordHash);
     }
 }
