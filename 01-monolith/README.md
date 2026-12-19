@@ -4,16 +4,16 @@ Level: junior. Status: in progress.
 
 ## Now
 
-The state of the work, updated with every commit. The answer to "what next" starts here.
+The state of the work, updated when a step begins and when it is finished. The answer to "what next" starts here.
 
 | | |
 |---|---|
 | Milestone | 1, the application grows |
-| Function | creating a note (step 5.2), not started; the dates it is built on are done |
-| Next action | explain the code of the dates line by line: `CurrentTime`, then `User`, then `JPAUser` |
-| Whose action | the author explains, the assistant asks |
-| Done when | the author can say why the dates are truncated to milliseconds, why they are given by the service, and why only MySQL with JDBC needs converters |
-| After it | the rest of the existing code in the same way: the model, the services, one adapter, the pages, the security |
+| Function | putting every part in its place, so that the code can be read from the top down; then creating a note (step 5.2) |
+| Next action | the package `service`: the sign-in and the passwords are separated from the services of the application |
+| Whose action | the assistant names the division in answer to "что дальше", the author says "делай" |
+| Done when | every class of the package has one function that its name says, the behaviour is the same and the build passes |
+| After it | the other mixed places, one step each, and then the reading, as [Open questions](#open-questions) describes; the dates are explained on the way |
 | Decision needed before the function | the rules of the content of a note: the longest text and the characters that are not allowed |
 
 ## Road to publication
@@ -264,6 +264,16 @@ A question moves into the sections above once it is decided.
 - To be considered: a user is checked in every store by the same rules, but only the relational stores refuse a note of a user who does not exist. It matters once users can be deleted (step 9.4).
 - Before step 7: the change of a note with the expected version, which the storage does not offer yet and which has not been tried with MongoDB. Before step 9.4: how an action on several records, such as deleting a user with their notes, stays whole in every store. Both are the untried parts of the architecture; the review is in [docs/notes/one-application-several-stores.md](../docs/notes/one-application-several-stores.md#what-the-structure-guarantees-and-what-it-does-not), together with four [proposed improvements](../docs/notes/one-application-several-stores.md#proposed-improvements), of which none is decided.
 - Before the REST API: what a service returns about a user. `UserService` returns a `User` together with the hash of the password, which the web layer does not need; the reasons are in [docs/notes/architectural-approaches.md](../docs/notes/architectural-approaches.md#departures).
+- Proposed before the next function: every part gets one function, one step for each place and without a change of the behaviour:
+    1. the package `service` also holds the sign-in, the encoder of passwords and the current time;
+    2. the names `RepositoryUserService` and `RepositoryNoteService` speak of a repository that is not there;
+    3. `MySQLJDBCConfiguration` holds four converters beside the configuration;
+    4. `LoginController` also shows the page of signing out;
+    5. the package `controller` mixes controllers, forms and constants of every function; a division by function departs from the packages by layer chosen above and needs a decision;
+    6. `StorageTests` tests both users and notes.
+
+    Then the author reads the whole code from the top down: the modules, `application`, `core` from `model` through `storage` to `service`, `data-jpa` and the differences of `data-jdbc` and `data-mongodb`, the modules of the DBMS, `web-thymeleaf`, the tests.
+- To be considered later: a sentence about the purpose of each package in its `package-info.java`, which now holds only `@NullMarked`. It is not used for now, because the code is to document itself: the names of the modules, the packages and the classes say what they are for, and a description that a package needs is first taken as a sign that its name or its content is not clear.
 - To be considered: the names `RepositoryUserService` and `RepositoryNoteService`, which told implementations apart by their source of data. The source is now hidden behind the interfaces of the storage, so each service has one implementation, and the rule of `CLAUDE.md` about these names may be revised.
 - Before the creation of a note on a page (step 5.2): the rules of the content of a note, which has none now except that it is not `null`: the longest text, because the limits of PostgreSQL, MySQL and MongoDB differ, and the characters that are not allowed, because PostgreSQL cannot store the character with the code zero, while MySQL stores it. The rules have to be the same for every store, so they belong to the domain.
 - The length of the content of a note in the mapping, `Integer.MAX_VALUE` for now, practically unlimited like `text` in PostgreSQL and `longtext` in MySQL: the validation of the schema accepts both, while the type that Hibernate generates from it is not checked yet. The alternative is the constant `Length.LONG32` of Hibernate, equal in value, whose name states the meaning but ties the model to Hibernate.
