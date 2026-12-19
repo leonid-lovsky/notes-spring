@@ -1,0 +1,16 @@
+package com.example.notes.web.thymeleaf.note;
+
+final class NoteWebConstants {
+
+    static final String NOTES_URL = "/notes";
+    static final String NOTES_VIEW = "notes";
+    static final String NOTES_ATTRIBUTE = "notes";
+
+    static final String NEW_NOTE_URL = NOTES_URL + "/new";
+    static final String NOTE_FORM_VIEW = "note-form";
+    static final String NOTE_FORM_ATTRIBUTE = "noteForm";
+
+    private NoteWebConstants() {
+
+    }
+}

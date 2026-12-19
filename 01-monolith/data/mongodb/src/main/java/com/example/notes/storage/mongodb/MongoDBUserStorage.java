@@ -1,8 +1,8 @@
 package com.example.notes.storage.mongodb;
 
-import com.example.notes.model.User;
-import com.example.notes.storage.UserCreation;
-import com.example.notes.storage.UserStorage;
+import com.example.notes.user.User;
+import com.example.notes.user.UserCreation;
+import com.example.notes.user.UserStorage;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 

@@ -1,9 +1,12 @@
 package com.example.notes.storage;
 
-import com.example.notes.model.Note;
-import com.example.notes.model.User;
-import com.example.notes.model.UsernameTakenException;
-import com.example.notes.service.UserService;
+import com.example.notes.note.Note;
+import com.example.notes.note.NoteStorage;
+import com.example.notes.user.User;
+import com.example.notes.user.UserCreation;
+import com.example.notes.user.UserService;
+import com.example.notes.user.UserStorage;
+import com.example.notes.user.UsernameTakenException;
 import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -4,7 +4,7 @@
     <title>[[#{note.new.title}]]</title>
 </head>
 <body>
-<!--/*@thymesVar id="noteForm" type="com.example.notes.controller.NoteForm"*/-->
+<!--/*@thymesVar id="noteForm" type="com.example.notes.web.thymeleaf.note.NoteForm"*/-->
 <form method="post" th:action="@{/notes/new}" th:object="${noteForm}">
     <h2>[[#{note.new.title}]]</h2>
     <div class="mb-3">

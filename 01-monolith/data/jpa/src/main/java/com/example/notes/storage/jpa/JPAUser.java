@@ -1,7 +1,7 @@
 package com.example.notes.storage.jpa;
 
-import com.example.notes.model.ModelConstants;
-import com.example.notes.model.User;
+import com.example.notes.user.User;
+import com.example.notes.user.UserConstants;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -33,13 +33,13 @@ class JPAUser {
     @Column(name = JPAConstants.UPDATED_AT, nullable = false, secondPrecision = JPAConstants.DATE_PRECISION)
     private Instant updatedAt;
 
-    @Column(name = JPAConstants.USERNAME, nullable = false, length = ModelConstants.USERNAME_MAX_LENGTH)
+    @Column(name = JPAConstants.USERNAME, nullable = false, length = UserConstants.USERNAME_MAX_LENGTH)
     private String username;
 
-    @Column(name = JPAConstants.NORMALIZED_USERNAME, unique = true, nullable = false, length = ModelConstants.USERNAME_MAX_LENGTH)
+    @Column(name = JPAConstants.NORMALIZED_USERNAME, unique = true, nullable = false, length = UserConstants.USERNAME_MAX_LENGTH)
     private String normalizedUsername;
 
-    @Column(name = JPAConstants.PASSWORD_HASH, nullable = false, length = ModelConstants.PASSWORD_HASH_MAX_LENGTH)
+    @Column(name = JPAConstants.PASSWORD_HASH, nullable = false, length = UserConstants.PASSWORD_HASH_MAX_LENGTH)
     private String passwordHash;
 
     protected JPAUser() {

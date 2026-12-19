@@ -5,8 +5,8 @@ plugins {
 dependencies {
     implementation project(':core')
     implementation project(':web:thymeleaf')
-    implementation project(':data:jpa')
-    implementation project(':database:mysql')
+    runtimeOnly project(':data:jpa')
+    runtimeOnly project(':database:mysql')
     implementation 'org.springframework.boot:spring-boot-starter'
     testImplementation testFixtures(project(':core'))
     testImplementation testFixtures(project(':database:mysql'))

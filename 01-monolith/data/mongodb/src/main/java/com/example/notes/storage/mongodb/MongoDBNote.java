@@ -1,6 +1,6 @@
 package com.example.notes.storage.mongodb;
 
-import com.example.notes.model.Note;
+import com.example.notes.note.Note;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;

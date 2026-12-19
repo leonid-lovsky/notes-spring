@@ -4,7 +4,7 @@
     <title>[[#{logout.title}]]</title>
 </head>
 <body>
-<!--/*@thymesVar id="logoutForm" type="com.example.notes.controller.LogoutForm"*/-->
+<!--/*@thymesVar id="logoutForm" type="com.example.notes.web.thymeleaf.user.LogoutForm"*/-->
 <form class="col-md-6" method="post" th:action="@{/logout}" th:object="${logoutForm}">
     <h2>[[#{logout.title}]]</h2>
     <button type="submit" class="btn btn-primary">[[#{logout.submit}]]</button>

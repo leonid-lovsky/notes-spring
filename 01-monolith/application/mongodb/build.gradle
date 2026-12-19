@@ -5,8 +5,8 @@ plugins {
 dependencies {
     implementation project(':core')
     implementation project(':web:thymeleaf')
-    implementation project(':data:mongodb')
-    implementation project(':database:mongodb')
+    runtimeOnly project(':data:mongodb')
+    runtimeOnly project(':database:mongodb')
     implementation 'org.springframework.boot:spring-boot-starter'
     testImplementation testFixtures(project(':core'))
     testImplementation testFixtures(project(':database:mongodb'))

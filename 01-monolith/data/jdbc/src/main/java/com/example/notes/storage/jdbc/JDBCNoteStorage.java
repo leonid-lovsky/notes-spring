@@ -1,7 +1,7 @@
 package com.example.notes.storage.jdbc;
 
-import com.example.notes.model.Note;
-import com.example.notes.storage.NoteStorage;
+import com.example.notes.note.Note;
+import com.example.notes.note.NoteStorage;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.stereotype.Repository;
 

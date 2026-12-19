@@ -1,6 +1,6 @@
 package com.example.notes.storage.jpa;
 
-import com.example.notes.model.Note;
+import com.example.notes.note.Note;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;

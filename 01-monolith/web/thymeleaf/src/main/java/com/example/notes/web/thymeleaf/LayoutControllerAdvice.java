@@ -1,0 +1,39 @@
+package com.example.notes.web.thymeleaf;
+
+import com.example.notes.user.User;
+import com.example.notes.user.UserService;
+import com.example.notes.web.thymeleaf.user.LogoutForm;
+import com.example.notes.web.thymeleaf.user.UserWebConstants;
+import org.jspecify.annotations.Nullable;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ModelAttribute;
+
+import java.security.Principal;
+import java.util.UUID;
+
+@ControllerAdvice(basePackageClasses = LayoutControllerAdvice.class)
+public class LayoutControllerAdvice {
+
+    private final UserService userService;
+
+    public LayoutControllerAdvice(UserService userService) {
+        this.userService = userService;
+    }
+
+    @Nullable
+    @ModelAttribute(WebConstants.SIGNED_IN_USERNAME_ATTRIBUTE)
+    public String signedInUsername(@Nullable Principal principal) {
+        if (principal == null) {
+            return null;
+        }
+        UUID userUUID = UUID.fromString(principal.getName());
+        return this.userService.findByUUID(userUUID)
+            .map(User::getUsername)
+            .orElse(null);
+    }
+
+    @ModelAttribute(UserWebConstants.LOGOUT_FORM_ATTRIBUTE)
+    public LogoutForm logoutForm() {
+        return new LogoutForm();
+    }
+}

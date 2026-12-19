@@ -1,0 +1,47 @@
+package com.example.notes.web.thymeleaf.user;
+
+import com.example.notes.user.UserService;
+import com.example.notes.user.UsernameTakenException;
+import jakarta.validation.Valid;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+
+import java.util.Objects;
+
+@Controller
+public class SignUpController {
+
+    private final UserService userService;
+
+    public SignUpController(UserService userService) {
+        this.userService = userService;
+    }
+
+    @GetMapping(UserWebConstants.SIGN_UP_URL)
+    public String signUpPage(Model model) {
+        SignUpForm signUpForm = new SignUpForm();
+        model.addAttribute(UserWebConstants.SIGN_UP_FORM_ATTRIBUTE, signUpForm);
+        return UserWebConstants.SIGN_UP_VIEW;
+    }
+
+    @PostMapping(UserWebConstants.SIGN_UP_URL)
+    public String signUp(@Valid @ModelAttribute(UserWebConstants.SIGN_UP_FORM_ATTRIBUTE) SignUpForm signUpForm, BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            return UserWebConstants.SIGN_UP_VIEW;
+        }
+        String username = Objects.requireNonNull(signUpForm.getUsername());
+        String password = Objects.requireNonNull(signUpForm.getPassword());
+        try {
+            this.userService.create(username, password);
+            return UserWebConstants.REGISTERED_REDIRECT;
+        } catch (UsernameTakenException exception) {
+            Object[] messageArguments = {username};
+            bindingResult.rejectValue(UserWebConstants.USERNAME_FIELD, UserWebConstants.USERNAME_TAKEN_CODE, messageArguments, exception.getMessage());
+            return UserWebConstants.SIGN_UP_VIEW;
+        }
+    }
+}
