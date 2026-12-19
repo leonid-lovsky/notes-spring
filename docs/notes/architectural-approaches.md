@@ -7,10 +7,10 @@ This note compares the architecture of `01-monolith` with the main architectural
 The application is a monolith with a hexagonal architecture, ports and adapters, on the side of the storage and a classic layered one on the side of the pages:
 
 ```
-web-thymeleaf ──> core: services ──> core: UserStorage, NoteStorage <── data-jpa | data-jdbc | data-mongodb
+web/thymeleaf ──> core: services ──> core: UserStorage, NoteStorage <── data/jpa | data/jdbc | data/mongodb
 ```
 
-The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
+The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then five starting points have replaced the module `application`, and there are fourteen. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
 
 ## Comparison with the approaches
 
@@ -45,7 +45,7 @@ The overall mark is 8 of 10. It is to be reviewed after the two operations of th
 In the order of importance:
 
 1. **The hash of the password reaches the web layer.** `UserService.findByUUID` returns a `User` with `getPasswordHash()`, while the page needs only the username. Nothing leaks now, but with the REST API a mistake could expose it. `User` also joins the data of sign-in with the data of the application, which the move to an identity provider has to separate. Recommended: to decide before the REST API what a service returns about a user.
-2. **A controller can pass by a service.** `UserStorage` and `NoteStorage` are public in `core`, so `web-thymeleaf` sees them. No such call exists, but once the services hold the rules of access to a note, a bypass would be a problem of security.
+2. **A controller can pass by a service.** `UserStorage` and `NoteStorage` are public in `core`, so `web/thymeleaf` sees them. No such call exists, but once the services hold the rules of access to a note, a bypass would be a problem of security.
 3. **A note is tied to a user in JPA.** `JPANote` has a `@ManyToOne` to `JPAUser`, and `JPANoteStorage` uses `JPAUserRepository`. This follows the decision that each technology keeps a reference in the way natural to it. The link and the foreign key in the schemas will have to be reconsidered when functions become modules in 39 and services in 60; nothing needs to change before.
 4. **A `User` with an invalid username can be created.** Its constructor checks only `null`, and `@Username` is applied at the boundaries: the form, the service and the port of the storage. This is a decision of the project, while domain-driven design expects an object to protect its own rules, which 75 may revisit.
 5. **`core` contains an adapter of sign-in.** `RepositoryUserDetailsService` implements an interface of Spring Security. It is an accepted compromise until sign-in moves to `auth-server` in 42.
