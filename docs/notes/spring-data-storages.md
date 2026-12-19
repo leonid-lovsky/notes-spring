@@ -34,7 +34,7 @@ Everything here was observed on 18 December 2026 with Spring Boot 4.2.0, Hiberna
 ## Dates
 
 - **The precision.** PostgreSQL keeps microseconds, MySQL whole seconds unless the type names more, and MongoDB milliseconds. The service truncates the moment to milliseconds and the columns have the same precision, so the date in memory equals the stored one.
-- **MySQL with Spring Data JDBC.** `datetime` has no time zone, and the date is read in the time zone of the JVM without an error, so a JVM in UTC, such as in many containers, hides the mistake. The adapter has two converters, and the tests use a date that does not exist in the local time of Jerusalem, where summer time begins; the reasons are in [one-application-several-stores.md](one-application-several-stores.md#dates-in-universal-time) (tried on 19 December 2026).
+- **MySQL with Spring Data JDBC.** `datetime` has no time zone, and by default Spring Data JDBC takes it for the local time of the JVM without an error. The adapter has two converters, and a test reads one date in two time zones; the reasons are in [one-application-several-stores.md](one-application-several-stores.md#dates-in-universal-time).
 
 ## A violated constraint and transactions
 

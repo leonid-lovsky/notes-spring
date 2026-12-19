@@ -17,6 +17,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.TimeZone;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CyclicBarrier;
@@ -34,8 +35,8 @@ class StorageTests {
     private static final String PASSWORD = "correct horse";
     private static final String PASSWORD_HASH = "{noop}correct horse";
     private static final String CONTENT = "Купить молоко 😀";
-    // this hour does not exist in the local time of Jerusalem, where summer time begins
-    private static final Instant CREATED_AT = Instant.parse("2026-03-27T00:30:00.123Z");
+    private static final Instant CREATED_AT = Instant.parse("2026-12-19T10:15:30.123Z");
+    private static final List<String> TIME_ZONES = List.of("America/New_York", "Asia/Tokyo");
     private static final int ROUNDS = 20;
 
     @Autowired
@@ -56,6 +57,25 @@ class StorageTests {
 
         assertThat(foundByUUID).get().usingRecursiveComparison().isEqualTo(user);
         assertThat(foundByUsername).get().usingRecursiveComparison().isEqualTo(user);
+    }
+
+    // a date stored in the local time of the JVM is read right in the same time zone, so two others are tried
+    @Test
+    void datesDoNotDependOnTheTimeZone() {
+        User user = createUser();
+        TimeZone originalTimeZone = TimeZone.getDefault();
+        try {
+            for (String timeZoneId : TIME_ZONES) {
+                TimeZone timeZone = TimeZone.getTimeZone(timeZoneId);
+                TimeZone.setDefault(timeZone);
+
+                Optional<User> found = this.userStorage.findByUUID(user.getUUID());
+
+                assertThat(found).get().usingRecursiveComparison().isEqualTo(user);
+            }
+        } finally {
+            TimeZone.setDefault(originalTimeZone);
+        }
     }
 
     @Test

@@ -268,23 +268,27 @@ Every date is a moment in UTC. The time zone in which a record was written is st
 | MongoDB | `Date`, the number of milliseconds since 1970-01-01T00:00:00Z |
 | REST API | ISO 8601 with `Z`, such as `2026-12-16T10:15:30.123Z` |
 
-`datetime` of MySQL knows no time zone, so whoever writes and reads it has to know that it holds UTC:
+The rule of the whole application is one line: **UTC everywhere inside, local time only on the page that shows a date to its reader.**
 
-- **Hibernate** knows it by itself: it passes the driver a calendar in UTC with every date (read in the bytecode of Hibernate 7.4.15).
-- **Spring Data JDBC** does not: the driver returns a `LocalDateTime`, and the default converter of Spring Data reads it in the time zone of the JVM. The adapter therefore declares two converters, of an `Instant` to a `LocalDateTime` in UTC and back, in `JdbcCustomConversions`, the means that Spring Data offers for this.
+Only one of the five combinations needs code for it, MySQL with Spring Data JDBC. `datetime` of MySQL keeps the reading of a clock and not a moment, so whoever writes and reads it has to know that it holds UTC:
 
-No setting of the driver is needed. `connectionTimeZone=UTC` was planned and left out: without it and with the JVM in the time zone of Tokyo the dates were stored in UTC and read back right, by JPA and by JDBC (tried on 19 December 2026 with Connector/J 26.10.0). It does not replace the converters either, without which the dates were read wrong in spite of it. `treatMysqlDatetimeAsTimestamp`, which changes the type that the driver returns, was not taken, because its description advises against it unless a framework expects exactly that type. An SQL query that passes a `java.sql.Timestamp` to the driver past Hibernate and Spring Data would be converted to the time zone of the JVM, so such a query has to take care of UTC itself.
+- **Hibernate** knows it by itself: it passes the driver a calendar in UTC with every date (`TimestampUtcAsJdbcTimestampJdbcType` of Hibernate 7.4.15).
+- **Spring Data JDBC** does not: its documentation says that its default converters "rely on system-default timezone settings" and that a converter of the application replaces them. The adapter therefore declares two, of an `Instant` to a `LocalDateTime` in UTC and back, in a bean `JdbcCustomConversions`. The documentation of the driver asks for the same, not to pass a moment to a type that is none.
 
-Before the architecture was chosen, three dates were written in the time zone of Jerusalem and read in those of Jerusalem and New York, by JPA and by JDBC without the converters, and the setting in the table is `connectionTimeZone=UTC`, with Spring Boot 4.2.0, PostgreSQL 18 and MySQL 9.7 (tried on 16 December 2026):
+What each way does was tried on 19 December 2026 with MySQL 9.7 and Connector/J 26.10.0: five dates were written in the time zone of Jerusalem and read in those of Jerusalem and New York, with the setting `connectionTimeZone=UTC` of the driver and without it.
 
-| Storage | PostgreSQL | MySQL |
-|---|---|---|
-| the types above, without the setting | right | shifted by 2 to 7 hours when JDBC took part, or an error while reading |
-| the types above, with the setting | not needed | right, in the zone of Tokyo as well |
-| a local date and time without a zone, holding UTC | JPA shifted one date by an hour | the same |
-| the number of milliseconds in a `bigint` | right | right wherever the record could be read |
+| | Setting | Stored | Read |
+|---|---|---|---|
+| JPA | with or without | UTC | right |
+| JDBC with the converters | with or without | UTC | right |
+| JDBC without them | without | local time | right in the same time zone, shifted by 6 to 7 hours in the other |
+| JDBC without them | with | UTC | shifted in both |
 
-One of the dates fell into the hour that is skipped when summer time begins in Jerusalem, which is where the local date and time failed. The `bigint` was not taken, because the usual types are exact as well, and they can be read in the console and in reports. `timestamp` of MySQL was not taken, because it ends on 19 January 2038.
+The converters are therefore needed, and the setting, which was planned before, is left out, because it changes nothing while they are there. It would matter only to a query that passes a `java.sql.Timestamp` to the driver past Hibernate and Spring Data; there is none.
+
+The third row is the dangerous one: a test that writes and reads in one time zone passes although the stored date is wrong. `datesDoNotDependOnTheTimeZone` therefore reads one date in two time zones. Without the converters it fails whether the JVM runs in UTC, Jerusalem, Tokyo or New York, and no other test does (tried).
+
+The types were chosen in an earlier trial, on 16 December 2026. A local date and time without a zone failed in both DBMS: JPA shifted by an hour a date that fell into the hour skipped when summer time begins in Jerusalem. The `bigint` was not taken, because the usual types are exact as well, and they can be read in the console and in reports. `timestamp` of MySQL, its only type for a moment, was not taken, because it ends on 19 January 2038 and is converted by the time zone of the session.
 
 The time comes from the clock of the server and never from the client. The zones of several servers do not matter, but their clocks differ, usually by milliseconds while they are synchronised. Two notes created at almost the same moment on different servers may therefore stand in the list in the other order, and a date of the last change should not be set earlier than the one before it. No text is lost, because the version and not the date decides which save is outdated.
 
@@ -382,6 +386,7 @@ With several instances step 4 needs no interruption for reading.
 - [Using DBRefs](https://docs.spring.io/spring-data/mongodb/reference/mongodb/mapping/document-references.html), Spring Data MongoDB
 - [Embedded data and references](https://www.mongodb.com/docs/manual/data-modeling/concepts/embedding-vs-references/), MongoDB
 - [Date/Time Types](https://www.postgresql.org/docs/18/datatype-datetime.html) and [Character Types](https://www.postgresql.org/docs/18/datatype-character.html), PostgreSQL
+- [Custom Conversions](https://docs.spring.io/spring-data/relational/reference/commons/custom-conversions.html), Spring Data Relational
 - [The DATE, DATETIME, and TIMESTAMP Types](https://dev.mysql.com/doc/refman/9.7/en/datetime.html), MySQL
 - [BSON Types](https://www.mongodb.com/docs/manual/reference/bson-types/), MongoDB
 - [Null-safety](https://docs.spring.io/spring-framework/reference/core/null-safety.html), with NullAway for applications, Spring Framework
