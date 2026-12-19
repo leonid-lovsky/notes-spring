@@ -160,6 +160,7 @@ The following still rests on tests or on care:
 | the username and the hash of the password are both a `String` | a conversion can swap them | types of their own, considered in 75 |
 | no `@Transactional` may surround the creation of a user | PostgreSQL would answer a taken username with an error | an adapter that refuses to work inside a foreign transaction |
 | a page could call `UserStorage` past the service, because both are public in `core` | the rules of the service would be passed by; no such call exists | a test of the dependencies, if it ever happens |
+| a service returns a `User` together with the hash of the password | the REST API could expose the hash by mistake | a decision about what a service returns about a user, before the REST API |
 | the names of columns in JDBC | a wrong one fails only at the query, while JPA checks the names at the start | stays with the tests |
 | the unique index of MongoDB | without its setting equal usernames are stored silently | stays with the tests |
 
@@ -168,7 +169,7 @@ Two parts of the architecture are untried, and a serious mistake is possible onl
 - **The change of a note with the expected version.** It worked on the copy with JPA and JDBC and has not been tried with MongoDB. A mistake here would silently overwrite a newer text. To be decided before step 7 of 01.
 - **An action on several records**, such as deleting a user with their notes. One operation of the storage changes one record, and nothing joins several of them, so a failure in the middle would leave a part of the data. MongoDB has no foreign keys either, and its documentation says that "standalone deployments do not support transactions", while the server of 01 is a standalone one, in the local container as well as in the command of the `README.md`. A common transaction would therefore need a replica set. To be decided before step 9.4 of 01.
 
-Accepted compromises: a new field changes `core`, three adapters and two schemas, which the dates will show first; and `core` contains annotations of Spring and the `UserDetailsService`, an adapter of sign-in in the strict sense, because the pages and the REST API both need it until sign-in moves to `auth-server` in 42. The structure is reviewed again with the REST API, the second interface over the same services.
+Accepted compromises: a new field changes `core`, three adapters and two schemas, which the dates will show first; and `core` contains annotations of Spring and the `UserDetailsService`, an adapter of sign-in in the strict sense, because the pages and the REST API both need it until sign-in moves to `auth-server` in 42. The structure is reviewed again with the REST API, the second interface over the same services. Its comparison with the main architectural approaches and its evaluation are in [architectural-approaches.md](architectural-approaches.md).
 
 ### Proposed improvements
 

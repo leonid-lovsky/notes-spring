@@ -1,0 +1,57 @@
+# The architecture of 01 and the main architectural approaches
+
+This note compares the architecture of `01-monolith` with the main architectural approaches, evaluates how well it serves the application, and names where it departs from them. It rests on a reading of the code on 19 December 2026, when sign-up, sign-in and the list of notes had pages and the creation of a note existed only in the service. What the modules guarantee, and what still rests on care, is listed in [one-application-several-stores.md](one-application-several-stores.md#what-the-structure-guarantees-and-what-it-does-not).
+
+## Summary
+
+The application is a monolith with a hexagonal architecture, ports and adapters, on the side of the storage and a classic layered one on the side of the pages:
+
+```
+web-thymeleaf ──> core: services ──> core: UserStorage, NoteStorage <── data-jpa | data-jdbc | data-mongodb
+```
+
+The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
+
+## Comparison with the approaches
+
+The marks, out of 10, are a judgement from reading the code and not a measurement. They say how fully an approach is followed, so a low mark is not a defect where the approach belongs to a later stage.
+
+| Approach | Mark | What corresponds | What does not | Needed more fully in 01 |
+|---|---|---|---|---|
+| Hexagonal | 9 | the ports of the storage belong to `core` and have three adapters; `UserService` and `NoteService` are the entry ports; a service cannot use JPA, because the library is not among the dependencies of `core` | the pages see the ports of the storage and could pass by the services | yes, by the time the services hold rules of access |
+| Layered | 8 | the packages `controller`, `service`, `storage` and `model`, with dependencies in one direction | the same possible bypass; the storage depends on the core rather than the service on the storage, which is deliberate | yes, for the same reason |
+| Onion | 8 | dependencies point inwards, and the domain knows nothing about the storage | the domain, the services and the ports share one module, so the compiler does not check the boundaries between them | no |
+| Clean | 6 | the rule of dependencies | `core` uses Spring and Spring Security, and the services return the domain objects themselves | only for the hash of the password, described below |
+| Domain-driven design | 4 | a note refers to its creator by the UUID; the objects do not change | the model has almost no behaviour, and a `User` with an invalid username can be created | no, 75 |
+| Modules by function | 3 | – | the modules are divided by technology, and `core` holds users and notes together | no, 39 |
+
+Command query responsibility segregation, an event-driven architecture and microservices are deliberately absent and get no mark: they belong to 78, to 39 and 56, and to 60.
+
+## Evaluation by quality
+
+| Quality | Mark | Reason |
+|---|---|---|
+| replacement of the store | 9 | three adapters behind the same ports, of which the services know nothing |
+| direction of dependencies | 9 | everything points to `core`, and the compiler guards the boundaries between modules |
+| readiness for the REST API | 7 | the services do not depend on the web, but return a `User` together with the hash of the password |
+| price of a change | 6 | a new field changes `core`, three adapters and two schemas |
+| simplicity | 5 | nine modules for two entities |
+| integrity of the data under change | none yet | the change of a note with the expected version and an action on several records are not built |
+
+The overall mark is 8 of 10. It is to be reviewed after the two operations of the last row are built, because creating and reading records hardly load the architecture.
+
+## Departures
+
+In the order of importance:
+
+1. **The hash of the password reaches the web layer.** `UserService.findByUUID` returns a `User` with `getPasswordHash()`, while the page needs only the username. Nothing leaks now, but with the REST API a mistake could expose it. `User` also joins the data of sign-in with the data of the application, which the move to an identity provider has to separate. Recommended: to decide before the REST API what a service returns about a user.
+2. **A controller can pass by a service.** `UserStorage` and `NoteStorage` are public in `core`, so `web-thymeleaf` sees them. No such call exists, but once the services hold the rules of access to a note, a bypass would be a problem of security.
+3. **A note is tied to a user in JPA.** `JPANote` has a `@ManyToOne` to `JPAUser`, and `JPANoteStorage` uses `JPAUserRepository`. This follows the decision that each technology keeps a reference in the way natural to it. The link and the foreign key in the schemas will have to be reconsidered when functions become modules in 39 and services in 60; nothing needs to change before.
+4. **A `User` with an invalid username can be created.** Its constructor checks only `null`, and `@Username` is applied at the boundaries: the form, the service and the port of the storage. This is a decision of the project, while domain-driven design expects an object to protect its own rules, which 75 may revisit.
+5. **`core` contains an adapter of sign-in.** `RepositoryUserDetailsService` implements an interface of Spring Security. It is an accepted compromise until sign-in moves to `auth-server` in 42.
+
+## Consequences
+
+- **No change of the structure is recommended now.** This is a recommendation and not a decision: like every decision of the project, the structure may be reconsidered, and the evaluation describes its state on the date above and is reviewed together with it. A complete clean architecture, with a model of its own for the input and the output of every use case and no framework in the core, is not recommended: for an application of this size it would add classes and conversions without a benefit to the user.
+- **The plan is affected.** The step of `76-hexagonal-architecture` is essentially made in 01, and that of `77-mongodb` for every function built so far. What becomes of both stages is an open question of [ADR 0001](../adr/0001-evolution-in-stages.md).
+- **The greatest risk lies in what is not built**: the change of a note with the expected version and the deletion of a user together with their notes, above all on MongoDB, whose standalone server supports no transactions.
