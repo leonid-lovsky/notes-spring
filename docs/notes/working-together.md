@@ -18,8 +18,7 @@ Nothing else has to be described. When something is missing, the assistant asks 
 | "что дальше" | names one action, says in a few sentences what will change, and changes nothing |
 | "делай", after that answer or with a step named | the whole step: code, test, trial, build, documentation, memory, report |
 | "на твоё усмотрение", "додумай сам" | chooses, does it and records the choice as one that may be reconsidered |
-| "фиксируй" | reviews, builds, commits and pushes |
-| "до завтра" | checks once more that "Now", the open questions and the memory are up to date, then does the same as "фиксируй" and says in a few lines where the work stopped; a step that is not finished or does not build is not committed but named |
+| "фиксируй", "зафиксируй", "до завтра", "до следующей сессии" | one and the same: reviews the repository; checks that "Now", the open questions, the documentation and the memory are up to date; writes down the notes on the dialogue since the last commit, the conclusions about the project in the records that they concern and the lessons of the common work in this file and the memory, or nothing if there is nothing new; builds, commits and pushes; and says in a few lines what was committed, where the work stands and what is to be considered. A step that is not finished or does not build is not committed but named |
 | "стоп", "не сейчас" | stops, leaves everything as it is and does not return to the topic by itself |
 
 A bare "да" answers a question about one named action. A thought, a doubt or a question is answered, and no file of the project is changed because of it.
@@ -35,14 +34,14 @@ A bare "да" answers a question about one named action. A thought, a doubt or a
 | the same correction is given twice | the rule that was missing or unclear is corrected |
 | the topic changes | a thought that stayed open becomes an open question, and a lesson is recorded if there is one |
 
-A session may break off at any moment, so "до завтра" is convenient but never necessary: after every answer that has changed something, the next session can go on from the files alone. "Now", git and the open questions say what is done, what is in progress and what comes next, and a step is small enough that little is lost. Changes that are not committed stay in the working copy; the next session finds them with `git status` and does not take them for a mistake.
+A session may break off at any moment, so "до завтра" or "до следующей сессии" is convenient but never necessary: after every answer that has changed something, the next session can go on from the files alone. "Now", git and the open questions say what is done, what is in progress and what comes next, and a step is small enough that little is lost. Changes that are not committed stay in the working copy; the next session finds them with `git status` and does not take them for a mistake.
 
 In the middle of a thought nothing is recorded. A recommendation is never written as a decision.
 
 ## What always needs a word of the author
 
 - a change of the code or of its settings;
-- a commit and a push, for which "фиксируй" and "до завтра" are the words;
+- a commit and a push, for which "фиксируй", "зафиксируй", "до завтра" and "до следующей сессии" are the words;
 - a decision of architecture, and the reversal of a decision;
 - deleting data, rewriting the history, publishing and anything that costs money.
 
@@ -84,5 +83,22 @@ The report then has at most four parts: what was done, how it was checked, what 
 | the author said that a solution was bad, and a third construction was proposed instead of the simplest way back | the next idea was looked for before the objection was understood | an objection is first understood; returning to the default is the first option |
 | the cause of a report of IntelliJ IDEA was guessed wrongly, and the scope of a dependency was changed because of the guess | the guess was plausible and was not tried before it was told | a cause is named only after a trial, and what was changed because of a wrong guess is taken back |
 | packages, constants, controllers and the beans changed in one uncommitted change of more than sixty files | each request followed the one before it without a commit | after each finished part a commit is proposed before the next one begins |
+| a starting point for each of the five combinations was given up after a day | a module was made for a difference that lies only in settings | a module stands for a difference in the libraries; a difference in settings is a profile |
+| the advice on the names of modules was given partly from memory and checked only after the author had doubted it | the answer seemed obvious | a fact is checked before the first answer, not after the question whether it is certain |
+| a line of code that sets the language was defended, although two settings of Spring Boot replace it | one setting was tried, found insufficient, and the search ended there | before code of the project's own is defended, the other settings of the same mechanism are looked for |
+| lists of profiles that differed were recommended because each difference had a reason | the reason was known to the assistant and not visible to the reader | like parts look alike, as the principle of least astonishment in `CLAUDE.md` says |
+| the way to choose the DBMS was rewritten four times, through a placeholder of the project's own and a profile that stayed active beside the chosen one, before two ordinary settings of Spring met every wish | each wish was answered by a new construction, and the difference between `include` and `active` was not looked at first | all the wishes are written down together, and the standard settings are tried before a construction of the project's own |
+| the author asked what a new line of the settings was for after it had been committed | the report named the line but not its purpose | the report says of every new line of the settings what would happen without it |
+| the author asked about `include`, `active` and `default` many times over | the answers began with the history of Spring, and one of them said wrongly that Spring Boot had reversed the order of the sources | an explanation begins with the two lines of our own file and one start of the application; the history is told only when it is asked for |
+
+## To be considered: the command to commit
+
+Proposed by the assistant on 20 December 2026 and not decided:
+
+1. the steps of the command as a skill of Claude Code, a short list that is loaded whole when the command is given; `.claude/` is ignored by git, so the skill would need an exception there;
+2. what happens when things do not go as intended: the build fails, the branch on GitHub has commits of others, there is no connection, a question is still being discussed, the working copy holds changes that the assistant did not make, there is nothing to commit;
+3. a commit for each subject: the code with its documentation, and the rules of work with the lessons;
+4. no build when only documents have changed;
+5. a report of the same four lines each time: what was committed, whether it was pushed, what is to be considered, what comes next.
 
 Rules in a text are read by the assistant but not enforced. If a check of the list is missed again and again, it is to be considered whether the build or a hook of the tool can perform it.
