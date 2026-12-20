@@ -113,7 +113,7 @@ The language of a request comes from its `Accept-Language` header, for a page as
 | Text | Source of the translation |
 |---|---|
 | the texts of the pages and the errors of the domain | `messages.properties` and its variants, such as `messages_ru.properties` |
-| the messages of the application's constraints | `ValidationMessages.properties` and its variants |
+| the messages of the application's constraints | `messages.properties` and its variants; `ValidationMessages.properties`, the file of Jakarta Validation, is read by Hibernate Validator past the settings of Spring |
 | the default messages of the constraints, such as that of `@NotBlank` | Hibernate Validator, which contains a Russian translation |
 | a value of a wrong type, such as letters in a number field | none: a technical English text, until `messages.properties` has the key `typeMismatch` |
 | the field `error` of the JSON | none: the English name of the status; a client relies on `status` |
