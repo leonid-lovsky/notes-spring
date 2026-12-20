@@ -12,7 +12,7 @@ The results marked "tried" were observed on 15 December 2026 in a separate appli
 - There are a date of creation and a date of the last change, in universal time that depends on neither a device nor a location.
 - A note keeps its creator. An owner is added later, so that the note can be handed over, and the creator stays recorded after that.
 
-All of these requirements are met in `01-monolith`. Decided are the separation of the domain from JPA, the UUID as the only key in every store, which [record-keys.md](record-keys.md) describes, the fields of the model, the creator as the owner for now, the dates in UTC, the values of the fields given by the shared code, and the check of the data on every layer. The storage port with its adapters for JPA, JDBC and MongoDB is built in 01; the technology is chosen when the application is built, by its starting point, and PostgreSQL or MySQL by a profile at the start; the rest is to be decided after the options have been considered.
+All of these requirements are met in `01-monolith`. Decided are the separation of the domain from JPA, the UUID as the only key in every store, which [record-keys.md](record-keys.md) describes, the fields of the model, the creator as the owner for now, the dates in UTC, the values of the fields given by the shared code, and the check of the data on every layer. The storage port with its adapters for JPA, JDBC and MongoDB is built in 01; the technology is chosen when the application is built, by its starting point, and PostgreSQL or MySQL at the start, MySQL by default; the rest is to be decided after the options have been considered.
 
 ## One class with both sets of annotations
 
@@ -363,7 +363,7 @@ The Gradle module that keeps JPA out of the domain and the services, and the che
 | Moment | Possible | How |
 |---|---|---|
 | building | yes, taken for the technology | a starting point for each technology puts in one adapter, so Spring Boot configures only that one |
-| deployment or start | yes, taken for PostgreSQL or MySQL, without a default | both drivers are in the build, and a profile selects the connection; a choice of the technology at the start was tried and needs the auto-configuration of every other one to be switched off |
+| deployment or start | yes, taken for PostgreSQL or MySQL, with MySQL by default | both drivers are in the build, and a profile selects the connection; a choice of the technology at the start was tried and needs the auto-configuration of every other one to be switched off |
 | while the application runs | not recommended | see below |
 
 If every technology were in one build, Spring would create only the beans of the chosen profile at the start, so the other store would need no server. The auto-configuration of the other technology would have to be switched off as well, because an application with JPA on the classpath and without a database does not start. Spring Boot has `spring.data.jpa.repositories.enabled=false` and `spring.data.mongodb.repositories.type=none` for the repositories.
@@ -378,6 +378,39 @@ Moving to another store is therefore an operation and not a setting:
 4. new instances are started with the new setting and replace the old ones.
 
 With several instances step 4 needs no interruption for reading.
+
+### The three properties of the profiles
+
+| Property in `application.properties` | Active | When `SPRING_PROFILES_ACTIVE` is given at the start |
+|---|---|---|
+| `spring.profiles.include` | always | stays, and the given profiles are added to it |
+| `spring.profiles.active` | until it is replaced | is replaced as a whole |
+| `spring.profiles.default` | only while no other profile is active | has no effect |
+
+Each of them accepts several names. The profiles of `active` come after the included ones, so their settings win. What never changes therefore stands in `include` and the DBMS in `active`. Tried on 20 December 2026: with MySQL in `include` both DBMS were active after PostgreSQL had been chosen; `SPRING_PROFILES_INCLUDE=database-postgresql` left MySQL in force; and `default` never applied, because an included profile is already active. `default` is needed without Spring Boot, where a value of `active` in `web.xml` comes before the environment and cannot be replaced from outside.
+
+### Comparison with the Spring PetClinic
+
+The files of the [Spring PetClinic](https://github.com/spring-projects/spring-petclinic) and of the [Spring PetClinic REST](https://github.com/spring-petclinic/spring-petclinic-rest) were read on 20 December 2026.
+
+| | PetClinic | PetClinic REST | `01-monolith` |
+|---|---|---|---|
+| Profiles in `application.properties` | none | `active=h2,spring-data-jpa` | `include=web-thymeleaf,data-jpa` and `active=database-mysql` |
+| DBMS without a choice | H2 | H2 | MySQL |
+| Choice of MySQL or PostgreSQL | `SPRING_PROFILES_ACTIVE=mysql` | `SPRING_PROFILES_ACTIVE=mysql,spring-data-jpa` | `SPRING_PROFILES_ACTIVE=database-postgresql` |
+| Choice of JPA or JDBC | JPA only | a profile, with `@Profile` on the repositories | an application for each |
+| Names of the profiles | the technology, `mysql` | the technology, `mysql`, `jdbc` | the path of the module, `database-mysql`, `data-jdbc` |
+| File of a DBMS | URL, username, password, initialization of the schema | the same, with the platform of the schema and Docker Compose | URL, username, password, initialization and platform of the schema |
+| Address and password | `${MYSQL_URL:jdbc:mysql://localhost/petclinic}`, a variable with a default | the same | written directly, replaced by the variables of Spring Boot such as `SPRING_DATASOURCE_URL` |
+
+The DBMS is chosen in the same way in all three, by `spring.profiles.active`, and the files of a DBMS hold nearly the same settings. The differences follow from the modules:
+
+- Only the DBMS has to be named at the start, while the PetClinic REST needs the way of storage repeated, because `active` is replaced as a whole.
+- An application contains the libraries of its own technology only, so nothing has to be switched off; the PetClinic REST holds all three ways of storage and is simpler in return, with one application and one line of profiles.
+- The long names are needed by MongoDB, which is a technology of storage and a DBMS at once: with short names the files of `data/mongodb` and `database/mongodb` would both be `application-mongodb.properties`, and Spring Boot would read only one of them.
+- H2 starts without Docker but is not the DBMS of a server, so 01 does without it.
+
+Which practices of the two projects are worth taking over is open; the candidates are in the open questions of [01-monolith](../../01-monolith/README.md#open-questions).
 
 ## Sources
 
