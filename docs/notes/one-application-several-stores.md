@@ -389,6 +389,36 @@ With several instances step 4 needs no interruption for reading.
 
 Each of them accepts several names. The profiles of `active` come after the included ones, so their settings win. What never changes therefore stands in `include` and the DBMS in `active`. Tried on 20 December 2026: with MySQL in `include` both DBMS were active after PostgreSQL had been chosen; `SPRING_PROFILES_INCLUDE=database-postgresql` left MySQL in force; and `default` never applied, because an included profile is already active. `default` is needed without Spring Boot, where a value of `active` in `web.xml` comes before the environment and cannot be replaced from outside.
 
+### Mistakes in the choice of profiles
+
+Spring Boot does not report a profile without a file, so a mistake shows itself only through what is missing afterwards. "Tried" means a start on 20 December 2026; the other rows follow from the documentation of Spring Boot and the code and are still to be tried.
+
+| Given at the start | What happens now | Basis |
+|---|---|---|
+| `active` misspelt or of a DBMS that the application does not have, JPA and JDBC | the start fails, `Failed to configure a DataSource` | tried |
+| the same, MongoDB | the address of Spring Boot applies: our server refuses without a password, a server without one is used silently with the database `test` | tried |
+| `active` names another existing profile, such as `data-mongodb` | as with a misspelt one, because no DBMS is chosen | reasoned |
+| `active=database-mysql,database-postgresql` | the settings of the last one win, but with JDBC the converters for MySQL are active as well, so PostgreSQL may be given values of a wrong type | reasoned |
+| `active=database-postgresql` with `include=database-mysql` | the same: PostgreSQL with the converters for MySQL | reasoned |
+| `include=database-postgresql` alone | MySQL stays in force, although the user expects PostgreSQL | tried |
+| `include` misspelt | nothing is added and nothing is reported | reasoned |
+| `include` misspelt together with a correct `active` | the chosen DBMS works, the added part is silently missing | reasoned |
+| `default`, right or wrong | nothing, because other profiles are always active | reasoned from a trial of `default` |
+| the variable itself misspelt, such as `SPRING_PROFILE_ACTIVE` | the default DBMS starts; only the list of active profiles in the log shows it | reasoned |
+
+Three kinds of mistakes follow, and no single guard covers them all: a profile that does not exist, existing profiles that do not belong together, and a name of a variable that Spring does not know.
+
+| Guard | Covers | Against it |
+|---|---|---|
+| `spring.config.import=classpath:application-${spring.profiles.active}.properties` in every application | a missing file of `active`, with an error that names the file; every start and the tests passed (tried) | only one profile in `active`, so it breaks when the set grows; nothing for `include` and `default`; IntelliJ IDEA reported an import of a file of another module, for which imports had been rejected before |
+| the name of the database taken from a property that only the file of the DBMS sets, `${mongodb.database}` | a missing DBMS of MongoDB (tried) | the error speaks of the name of the database; a solution for one application only |
+| the profile of MongoDB in `include` | MongoDB | the three files are no longer alike; declined |
+| a list of the allowed profiles in the code | every name that is not in the list | the list changes with every new profile |
+| one check at the start that every chosen profile has its file `application-<profile>.properties` | profiles that do not exist, in any property and in any number | code of the project's own; every profile needs a file, as `data-jdbc` has one already; a profile whose settings come from outside the class path, as with Spring Cloud Config, needs another rule |
+| one more rule of that check: exactly one profile `database-*` | two DBMS at once and none at all | it knows the meaning of a name; it does not hold for an application with two stores |
+
+Recommended, not decided: the check of the files, because it depends neither on the names nor on the number of the profiles; the rule about one DBMS is a decision of its own. The check has to run before the beans are created: a first attempt as a bean stopped the application with correct profiles too.
+
 ### Comparison with the Spring PetClinic
 
 The files of the [Spring PetClinic](https://github.com/spring-projects/spring-petclinic) and of the [Spring PetClinic REST](https://github.com/spring-petclinic/spring-petclinic-rest) were read on 20 December 2026.

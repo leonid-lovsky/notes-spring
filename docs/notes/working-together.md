@@ -91,6 +91,7 @@ The report then has at most four parts: what was done, how it was checked, what 
 | the author asked what a new line of the settings was for after it had been committed | the report named the line but not its purpose | the report says of every new line of the settings what would happen without it |
 | the author asked about `include`, `active` and `default` many times over | the answers began with the history of Spring, and one of them said wrongly that Spring Boot had reversed the order of the sources | an explanation begins with the two lines of our own file and one start of the application; the history is told only when it is asked for |
 | an asymmetric line was recommended for MongoDB as a protection, hours after the principle of least astonishment had been agreed on | the danger was weighed by itself, without the principles already chosen | a proposal is checked against the decisions of the day first, and a protection is looked for that keeps like parts alike |
+| an import was recommended as a guard of the profiles, then withdrawn: it allowed one profile only, and the project had already rejected imports because of a report of the editor | the solution was checked against the present set of profiles, and the notes were not searched first | before a recommendation the notes are searched for the name of the setting, and the solution is tried against a set that has grown |
 
 ## To be considered: the command to commit
 
