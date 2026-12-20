@@ -391,9 +391,9 @@ Each of them accepts several names. The profiles of `active` come after the incl
 
 ### Mistakes in the choice of profiles
 
-Spring Boot does not report a profile without a file, so a mistake shows itself only through what is missing afterwards. "Tried" means a start on 20 December 2026; the other rows follow from the documentation of Spring Boot and the code and are still to be tried.
+Spring Boot does not report a profile without a file, so a mistake shows itself only through what is missing afterwards. The second column describes the applications without the import, which 01 uses since 20 December 2026. "Tried" means a start on 20 December 2026; the other rows follow from the documentation of Spring Boot and the code and are still to be tried.
 
-| Given at the start | What happens now | Basis |
+| Given at the start | What happens without a guard | Basis |
 |---|---|---|
 | `active` misspelt or of a DBMS that the application does not have, JPA and JDBC | the start fails, `Failed to configure a DataSource` | tried |
 | the same, MongoDB | the address of Spring Boot applies: our server refuses without a password, a server without one is used silently with the database `test` | tried |
@@ -404,20 +404,31 @@ Spring Boot does not report a profile without a file, so a mistake shows itself 
 | `include` misspelt | nothing is added and nothing is reported | reasoned |
 | `include` misspelt together with a correct `active` | the chosen DBMS works, the added part is silently missing | reasoned |
 | `default`, right or wrong | nothing, because other profiles are always active | reasoned from a trial of `default` |
-| the variable itself misspelt, such as `SPRING_PROFILE_ACTIVE` | the default DBMS starts; only the list of active profiles in the log shows it | reasoned |
 
-Three kinds of mistakes follow, and no single guard covers them all: a profile that does not exist, existing profiles that do not belong together, and a name of a variable that Spring does not know.
+Two kinds of mistakes follow: a profile that does not exist, and existing profiles that do not belong together. Only the values are considered here; a misspelt name of the variable itself is out of scope.
 
 | Guard | Covers | Against it |
 |---|---|---|
-| `spring.config.import=classpath:application-${spring.profiles.active}.properties` in every application | a missing file of `active`, with an error that names the file; every start and the tests passed (tried) | only one profile in `active`, so it breaks when the set grows; nothing for `include` and `default`; IntelliJ IDEA reported an import of a file of another module, for which imports had been rejected before |
+| `spring.config.import=classpath:application-${spring.profiles.active}.properties` in every application | a missing file of `active`, with an error that names the file; every start and the tests passed (tried) | only one profile in `active`, so it breaks when the set grows; nothing for `include` and `default`; IntelliJ IDEA reports the path as a missing file, falsely, because it does not replace the placeholder. The import rejected on 19 December was another case: it was to replace the profiles of the fixed parts and named their files directly |
 | the name of the database taken from a property that only the file of the DBMS sets, `${mongodb.database}` | a missing DBMS of MongoDB (tried) | the error speaks of the name of the database; a solution for one application only |
 | the profile of MongoDB in `include` | MongoDB | the three files are no longer alike; declined |
 | a list of the allowed profiles in the code | every name that is not in the list | the list changes with every new profile |
 | one check at the start that every chosen profile has its file `application-<profile>.properties` | profiles that do not exist, in any property and in any number | code of the project's own; every profile needs a file, as `data-jdbc` has one already; a profile whose settings come from outside the class path, as with Spring Cloud Config, needs another rule |
 | one more rule of that check: exactly one profile `database-*` | two DBMS at once and none at all | it knows the meaning of a name; it does not hold for an application with two stores |
 
-Recommended, not decided: the check of the files, because it depends neither on the names nor on the number of the profiles; the rule about one DBMS is a decision of its own. The check has to run before the beans are created: a first attempt as a bean stopped the application with correct profiles too.
+The import was taken into 01 on 20 December 2026 as the first step. It guards `active` only, while `SPRING_PROFILES_INCLUDE` and `SPRING_PROFILES_DEFAULT` can be given as well, and a sentence in the documentation stops nobody. Spring Boot has no setting that refuses a profile without a file: `spring.profiles.validate` checks only the characters of a name, and `spring.config.on-not-found` concerns imported files.
+
+To be considered next, neither decided nor tried: one check in an `EnvironmentPostProcessor`, the extension point of Spring Boot that runs before the beans are created, with three rules:
+
+1. every active profile has its file of settings;
+2. exactly one profile `database-*` is active;
+3. `spring.profiles.default` is not given, because it would have no effect while the user expects one.
+
+**Profile groups, for a larger set of profiles.** The import allows one name in `active`, and a group gives one name to several profiles: with `spring.profiles.group.production=database-postgresql,database-extra` the application is started with `production`. Tried on a copy on 20 December 2026:
+
+- the group needs a file of its own, `application-production.properties`, which may hold only a comment; without it the start stops;
+- all the profiles of the group become active, and PostgreSQL was used;
+- the import checks only the name of the group: `database-extra`, which has no file, was not reported.
 
 ### Comparison with the Spring PetClinic
 
@@ -429,6 +440,7 @@ The files of the [Spring PetClinic](https://github.com/spring-projects/spring-pe
 | DBMS without a choice | H2 | H2 | MySQL |
 | Choice of MySQL or PostgreSQL | `SPRING_PROFILES_ACTIVE=mysql` | `SPRING_PROFILES_ACTIVE=mysql,spring-data-jpa` | `SPRING_PROFILES_ACTIVE=database-postgresql` |
 | Choice of JPA or JDBC | JPA only | a profile, with `@Profile` on the repositories | an application for each |
+| A chosen profile without a file | not noticed by the settings | not noticed by the settings | stops the start, by `spring.config.import` |
 | Names of the profiles | the technology, `mysql` | the technology, `mysql`, `jdbc` | the path of the module, `database-mysql`, `data-jdbc` |
 | File of a DBMS | URL, username, password, initialization of the schema | the same, with the platform of the schema and Docker Compose | URL, username, password, initialization and platform of the schema |
 | Address and password | `${MYSQL_URL:jdbc:mysql://localhost/petclinic}`, a variable with a default | the same | written directly, replaced by the variables of Spring Boot such as `SPRING_DATASOURCE_URL` |
