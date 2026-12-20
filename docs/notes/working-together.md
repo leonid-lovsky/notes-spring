@@ -90,6 +90,7 @@ The report then has at most four parts: what was done, how it was checked, what 
 | the way to choose the DBMS was rewritten four times, through a placeholder of the project's own and a profile that stayed active beside the chosen one, before two ordinary settings of Spring met every wish | each wish was answered by a new construction, and the difference between `include` and `active` was not looked at first | all the wishes are written down together, and the standard settings are tried before a construction of the project's own |
 | the author asked what a new line of the settings was for after it had been committed | the report named the line but not its purpose | the report says of every new line of the settings what would happen without it |
 | the author asked about `include`, `active` and `default` many times over | the answers began with the history of Spring, and one of them said wrongly that Spring Boot had reversed the order of the sources | an explanation begins with the two lines of our own file and one start of the application; the history is told only when it is asked for |
+| an asymmetric line was recommended for MongoDB as a protection, hours after the principle of least astonishment had been agreed on | the danger was weighed by itself, without the principles already chosen | a proposal is checked against the decisions of the day first, and a protection is looked for that keeps like parts alike |
 
 ## To be considered: the command to commit
 

@@ -265,7 +265,7 @@ A question moves into the sections above once it is decided.
 - What remains of the requirement of identical behaviour with every combination of technologies: the REST API, the check of every row of the table of the features of a store in [docs/notes/one-application-several-stores.md](../docs/notes/one-application-several-stores.md#identical-behaviour-by-architecture), and the operations of the storage that the following steps need, above all the change of a note with the expected version.
 - To be decided when this stage is finished and before the next one is copied: the tool for an interface in code, described in [docs/notes/model-driven-ui.md](../docs/notes/model-driven-ui.md). It does not affect this stage, whose pages stay with Thymeleaf.
 - To be considered: which practices of the Spring PetClinic and the Spring PetClinic REST to take over. None is decided; each is weighed by itself, with what it would replace here. Seen in their files on 20 December 2026, and compared in [docs/notes/one-application-several-stores.md](../docs/notes/one-application-several-stores.md#comparison-with-the-spring-petclinic):
-    - the connection as a variable with a default, `${MYSQL_URL:jdbc:mysql://localhost/petclinic}`, which 26 could use or 01 already;
+    - placeholders for the connection, a variable with a default such as `${MYSQL_URL:jdbc:mysql://localhost/petclinic}`. For it: the file shows that the value can be replaced, and each DBMS has variables of its own. Against it: Spring Boot replaces the same values by `SPRING_DATASOURCE_URL` without a line in the file, and the lines become harder to read. 26 is the latest occasion;
     - the short names of the profiles, `mysql` and `postgres`, also given to the services of Docker Compose (25);
     - a comment in `application.properties` that lists the profiles to choose from;
     - the files of messages in a directory of their own, `messages/messages`;
@@ -273,6 +273,11 @@ A question moves into the sections above once it is decided.
     - `spring.jpa.properties.hibernate.default_batch_fetch_size`, once a page reads associations.
 
     The rest of both projects, such as the controllers of the REST API, the errors and the tests, has not been read for this purpose yet; the REST API of 01 is the occasion for it.
+- To be considered later: a guard against a misspelt profile or one that the application does not have, which replaces the DBMS of `application.properties` and has no settings of its own.
+    - JPA and JDBC stop by themselves, because the address of the database is missing. MongoDB does not: Spring Boot has a default address for it, so with `database-mysql` or a misspelt name the application stops only because our server asks for a password; against a server without one it started and used the database `test` (tried on 20 December 2026).
+    - The profile of MongoDB does not move into `spring.profiles.include`, which would protect it: the three `application.properties` stay alike, by the principle of least astonishment.
+    - Tried on a copy: the storage takes the name of the database from a property that only the file of the DBMS sets, `spring.mongodb.database=${mongodb.database}`. Every wrong profile then stops the start and the tests pass, but the error speaks of a wrong name of the database and not of the profile.
+    - Not tried to the end: a check in the code that every active profile has its file, which could name the profile in its message; the first attempt stopped the application with correct profiles too.
 - To be considered: H2, as the default DBMS of the applications with JPA and JDBC, for the tests, only for the tests, or not at all. Both Spring PetClinic projects start with H2 by default.
     - For it: the application starts without Docker and without a server, so a reader tries it with one command, and the tests start faster.
     - Against it: it is not the DBMS of a server, so a test that passes on H2 proves nothing about PostgreSQL and MySQL, whose differences the tests are there to find; data in memory are lost at every stop; and it is one more DBMS with a schema and a module of its own, and perhaps converters for JDBC.
