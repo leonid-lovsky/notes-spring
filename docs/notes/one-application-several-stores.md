@@ -12,7 +12,7 @@ The results marked "tried" were observed on 15 December 2026 in a separate appli
 - There are a date of creation and a date of the last change, in universal time that depends on neither a device nor a location.
 - A note keeps its creator. An owner is added later, so that the note can be handed over, and the creator stays recorded after that.
 
-All of these requirements are met in `01-monolith`. Decided are the separation of the domain from JPA, the UUID as the only key in every store, which [record-keys.md](record-keys.md) describes, the fields of the model, the creator as the owner for now, the dates in UTC, the values of the fields given by the shared code, and the check of the data on every layer. The storage port with its adapters for JPA, JDBC and MongoDB is built in 01; the technology and the DBMS are chosen when the application is built, by its starting point; the rest is to be decided after the options have been considered.
+All of these requirements are met in `01-monolith`. Decided are the separation of the domain from JPA, the UUID as the only key in every store, which [record-keys.md](record-keys.md) describes, the fields of the model, the creator as the owner for now, the dates in UTC, the values of the fields given by the shared code, and the check of the data on every layer. The storage port with its adapters for JPA, JDBC and MongoDB is built in 01; the technology is chosen when the application is built, by its starting point, and PostgreSQL or MySQL by a profile at the start; the rest is to be decided after the options have been considered.
 
 ## One class with both sets of annotations
 
@@ -352,7 +352,7 @@ Three further results matter for the decision:
 
 Part 2 added three more:
 
-- **Spring Data JDBC does not work on MySQL by itself.** It writes a UUID as text, which does not fit into `binary(16)`, and reads a `datetime` in the time zone of the JVM: the dates were written right and read shifted by nine hours. Hibernate handles both by itself, and Spring Data JDBC on PostgreSQL needs nothing. The adapter for JDBC therefore declares its own `JdbcCustomConversions` for MySQL, in 01 in the module `data/jdbc-mysql`, with converters of a UUID to 16 bytes and of an `Instant` to a `LocalDateTime` in UTC, and back. This is custom bean configuration, needed because no setting solves it; Spring Boot backs off from its own bean, which carries `@ConditionalOnMissingBean` in version 4.2.0, and `JdbcCustomConversions.of` keeps the converters of the dialect.
+- **Spring Data JDBC does not work on MySQL by itself.** It writes a UUID as text, which does not fit into `binary(16)`, and reads a `datetime` in the time zone of the JVM: the dates were written right and read shifted by nine hours. Hibernate handles both by itself, and Spring Data JDBC on PostgreSQL needs nothing. The adapter for JDBC therefore declares its own `JdbcCustomConversions` for MySQL, in 01 in `MySQLJDBCConfiguration` of the module `data/jdbc`, switched on by the profile of MySQL, with converters of a UUID to 16 bytes and of an `Instant` to a `LocalDateTime` in UTC, and back. This is custom bean configuration, needed because no setting solves it; Spring Boot backs off from its own bean, which carries `@ConditionalOnMissingBean` in version 4.2.0, and `JdbcCustomConversions.of` keeps the converters of the dialect.
 - **A change with an expected version needs no query of its own in Spring Data JDBC.** Saving a mapped class whose version is the expected one updates the row only where the version matches, writes the version increased by one and otherwise throws `OptimisticLockingFailureException`, which the adapter reports as outdated. So the adapter has no SQL with the quotes of one DBMS. That the creator does not change is ensured by `@InsertOnlyProperty`, the counterpart of `updatable = false` in JPA.
 - **The setting of the time zone of MySQL is not needed**, as the section on [dates](#dates-in-universal-time) describes.
 
@@ -362,8 +362,8 @@ The Gradle module that keeps JPA out of the domain and the services, and the che
 
 | Moment | Possible | How |
 |---|---|---|
-| building | yes, taken for the technology and the DBMS | a starting point for each combination puts in one adapter and one DBMS, so Spring Boot configures only that one |
-| deployment or start | yes, for PostgreSQL or MySQL; taken first and given up for ready starting points | a profile selects the connection; a choice of the technology at the start was tried and needs the auto-configuration of every other one to be switched off |
+| building | yes, taken for the technology | a starting point for each technology puts in one adapter, so Spring Boot configures only that one |
+| deployment or start | yes, taken for PostgreSQL or MySQL, without a default | both drivers are in the build, and a profile selects the connection; a choice of the technology at the start was tried and needs the auto-configuration of every other one to be switched off |
 | while the application runs | not recommended | see below |
 
 If every technology were in one build, Spring would create only the beans of the chosen profile at the start, so the other store would need no server. The auto-configuration of the other technology would have to be switched off as well, because an application with JPA on the classpath and without a database does not start. Spring Boot has `spring.data.jpa.repositories.enabled=false` and `spring.data.mongodb.repositories.type=none` for the repositories.

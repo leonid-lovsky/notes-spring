@@ -10,7 +10,7 @@ Status: the plan is complete; work on 01 is in progress.
 
 | # | Project | Change | Level |
 |---|---|---|---|
-| 01 | [monolith](01-monolith) | notes and accounts in the browser, each managed only by its owner, the user model with its rules, sign-up and sign-in through a form, form validation, pages in English and Russian: Gradle, Spring MVC, Thymeleaf, Jakarta Validation, Spring Security, a storage port with Spring Data JPA on Hibernate, Spring Data JDBC and Spring Data MongoDB, each in a Gradle module, on PostgreSQL, MySQL or MongoDB, with a ready starting point for each of the five combinations, the server in a Docker container, the schema from `schema-postgresql.sql` or `schema-mysql.sql`; tests with every storage with Testcontainers | junior |
+| 01 | [monolith](01-monolith) | notes and accounts in the browser, each managed only by its owner, the user model with its rules, sign-up and sign-in through a form, form validation, pages in English and Russian: Gradle, Spring MVC, Thymeleaf, Jakarta Validation, Spring Security, a storage port with Spring Data JPA on Hibernate, Spring Data JDBC and Spring Data MongoDB, each in a Gradle module, on PostgreSQL, MySQL or MongoDB, with a starting point for each technology of storage and the DBMS chosen by a profile at the start, the server in a Docker container, the schema from `schema-postgresql.sql` or `schema-mysql.sql`; tests with every storage with Testcontainers | junior |
 | 02 | [markdown](02-markdown) | notes in Markdown | junior |
 | 03 | [pagination](03-pagination) | paginated and sorted list of notes | junior |
 | 04 | [command-query-separation](04-command-query-separation) | commands and queries separated in the services | junior |

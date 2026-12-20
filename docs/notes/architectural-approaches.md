@@ -10,7 +10,7 @@ The application is a monolith with a hexagonal architecture, ports and adapters,
 web/thymeleaf ──> core: services ──> core: UserStorage, NoteStorage <── data/jpa | data/jdbc | data/mongodb
 ```
 
-The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then five starting points have replaced the module `application`, and there are fourteen. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
+The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application`, and there are eleven. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
 
 ## Comparison with the approaches
 

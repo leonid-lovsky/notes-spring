@@ -2,6 +2,8 @@ package com.example.notes.storage.jdbc;
 
 final class JDBCConstants {
 
+    static final String MYSQL_PROFILE = "database-mysql";
+
     static final String USER = "user";
     static final String NOTE = "note";
 
