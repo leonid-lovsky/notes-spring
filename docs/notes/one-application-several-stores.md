@@ -430,6 +430,26 @@ To be considered next, neither decided nor tried: one check in an `EnvironmentPo
 - all the profiles of the group become active, and PostgreSQL was used;
 - the import checks only the name of the group: `database-extra`, which has no file, was not reported.
 
+### A storage without its tests
+
+`StorageTests` is abstract and runs only through a subclass in a starting point, one for each DBMS. A subclass that was forgotten is not noticed: the build passes and the application starts with a storage that was never tested. This happens in two cases, a new DBMS in an existing starting point and a new starting point without any tests, for which Gradle reports only `NO-SOURCE`. The cause is that the starting points repeat one another by hand, and nothing guarantees that the repetition is complete. All five present combinations have their tests.
+
+The options were compared on 21 December 2026. None has been tried, and the decision is deferred; until then the completeness rests on discipline.
+
+| Option | Covers | Against it |
+|---|---|---|
+| no classes to forget: `StorageTests` becomes an ordinary class, and Gradle runs it in every starting point once for each `database:*` module among its dependencies, with the profile of that module, which also switches on its container; a starting point without such a module stops the build. Recommended by the assistant | both cases, because to add a DBMS is to test it | some build logic of the project's own; in the editor the test takes the default DBMS unless a profile is given; a DBMS without a container must fail rather than reach a local server |
+| a test of completeness in `core`, which Gradle runs in every starting point with the list of its `database:*` modules and which demands a subclass of `StorageTests` for each | both cases | it finds the mistake of copying but leaves the copying; it does not see whether the class imports the right container |
+| the same test with the list taken from the files `application-database-*.properties` | not a DBMS that works with the defaults and has no file | a file of settings is no reliable sign of a DBMS |
+
+No option sees a driver that is added to a starting point past the modules `database/*`, and all of them guard the build and not the start: `bootRun` runs no tests, so only what has passed `./gradlew build` may be released.
+
+Other projects, whose sources were read on 21 December 2026:
+
+- [Micrometer](https://github.com/micrometer-metrics/micrometer/blob/main/micrometer-test/src/main/java/io/micrometer/core/tck/MeterRegistryCompatibilityKit.java) has the same arrangement as 01, an abstract class of tests with a subclass in each implementation. No check of completeness was found, and one of its 22 registries, `micrometer-registry-health`, has no such subclass; whether on purpose is not known.
+- [Apache Airflow](https://github.com/apache/airflow/blob/main/airflow-core/tests/unit/always/test_project_structure.py) has a test of completeness, which demands a file of tests for every module of its providers. A mistake in it once let modules without tests pass, so such a check has to be tried against the mistake that it is to find.
+- [Elasticsearch](https://github.com/elastic/elasticsearch/blob/main/build-tools-internal/src/main/java/org/elasticsearch/gradle/internal/precommit/TestingConventionsCheckTask.java) checks the names and the base classes of the tests that exist, and skips a module without tests.
+
 ### Comparison with the Spring PetClinic
 
 The files of the [Spring PetClinic](https://github.com/spring-projects/spring-petclinic) and of the [Spring PetClinic REST](https://github.com/spring-petclinic/spring-petclinic-rest) were read on 20 December 2026.

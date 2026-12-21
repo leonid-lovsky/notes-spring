@@ -99,6 +99,8 @@ The report then has at most four parts: what was done, how it was checked, what 
 | What happened | Why | What follows |
 |---|---|---|
 | the author asked whether `include` and `active` load the files of settings, and needed three more messages to learn that the answer was yes | the answer began with "yes, but" and a remark about the mechanism that sounded like a denial | the first sentence answers the question in full and by itself; a refinement follows separately and does not seem to contradict it |
+| a rule in the documentation was listed among the guards against a forgotten test, a day after it had been agreed that a text protects nothing | the table was filled for completeness | an option that a principle already excludes is not offered |
+| a check for forgotten test classes was refined over several answers before it was asked why there are classes to forget | the symptom, a missing class, was guarded, and its cause, the repetition by hand, was named by the author | before a check is proposed, it is asked whether the mistake can be made impossible |
 
 ## To be considered: the command to commit
 
