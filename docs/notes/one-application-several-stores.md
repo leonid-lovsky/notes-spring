@@ -409,7 +409,7 @@ Two kinds of mistakes follow: a profile that does not exist, and existing profil
 
 | Guard | Covers | Against it |
 |---|---|---|
-| `spring.config.import=classpath:application-${spring.profiles.active}.properties` in every application | a missing file of `active`, with an error that names the file; every start and the tests passed (tried) | only one profile in `active`, so it breaks when the set grows; nothing for `include` and `default`; IntelliJ IDEA reports the path as a missing file, falsely, because it does not replace the placeholder. The import rejected on 19 December was another case: it was to replace the profiles of the fixed parts and named their files directly |
+| `spring.config.import=classpath:application-${spring.profiles.active}.properties` in every application | a missing file of `active`, with an error that names the file; every start and the tests passed (tried) | only one profile in `active`, so it breaks when the set grows; nothing for `include` and `default`; IntelliJ IDEA reports the path as a missing file, falsely, because it does not replace the placeholder, and a comment above the line suppresses the report. The import rejected on 19 December was another case: it was to replace the profiles of the fixed parts and named their files directly |
 | the name of the database taken from a property that only the file of the DBMS sets, `${mongodb.database}` | a missing DBMS of MongoDB (tried) | the error speaks of the name of the database; a solution for one application only |
 | the profile of MongoDB in `include` | MongoDB | the three files are no longer alike; declined |
 | a list of the allowed profiles in the code | every name that is not in the list | the list changes with every new profile |

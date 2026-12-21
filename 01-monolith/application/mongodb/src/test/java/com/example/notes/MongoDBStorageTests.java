@@ -4,8 +4,10 @@ import com.example.notes.database.mongodb.MongoDBContainerConfiguration;
 import com.example.notes.storage.StorageTests;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest
+@ActiveProfiles("database-mongodb")
 @Import(MongoDBContainerConfiguration.class)
 class MongoDBStorageTests extends StorageTests {
 
