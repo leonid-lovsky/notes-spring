@@ -94,6 +94,12 @@ The report then has at most four parts: what was done, how it was checked, what 
 | an import was recommended as a guard of the profiles, then withdrawn, because it allowed one profile only; an earlier rejection of imports was then named as a reason, although it concerned another use | the solution was checked against the present set of profiles only, and the earlier record was applied by the name of the setting and not by its purpose | a solution is tried against a set that has grown, and an earlier decision is an argument only if its situation was the same |
 | a sentence in the README was recommended against a wrong `include` or `default` | the likelihood of the mistake was weighed instead of the aim, that it cannot be made | what must not happen is prevented by the application; the documentation explains a protection and never replaces it |
 
+## Lessons of 21 December 2026
+
+| What happened | Why | What follows |
+|---|---|---|
+| the author asked whether `include` and `active` load the files of settings, and needed three more messages to learn that the answer was yes | the answer began with "yes, but" and a remark about the mechanism that sounded like a denial | the first sentence answers the question in full and by itself; a refinement follows separately and does not seem to contradict it |
+
 ## To be considered: the command to commit
 
 Proposed by the assistant on 20 December 2026 and not decided:
