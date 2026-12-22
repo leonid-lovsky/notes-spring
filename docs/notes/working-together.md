@@ -102,6 +102,13 @@ The report then has at most four parts: what was done, how it was checked, what 
 | a rule in the documentation was listed among the guards against a forgotten test, a day after it had been agreed that a text protects nothing | the table was filled for completeness | an option that a principle already excludes is not offered |
 | a check for forgotten test classes was refined over several answers before it was asked why there are classes to forget | the symptom, a missing class, was guarded, and its cause, the repetition by hand, was named by the author | before a check is proposed, it is asked whether the mistake can be made impossible |
 
+## Lessons of 22 December 2026
+
+| What happened | Why | What follows |
+|---|---|---|
+| a setting of the driver and an import of the files of the parts were proposed, although both had been tried and given up, as the records said | the proposals were reasoned before the records of the project were searched | before a solution is proposed, the records are searched for an earlier trial of it |
+| a review was named as the protection of the conventions that nothing enforces, right after a text had been declined as one | the word gave a place to what remained unguarded | what the structure does not guard is called unguarded, and a review or a rule is not offered as a protection |
+
 ## To be considered: the command to commit
 
 Proposed by the assistant on 20 December 2026 and not decided:

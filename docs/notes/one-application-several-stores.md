@@ -434,13 +434,14 @@ To be considered next, neither decided nor tried: one check in an `EnvironmentPo
 
 `StorageTests` is abstract and runs only through a subclass in a starting point, one for each DBMS. A subclass that was forgotten is not noticed: the build passes and the application starts with a storage that was never tested. This happens in two cases, a new DBMS in an existing starting point and a new starting point without any tests, for which Gradle reports only `NO-SOURCE`. The cause is that the starting points repeat one another by hand, and nothing guarantees that the repetition is complete. All five present combinations have their tests.
 
-The options were compared on 21 December 2026. None has been tried, and the decision is deferred; until then the completeness rests on discipline.
+The identity of the combinations is guaranteed by the structure, as the [conventions of the structure](#conventions-of-the-structure) describe, and the tests only confirm it, so a forgotten subclass loses a confirmation and leaves the behaviour as it is. The options below were compared on 21 December 2026, and on 22 December the author declined all of them, because each one needs rules of the build of the project's own, while the project relies on the architecture and the structure rather than on tests and rules of the build. Recommended by the assistant and not decided: the gap is kept as a known limitation of the stage. The completeness rests on discipline, which is no protection.
 
-| Option | Covers | Against it |
+| Option, declined | Covers | Against it |
 |---|---|---|
-| no classes to forget: `StorageTests` becomes an ordinary class, and Gradle runs it in every starting point once for each `database:*` module among its dependencies, with the profile of that module, which also switches on its container; a starting point without such a module stops the build. Recommended by the assistant | both cases, because to add a DBMS is to test it | some build logic of the project's own; in the editor the test takes the default DBMS unless a profile is given; a DBMS without a container must fail rather than reach a local server |
+| no classes to forget: `StorageTests` becomes an ordinary class, and Gradle runs it in every starting point once for each `database:*` module among its dependencies, with the profile of that module, which also switches on its container; a starting point without such a module stops the build | both cases, because to add a DBMS is to test it | some build logic of the project's own; in the editor the test takes the default DBMS unless a profile is given; a DBMS without a container must fail rather than reach a local server |
 | a test of completeness in `core`, which Gradle runs in every starting point with the list of its `database:*` modules and which demands a subclass of `StorageTests` for each | both cases | it finds the mistake of copying but leaves the copying; it does not see whether the class imports the right container |
 | the same test with the list taken from the files `application-database-*.properties` | not a DBMS that works with the defaults and has no file | a file of settings is no reliable sign of a DBMS |
+| a sentence in the documentation | nothing | a text stops nobody |
 
 No option sees a driver that is added to a starting point past the modules `database/*`, and all of them guard the build and not the start: `bootRun` runs no tests, so only what has passed `./gradlew build` may be released.
 
@@ -449,6 +450,31 @@ Other projects, whose sources were read on 21 December 2026:
 - [Micrometer](https://github.com/micrometer-metrics/micrometer/blob/main/micrometer-test/src/main/java/io/micrometer/core/tck/MeterRegistryCompatibilityKit.java) has the same arrangement as 01, an abstract class of tests with a subclass in each implementation. No check of completeness was found, and one of its 22 registries, `micrometer-registry-health`, has no such subclass; whether on purpose is not known.
 - [Apache Airflow](https://github.com/apache/airflow/blob/main/airflow-core/tests/unit/always/test_project_structure.py) has a test of completeness, which demands a file of tests for every module of its providers. A mistake in it once let modules without tests pass, so such a check has to be tried against the mistake that it is to find.
 - [Elasticsearch](https://github.com/elastic/elasticsearch/blob/main/build-tools-internal/src/main/java/org/elasticsearch/gradle/internal/precommit/TestingConventionsCheckTask.java) checks the names and the base classes of the tests that exist, and skips a module without tests.
+
+### Conventions of the structure
+
+The parts of 01 are put together by conventions: names of files and profiles, the location of a class, the presence of a file in a module. Nothing guarantees that a convention is kept, neither the structure, nor a review, which is discipline as well, nor the documentation. Recommended by the assistant on 22 December 2026 and not decided: every convention is of one of two kinds. Either the behaviour depends on it, and then it is load-bearing, so that a mistake stops the start or the first request by the ordinary means of Spring, as the import of the file of the DBMS does; or the behaviour does not depend on it, and a mistake costs only order. A convention that breaks silently and changes the behaviour is not to exist.
+
+| Convention | When it is broken | Basis |
+|---|---|---|
+| the file `application-database-*.properties` of the chosen profile | the start stops, by `spring.config.import` | tried |
+| an adapter inside `com.example.notes` | it is not scanned, a bean of the storage is missing, and the start fails | reasoned |
+| a module of storage in a starting point | no bean `NoteStorage`, and the start fails | reasoned |
+| the name `schema-{platform}.sql` | an error, at the start or only at the first query | to be tried |
+| the name of a class of tests | nothing: Gradle runs the tests whatever their names | reasoned |
+| a subclass of `StorageTests` for each DBMS | silent, a confirmation is lost | tried, [A storage without its tests](#a-storage-without-its-tests) |
+| `package-info.java` with `@NullMarked` | silent, the editor stops checking `null` | reasoned |
+| the profile of MySQL named in `MySQLJDBCConfiguration` | **silent, and the behaviour changes** | reasoned |
+| a part named in `spring.profiles.include` | **silent, and the behaviour changes** | reasoned |
+
+Two conventions break the rule. The options for them are not tried and not decided.
+
+**The converters of Spring Data JDBC for MySQL.** They cannot be removed: the setting `connectionTimeZone=UTC` of the driver does not keep the dates right without them, as [Dates in universal time](#dates-in-universal-time) shows, and Spring Data JDBC writes a UUID as text, which does not fit into `binary(16)`. They are switched on by `@Profile(JDBCConstants.MYSQL_PROFILE)`, a copy of the name of the profile of `database/mysql` in `data/jdbc`, which the compiler does not see. A renamed profile switches them off, so the UUID is written as text and the dates are read in the time zone of the JVM; two profiles of a DBMS at once switch them on for PostgreSQL as well. The choice depends on a name rather than on the DBMS of the connection.
+
+- Recommended: the bean `JdbcCustomConversions`, which already receives the `JdbcDialect`, adds the converters only for the dialect of MySQL; `JdbcMySqlDialect` is in `spring-data-jdbc` 4.2.0, as its jar shows. The converters then follow the DBMS of the connection, the profile and its constant leave `data/jdbc`, and the module knows MySQL only as a dialect of its library. To be tried: how Spring Boot 4 chooses the dialect, whether `JdbcMariaDbDialect` extends `JdbcMySqlDialect`, and that `datesDoNotDependOnTheTimeZone` passes and PostgreSQL works without the converters.
+- Rejected: a module of its own for the pair, because `application/jdbc` holds both DBMS, so the switch would still be needed and the modules would grow in number.
+
+**The settings of the parts.** A starting point names its parts in `spring.profiles.include=web-thymeleaf,data-jpa`. A missing or misspelt name is not reported, and the file of the part is not read: without the file of JPA `ddl-auto` falls back to `none`, the schema is not validated and the names are not quoted, so some combinations fail and others run unchecked. The option: the interchangeable parts give their file one common name, and every starting point imports it with `spring.config.import`, without `optional:`, so a starting point without a part of storage does not start, and the line is the same in all three. Against it: loading the files of the parts by an import was given up before because IntelliJ IDEA reports a file of another module as missing, although the same false report has since been accepted for the file of the DBMS and is suppressed by a comment; the line of the import itself can still be forgotten, but it is now alike in every starting point; the names must not meet on the class path, as they did with MongoDB.
 
 ### Comparison with the Spring PetClinic
 
