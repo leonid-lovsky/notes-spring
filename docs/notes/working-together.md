@@ -109,6 +109,14 @@ The report then has at most four parts: what was done, how it was checked, what 
 | a setting of the driver and an import of the files of the parts were proposed, although both had been tried and given up, as the records said | the proposals were reasoned before the records of the project were searched | before a solution is proposed, the records are searched for an earlier trial of it |
 | a review was named as the protection of the conventions that nothing enforces, right after a text had been declined as one | the word gave a place to what remained unguarded | what the structure does not guard is called unguarded, and a review or a rule is not offered as a protection |
 
+## Lessons of 23 December 2026
+
+| What happened | Why | What follows |
+|---|---|---|
+| the services were made classes and became interfaces again on the same day | the recommendation weighed the need for an interface and not that the services would no longer look like `StorageUserDetailsService`, although the principle of least astonishment had been agreed on | a proposal about one class is first tried on all the classes of its kind, side by side |
+| the author repeated one thought about events three times | the answers corrected the word before they said in which sense the thought is right | a repeated thought is a sign that it was not understood; its right sense is named first, and the limits after it |
+| a hint for the editor seemed not to work | IntelliJ IDEA had checked the file as it was before the change; the line number in its report showed it | after a change on the disk the report of the editor is trusted only if its line numbers match the file |
+
 ## To be considered: the command to commit
 
 Proposed by the assistant on 20 December 2026 and not decided:
