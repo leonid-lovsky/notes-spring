@@ -10,9 +10,9 @@ The state of the work, updated when a step begins and when it is finished. The a
 |---|---|
 | Milestone | 1, the application grows |
 | Function | putting every part in its place, so that the code can be read from the top down; then creating a note (step 5.2) |
-| Next action | decide how `MySQLJDBCConfiguration` is divided and what switches it on, as [Open questions](#open-questions) describes |
-| Whose action | the author's, after the assistant has described the options |
-| Done when | the division is decided, and after the change the build passes in all five combinations |
+| Next action | decide whether `MySQLJDBCConfiguration` stays whole, as recommended, and what switches it on, as [Open questions](#open-questions) describes |
+| Whose action | the author's; the options are described |
+| Done when | both are decided, and after a change the build passes in all five combinations |
 | After it | the other mixed places, one step each, and then the reading, as [Open questions](#open-questions) describes; the dates are explained on the way |
 | Decision needed before the function | the rules of the content of a note: the longest text and the characters that are not allowed |
 
@@ -320,7 +320,7 @@ A question moves into the sections above once it is decided.
 - Before the REST API: what a service returns about a user. `UserService` returns a `User` together with the hash of the password, which the web layer does not need; the reasons are in [docs/notes/architectural-approaches.md](../docs/notes/architectural-approaches.md#departures).
 - Proposed before the next function: every part gets one function, one step for each place and without a change of the behaviour:
     1. the implementations of the services are named after the storage, their source of data. Done;
-    2. `MySQLJDBCConfiguration` holds four converters beside the configuration and is switched on by the name of the profile of MySQL rather than by the DBMS of the connection;
+    2. `MySQLJDBCConfiguration` holds four converters beside the configuration and is switched on by the name of the profile of MySQL rather than by the DBMS of the connection. Recommended and not decided: the class stays whole, because the converters have one reason to change, the way in which MySQL keeps a UUID and a date, and only the switch is changed, after a trial, as [Conventions of the structure](../docs/notes/one-application-several-stores.md#conventions-of-the-structure) describes;
     3. `StorageTests` tests both users and notes.
 
     Then the author reads the whole code from the top down: the starting point `application/jpa` with its list of parts, `core` from `record` through `user` and `note` to `security`, `data/jpa` and the differences of `data/jdbc` and `data/mongodb`, the modules of the DBMS, `web/thymeleaf`, the tests.
