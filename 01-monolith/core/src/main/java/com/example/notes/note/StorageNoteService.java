@@ -8,11 +8,12 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-public class RepositoryNoteService implements NoteService {
+public class StorageNoteService implements NoteService {
 
     private final NoteStorage noteStorage;
 
-    public RepositoryNoteService(NoteStorage noteStorage) {
+    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
+    public StorageNoteService(NoteStorage noteStorage) {
         this.noteStorage = noteStorage;
     }
 

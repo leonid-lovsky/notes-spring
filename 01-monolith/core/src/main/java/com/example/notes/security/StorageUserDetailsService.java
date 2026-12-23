@@ -9,11 +9,12 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 @Service
-public class RepositoryUserDetailsService implements UserDetailsService {
+public class StorageUserDetailsService implements UserDetailsService {
 
     private final UserStorage userStorage;
 
-    public RepositoryUserDetailsService(UserStorage userStorage) {
+    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
+    public StorageUserDetailsService(UserStorage userStorage) {
         this.userStorage = userStorage;
     }
 

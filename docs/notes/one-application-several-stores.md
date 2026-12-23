@@ -173,14 +173,13 @@ Accepted compromises: a new field changes `core`, three adapters and two schemas
 
 ### Proposed improvements
 
-The structure needs no larger change: more modules or layers would only add code. The proposals move into the structure what now rests on care, in the order of their use. None of them is decided.
+The structure needs no larger change: more modules or layers would only add code. The proposals move into the structure what now rests on care, in the order of their use. None of them is decided. A fourth one, a class for each service in place of an interface with a single implementation, was tried and rejected on 23 December 2026: it saves code, but classes are to depend on interfaces, and every service is to be built alike.
 
 | | Proposal | What it gives | Price |
 |---|---|---|---|
 | 1 | a rule for the content of a note in `core`, an annotation of its own like `@Username`: no character with the code zero and a maximum length that every store accepts | removes the only known difference between the stores | small; the length has to be chosen |
 | 2 | a check of `null` in the build, such as NullAway | the compiler finds a whole class of mistakes; the packages are `@NullMarked` already | a dependency of the build and perhaps corrections of the code |
 | 3 | an adapter that refuses to work inside a foreign transaction | a `@Transactional` added to a service by mistake fails at once and in every store, not only in PostgreSQL with a taken username | small, but an action on several records will need an exception |
-| 4 | one class for each service in place of an interface with a single implementation | less code and no outdated names `RepositoryUserService` and `RepositoryNoteService`, because the interface of the storage now makes the source of the data replaceable | small, but it changes a rule of `CLAUDE.md` |
 
 Recommended first is the rule of the content, before notes are created on a page. The tightest limit of its length is set by MongoDB, whose document may take [16 mebibytes](https://www.mongodb.com/docs/manual/reference/limits/) with all its fields, counted in bytes rather than characters.
 

@@ -90,7 +90,7 @@ While a username cannot change, the typed value and the key are equal and the co
 
 The UUID in `getUsername()` departs from the documentation of the method, "the username used to authenticate the user". The departure is deliberate, because the key of a session must not change, and it has one consequence: a mechanism that passes `getUsername()` back to `loadUserByUsername`, such as remember-me, finds nobody, as described in [sessions-and-tokens.md](sessions-and-tokens.md). If such a mechanism is ever used, the `UserDetailsService` has to search by the UUID as well; the two cannot be confused, because a UUID is written with 36 characters and a username has at most 32.
 
-To keep the confusion in one place, the word `username` in the sense of Spring Security lives only in `RepositoryUserDetailsService`, and the rest of the code reads `Authentication.getName()` and turns it into a `UUID` in one place.
+To keep the confusion in one place, the word `username` in the sense of Spring Security lives only in `StorageUserDetailsService`, and the rest of the code reads `Authentication.getName()` and turns it into a `UUID` in one place.
 
 ## UserDetailsManager
 

@@ -27,6 +27,17 @@ The marks, out of 10, are a judgement from reading the code and not a measuremen
 
 Command query responsibility segregation, an event-driven architecture and microservices are deliberately absent and get no mark: they belong to 78, to 39 and 56, and to 60.
 
+## Calls, commands and events
+
+The services with the model are the application itself, the controllers are wrappers around it, and the storages are replaceable details that owe it certain guarantees, such as the uniqueness of a username. Both sides depend on `core`, which knows neither:
+
+- A service calls the storage against the direction of the dependency, so the interface in between, such as `NoteStorage`, is indispensable.
+- A controller calls a service in the direction of the dependency, so the interface there is not needed for the boundary; `UserService` and `NoteService` are interfaces because the project wants classes to depend on interfaces and every service to be built alike.
+
+The ideal of the author is that the view reports what the user does without knowing who listens, and that the application announces its changes to the views without knowing them. 01 has the first half: a form sends a request, Spring MVC finds the method that is subscribed to its address with a mapping such as `@PostMapping`, and the controller translates the request into the language of the application. It calls the service directly rather than through an event, because a request needs its answer at once, a refusal such as a taken username included, and an event returns none. A callback in place of the returned value was considered for the same call: it would need an object for each request, because one controller serves all of them.
+
+The second half needs a view that lives on after the answer, while a page of 01 is no longer connected to the server. It comes with the events of the application in 12, the live feed in 14 and the open pages in 15. What prepares for it now is that every change goes through a service, so an event has one place from which it is published.
+
 ## Evaluation by quality
 
 | Quality | Mark | Reason |
@@ -48,7 +59,7 @@ In the order of importance:
 2. **A controller can pass by a service.** `UserStorage` and `NoteStorage` are public in `core`, so `web/thymeleaf` sees them. No such call exists, but once the services hold the rules of access to a note, a bypass would be a problem of security.
 3. **A note is tied to a user in JPA.** `JPANote` has a `@ManyToOne` to `JPAUser`, and `JPANoteStorage` uses `JPAUserRepository`. This follows the decision that each technology keeps a reference in the way natural to it. The link and the foreign key in the schemas will have to be reconsidered when functions become modules in 39 and services in 60; nothing needs to change before.
 4. **A `User` with an invalid username can be created.** Its constructor checks only `null`, and `@Username` is applied at the boundaries: the form, the service and the port of the storage. This is a decision of the project, while domain-driven design expects an object to protect its own rules, which 75 may revisit.
-5. **`core` contains an adapter of sign-in.** `RepositoryUserDetailsService` implements an interface of Spring Security. It is an accepted compromise until sign-in moves to `auth-server` in 42.
+5. **`core` contains an adapter of sign-in.** `StorageUserDetailsService` implements an interface of Spring Security. It is an accepted compromise until sign-in moves to `auth-server` in 42.
 
 ## Consequences
 

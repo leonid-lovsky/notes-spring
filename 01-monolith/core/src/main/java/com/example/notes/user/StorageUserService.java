@@ -11,12 +11,13 @@ import java.util.UUID;
 
 @Service
 @Validated
-public class RepositoryUserService implements UserService {
+public class StorageUserService implements UserService {
 
     private final UserStorage userStorage;
     private final PasswordEncoder passwordEncoder;
 
-    public RepositoryUserService(UserStorage userStorage, PasswordEncoder passwordEncoder) {
+    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
+    public StorageUserService(UserStorage userStorage, PasswordEncoder passwordEncoder) {
         this.userStorage = userStorage;
         this.passwordEncoder = passwordEncoder;
     }
