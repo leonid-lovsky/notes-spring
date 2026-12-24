@@ -41,7 +41,7 @@ In the middle of a thought nothing is recorded. A recommendation is never writte
 ## What always needs a word of the author
 
 - a change of the code or of its settings;
-- a commit and a push, for which "фиксируй", "зафиксируй", "до завтра" and "до следующей сессии" are the words;
+- a commit of changes in the working copy that the assistant did not make; the finished and more or less significant changes of its own it commits and pushes at once, without a word;
 - a decision of architecture, and the reversal of a decision;
 - deleting data, rewriting the history, publishing and anything that costs money.
 
@@ -82,7 +82,7 @@ The report then has at most four parts: what was done, how it was checked, what 
 | the author agreed to a solution and asked afterwards what it was | the question named a technical term and not what would appear in the project | before a word of the author is asked for, the new files and lines are shown and explained in plain words |
 | the author said that a solution was bad, and a third construction was proposed instead of the simplest way back | the next idea was looked for before the objection was understood | an objection is first understood; returning to the default is the first option |
 | the cause of a report of IntelliJ IDEA was guessed wrongly, and the scope of a dependency was changed because of the guess | the guess was plausible and was not tried before it was told | a cause is named only after a trial, and what was changed because of a wrong guess is taken back |
-| packages, constants, controllers and the beans changed in one uncommitted change of more than sixty files | each request followed the one before it without a commit | after each finished part a commit is proposed before the next one begins |
+| packages, constants, controllers and the beans changed in one uncommitted change of more than sixty files | each request followed the one before it without a commit | each finished part is committed and pushed before the next one begins |
 | a starting point for each of the five combinations was given up after a day | a module was made for a difference that lies only in settings | a module stands for a difference in the libraries; a difference in settings is a profile |
 | the advice on the names of modules was given partly from memory and checked only after the author had doubted it | the answer seemed obvious | a fact is checked before the first answer, not after the question whether it is certain |
 | a line of code that sets the language was defended, although two settings of Spring Boot replace it | one setting was tried, found insufficient, and the search ended there | before code of the project's own is defended, the other settings of the same mechanism are looked for |
