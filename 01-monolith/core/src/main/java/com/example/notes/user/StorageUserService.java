@@ -3,14 +3,12 @@ package com.example.notes.user;
 import com.example.notes.record.CurrentTime;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.validation.annotation.Validated;
 
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
 @Service
-@Validated
 public class StorageUserService implements UserService {
 
     private final UserStorage userStorage;
@@ -23,7 +21,7 @@ public class StorageUserService implements UserService {
     }
 
     @Override
-    public User create(@Username String username, @Password String password) {
+    public User create(String username, String password) {
         String normalizedUsername = User.normalize(username);
         if (this.userStorage.existsByNormalizedUsername(normalizedUsername)) {
             throw new UsernameTakenException(username);

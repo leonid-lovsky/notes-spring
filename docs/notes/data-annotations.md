@@ -61,9 +61,9 @@ Both are read by Spring and work through a proxy around the bean. What follows f
 
 ## Validation
 
-A constraint is checked only where something starts a check. Without `@Validated` on the class of a service neither a constraint nor `@Valid` on a parameter does anything:
+A constraint is checked only where something starts a check. Without `@Validated` on the interface or the class of a service neither a constraint nor `@Valid` on a parameter does anything:
 
-| On a bean such as a service | Class without `@Validated` | Class with `@Validated` |
+| On a bean such as a service | Interface and class without `@Validated` | Interface or class with `@Validated` |
 |---|---|---|
 | `@NotBlank String name` | accepted (tried) | `ConstraintViolationException` (tried) |
 | `@Valid Form form` | accepted (tried) | `ConstraintViolationException` (tried) |
@@ -106,7 +106,7 @@ In a few places Spring does read the information about `null`:
 | a document with an identifier of its own and without `@Version` | an error for a taken identifier, a date of creation | `save` overwrites the document, `@CreatedDate` stays `null` (tried) |
 | `@Transactional` and a checked exception | a rollback | the changes are committed |
 | `@Transactional` or `@Validated` and a call from the same class | a transaction, a check | neither |
-| constraints on a parameter without `@Validated` on the class | a check | none |
+| constraints on a parameter without `@Validated` on the interface or the class | a check | none |
 | `@Size` or `@Pattern` alone | `null` is rejected | `null` is accepted |
 | constraints on a document of MongoDB | a check before it is stored | none |
 | `@NonNull` of JSpecify | an exception for `null` | none |
@@ -119,7 +119,7 @@ A safe habit is a test that breaks the rule on purpose: an annotation that nobod
 |---|---|
 | rules of a value | constraints composed into one annotation, on the form, the parameter of the service and the entity |
 | check of a form | `@Valid` on the form object in the controller |
-| check of a service | `@Validated` on the class of the implementation |
+| check of a service | `@Validated` on the interface of the service, next to the constraints of its parameters |
 | transaction | `@Transactional` of Spring on the methods of the service |
 | description of a column | `@Column`, repeated by the hand-written schema |
 | protection against a lost change | `@Version` with a `Long` |
