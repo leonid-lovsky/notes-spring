@@ -176,6 +176,33 @@ The price is paid at once and with every field, while the gain comes later, when
 
 **How an experienced developer is likely to take it.** The structure is known and will be understood; the question will be what each part is for. Types that prevent a mistake, a domain without a store and common tests are likely to be approved; a text in place of a UUID inside `UserId`, a type for the version and interfaces of values are likely to be disputed. Each departure from the usual therefore needs an answer in one sentence, usual names and one scenario that can be followed from the form to the table. A check is to give `core` to a developer for ten minutes and to ask what the application does and by which rules.
 
+**Whose thought it is.** The approach was reached from the requirements of the application, and others reached it before:
+
+| Approach | What it shares with the one chosen here |
+|---|---|
+| domain-driven design, Eric Evans, 2003 | the model describes the domain in its own language; it is [particularly suited to complex domains](https://martinfowler.com/bliki/DomainDrivenDesign.html), in the words of Martin Fowler |
+| [ports and adapters](https://alistair.cockburn.us/hexagonal-architecture/), Alistair Cockburn, 2005 | the application is developed "in isolation from its eventual run-time devices and databases" |
+| [onion architecture](https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/), Jeffrey Palermo, 2008 | "all coupling is toward the center" |
+| [clean architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html), Robert C. Martin, 2012 | joins the earlier ones under one rule of dependencies |
+| [functional core, imperative shell](https://www.destroyallsoftware.com/screencasts/catalog/functional-core-imperative-shell), Gary Bernhardt | a core of values, surrounded by a shell that acts |
+| [Domain Modeling Made Functional](https://pragprog.com/titles/swdddf/domain-modeling-made-functional/), Scott Wlaschin, 2018 | the nearest: the business rules stand in the types, "making illegal states unrepresentable" |
+
+The description of the last book was read, and not the book. No common name for the whole combination is known to the assistant; "ports and adapters with a functional core" says it to a developer at once. What is stricter here is that the steps of a scenario leave the core, while most of these approaches keep them inside.
+
+It is a choice among these approaches rather than the true form of all of them, because they do not want the same: object-oriented programming keeps the behaviour in the object, the functional paradigm often apart from the data. The strongest thing to say of it is that it takes what they agree on, that the important does not depend on the replaceable, and brings it to working code that can be opened and checked.
+
+**Why it is not used everywhere,** in the judgement of the assistant:
+
+- the price is seen at once and the gain later, while an annotation gives a table in a minute;
+- many applications mostly show and store records and have few rules to describe;
+- frameworks and their guides begin with an entity and a repository, and code is written like the code beside it;
+- a store is seldom replaced, so that argument often stays on paper; here three stores make it real;
+- the boundary has to be kept by a whole team, and one hurried change blurs it;
+- the approach was often applied as a ritual, with layers and conversions but no rules inside;
+- before records, sealed types and `switch` over types a value object in Java took a screen of code.
+
+That the approach is natural answers what is right and not when it pays off; an answer to an employer needs both.
+
 **Reflections of the assistant.**
 
 - The requirements of the author turned out to be one thought seen from several sides. Reliability by the structure, value objects, ports, independence of a framework, a declarative core and the move to another language all follow from one question asked of each line: is it a fact of the domain or a way to carry it out?
