@@ -109,9 +109,23 @@ The wish of the author of 24 December 2026: the core depends on frameworks as li
 | [Broadleaf Commerce](https://github.com/BroadleafCommerce/BroadleafCommerce) | the entity `Product` | `ProductImpl`, which a customer extends or replaces | the fields are plain types; the interface has setters |
 | [Spring Session](https://github.com/spring-projects/spring-session/blob/main/spring-session-core/src/main/java/org/springframework/session/Session.java) | the model `Session` | `MapSession` and those of the stores | `String getId()`, `Instant getCreationTime()` |
 
-So a model as an interface is used in production, mostly where others extend a product or where the storage gives the object itself. No example was found there of a value of one field as an interface. The JDK has one, `ChronoLocalDate`, whose [documentation](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/chrono/ChronoLocalDate.html) advises against it: "abstracting the calendar system is usually the wrong approach, resulting in logic errors and hard to find bugs", because nothing makes the implementations immutable and the code does not know which rules hold.
+So a model as an interface is used in production, mostly where others extend a product or where the storage gives the object itself. The value of one field as an interface exists in production as well, for identifiers. In [Apache James](https://github.com/apache/james-project/tree/master/mailbox/api/src/main/java/org/apache/james/mailbox/model), a mail server, `MailboxId` and `MessageId` are interfaces with a `Factory` that makes a new one or reads it from a text, and the stores have implementations of their own, such as `JPAId` over a `long` and `CassandraId`; [Eclipse Ditto](https://github.com/eclipse-ditto/ditto) has an interface `EntityId`. A value with rules stays a class even there: `Username` of James checks its rules in plain Java.
+
+The samples of domain-driven design hide the representation in another way, with a class that holds an opaque text and a port that gives the next one:
+
+| Sample | Identifier | Port |
+|---|---|---|
+| [dddsample-core](https://github.com/citerus/dddsample-core), the cargo example of the book of Eric Evans | `TrackingId` over a `String` | `CargoRepository.nextTrackingId()` |
+| [IDDD_Samples](https://github.com/VaughnVernon/IDDD_Samples) of Vaughn Vernon | `ProductId` over a `String`, from `AbstractId` | `ProductRepository.nextIdentity()` |
+| [library](https://github.com/ddd-by-examples/library) of ddd-by-examples | `PatronId` over a `UUID` | none looked at |
+
+The JDK has an interface for a value too, `ChronoLocalDate`, whose [documentation](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/chrono/ChronoLocalDate.html) advises against it: "abstracting the calendar system is usually the wrong approach, resulting in logic errors and hard to find bugs", because nothing makes the implementations immutable and the code does not know which rules hold.
+
+The author also states the measure of the core on 24 December 2026: it describes the domain and is not responsible for its implementation; nothing is solved in part, so what holds for one field holds for all; and a change of the framework, or a move of a part to another language, is to stay possible. Of each line of `core` it is therefore asked whether it is a fact of the domain or a way to carry it out.
 
 For this application, recommended and not decided:
+
+- An identifier holds an opaque text, as in the cargo example, and a port gives a new one, so that `core` does not know of a UUID and a library that makes identifiers stays in its adapter. The interface of James suits stores with keys of different kinds, while here every store keeps the same key.
 
 - `User` and `Note` stay one class each. With an implementation for each store the rules would stand in each of them, as in Syncope, against the requirement that every store behaves alike.
 - A field has a `record` of its own, which hides its representation.
