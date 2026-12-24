@@ -9,11 +9,11 @@ The state of the work, updated when a step begins and when it is finished. The a
 | | |
 |---|---|
 | Milestone | 1, the application grows |
-| Function | putting every part in its place, so that the code can be read from the top down; then creating a note (step 5.2) |
-| Next action | choose how Spring Security leaves `core`, the first step of the scheme of the core in [Open questions](#open-questions) |
-| Whose action | the author's; the options are described |
-| Done when | the option is chosen; the step after it is done when the build passes in all five combinations and the pages of sign-up and sign-in behave as before |
-| After it | the remaining steps of the scheme, the switch of `MySQLJDBCConfiguration` and the other mixed places, one step each, and then the reading, as [Open questions](#open-questions) describes; the dates are explained on the way |
+| Function | the radically declarative core, by the steps of [Open questions](#open-questions), "The scheme of the core"; then creating a note (step 5.2) |
+| Next action | the first step: Spring Security leaves `core`. Recommended: a port that hashes a password stays in `core`, and the package `security` becomes a module |
+| Whose action | the author chooses the option or says "делай" for the recommended one; the assistant then makes the step |
+| Done when | `core` does not depend on Spring Security, the pages of sign-up and sign-in behave as before, and the build passes in all five combinations |
+| After it | recommended: creating a note up to its page, so that a working function tries the structure, and then the remaining steps of the scheme; the switch of `MySQLJDBCConfiguration`, the other mixed places and the reading of the code come later |
 | Decision needed before the function | none: the rules of the content of a note are decided and stand in `NoteContent` |
 
 ## Road to publication
