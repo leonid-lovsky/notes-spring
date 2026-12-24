@@ -103,6 +103,12 @@ What the move to another language asks of `core`, recommended:
 - a rule does not lean on a habit of Java: `length()` counts most emoji as two, while Python counts one, so the limit of a note would differ, and the regular expressions with a lookahead do not work in the standard library of Go;
 - examples of valid and invalid values stand in a plain file that a program in any language can read, so that a moved core proves that it behaves alike.
 
+The other half of the requirement concerns the adapters: the core is poor in means, and an adapter is rich. Inside its boundary it uses everything that its technology offers, such as a `@ManyToOne` of JPA or an index of MongoDB, and neither gives it up for the sake of likeness nor lets it out. Recommended, so that both hold at once:
+
+- a port is worded by the need of the application and not by the means of a technology: "find the notes that contain these words" lets Elasticsearch use its full-text index and PostgreSQL its own, while "run this query" would tie the core to one of them, and "return all the notes" would waste the power of both;
+- what every implementation must guarantee is stated at the port and confirmed by common tests, as `StorageTests` does for the storages; an adapter in another language passes the same tests through the module that connects it;
+- a means that no other technology has stays inside its adapter as a gain in speed or simplicity; when the application itself needs it, the need becomes a part of the port, and every other adapter has to meet it in its own way.
+
 A contract in a neutral language, such as Protocol Buffers, with generated ports was weighed as well and is left to `70-grpc`: it opens the adapters to every language at once, at the price of generated code and a core that is harder to read. A core in Kotlin Multiplatform would run on several platforms without being rewritten, but the project shows Java.
 
 Recommended as the wording of the whole direction, because a list of names does not say what to do:
