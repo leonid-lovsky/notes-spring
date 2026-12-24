@@ -32,6 +32,7 @@ A bare "да" answers a question about one named action. A thought, a doubt or a
 | a step is finished | every record that is no longer true is corrected, "Now" names the next action, the memory follows |
 | a mistake of the assistant is found | it is named at once, corrected within the present step, and a lesson is recorded if it can be repeated |
 | the same correction is given twice | the rule that was missing or unclear is corrected |
+| a topic has given an outcome | the whole sequence, without a request: the sources, the code of the project, the options with a recommendation, the observations in the documentation, the conclusions from the dialogue, the memory, the commit and the push, a short report |
 | the topic changes | a thought that stayed open becomes an open question, and a lesson is recorded if there is one |
 
 A session may break off at any moment, so "до завтра" or "до следующей сессии" is convenient but never necessary: after every answer that has changed something, the next session can go on from the files alone. "Now", git and the open questions say what is done, what is in progress and what comes next, and a step is small enough that little is lost. Changes that are not committed stay in the working copy; the next session finds them with `git status` and does not take them for a mistake.
@@ -57,6 +58,7 @@ The author should not have to inspect what the assistant can check itself:
 6. Can the change be read in 10 to 15 minutes? If not, it is divided before it is made.
 7. Does the build pass, and does the documentation say what the code does now?
 8. What happens when things do not go as intended: it breaks off in the middle, is repeated, is forgotten, or the author does not do what the proposal expects? This is asked of a proposal in words as well as of code.
+9. Does the change bring a smell of [code-smells.md](code-smells.md) into the code, or remove one that is listed there? The note follows.
 
 The report then has at most four parts: what was done, how it was checked, what is not certain, what is needed from the author.
 
@@ -142,6 +144,8 @@ The report then has at most four parts: what was done, how it was checked, what 
 | a `switch` over the outcomes was recommended, although the author had long ago called `switch` a smell and the memory held it | the memory was not searched for the topic before the answer | before a construction is recommended, the recorded preferences of the author on it are read |
 | the author said "patterns that replace `switch` and private methods" three times before the patterns were listed | the first answers explained when a `switch` is harmless instead of looking for its replacement | a preference of the author is first carried out to its end; the reservation is one sentence |
 | a border "no choice by kind in the core" was proposed, and the code, read one answer later, did not keep to it | the rule was worded before the code was searched | a rule about the code is checked against the code before it is proposed |
+| the author had to ask for the same sequence again: look at the subject, record it, draw the conclusions, commit | the records were tied to a command or to a closed question, while a discussion of principles closes no question | the sequence belongs to every topic that has given an outcome, and what is not decided is recorded as an observation |
+| the storages were called an example of good polymorphism, and a comparison of their files showed the same decision written three times | the structure was judged by its interfaces and not by the text behind them | parts that are alike are compared line by line before they are praised |
 
 ## To be considered: the command to commit
 
