@@ -3,6 +3,8 @@ package com.example.notes.storage;
 import com.example.notes.note.Note;
 import com.example.notes.note.NoteContent;
 import com.example.notes.note.NoteStorage;
+import com.example.notes.user.Password;
+import com.example.notes.user.PasswordHash;
 import com.example.notes.user.User;
 import com.example.notes.user.UserCreation;
 import com.example.notes.user.UserService;
@@ -29,8 +31,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public abstract class StorageTests {
 
-    private static final String PASSWORD = "correct horse";
-    private static final String PASSWORD_HASH = "{noop}correct horse";
+    private static final Password PASSWORD = new Password("correct horse");
+    private static final PasswordHash PASSWORD_HASH = new PasswordHash("{noop}correct horse");
     private static final NoteContent CONTENT = new NoteContent("Купить молоко 😀");
     private static final Instant CREATED_AT = Instant.parse("2026-12-19T10:15:30.123Z");
     private static final List<String> TIME_ZONES = List.of("America/New_York", "Asia/Tokyo");

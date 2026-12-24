@@ -13,13 +13,13 @@ public final class User {
     private final Instant createdAt;
     private final Instant updatedAt;
     private final Username username;
-    private final String passwordHash;
+    private final PasswordHash passwordHash;
 
-    public User(UUID uuid, Instant createdAt, Username username, String passwordHash) {
+    public User(UUID uuid, Instant createdAt, Username username, PasswordHash passwordHash) {
         this(uuid, RecordConstants.INITIAL_VERSION, createdAt, createdAt, username, passwordHash);
     }
 
-    public User(UUID uuid, long version, Instant createdAt, Instant updatedAt, Username username, String passwordHash) {
+    public User(UUID uuid, long version, Instant createdAt, Instant updatedAt, Username username, PasswordHash passwordHash) {
         this.uuid = Objects.requireNonNull(uuid, RecordConstants.UUID_NULL_MESSAGE);
         this.version = version;
         this.createdAt = Objects.requireNonNull(createdAt, RecordConstants.CREATED_AT_NULL_MESSAGE);
@@ -52,7 +52,7 @@ public final class User {
         return this.username.normalized();
     }
 
-    public String getPasswordHash() {
+    public PasswordHash getPasswordHash() {
         return this.passwordHash;
     }
 }

@@ -1,5 +1,6 @@
 package com.example.notes.web.thymeleaf.user;
 
+import com.example.notes.user.Password;
 import com.example.notes.user.UserService;
 import com.example.notes.user.Username;
 import com.example.notes.user.UsernameTakenException;
@@ -36,7 +37,8 @@ public class SignUpController {
         }
         String typedUsername = Objects.requireNonNull(signUpForm.getUsername());
         Username username = new Username(typedUsername);
-        String password = Objects.requireNonNull(signUpForm.getPassword());
+        String typedPassword = Objects.requireNonNull(signUpForm.getPassword());
+        Password password = new Password(typedPassword);
         try {
             this.userService.create(username, password);
             return UserWebConstants.REGISTERED_REDIRECT;

@@ -44,7 +44,7 @@ This second query needs a transaction of its own: PostgreSQL accepts no further 
 
 ## What MongoDB does not guard
 
-- There is no foreign key, no `not null` and no length of a column. The check of the storage interface (`@Validated` and `@Valid`) and the constructors of the domain are the only guard.
+- There is no foreign key, no `not null` and no length of a column. The value objects and the constructors of the domain are the only guard.
 - Every document holds the field `_class` with the full name of its mapped class, so the name of a class or a package gets into the data. What a renaming does to stored documents has not been tried; to be considered before the first real deployment.
 
 ## Checking a change

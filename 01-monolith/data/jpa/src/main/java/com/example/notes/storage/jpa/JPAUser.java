@@ -1,5 +1,6 @@
 package com.example.notes.storage.jpa;
 
+import com.example.notes.user.PasswordHash;
 import com.example.notes.user.User;
 import com.example.notes.user.UserConstants;
 import com.example.notes.user.Username;
@@ -54,14 +55,15 @@ class JPAUser {
         newUser.updatedAt = user.getUpdatedAt();
         newUser.username = user.getUsername().value();
         newUser.normalizedUsername = user.getNormalizedUsername();
-        newUser.passwordHash = user.getPasswordHash();
+        newUser.passwordHash = user.getPasswordHash().value();
         return newUser;
     }
 
     User toUser() {
         long storedVersion = Objects.requireNonNull(this.version);
         Username storedUsername = new Username(this.username);
-        return new User(this.uuid, storedVersion, this.createdAt, this.updatedAt, storedUsername, this.passwordHash);
+        PasswordHash storedPasswordHash = new PasswordHash(this.passwordHash);
+        return new User(this.uuid, storedVersion, this.createdAt, this.updatedAt, storedUsername, storedPasswordHash);
     }
 
     // Hibernate reads the key of a reference without loading the user only through a public getter named after the field

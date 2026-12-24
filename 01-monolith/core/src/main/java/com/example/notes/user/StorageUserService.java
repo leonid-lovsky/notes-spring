@@ -21,12 +21,13 @@ public class StorageUserService implements UserService {
     }
 
     @Override
-    public User create(Username username, String password) {
+    public User create(Username username, Password password) {
         String normalizedUsername = username.normalized();
         if (this.userStorage.existsByNormalizedUsername(normalizedUsername)) {
             throw new UsernameTakenException(username);
         }
-        String passwordHash = this.passwordEncoder.encode(password);
+        String encodedPassword = this.passwordEncoder.encode(password.value());
+        PasswordHash passwordHash = new PasswordHash(encodedPassword);
         UUID userUUID = UUID.randomUUID();
         Instant createdAt = CurrentTime.now();
         User user = new User(userUUID, createdAt, username, passwordHash);

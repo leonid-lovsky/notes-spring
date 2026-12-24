@@ -7,8 +7,7 @@ public final class UserConstants {
     static final String USERNAME_FIRST_LETTER_PATTERN = "[a-zA-Z].*";
     static final String USERNAME_DOUBLE_HYPHEN_PATTERN = "(?!.*--).*";
     static final String USERNAME_LAST_HYPHEN_PATTERN = "(?!.*-$).*";
-    static final String USERNAME_INVALID_MESSAGE = "Username %s is invalid: %s";
-    static final String MAX_LENGTH_PARAMETER = "max";
+    static final String USERNAME_INVALID_MESSAGE = "Invalid username";
     static final String USERNAME_NULL_MESSAGE = "username must not be null";
     static final String USERNAME_TAKEN_MESSAGE = "Username %s is already taken";
 
@@ -17,6 +16,8 @@ public final class UserConstants {
     public static final int PASSWORD_HASH_MAX_LENGTH = 500;
     static final String PASSWORD_CHARACTERS_PATTERN = "\\p{Print}*";
     static final String PASSWORD_INVALID_MESSAGE = "Invalid password";
+    static final String PASSWORD_TEXT = "Password[hidden]";
+    static final String PASSWORD_HASH_TEXT = "PasswordHash[hidden]";
     static final String PASSWORD_HASH_NULL_MESSAGE = "passwordHash must not be null";
 
     public static final String USER_NOT_FOUND_MESSAGE = "User %s not found";

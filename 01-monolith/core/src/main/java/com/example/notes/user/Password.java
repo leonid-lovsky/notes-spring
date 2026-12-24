@@ -1,28 +1,16 @@
 package com.example.notes.user;
 
-import jakarta.validation.Constraint;
-import jakarta.validation.Payload;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import com.example.notes.value.ValueValidator;
 
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
+public record Password(@ValidPassword String value) {
 
-@NotBlank(message = "{password.required}")
-@Size(min = UserConstants.PASSWORD_MIN_LENGTH, message = "{password.too-short}")
-@Size(max = UserConstants.PASSWORD_MAX_LENGTH, message = "{password.too-long}")
-@Pattern(regexp = UserConstants.PASSWORD_CHARACTERS_PATTERN, message = "{password.characters}")
-@Constraint(validatedBy = {})
-@Target({ElementType.FIELD, ElementType.PARAMETER})
-@Retention(RetentionPolicy.RUNTIME)
-public @interface Password {
+    public Password {
+        ValueValidator.validate(Password.class, value);
+    }
 
-    String message() default UserConstants.PASSWORD_INVALID_MESSAGE;
-
-    Class<?>[] groups() default {};
-
-    Class<? extends Payload>[] payload() default {};
+    // the text that a record makes of its fields would put the password into a log
+    @Override
+    public String toString() {
+        return UserConstants.PASSWORD_TEXT;
+    }
 }

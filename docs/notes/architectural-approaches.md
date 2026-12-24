@@ -22,7 +22,7 @@ The marks, out of 10, are a judgement from reading the code and not a measuremen
 | Layered | 8 | the layers of a page, a service and a storage, with dependencies in one direction; since 20 December 2026 the names of the classes tell them apart and no longer the packages | the same possible bypass; the storage depends on the core rather than the service on the storage, which is deliberate | yes, for the same reason |
 | Onion | 8 | dependencies point inwards, and the domain knows nothing about the storage | the domain, the services and the ports share one module, so the compiler does not check the boundaries between them | no |
 | Clean | 6 | the rule of dependencies | `core` uses Spring and Spring Security, and the services return the domain objects themselves | only for the hash of the password, described below |
-| Domain-driven design | 4 | a note refers to its creator by the UUID; the objects do not change | the model has almost no behaviour, and only the username and the content of a note are value objects | no, 75 |
+| Domain-driven design | 4 | a note refers to its creator by the UUID; the objects do not change | the model has almost no behaviour, since nothing is changed yet | no, 75 |
 | Modules by function | 5 | since 20 December 2026 the packages follow the functions, `user` and `note`, which do not know each other; 3 before | the modules are divided by technology, and `core` holds users and notes together | no, 39 |
 
 Command query responsibility segregation, an event-driven architecture and microservices are deliberately absent and get no mark: they belong to 78, to 39 and 56, and to 60.
@@ -58,7 +58,7 @@ In the order of importance:
 1. **The hash of the password reaches the web layer.** `UserService.findByUUID` returns a `User` with `getPasswordHash()`, while the page needs only the username. Nothing leaks now, but with the REST API a mistake could expose it. `User` also joins the data of sign-in with the data of the application, which the move to an identity provider has to separate. Recommended: to decide before the REST API what a service returns about a user.
 2. **A controller can pass by a service.** `UserStorage` and `NoteStorage` are public in `core`, so `web/thymeleaf` sees them. No such call exists, but once the services hold the rules of access to a note, a bypass would be a problem of security.
 3. **A note is tied to a user in JPA.** `JPANote` has a `@ManyToOne` to `JPAUser`, and `JPANoteStorage` uses `JPAUserRepository`. This follows the decision that each technology keeps a reference in the way natural to it. The link and the foreign key in the schemas will have to be reconsidered when functions become modules in 39 and services in 60; nothing needs to change before.
-4. **The password and its hash are still a `String`.** A `User` with an invalid username can no longer be created since 24 December 2026, because the username is a value object with its own rules; the password is checked only by annotations at the form and the service, and nothing but care keeps it from being stored in place of its hash.
+4. **The model has almost no behaviour.** Since 24 December 2026 the username, the password, its hash and the content of a note are value objects, so an entity with an invalid value cannot be created. The methods that change an entity come with the functions that need them.
 5. **`core` contains an adapter of sign-in.** `StorageUserDetailsService` implements an interface of Spring Security. It is an accepted compromise until sign-in moves to `auth-server` in 42.
 
 ## The direction of development
@@ -112,7 +112,7 @@ Three kinds of objects are easily confused, because each of them may be a `recor
 
 The value object follows a principle known from functional programming as "parse, don't validate": a text is not checked again in every layer but turned once, at the boundary, into a type whose existence proves that it was checked. What protects there is not the functional style by itself but strict types, objects that do not change and functions without hidden state, all of which Java offers: `User` and `Note` do not change, and the `switch` over `UserCreation` does not compile while an outcome is unanswered. Types do not replace tests altogether: they prove that a value was checked, not that the rule is the right one or how a DBMS stores the value.
 
-The departures 1, 2 and 4 above are the present distance from the target. The value objects and the place of the rules of a value are an open question of the [README of 01](../../01-monolith/README.md#open-questions).
+The departures 1, 2 and 4 above are the present distance from the target. The rules of a value stand in the annotation on the field of its value object, as the [README of 01](../../01-monolith/README.md#tools) describes.
 
 ## Consequences
 

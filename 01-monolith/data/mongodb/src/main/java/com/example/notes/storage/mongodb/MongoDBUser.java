@@ -1,5 +1,6 @@
 package com.example.notes.storage.mongodb;
 
+import com.example.notes.user.PasswordHash;
 import com.example.notes.user.User;
 import com.example.notes.user.Username;
 import org.jspecify.annotations.Nullable;
@@ -26,12 +27,13 @@ record MongoDBUser(
 ) {
 
     static MongoDBUser from(User user) {
-        return new MongoDBUser(user.getUUID(), null, user.getCreatedAt(), user.getUpdatedAt(), user.getUsername().value(), user.getNormalizedUsername(), user.getPasswordHash());
+        return new MongoDBUser(user.getUUID(), null, user.getCreatedAt(), user.getUpdatedAt(), user.getUsername().value(), user.getNormalizedUsername(), user.getPasswordHash().value());
     }
 
     User toUser() {
         long storedVersion = Objects.requireNonNull(this.version);
         Username storedUsername = new Username(this.username);
-        return new User(this.uuid, storedVersion, this.createdAt, this.updatedAt, storedUsername, this.passwordHash);
+        PasswordHash storedPasswordHash = new PasswordHash(this.passwordHash);
+        return new User(this.uuid, storedVersion, this.createdAt, this.updatedAt, storedUsername, storedPasswordHash);
     }
 }

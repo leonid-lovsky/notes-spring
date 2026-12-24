@@ -157,8 +157,6 @@ The following still rests on tests or on care:
 |---|---|---|
 | the list of notes has no order | the stores may return it differently | an order by the date of creation, possible since the dates exist |
 | `null` is checked only by the editor | a mistake gets into the build | a check in the build, such as NullAway |
-| the check of the password in a service rests on `@Validated` and the constraints of its parameters | without `@Validated` the password `x` was accepted, and its hash was stored (tried on 24 December 2026) | a value object, as the username has; recommended and not decided |
-| the password and the hash of the password are both a `String` | the password itself can be stored in place of its hash | types of their own, recommended for 01 and not decided |
 | the identifiers of a note and of a user are both a `UUID` | a call can swap them, which matters most once a note is shared in 06 | types of their own, to be considered before 06 |
 | no `@Transactional` may surround the creation of a user | PostgreSQL would answer a taken username with an error | an adapter that refuses to work inside a foreign transaction |
 | a page could call `UserStorage` past the service, because both are public in `core` | the rules of the service would be passed by; no such call exists | ports of the storage that the module of the pages does not see; how is not worked out |
@@ -189,7 +187,7 @@ Not recommended now are types of their own for the username and the hash, which 
 
 ## Checks on every layer
 
-It is decided that every layer checks the data for its own purpose and does not rely on the one before it. Each rule is written once, in a value object such as `Username` or an annotation such as `@Password`, and the layers only apply it, because copies of a rule would diverge in time.
+It is decided that every layer checks the data for its own purpose and does not rely on the one before it. Each rule is written once, in an annotation such as `@ValidUsername` on the field of a value object, and the layers only use the object, because copies of a rule would diverge in time.
 
 | Layer | What it checks | Purpose |
 |---|---|---|
@@ -204,17 +202,17 @@ The port takes the place of Hibernate, which checks the entity before it is writ
 | Option | Weakness |
 |---|---|
 | the form and the service are enough | a check forgotten in a new service lets wrong data through |
-| **the port checks**, taken | a wrong object can exist in memory until it is written |
-| the constructor of the domain checks every rule | a form needs all errors at once with their messages, so the rules would be written twice; removed on 24 December 2026 for the username, whose annotation asks the value object |
+| the port checks, taken until 24 December 2026 | a wrong object can exist in memory until it is written |
+| **the constructor of a value object checks**, taken | a form needs all errors at once with their messages, so the rules would be written twice; the shared annotation removes this |
 | each adapter checks | a new adapter can lack the check |
 
-- The adapters have no checks of the content of their own, because they stand behind the port.
+- The adapters have no checks of the content of their own, because they receive objects that are already valid.
 - Only the store finally guarantees a unique username, because two requests at the same moment can both pass the check of the service.
 - The rules of a password concern the form and the service. Only its hash goes further, and they do not apply to it.
-- MongoDB has no such schema in this application, so its store guards only the uniqueness through an index, and the port guards the rest.
-- A username is checked three times at sign-up, which costs little next to the hashing of the password and the access to the store.
+- MongoDB has no such schema in this application, so its store guards only the uniqueness through an index, and the value objects guard the rest.
+- A username is checked twice at sign-up, by the form and by its constructor, which costs little next to the hashing of the password and the access to the store.
 
-The check is declared on the interface of the port, with `@Validated` on the interface and `@Valid` on the parameter, so Spring applies it to every adapter that is a bean, and an adapter cannot forget it. It stopped a wrong username that was written past the service, and the same username reached both DBMS once `@Validated` was removed (tried with the adapter for JPA). It has two limits: an adapter created by hand, such as in a unit test, checks nothing, and neither does the port without the starter of validation.
+The check was declared on the interface of the port, with `@Validated` on the interface and `@Valid` on the parameter, until 24 December 2026. It worked for every adapter that is a bean, but neither for an adapter created by hand nor where `@Validated` was forgotten. The value objects replaced it: an entity made of them holds nothing invalid that the port could stop.
 
 ## The fields of the model
 

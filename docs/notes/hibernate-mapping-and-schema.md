@@ -34,7 +34,7 @@ Before an insert or an update Hibernate rejects `null` in a property mapped with
 
 ## Bean Validation in the generated schema
 
-When Hibernate generates the schema and Bean Validation is present, `TypeSafeActivator.applyConstraints` carries the constraints of the fields into the columns: `@NotNull` into `not null`, `@Size(max)` into the length, `@Digits` into the precision. It follows the composing constraints of a composed annotation, so a `@Size` inside an annotation such as `@Password` gives the column its length. This acts only on the generated schema; nothing compares these constraints with a written one.
+When Hibernate generates the schema and Bean Validation is present, `TypeSafeActivator.applyConstraints` carries the constraints of the fields into the columns: `@NotNull` into `not null`, `@Size(max)` into the length, `@Digits` into the precision. It follows the composing constraints of a composed annotation, so a `@Size` inside an annotation such as `@ValidPassword` gives the column its length. This acts only on the generated schema; nothing compares these constraints with a written one.
 
 ## Lengths without a limit
 
