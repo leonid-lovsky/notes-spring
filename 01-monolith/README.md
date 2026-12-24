@@ -337,7 +337,7 @@ A question moves into the sections above once it is decided.
     2. an identifier holds an opaque text, and a port in plain Java gives a new one, so that the UUID, now known to `UserId` and `NoteId`, stays outside `core`;
     3. the dates and the version get types of their own, and the time, now `CurrentTime.now()`, comes through a port;
     4. each storage gathers its conversions in one place, by the contract described in [docs/notes/one-application-several-stores.md](../docs/notes/one-application-several-stores.md#a-contract-for-the-types-of-the-fields);
-    5. `@Service` leaves `core`, and the starting point or a module of the framework makes the services beans; whether Jakarta Validation leaves as well is decided after a trial, because the rules would then stand in plain Java and the form would have to take them from there.
+    5. `@Service` leaves `core`, and the starting point or a module of the framework makes the services beans; Jakarta Validation is to leave as well, because the core has to be movable to another language; how the form then takes the rules from the core, without the complexity of the rejected enum of rules, is decided after a trial.
 
     Each step is tried on a copy first, and a form that the author finds unclear is changed.
 

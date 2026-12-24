@@ -86,11 +86,24 @@ Recommended as the measure of every new class on this way: which mistake it prev
 
 ### The functional paradigm
 
-Proposed by the author on 24 December 2026 as a part of the direction; recommended in the extent below and not decided. It answers a question that the other approaches do not answer directly: how a mistake is made impossible to express. Its place is the centre, the model, while the DBMS, HTTP and Spring stay outside, an arrangement known as a functional core with an imperative shell.
+A part of the direction since 24 December 2026, when the author required that the core is declarative and documents itself, so that it can be moved to another language with ease, and the shell around it is imperative. The extent below is recommended. The paradigm answers a question that the other approaches do not answer directly: how a mistake is made impossible to express. Its place is the centre, the model, while the DBMS, HTTP and Spring stay outside, an arrangement known as a functional core with an imperative shell.
 
 - To be taken: objects that do not change, so that a change of a note returns a new `Note`; types instead of texts; the outcome of an operation as a type that has to be answered, as `UserCreation` is; and the time and a random UUID given to the model from outside, as the services do now.
 - Not to be taken: monads, an `Either` in place of every exception and libraries such as Vavr. They are foreign to the style of Spring and make the code harder for a beginner, for a small gain.
 - Its collision with object-oriented programming, where the behaviour stands in the object, is settled by methods that stay in the object and return a new one. Its collision with JPA, whose entities change, is settled already: the mapped classes stay inside the adapter.
+
+The rules of a username are declarative already, a list of what a username is. Signing up is not: `StorageUserService.create` looks for the name, hashes, makes the identifier, asks the time and stores, so the rule has to be read out of the steps. The direction is a function of the core without side effects, which receives the identifier, the time, the username and the hash and returns the user, and an outcome described by a type, such as registered or username taken, which has to be answered. The shell obtains the arguments and stores the result. Whether a username is free at the moment of writing only the store knows, so the core describes both outcomes and the port reports which one happened, as `UserCreation` does now.
+
+What the move to another language asks of `core`, recommended:
+
+- a port takes and gives only texts, moments, numbers and sets of them, so that a small module can pass a call on to a program in any language;
+- an expected refusal is a value and not an exception of Java;
+- a port does not count on a common transaction with the core;
+- Jakarta Validation leaves the core, because another language does not have it;
+- a rule does not lean on a habit of Java: `length()` counts most emoji as two, while Python counts one, so the limit of a note would differ, and the regular expressions with a lookahead do not work in the standard library of Go;
+- examples of valid and invalid values stand in a plain file that a program in any language can read, so that a moved core proves that it behaves alike.
+
+A contract in a neutral language, such as Protocol Buffers, with generated ports was weighed as well and is left to `70-grpc`: it opens the adapters to every language at once, at the price of generated code and a core that is harder to read. A core in Kotlin Multiplatform would run on several platforms without being rewritten, but the project shows Java.
 
 Recommended as the wording of the whole direction, because a list of names does not say what to do:
 
