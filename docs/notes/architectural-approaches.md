@@ -176,6 +176,13 @@ The price is paid at once and with every field, while the gain comes later, when
 
 **How an experienced developer is likely to take it.** The structure is known and will be understood; the question will be what each part is for. Types that prevent a mistake, a domain without a store and common tests are likely to be approved; services put together by hand in an application with Spring, a type for the version and interfaces of values are likely to be disputed. Each departure from the usual therefore needs an answer in one sentence, usual names and one scenario that can be followed from the form to the table. A check is to give `core` to a developer for ten minutes and to ask what the application does and by which rules.
 
+**Reflections of the assistant.**
+
+- The requirements of the author turned out to be one thought seen from several sides. Reliability by the structure, value objects, ports, independence of a framework, a declarative core and the move to another language all follow from one question asked of each line: is it a fact of the domain or a way to carry it out?
+- The approach is natural, since a need is named before the means also outside programming. What takes effort is to keep to it: writing `UUID` or an annotation of a framework into the core is easier every single day.
+- The move to another language is worth more as a measure than as a plan. It may never happen, but whatever would hinder it, such as a hidden dependency, a rule leaning on a habit of Java or a refusal by an exception, is a weakness of the core today.
+- The present code meets the measure in part. The rules of the values are declarative; `StorageUserService` is still a list of steps, the identifiers know of a UUID, and the values check themselves through Jakarta Validation, the simplest form that was found and one that has to change again. The hardest step is therefore the last one: rules in plain Java that are as easy to read as `@Size` and `@Pattern`.
+
 **Conclusion.** The approach is supported by the assistant, with one exception, the interfaces of values and models, which would move the rules out of the core. Recommended as the order of work: after Spring Security has left `core`, the creation of a note is brought to its page, so that the structure is tried by a working function, and the remaining steps follow with what it has shown.
 
 ### Data transfer object, command and value object
