@@ -186,11 +186,11 @@ The price is paid at once and with every field, while the gain comes later, when
 | [functional core, imperative shell](https://www.destroyallsoftware.com/screencasts/catalog/functional-core-imperative-shell), Gary Bernhardt | a core of values, surrounded by a shell that acts |
 | [Domain Modeling Made Functional](https://pragprog.com/titles/swdddf/domain-modeling-made-functional/), Scott Wlaschin, 2018 | the nearest: the business rules stand in the types, "making illegal states unrepresentable" |
 
-The description of the last book was read, and not the book. No common name for the whole combination is known to the assistant; "ports and adapters with a functional core" says it to a developer at once. What is stricter here is that the steps of a scenario leave the core, while most of these approaches keep them inside.
+No common name for the whole combination is known to the assistant; "ports and adapters with a functional core" says it to a developer at once. The steps of a scenario leave the core here. The approaches differ on this: Evans separates the model even from "application logic that is not business logic", while the hexagonal architecture of Hombergs keeps the use cases inside.
 
 It is a choice among these approaches rather than the true form of all of them, because they do not want the same: object-oriented programming keeps the behaviour in the object, the functional paradigm often apart from the data. The strongest thing to say of it is that it takes what they agree on, that the important does not depend on the replaceable, and brings it to working code that can be opened and checked.
 
-Mature books exist, although none is known to the assistant that joins the whole combination for Java and Spring. They were not read for this note:
+Mature books exist, although none is known to the assistant that joins the whole combination for Java and Spring. The books themselves are sold and were not read for this note; what their authors have published openly was, as the next section describes:
 
 - Scott Wlaschin, "Domain Modeling Made Functional", with examples in F#, the nearest in thought and recommended first;
 - Tom Hombergs, "Get Your Hands Dirty on Clean Architecture", ports and adapters with Java and Spring, whose code is [buckpal](https://github.com/thombergs/buckpal);
@@ -223,6 +223,36 @@ That the approach is natural answers what is right and not when it pays off; an 
 - The present code meets the measure in part. The rules of the values are declarative; `StorageUserService` is still a list of steps, the identifiers know of a UUID, and the values check themselves through Jakarta Validation, the simplest form that was found and one that has to change again. The hardest step is therefore the last one: rules in plain Java that are as easy to read as `@Size` and `@Pattern`.
 
 **Conclusion.** The approach is supported by the assistant, with one exception, the interfaces of values and models, which would move the rules out of the core. Recommended as the order of work: after Spring Security has left `core`, the creation of a note is brought to its page, so that the structure is tried by a working function, and the remaining steps follow with what it has shown.
+
+### What the literature gives
+
+Read on 24 December 2026: the [reference of domain-driven design](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf) by Eric Evans; parts [I](https://www.dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_1.pdf) and [II](https://www.dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_2.pdf) of "Effective Aggregate Design" by Vaughn Vernon; the article of Cockburn; articles of Scott Wlaschin on [types](https://fsharpforfunandprofit.com/posts/designing-with-types-single-case-dus/), [dependencies](https://fsharpforfunandprofit.com/posts/dependencies/) and [the limits of results as values](https://fsharpforfunandprofit.com/posts/against-railway-oriented-programming/), with a part of the [code of his book](https://github.com/swlaschin/DomainModelingMadeFunctional); Mark Seemann on [functional architecture](https://blog.ploeh.dk/2016/03/18/functional-architecture-is-ports-and-adapters/) and [its sandwich](https://blog.ploeh.dk/2020/03/02/impureim-sandwich/); Alexis King, ["Parse, don't validate"](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/); Brian Goetz on [data-oriented programming in Java](https://www.infoq.com/articles/data-oriented-programming-java/); and the [article](https://reflectoring.io/spring-hexagonal/) and a part of the code of Tom Hombergs.
+
+**The direction has a name in the reference of Evans.** "Declarative Design" is there a program written "as a kind of executable specification". "Pluggable Component Framework" is an abstract core of interfaces that "allows diverse implementations of those interfaces to be freely substituted", and a service is "a standalone interface" with a contract. Evans adds two warnings: such a framework usually comes only after several applications in the same domain, and an ill-fitting structure is worse than none.
+
+What is worth taking, recommended and not decided:
+
+| Finding | Source | Consequence here | Step of the scheme |
+|---|---|---|---|
+| a pure function receives data and not a port: what is read is passed in, a decision comes out, and the shell acts on it | Seemann, Wlaschin | the function of signing up receives the identifier, the time and the hash as values and knows no port | 5 |
+| only what is impure or has several implementations needs an abstraction; a single pure function is called directly | Wlaschin | ports for the hash, the identifier and the time; none for the rules, which are pure | 1, 2, 3, 6 |
+| an expected refusal is a value, a mistake of a programmer or a failure of a DBMS stays an exception | Wlaschin | a taken username becomes an outcome in place of `UsernameTakenException`; a broken connection does not | 5 |
+| an outcome is a `sealed` interface with records, and a `switch` over it does not compile while a case is missing | Goetz | the outcome of signing up carries the user or the taken username, which the enum `UserCreation` cannot | 5 |
+| the type of an argument is made stricter rather than the check repeated | King | `UserStorage` still takes the normalized username as a `String`, so a name that was not normalized can be passed by mistake; a type of its own would refuse it | 2 or 3 |
+| a check that returns nothing can be left out unnoticed | King | a record can forget to call `ValueValidator.validate`; the new form of the rules should make the value impossible without the check, if a simple way is found | 6 |
+| the mechanism of the check is written once, and each value passes its limits to it | code of Wlaschin | confirms the list of rules; his check stops at the first broken rule, while the form here shows all of them | 6 |
+| ports follow a purpose and not a technology, and are few, two to four in his examples | Cockburn | one port for new identifiers of users and notes instead of two | 2 |
+| a change concerns one aggregate in one transaction; what spans two is asked: whose job is the consistency? | Vernon | the deletion of a user with their notes, below | none, a later function |
+
+**The deletion of a user with their notes**, the greatest risk of the approach, looks smaller after Vernon. A user and a note are two aggregates, and he accepts consistency that comes after a delay as well as several aggregates in one transaction for a good reason. A possible contract for every store, derived here and not taken from him: the notes are deleted first and the user last, and the operation may be repeated. An interruption then leaves a user with fewer notes, who can delete the account again, and never notes without a user. A note created during the deletion remains to be considered, and so does whether a partly finished deletion is acceptable at all.
+
+What is not taken:
+
+- instructions as data with an interpreter, the most declarative form of all: Wlaschin needed about 100 additional lines for five instructions and calls it too much effort for most situations;
+- a general type for every result: Wlaschin himself warns against its use everywhere;
+- `LocalDateTime.now()` inside the domain and `@Component` and `@Transactional` in the core, as in the code of Hombergs. The present `ValueValidator`, on the other hand, is built as his `Validation` is, so the present state is a usual one in Java.
+
+**Reflections of the assistant.** The reading confirms the direction and changes details of the steps, not their order. Seemann uses the move to a stricter language, Haskell, as a test of whether code is functional enough, which is the same measure as the move to another language here. Hombergs and Evans name the price as well: for an application that only stores data such an architecture is "probably overhead". Signing up and the content of a note have few rules, so the approach will earn its price with sharing, roles and links, whose rules are many. The first step stays as recommended: hashing is impure, since every call gives another hash, and has to be a port.
 
 ### Data transfer object, command and value object
 
