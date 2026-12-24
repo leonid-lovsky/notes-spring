@@ -124,6 +124,7 @@ The report then has at most four parts: what was done, how it was checked, what 
 |---|---|---|
 | value objects were advised against three times and then recommended, once the author had named the uniformity between the parts of the application | the first answers weighed the price of the classes and not the requirement of the project that identity rests on the structure | a proposal of the author is weighed against the requirements in `CLAUDE.md` first, and against its price afterwards |
 | the UUIDs were said to need no types, and the next argument of the author showed the opposite for the sharing of notes | only the rules of a value were considered, and not the confusion of values of one type | a value is asked two questions: has it rules, and can it be confused with its neighbour |
+| a test was recommended against a check that can be lost unnoticed, and the author had to repeat that reliability rests on the structure | the trial had shown a weakness of the structure, and it was answered with a guard | a weakness that is found is first answered with a structure in which it cannot occur |
 
 ## To be considered: the command to commit
 
