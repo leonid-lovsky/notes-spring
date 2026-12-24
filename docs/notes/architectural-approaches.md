@@ -288,6 +288,33 @@ What is not taken:
 
 **Conclusion.** The first step stays as recommended: hashing is impure, since every call gives another hash, and has to be a port. For the third step a reason is named for each type; for the fifth, the form "read, calculate, write" and an outcome as a `sealed` interface are tried on signing up.
 
+### What the core gives to later technologies
+
+Weighed on 24 December 2026 by the assistant against the technologies of the plan; recommendations, not tried in code. The common gain is one: a new interface translates the same operations and the same outcomes and brings no rules of its own. With an outcome as a `sealed` interface and a `switch` without a `default` branch, a new outcome stops the compilation of every interface that does not answer it yet, so no interface forgets it.
+
+| Technology | What the core gives | What it does not give, and what has to be watched |
+|---|---|---|
+| REST, 01 and 18 | an outcome becomes a status and a `ProblemDetail`; the broken rules become a list of errors; the version of a note can become an `ETag`, with which `If-Match` prevents a [lost update](https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match) | the shape of the answers, the addresses and the pages of a list |
+| Server-Sent Events and WebSocket, 14 and 15 | an outcome says what has happened and can be announced after the change is stored; the right to read is a function, asked at the subscription and again before each message, because access may be withdrawn meanwhile | connections and who has a note open: a state of the moment, which belongs to the adapter |
+| messages, 56 and 57 | the same facts, sent outside in a form of their own | a message may arrive twice or late, and the change and its message are stored together or not at all, the task of the event publication registry of 39 |
+| GraphQL, 69 | an outcome becomes a union of types; the rules of access hold for every field | many small reads: Spring for GraphQL loads in batches with [`@BatchMapping`](https://docs.spring.io/spring-graphql/reference/controllers.html), so a port needs a reading of several records at once |
+| gRPC and calls between services, 60 to 70 | the generated classes stay in the adapter; an outcome becomes a variant of the answer | a call may be repeated after a lost answer: creating a note twice makes two notes, unless the client sends an identifier of the request |
+| event sourcing, 79 | the nearest relative of the direction, described below | the storage port, old formats of events, the deletion of personal data |
+| collaborative and offline editing, 51 and 52 | the right to edit and the limits of the content | the merging itself, which the library does; the content is then no longer one text that is replaced |
+| Spring WebFlux, 81 | the values, the rules and the pure functions stay as they are | the services and the ports, whose blocking signatures are written anew |
+
+**Event sourcing.** Jérémie Chassaing [describes it](https://thinkbeforecoding.com/post/2021/12/17/functional-event-sourcing-decider) with two pure functions: one takes a command and the state and decides what has happened, the other takes the state and what has happened and gives the new state. The first is the function planned for the fifth step, if its outcome names a fact, such as "the note was changed", rather than only a success. Then 79 adds the second function and another storage, while the decisions stay. The limits are plain: a port that stores the state of a note is not a port that adds events, so it changes or gets a second one; the uniqueness of a username still belongs to the DBMS; and a history that is never changed collides with the deletion of an account. The plan applies it to notes only, which avoids the last two for the username but not for the author and the content of a note.
+
+**What to keep to now,** so that nothing of this is made harder; none of it adds code for a later technology:
+
+1. an outcome is worded as a fact of the domain with its data, never as a status, a text or an address;
+2. a service receives the user of the application and never a session, a request or a token;
+3. the right to read or change a note is one function of the core, not a condition inside a query alone, because a message and a field of GraphQL ask it without that query; a query may narrow a list by the same rule for speed;
+4. a broken rule is reported by a code and its data, and the interface makes the text;
+5. the core and its ports name no class of a protocol, a broker or a reactive library.
+
+Events, reading in batches, an identifier of a request and a port for events are written in the stage that needs them. The price does not disappear: every interface has its own representations and conversions, so the core makes a new interface safer rather than shorter. **The nearest proof is the REST API of 01**: if the second interface is added without a change of `core`, the approach holds; what it forces to change shows where `core` still knew about the pages.
+
 ### Data transfer object, command and value object
 
 Three kinds of objects are easily confused, because each of them may be a `record`:
