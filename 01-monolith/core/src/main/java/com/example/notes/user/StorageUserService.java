@@ -21,8 +21,8 @@ public class StorageUserService implements UserService {
     }
 
     @Override
-    public User create(String username, String password) {
-        String normalizedUsername = User.normalize(username);
+    public User create(Username username, String password) {
+        String normalizedUsername = username.normalized();
         if (this.userStorage.existsByNormalizedUsername(normalizedUsername)) {
             throw new UsernameTakenException(username);
         }

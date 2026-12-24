@@ -1,30 +1,46 @@
 package com.example.notes.user;
 
-import jakarta.validation.Constraint;
-import jakarta.validation.Payload;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import java.util.EnumSet;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Set;
 
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
+public record Username(String value) {
 
-@NotBlank(message = "{username.required}")
-@Size(max = UserConstants.USERNAME_MAX_LENGTH, message = "{username.too-long}")
-@Pattern(regexp = UserConstants.USERNAME_CHARACTERS_PATTERN, message = "{username.characters}")
-@Pattern(regexp = UserConstants.USERNAME_FIRST_LETTER_PATTERN, message = "{username.first-letter}")
-@Pattern(regexp = UserConstants.USERNAME_DOUBLE_HYPHEN_PATTERN, message = "{username.double-hyphen}")
-@Pattern(regexp = UserConstants.USERNAME_LAST_HYPHEN_PATTERN, message = "{username.last-hyphen}")
-@Constraint(validatedBy = {})
-@Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.ANNOTATION_TYPE})
-@Retention(RetentionPolicy.RUNTIME)
-public @interface Username {
+    public Username {
+        Objects.requireNonNull(value, UserConstants.USERNAME_NULL_MESSAGE);
+        Set<UsernameRule> brokenRules = brokenRules(value);
+        if (!brokenRules.isEmpty()) {
+            throw new InvalidUsernameException(value, brokenRules);
+        }
+    }
 
-    String message() default UserConstants.USERNAME_INVALID_MESSAGE;
+    static Set<UsernameRule> brokenRules(String value) {
+        Set<UsernameRule> brokenRules = EnumSet.noneOf(UsernameRule.class);
+        for (UsernameRule rule : UsernameRule.values()) {
+            if (isBroken(rule, value)) {
+                brokenRules.add(rule);
+            }
+        }
+        return brokenRules;
+    }
 
-    Class<?>[] groups() default {};
+    private static boolean isBroken(UsernameRule rule, String value) {
+        return switch (rule) {
+            case REQUIRED -> value.isBlank();
+            case MAX_LENGTH -> value.length() > UserConstants.USERNAME_MAX_LENGTH;
+            case CHARACTERS -> !value.matches(UserConstants.USERNAME_CHARACTERS_PATTERN);
+            case FIRST_LETTER -> !value.matches(UserConstants.USERNAME_FIRST_LETTER_PATTERN);
+            case DOUBLE_HYPHEN -> !value.matches(UserConstants.USERNAME_DOUBLE_HYPHEN_PATTERN);
+            case LAST_HYPHEN -> !value.matches(UserConstants.USERNAME_LAST_HYPHEN_PATTERN);
+        };
+    }
 
-    Class<? extends Payload>[] payload() default {};
+    public static String normalize(String username) {
+        return username.toLowerCase(Locale.ROOT);
+    }
+
+    public String normalized() {
+        return normalize(this.value);
+    }
 }

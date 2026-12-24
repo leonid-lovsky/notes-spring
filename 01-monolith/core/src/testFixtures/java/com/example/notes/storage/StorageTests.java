@@ -6,8 +6,8 @@ import com.example.notes.user.User;
 import com.example.notes.user.UserCreation;
 import com.example.notes.user.UserService;
 import com.example.notes.user.UserStorage;
+import com.example.notes.user.Username;
 import com.example.notes.user.UsernameTakenException;
-import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -77,7 +77,7 @@ public abstract class StorageTests {
     @Test
     void usernameTakenInAnotherCaseIsRejected() {
         User user = createUser();
-        String sameUsername = user.getNormalizedUsername();
+        Username sameUsername = new Username(user.getNormalizedUsername());
         User sameUser = newUser(sameUsername);
 
         UserCreation creation = this.userStorage.create(sameUser);
@@ -89,7 +89,7 @@ public abstract class StorageTests {
     @Test
     void onlyOneOfTwoSimultaneousUsersIsCreated() throws Exception {
         for (int round = 0; round < ROUNDS; round++) {
-            String username = uniqueUsername();
+            Username username = uniqueUsername();
             CyclicBarrier barrier = new CyclicBarrier(2);
             Callable<UserCreation> creation = () -> {
                 User user = newUser(username);
@@ -104,16 +104,6 @@ public abstract class StorageTests {
                 assertThat(creations).containsExactlyInAnyOrder(UserCreation.CREATED, UserCreation.USERNAME_TAKEN);
             }
         }
-    }
-
-    @Test
-    void invalidUserIsNotStored() {
-        User invalidUser = newUser("1--Bob-");
-
-        assertThatThrownBy(() -> this.userStorage.create(invalidUser)).isInstanceOf(ConstraintViolationException.class);
-
-        Optional<User> found = this.userStorage.findByUUID(invalidUser.getUUID());
-        assertThat(found).isEmpty();
     }
 
     @Test
@@ -141,7 +131,8 @@ public abstract class StorageTests {
     }
 
     private User createUser() {
-        User user = newUser(uniqueUsername());
+        Username username = uniqueUsername();
+        User user = newUser(username);
         this.userStorage.create(user);
         return user;
     }
@@ -153,13 +144,13 @@ public abstract class StorageTests {
         return note;
     }
 
-    private static User newUser(String username) {
+    private static User newUser(Username username) {
         UUID userUUID = UUID.randomUUID();
         return new User(userUUID, CREATED_AT, username, PASSWORD_HASH);
     }
 
-    private static String uniqueUsername() {
+    private static Username uniqueUsername() {
         String uniquePart = UUID.randomUUID().toString().substring(0, 8);
-        return "Bob-" + uniquePart;
+        return new Username("Bob-" + uniquePart);
     }
 }

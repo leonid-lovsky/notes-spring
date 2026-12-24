@@ -1,13 +1,13 @@
 package com.example.notes.web.thymeleaf.user;
 
 import com.example.notes.user.Password;
-import com.example.notes.user.Username;
+import com.example.notes.user.ValidUsername;
 import org.jspecify.annotations.Nullable;
 
 public class SignUpForm {
 
     @Nullable
-    @Username
+    @ValidUsername
     private String username;
 
     @Nullable

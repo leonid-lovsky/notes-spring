@@ -12,7 +12,7 @@ domain and database → service → controller → model of Spring MVC → templ
 
 - The controller puts the data of the page and the object of its form into the model of Spring MVC; it contains nothing of HTML.
 - The template of a page holds what belongs to this page: its texts as keys of the messages, its arrangement, its fields and its buttons. The frame that every page shares is the fragment `layout`.
-- A form object does not follow the database: it refers neither to an entity nor to a table. The form and the storage share only the rules of a value, such as `@Username`, so that a form cannot accept what may not be stored. In this the project departs from the PetClinic, which binds the entity itself.
+- A form object does not follow the database: it refers neither to an entity nor to a table. The form and the storage share only the rules of a value, such as those of `Username`, so that a form cannot accept what may not be stored. In this the project departs from the PetClinic, which binds the entity itself.
 - Every form has its form object, even if the object has no fields.
 - HTML is built on the server: the browser receives a finished page, which needs no JavaScript, is shown at once and is readable by search engines, the navigation works with ordinary addresses, and Spring Security works without a REST API in between.
 

@@ -7,7 +7,8 @@ public final class UserConstants {
     static final String USERNAME_FIRST_LETTER_PATTERN = "[a-zA-Z].*";
     static final String USERNAME_DOUBLE_HYPHEN_PATTERN = "(?!.*--).*";
     static final String USERNAME_LAST_HYPHEN_PATTERN = "(?!.*-$).*";
-    static final String USERNAME_INVALID_MESSAGE = "Invalid username";
+    static final String USERNAME_INVALID_MESSAGE = "Username %s is invalid: %s";
+    static final String MAX_LENGTH_PARAMETER = "max";
     static final String USERNAME_NULL_MESSAGE = "username must not be null";
     static final String USERNAME_TAKEN_MESSAGE = "Username %s is already taken";
 

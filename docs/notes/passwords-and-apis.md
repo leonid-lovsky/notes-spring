@@ -92,7 +92,7 @@ The server-rendered pages of these actions are therefore the right place of a pa
 
 An API is prepared for through the boundaries, not through code written in advance. The code of `01-monolith` was read with this question on 12 December 2026:
 
-- Ready: the services take plain values and know nothing of forms; they check `@Username` and `@Password` themselves, so an API cannot pass the rules by; a taken username is an exception of its own; a user and a note have a `uuid` to show outside instead of the key of the database.
+- Ready: the services know nothing of forms; they take a `Username`, which is always valid, and check `@Password` themselves, so an API cannot pass the rules by; a taken username is an exception of its own; a user and a note have a `uuid` to show outside instead of the key of the database.
 - To watch: `UserService.create` returns the entity `User`, which holds the hash of the password, so no interface may write an entity into an answer; `UsernameTakenException` holds the username only inside an English sentence, while a client needs a code and the value; the security of the pages — CSRF, the session, the redirect to `/login` — does not suit an API, which needs a chain of its own that answers `401`.
 
 The difference between the public API and the model of a page, on a note:

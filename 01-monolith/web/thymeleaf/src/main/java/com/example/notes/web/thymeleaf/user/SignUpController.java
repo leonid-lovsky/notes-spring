@@ -1,6 +1,7 @@
 package com.example.notes.web.thymeleaf.user;
 
 import com.example.notes.user.UserService;
+import com.example.notes.user.Username;
 import com.example.notes.user.UsernameTakenException;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -33,13 +34,14 @@ public class SignUpController {
         if (bindingResult.hasErrors()) {
             return UserWebConstants.SIGN_UP_VIEW;
         }
-        String username = Objects.requireNonNull(signUpForm.getUsername());
+        String typedUsername = Objects.requireNonNull(signUpForm.getUsername());
+        Username username = new Username(typedUsername);
         String password = Objects.requireNonNull(signUpForm.getPassword());
         try {
             this.userService.create(username, password);
             return UserWebConstants.REGISTERED_REDIRECT;
         } catch (UsernameTakenException exception) {
-            Object[] messageArguments = {username};
+            Object[] messageArguments = {typedUsername};
             bindingResult.rejectValue(UserWebConstants.USERNAME_FIELD, UserWebConstants.USERNAME_TAKEN_CODE, messageArguments, exception.getMessage());
             return UserWebConstants.SIGN_UP_VIEW;
         }

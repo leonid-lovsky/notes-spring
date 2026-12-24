@@ -8,7 +8,7 @@ import java.util.UUID;
 @Validated
 public interface UserService {
 
-    User create(@Username String username, @Password String password);
+    User create(Username username, @Password String password);
 
     Optional<User> findByUUID(UUID uuid);
 }

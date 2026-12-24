@@ -1,15 +1,11 @@
 package com.example.notes.user;
 
-import jakarta.validation.Valid;
-import org.springframework.validation.annotation.Validated;
-
 import java.util.Optional;
 import java.util.UUID;
 
-@Validated
 public interface UserStorage {
 
-    UserCreation create(@Valid User user);
+    UserCreation create(User user);
 
     Optional<User> findByUUID(UUID uuid);
 

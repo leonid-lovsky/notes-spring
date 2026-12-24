@@ -147,7 +147,7 @@ The modules of 01 were reviewed on 18 December 2026 for the direction of their d
 | nobody uses the classes of an adapter directly | the compiler: they are visible only in their package |
 | a taken username cannot be left without an answer | the compiler: a `switch` over an `enum` without `default` |
 | a changed object is not saved by itself | the fields of `User` and `Note` do not change |
-| an invalid username reaches no store | the check on the interface of the storage, shared by every adapter |
+| an invalid username reaches no service and no store | the compiler and the constructor: they take a `Username`, which cannot be created with an invalid value |
 | the UUID and the lowercase form of the username are equal in every store | `core` computes them |
 
 The following still rests on tests or on care:
@@ -157,8 +157,8 @@ The following still rests on tests or on care:
 | the content of a note has no rule | PostgreSQL rejects the character with the code zero, MySQL stores it (tried on the copy); MongoDB has not been tried | one rule in `core`, before notes are created on a page |
 | the list of notes has no order | the stores may return it differently | an order by the date of creation, possible since the dates exist |
 | `null` is checked only by the editor | a mistake gets into the build | a check in the build, such as NullAway |
-| the check of the username and the password in a service rests on `@Validated` and the constraints of its parameters | without `@Validated` the password `x` was accepted, and its hash was stored (tried on 24 December 2026) | a type that cannot be created with an invalid value; an open question of the README of 01 |
-| the username, the password and the hash of the password are all a `String` | a conversion can swap them, or the password itself can be stored in place of its hash | types of their own, recommended for 01 and not decided |
+| the check of the password in a service rests on `@Validated` and the constraints of its parameters | without `@Validated` the password `x` was accepted, and its hash was stored (tried on 24 December 2026) | a value object, as the username has; recommended and not decided |
+| the password and the hash of the password are both a `String` | the password itself can be stored in place of its hash | types of their own, recommended for 01 and not decided |
 | the identifiers of a note and of a user are both a `UUID` | a call can swap them, which matters most once a note is shared in 06 | types of their own, to be considered before 06 |
 | no `@Transactional` may surround the creation of a user | PostgreSQL would answer a taken username with an error | an adapter that refuses to work inside a foreign transaction |
 | a page could call `UserStorage` past the service, because both are public in `core` | the rules of the service would be passed by; no such call exists | ports of the storage that the module of the pages does not see; how is not worked out |
@@ -179,7 +179,7 @@ The structure needs no larger change: more modules or layers would only add code
 
 | | Proposal | What it gives | Price |
 |---|---|---|---|
-| 1 | a rule for the content of a note in `core`, an annotation of its own like `@Username`: no character with the code zero and a maximum length that every store accepts | removes the only known difference between the stores | small; the length has to be chosen |
+| 1 | a rule for the content of a note in `core`, a value object like `Username`: no character with the code zero and a maximum length that every store accepts | removes the only known difference between the stores | small; the length has to be chosen |
 | 2 | a check of `null` in the build, such as NullAway | the compiler finds a whole class of mistakes; the packages are `@NullMarked` already | a dependency of the build and perhaps corrections of the code |
 | 3 | an adapter that refuses to work inside a foreign transaction | a `@Transactional` added to a service by mistake fails at once and in every store, not only in PostgreSQL with a taken username | small, but an action on several records will need an exception |
 
@@ -189,7 +189,7 @@ Not recommended now are types of their own for the username and the hash, which 
 
 ## Checks on every layer
 
-It is decided that every layer checks the data for its own purpose and does not rely on the one before it. Each rule is written once, in an annotation such as `@Username`, and the layers only apply it, because copies of a rule would diverge in time.
+It is decided that every layer checks the data for its own purpose and does not rely on the one before it. Each rule is written once, in a value object such as `Username` or an annotation such as `@Password`, and the layers only apply it, because copies of a rule would diverge in time.
 
 | Layer | What it checks | Purpose |
 |---|---|---|
@@ -205,7 +205,7 @@ The port takes the place of Hibernate, which checks the entity before it is writ
 |---|---|
 | the form and the service are enough | a check forgotten in a new service lets wrong data through |
 | **the port checks**, taken | a wrong object can exist in memory until it is written |
-| the constructor of the domain checks every rule | a form needs all errors at once with their messages, so the rules would be written twice |
+| the constructor of the domain checks every rule | a form needs all errors at once with their messages, so the rules would be written twice; removed on 24 December 2026 for the username, whose annotation asks the value object |
 | each adapter checks | a new adapter can lack the check |
 
 - The adapters have no checks of the content of their own, because they stand behind the port.

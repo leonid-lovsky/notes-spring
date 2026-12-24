@@ -2,6 +2,7 @@ package com.example.notes.storage.jpa;
 
 import com.example.notes.user.User;
 import com.example.notes.user.UserConstants;
+import com.example.notes.user.Username;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -51,7 +52,7 @@ class JPAUser {
         newUser.uuid = user.getUUID();
         newUser.createdAt = user.getCreatedAt();
         newUser.updatedAt = user.getUpdatedAt();
-        newUser.username = user.getUsername();
+        newUser.username = user.getUsername().value();
         newUser.normalizedUsername = user.getNormalizedUsername();
         newUser.passwordHash = user.getPasswordHash();
         return newUser;
@@ -59,7 +60,8 @@ class JPAUser {
 
     User toUser() {
         long storedVersion = Objects.requireNonNull(this.version);
-        return new User(this.uuid, storedVersion, this.createdAt, this.updatedAt, this.username, this.passwordHash);
+        Username storedUsername = new Username(this.username);
+        return new User(this.uuid, storedVersion, this.createdAt, this.updatedAt, storedUsername, this.passwordHash);
     }
 
     // Hibernate reads the key of a reference without loading the user only through a public getter named after the field
