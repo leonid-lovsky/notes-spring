@@ -2,12 +2,12 @@ package com.example.notes.storage.jdbc;
 
 import com.example.notes.user.User;
 import com.example.notes.user.UserCreation;
+import com.example.notes.user.UserId;
 import com.example.notes.user.UserStorage;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
-import java.util.UUID;
 
 @Repository
 class JDBCUserStorage implements UserStorage {
@@ -33,8 +33,8 @@ class JDBCUserStorage implements UserStorage {
     }
 
     @Override
-    public Optional<User> findByUUID(UUID uuid) {
-        return this.userRepository.findById(uuid)
+    public Optional<User> findById(UserId id) {
+        return this.userRepository.findById(id.value())
             .map(JDBCUser::toUser);
     }
 

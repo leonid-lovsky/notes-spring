@@ -2,13 +2,13 @@ package com.example.notes.web.thymeleaf.note;
 
 import com.example.notes.note.Note;
 import com.example.notes.note.NoteService;
+import com.example.notes.user.UserId;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import java.security.Principal;
 import java.util.List;
-import java.util.UUID;
 
 @Controller
 public class NoteController {
@@ -21,8 +21,8 @@ public class NoteController {
 
     @GetMapping(NoteWebConstants.NOTES_URL)
     public String notesPage(Principal principal, Model model) {
-        UUID creatorUUID = UUID.fromString(principal.getName());
-        List<Note> notes = this.noteService.findByCreatorUUID(creatorUUID);
+        UserId creatorId = UserId.parse(principal.getName());
+        List<Note> notes = this.noteService.findByCreatorId(creatorId);
         model.addAttribute(NoteWebConstants.NOTES_ATTRIBUTE, notes);
         return NoteWebConstants.NOTES_VIEW;
     }

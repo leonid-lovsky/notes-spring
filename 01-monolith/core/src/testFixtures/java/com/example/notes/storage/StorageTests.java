@@ -2,11 +2,13 @@ package com.example.notes.storage;
 
 import com.example.notes.note.Note;
 import com.example.notes.note.NoteContent;
+import com.example.notes.note.NoteId;
 import com.example.notes.note.NoteStorage;
 import com.example.notes.user.Password;
 import com.example.notes.user.PasswordHash;
 import com.example.notes.user.User;
 import com.example.notes.user.UserCreation;
+import com.example.notes.user.UserId;
 import com.example.notes.user.UserService;
 import com.example.notes.user.UserStorage;
 import com.example.notes.user.Username;
@@ -51,10 +53,10 @@ public abstract class StorageTests {
     void userIsReadAsItWasCreated() {
         User user = createUser();
 
-        Optional<User> foundByUUID = this.userStorage.findByUUID(user.getUUID());
+        Optional<User> foundById = this.userStorage.findById(user.getId());
         Optional<User> foundByUsername = this.userStorage.findByNormalizedUsername(user.getNormalizedUsername());
 
-        assertThat(foundByUUID).get().usingRecursiveComparison().isEqualTo(user);
+        assertThat(foundById).get().usingRecursiveComparison().isEqualTo(user);
         assertThat(foundByUsername).get().usingRecursiveComparison().isEqualTo(user);
     }
 
@@ -68,7 +70,7 @@ public abstract class StorageTests {
                 TimeZone timeZone = TimeZone.getTimeZone(timeZoneId);
                 TimeZone.setDefault(timeZone);
 
-                Optional<User> found = this.userStorage.findByUUID(user.getUUID());
+                Optional<User> found = this.userStorage.findById(user.getId());
 
                 assertThat(found).get().usingRecursiveComparison().isEqualTo(user);
             }
@@ -116,7 +118,7 @@ public abstract class StorageTests {
         Note note = createNote(creator);
         createNote(otherUser);
 
-        List<Note> notes = this.noteStorage.findByCreatorUUID(creator.getUUID());
+        List<Note> notes = this.noteStorage.findByCreatorId(creator.getId());
 
         assertThat(notes).usingRecursiveFieldByFieldElementComparator().containsExactly(note);
     }
@@ -126,11 +128,11 @@ public abstract class StorageTests {
         User creator = createUser();
         Note note = createNote(creator);
         NoteContent otherContent = new NoteContent("");
-        Note sameNote = new Note(note.getUUID(), CREATED_AT, otherContent, creator.getUUID());
+        Note sameNote = new Note(note.getId(), CREATED_AT, otherContent, creator.getId());
 
         assertThatThrownBy(() -> this.noteStorage.create(sameNote)).isInstanceOf(DataIntegrityViolationException.class);
 
-        List<Note> notes = this.noteStorage.findByCreatorUUID(creator.getUUID());
+        List<Note> notes = this.noteStorage.findByCreatorId(creator.getId());
         assertThat(notes).usingRecursiveFieldByFieldElementComparator().containsExactly(note);
     }
 
@@ -142,15 +144,15 @@ public abstract class StorageTests {
     }
 
     private Note createNote(User creator) {
-        UUID noteUUID = UUID.randomUUID();
-        Note note = new Note(noteUUID, CREATED_AT, CONTENT, creator.getUUID());
+        NoteId noteId = NoteId.random();
+        Note note = new Note(noteId, CREATED_AT, CONTENT, creator.getId());
         this.noteStorage.create(note);
         return note;
     }
 
     private static User newUser(Username username) {
-        UUID userUUID = UUID.randomUUID();
-        return new User(userUUID, CREATED_AT, username, PASSWORD_HASH);
+        UserId userId = UserId.random();
+        return new User(userId, CREATED_AT, username, PASSWORD_HASH);
     }
 
     private static Username uniqueUsername() {

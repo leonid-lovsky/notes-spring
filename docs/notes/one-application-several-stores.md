@@ -145,6 +145,7 @@ The modules of 01 were reviewed on 18 December 2026 for the direction of their d
 |---|---|
 | a service cannot use JPA, JDBC or MongoDB | the compiler: the libraries are not among the dependencies of `core` |
 | a note holds only a text that every store keeps unchanged | the compiler and the constructor of `NoteContent` |
+| the identifiers of a note and of a user are not swapped, nor is a password stored in place of its hash | the compiler: each has a type of its own |
 | nobody uses the classes of an adapter directly | the compiler: they are visible only in their package |
 | a taken username cannot be left without an answer | the compiler: a `switch` over an `enum` without `default` |
 | a changed object is not saved by itself | the fields of `User` and `Note` do not change |
@@ -157,7 +158,6 @@ The following still rests on tests or on care:
 |---|---|---|
 | the list of notes has no order | the stores may return it differently | an order by the date of creation, possible since the dates exist |
 | `null` is checked only by the editor | a mistake gets into the build | a check in the build, such as NullAway |
-| the identifiers of a note and of a user are both a `UUID` | a call can swap them, which matters most once a note is shared in 06 | types of their own, to be considered before 06 |
 | no `@Transactional` may surround the creation of a user | PostgreSQL would answer a taken username with an error | an adapter that refuses to work inside a foreign transaction |
 | a page could call `UserStorage` past the service, because both are public in `core` | the rules of the service would be passed by; no such call exists | ports of the storage that the module of the pages does not see; how is not worked out |
 | a service returns a `User` together with the hash of the password | the REST API could expose the hash by mistake | a decision about what a service returns about a user, before the REST API |

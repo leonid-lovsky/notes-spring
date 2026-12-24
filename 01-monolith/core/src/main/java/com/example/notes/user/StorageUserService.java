@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 public class StorageUserService implements UserService {
@@ -28,9 +27,9 @@ public class StorageUserService implements UserService {
         }
         String encodedPassword = this.passwordEncoder.encode(password.value());
         PasswordHash passwordHash = new PasswordHash(encodedPassword);
-        UUID userUUID = UUID.randomUUID();
+        UserId userId = UserId.random();
         Instant createdAt = CurrentTime.now();
-        User user = new User(userUUID, createdAt, username, passwordHash);
+        User user = new User(userId, createdAt, username, passwordHash);
         UserCreation creation = this.userStorage.create(user);
         return switch (creation) {
             case CREATED -> user;
@@ -39,7 +38,7 @@ public class StorageUserService implements UserService {
     }
 
     @Override
-    public Optional<User> findByUUID(UUID uuid) {
-        return this.userStorage.findByUUID(uuid);
+    public Optional<User> findById(UserId id) {
+        return this.userStorage.findById(id);
     }
 }

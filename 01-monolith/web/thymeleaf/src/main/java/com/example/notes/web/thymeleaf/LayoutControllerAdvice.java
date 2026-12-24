@@ -1,6 +1,7 @@
 package com.example.notes.web.thymeleaf;
 
 import com.example.notes.user.User;
+import com.example.notes.user.UserId;
 import com.example.notes.user.UserService;
 import com.example.notes.user.Username;
 import com.example.notes.web.thymeleaf.user.LogoutForm;
@@ -10,7 +11,6 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.security.Principal;
-import java.util.UUID;
 
 @ControllerAdvice(basePackageClasses = LayoutControllerAdvice.class)
 public class LayoutControllerAdvice {
@@ -27,8 +27,8 @@ public class LayoutControllerAdvice {
         if (principal == null) {
             return null;
         }
-        UUID userUUID = UUID.fromString(principal.getName());
-        return this.userService.findByUUID(userUUID)
+        UserId userId = UserId.parse(principal.getName());
+        return this.userService.findById(userId)
             .map(User::getUsername)
             .map(Username::value)
             .orElse(null);

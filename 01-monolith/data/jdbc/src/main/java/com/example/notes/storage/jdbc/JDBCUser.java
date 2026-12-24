@@ -2,6 +2,7 @@ package com.example.notes.storage.jdbc;
 
 import com.example.notes.user.PasswordHash;
 import com.example.notes.user.User;
+import com.example.notes.user.UserId;
 import com.example.notes.user.Username;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
@@ -27,13 +28,14 @@ record JDBCUser(
 ) {
 
     static JDBCUser from(User user) {
-        return new JDBCUser(user.getUUID(), null, user.getCreatedAt(), user.getUpdatedAt(), user.getUsername().value(), user.getNormalizedUsername(), user.getPasswordHash().value());
+        return new JDBCUser(user.getId().value(), null, user.getCreatedAt(), user.getUpdatedAt(), user.getUsername().value(), user.getNormalizedUsername(), user.getPasswordHash().value());
     }
 
     User toUser() {
         long storedVersion = Objects.requireNonNull(this.version);
         Username storedUsername = new Username(this.username);
         PasswordHash storedPasswordHash = new PasswordHash(this.passwordHash);
-        return new User(this.uuid, storedVersion, this.createdAt, this.updatedAt, storedUsername, storedPasswordHash);
+        UserId storedId = new UserId(this.uuid);
+        return new User(storedId, storedVersion, this.createdAt, this.updatedAt, storedUsername, storedPasswordHash);
     }
 }

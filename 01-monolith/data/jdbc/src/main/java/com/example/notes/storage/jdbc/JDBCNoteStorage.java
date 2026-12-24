@@ -2,6 +2,7 @@ package com.example.notes.storage.jdbc;
 
 import com.example.notes.note.Note;
 import com.example.notes.note.NoteStorage;
+import com.example.notes.user.UserId;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.stereotype.Repository;
 
@@ -24,8 +25,8 @@ class JDBCNoteStorage implements NoteStorage {
     }
 
     @Override
-    public List<Note> findByCreatorUUID(UUID creatorUUID) {
-        AggregateReference<JDBCUser, UUID> creator = AggregateReference.to(creatorUUID);
+    public List<Note> findByCreatorId(UserId creatorId) {
+        AggregateReference<JDBCUser, UUID> creator = AggregateReference.to(creatorId.value());
         return this.noteRepository.findByCreator(creator).stream()
             .map(JDBCNote::toNote)
             .toList();

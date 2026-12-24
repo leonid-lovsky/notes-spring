@@ -1,13 +1,12 @@
 package com.example.notes.user;
 
 import java.util.Optional;
-import java.util.UUID;
 
 public interface UserStorage {
 
     UserCreation create(User user);
 
-    Optional<User> findByUUID(UUID uuid);
+    Optional<User> findById(UserId id);
 
     Optional<User> findByNormalizedUsername(String normalizedUsername);
 

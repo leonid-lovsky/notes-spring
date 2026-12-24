@@ -2,10 +2,10 @@ package com.example.notes.storage.mongodb;
 
 import com.example.notes.note.Note;
 import com.example.notes.note.NoteStorage;
+import com.example.notes.user.UserId;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.UUID;
 
 @Repository
 class MongoDBNoteStorage implements NoteStorage {
@@ -23,8 +23,8 @@ class MongoDBNoteStorage implements NoteStorage {
     }
 
     @Override
-    public List<Note> findByCreatorUUID(UUID creatorUUID) {
-        return this.noteRepository.findByCreatorUUID(creatorUUID).stream()
+    public List<Note> findByCreatorId(UserId creatorId) {
+        return this.noteRepository.findByCreatorUUID(creatorId.value()).stream()
             .map(MongoDBNote::toNote)
             .toList();
     }

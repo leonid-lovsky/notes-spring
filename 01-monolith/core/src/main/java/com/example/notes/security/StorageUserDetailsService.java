@@ -24,8 +24,8 @@ public class StorageUserDetailsService implements UserDetailsService {
         String normalizedUsername = Username.normalize(username);
         User account = this.userStorage.findByNormalizedUsername(normalizedUsername)
             .orElseThrow(() -> new UsernameNotFoundException(UserConstants.USER_NOT_FOUND_MESSAGE.formatted(username)));
-        String userUUID = account.getUUID().toString();
-        return org.springframework.security.core.userdetails.User.withUsername(userUUID)
+        String userId = account.getId().asText();
+        return org.springframework.security.core.userdetails.User.withUsername(userId)
             .password(account.getPasswordHash().value())
             .build();
     }

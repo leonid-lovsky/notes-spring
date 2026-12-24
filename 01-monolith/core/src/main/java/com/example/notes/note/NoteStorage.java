@@ -1,11 +1,12 @@
 package com.example.notes.note;
 
+import com.example.notes.user.UserId;
+
 import java.util.List;
-import java.util.UUID;
 
 public interface NoteStorage {
 
     void create(Note note);
 
-    List<Note> findByCreatorUUID(UUID creatorUUID);
+    List<Note> findByCreatorId(UserId creatorId);
 }

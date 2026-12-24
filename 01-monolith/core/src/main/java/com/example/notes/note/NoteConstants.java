@@ -7,7 +7,7 @@ final class NoteConstants {
     static final String CONTENT_CHARACTERS_PATTERN = "[^\\x00\\p{Cs}]*";
     static final String CONTENT_INVALID_MESSAGE = "Invalid content of a note";
     static final String CONTENT_NULL_MESSAGE = "content must not be null";
-    static final String CREATOR_NULL_MESSAGE = "creatorUUID must not be null";
+    static final String CREATOR_NULL_MESSAGE = "creatorId must not be null";
 
     private NoteConstants() {
 

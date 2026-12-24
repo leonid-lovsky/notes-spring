@@ -1,35 +1,37 @@
 package com.example.notes.note;
 
 import com.example.notes.record.RecordConstants;
+import com.example.notes.user.UserId;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.Objects;
-import java.util.UUID;
 
+@SuppressWarnings("ClassCanBeRecord")
 public final class Note {
 
-    private final UUID uuid;
+    private final NoteId id;
     private final long version;
     private final Instant createdAt;
     private final Instant updatedAt;
     private final NoteContent content;
-    private final UUID creatorUUID;
+    private final UserId creatorId;
 
-    public Note(UUID uuid, Instant createdAt, NoteContent content, UUID creatorUUID) {
-        this(uuid, RecordConstants.INITIAL_VERSION, createdAt, createdAt, content, creatorUUID);
+    public Note(NoteId id, Instant createdAt, NoteContent content, UserId creatorId) {
+        this(id, RecordConstants.INITIAL_VERSION, createdAt, createdAt, content, creatorId);
     }
 
-    public Note(UUID uuid, long version, Instant createdAt, Instant updatedAt, NoteContent content, UUID creatorUUID) {
-        this.uuid = Objects.requireNonNull(uuid, RecordConstants.UUID_NULL_MESSAGE);
+    public Note(NoteId id, long version, Instant createdAt, Instant updatedAt, NoteContent content, UserId creatorId) {
+        this.id = Objects.requireNonNull(id, RecordConstants.ID_NULL_MESSAGE);
         this.version = version;
         this.createdAt = Objects.requireNonNull(createdAt, RecordConstants.CREATED_AT_NULL_MESSAGE);
         this.updatedAt = Objects.requireNonNull(updatedAt, RecordConstants.UPDATED_AT_NULL_MESSAGE);
         this.content = Objects.requireNonNull(content, NoteConstants.CONTENT_NULL_MESSAGE);
-        this.creatorUUID = Objects.requireNonNull(creatorUUID, NoteConstants.CREATOR_NULL_MESSAGE);
+        this.creatorId = Objects.requireNonNull(creatorId, NoteConstants.CREATOR_NULL_MESSAGE);
     }
 
-    public UUID getUUID() {
-        return this.uuid;
+    public NoteId getId() {
+        return this.id;
     }
 
     public long getVersion() {
@@ -48,7 +50,18 @@ public final class Note {
         return this.content;
     }
 
-    public UUID getCreatorUUID() {
-        return this.creatorUUID;
+    public UserId getCreatorId() {
+        return this.creatorId;
+    }
+
+    // an entity is the same one while its identifier is the same, whatever its other data
+    @Override
+    public boolean equals(@Nullable Object other) {
+        return other instanceof Note otherNote && this.id.equals(otherNote.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return this.id.hashCode();
     }
 }
