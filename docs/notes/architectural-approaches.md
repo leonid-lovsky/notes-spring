@@ -98,6 +98,26 @@ Recommended as the wording of the whole direction, because a list of names does 
 2. The model keeps its own rules, does not change, and cannot be created in a wrong state.
 3. Everything else is as simple as possible.
 
+### Models and fields as interfaces
+
+The wish of the author of 24 December 2026: the core depends on frameworks as little as possible, and its models follow the principle of ports and adapters, so that a field, a rule or a whole model can change its implementation in one place or have another one chosen. Whether large systems do so was checked in their sources on the same day:
+
+| System | What is an interface | Implementations | What its code shows |
+|---|---|---|---|
+| [Keycloak](https://github.com/keycloak/keycloak/blob/main/server-spi/src/main/java/org/keycloak/models/UserModel.java) | the model `UserModel` | a `UserAdapter` for JPA and another for the cache | the fields are plain types, such as `String getUsername()` |
+| [Apache Syncope](https://github.com/apache/syncope/tree/master/core) | the entity `User` | `JPAUser`, `Neo4jUser` | the fields are plain types; the methods that set the password and keep its history are written the same in both classes |
+| [Broadleaf Commerce](https://github.com/BroadleafCommerce/BroadleafCommerce) | the entity `Product` | `ProductImpl`, which a customer extends or replaces | the fields are plain types; the interface has setters |
+| [Spring Session](https://github.com/spring-projects/spring-session/blob/main/spring-session-core/src/main/java/org/springframework/session/Session.java) | the model `Session` | `MapSession` and those of the stores | `String getId()`, `Instant getCreationTime()` |
+
+So a model as an interface is used in production, mostly where others extend a product or where the storage gives the object itself. No example was found there of a value of one field as an interface. The JDK has one, `ChronoLocalDate`, whose [documentation](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/chrono/ChronoLocalDate.html) advises against it: "abstracting the calendar system is usually the wrong approach, resulting in logic errors and hard to find bugs", because nothing makes the implementations immutable and the code does not know which rules hold.
+
+For this application, recommended and not decided:
+
+- `User` and `Note` stay one class each. With an implementation for each store the rules would stand in each of them, as in Syncope, against the requirement that every store behaves alike.
+- A field has a `record` of its own, which hides its representation.
+- What makes or checks a value is a port of the project in plain Java wherever a second implementation is wanted: the source of identifiers, the source of the time, the hashing of a password. Ports of Spring, such as its `IdGenerator`, are not used in the core.
+- Spring Security leaves `core`: the hashing goes behind a port, and the package `security` becomes a module, an adapter like the storages. Jakarta Validation, a standard, and `@Service`, which changes nothing in a class created by hand, stay.
+
 ### Data transfer object, command and value object
 
 Three kinds of objects are easily confused, because each of them may be a `record`:
