@@ -61,6 +61,29 @@ In the order of importance:
 4. **A `User` with an invalid username can be created.** Its constructor checks only `null`, and `@Username` is applied at the boundaries: the form, the service and the port of the storage. This is a decision of the project, while domain-driven design expects an object to protect its own rules, which 75 may revisit.
 5. **`core` contains an adapter of sign-in.** `StorageUserDetailsService` implements an interface of Spring Security. It is an accepted compromise until sign-in moves to `auth-server` in 42.
 
+## The direction of development
+
+The structure is pragmatic now, and the full architecture is the direction in which it develops, as [ADR 0001](../adr/0001-evolution-in-stages.md) decides. The approaches fit together because they answer different questions:
+
+| Question | Answered by |
+|---|---|
+| Where do the dependencies point? | onion, clean, ports and adapters: inwards |
+| How does the core meet the outside world? | ports and adapters |
+| In which order does a call go? | layered |
+| What is inside the core? | domain-driven design and object-oriented programming |
+| How is one class built? | SOLID |
+| When is it enough? | KISS and DRY |
+
+In the target the adapters stand outside: the pages and the REST API with their forms and representations, and the storages with their mapped classes. Inside them the application layer holds the services and the ports and leads a use case: it loads, asks the model and stores. In the centre the model holds the behaviour and the rules, the entities keep their data consistent, and a value with rules of its own has a type of its own.
+
+Where the approaches collide, the collision is settled as follows:
+
+- Layered and onion: the call goes outwards from the service to the storage, the dependency inwards, through the port.
+- Clean and KISS: models of the input and the output for every use case, and a core without Spring, wait until they have a reason.
+- DRY and the boundaries: the fields of a form, a domain object and a mapped class may repeat, because they change for different reasons; a rule may not.
+
+The departures 1, 2 and 4 above are the present distance from the target. The value objects and the place of the rules of a value are an open question of the [README of 01](../../01-monolith/README.md#open-questions).
+
 ## Consequences
 
 - **No change of the structure is recommended now.** This is a recommendation and not a decision: like every decision of the project, the structure may be reconsidered, and the evaluation describes its state on the date above and is reviewed together with it. A complete clean architecture, with a model of its own for the input and the output of every use case and no framework in the core, is not recommended: for an application of this size it would add classes and conversions without a benefit to the user.
