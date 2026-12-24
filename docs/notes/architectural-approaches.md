@@ -63,7 +63,7 @@ In the order of importance:
 
 ## The direction of development
 
-The structure is pragmatic now, and the full architecture is the direction in which it develops, as [ADR 0001](../adr/0001-evolution-in-stages.md) decides. The approaches fit together because they answer different questions:
+The structure is brought radically towards the ideal architecture, step by step, as [ADR 0001](../adr/0001-evolution-in-stages.md) decides. The approaches fit together because they answer different questions:
 
 | Question | Answered by |
 |---|---|
@@ -72,14 +72,14 @@ The structure is pragmatic now, and the full architecture is the direction in wh
 | In which order does a call go? | layered |
 | What is inside the core? | domain-driven design and object-oriented programming |
 | How is one class built? | SOLID |
-| When is it enough? | KISS and DRY |
+| When is it enough? | clarity to a beginner, with KISS as code that is simple to read, and DRY |
 
 In the target the adapters stand outside: the pages and the REST API with their forms and representations, and the storages with their mapped classes. Inside them the application layer leads a use case: it loads, asks the model and stores. In the centre `core` declares the services and the ports, and the model holds the behaviour and the rules, the entities keep their data consistent, and a value with rules of its own has a type of its own.
 
 Where the approaches collide, the collision is settled as follows:
 
 - Layered and onion: the call goes outwards from the service to the storage, the dependency inwards, through the port.
-- Clean and KISS: models of the input and the output for every use case wait until they have a reason. A core without Spring no longer waits: it is decided since 24 December 2026.
+- Clean and KISS: models of the input and the output for every use case waited until they have a reason. Since the pragmatic structure was given up on 24 December 2026 the size of the application is no argument against them, so this is to be considered anew. A core without Spring no longer waits: it is decided since 24 December 2026.
 - DRY and the boundaries: the fields of a form, a domain object and a mapped class may repeat, because they change for different reasons; a rule may not.
 
 Recommended as the measure of every new class on this way: which mistake it prevents, or which change it makes cheaper. A class without an answer is not needed, whatever the approach calls it.
@@ -420,6 +420,6 @@ The departures 1, 2 and 4 above are the present distance from the target. The ru
 
 ## Consequences
 
-- **The core changes, and the modules around it stay.** The evaluation of 19 December 2026 recommended no change of the structure. The author decided otherwise for `core` on 24 December 2026: it becomes radically declarative and free of frameworks, step by step. The marks above describe the state before it and are reviewed after the steps. A model of its own for the input and the output of every use case is still not recommended: for an application of this size it would add classes and conversions without a benefit to the user.
+- **The core changes, and the modules around it stay.** The evaluation of 19 December 2026 recommended no change of the structure. The author decided otherwise for `core` on 24 December 2026: it becomes radically declarative and free of frameworks, step by step. The marks above describe the state before it and are reviewed after the steps. A model of its own for the input and the output of every use case was not recommended, because of the size of the application; that reason no longer holds, and the question is open again.
 - **The plan is affected.** The step of `76-hexagonal-architecture` is essentially made in 01, and that of `77-mongodb` for every function built so far. What becomes of both stages is an open question of [ADR 0001](../adr/0001-evolution-in-stages.md).
 - **The greatest risk lies in what is not built**: the change of a note with the expected version and the deletion of a user together with their notes, above all on MongoDB, whose standalone server supports no transactions.
