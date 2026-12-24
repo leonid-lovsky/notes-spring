@@ -146,6 +146,8 @@ The report then has at most four parts: what was done, how it was checked, what 
 | a border "no choice by kind in the core" was proposed, and the code, read one answer later, did not keep to it | the rule was worded before the code was searched | a rule about the code is checked against the code before it is proposed |
 | the author had to ask for the same sequence again: look at the subject, record it, draw the conclusions, commit | the records were tied to a command or to a closed question, while a discussion of principles closes no question | the sequence belongs to every topic that has given an outcome, and what is not decided is recorded as an observation |
 | the storages were called an example of good polymorphism, and a comparison of their files showed the same decision written three times | the structure was judged by its interfaces and not by the text behind them | parts that are alike are compared line by line before they are praised |
+| most smells were first listed as "present on purpose", and the author answered that smells are to be avoided radically | what the code does now was defended before a way out was looked for | the present code is no argument for itself: for each place the way out is named first, and then what stands against it |
+| the author gave up the "pragmatic" structure on the evening on which its contradiction with the theme had been noted as an open question | a decision was still used as an argument after its reasons had fallen away | when a new decision takes the reason from an older one, all records are searched for the older one at once, and those that still rest on it are named |
 
 ## To be considered: the command to commit
 
