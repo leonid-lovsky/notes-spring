@@ -118,6 +118,13 @@ The report then has at most four parts: what was done, how it was checked, what 
 | a hint for the editor seemed not to work | IntelliJ IDEA had checked the file as it was before the change; the line number in its report showed it | after a change on the disk the report of the editor is trusted only if its line numbers match the file |
 | "Now" told to divide a class, and the author's question why showed that there was no need | the list of mixed places counted the converters in the file and did not ask for its reasons to change | a place enters the list only with the harm that it does; without one it is left as it is |
 
+## Lessons of 24 December 2026
+
+| What happened | Why | What follows |
+|---|---|---|
+| value objects were advised against three times and then recommended, once the author had named the uniformity between the parts of the application | the first answers weighed the price of the classes and not the requirement of the project that identity rests on the structure | a proposal of the author is weighed against the requirements in `CLAUDE.md` first, and against its price afterwards |
+| the UUIDs were said to need no types, and the next argument of the author showed the opposite for the sharing of notes | only the rules of a value were considered, and not the confusion of values of one type | a value is asked two questions: has it rules, and can it be confused with its neighbour |
+
 ## To be considered: the command to commit
 
 Proposed by the assistant on 20 December 2026 and not decided:

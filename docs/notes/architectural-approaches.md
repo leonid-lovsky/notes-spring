@@ -82,6 +82,20 @@ Where the approaches collide, the collision is settled as follows:
 - Clean and KISS: models of the input and the output for every use case, and a core without Spring, wait until they have a reason.
 - DRY and the boundaries: the fields of a form, a domain object and a mapped class may repeat, because they change for different reasons; a rule may not.
 
+Recommended as the measure of every new class on this way: which mistake it prevents, or which change it makes cheaper. A class without an answer is not needed, whatever the approach calls it.
+
+### Data transfer object, command and value object
+
+Three kinds of objects are easily confused, because each of them may be a `record`:
+
+| Object | Purpose | Two arguments of one type can be swapped |
+|---|---|---|
+| data transfer object, such as a form or a JSON body | carries data across a boundary | yes |
+| command, or parameter object | gathers the arguments of one operation | yes, in its constructor |
+| value object | gives a value its type and its rules | no, the compiler refuses it |
+
+`new CreateUser(password, username)` compiles as readily as `create(password, username)` when both are a `String`; only different types prevent the mistake. A method with one argument is not a functional interface either: that is an interface with one abstract method, whatever the number of its arguments. Recommended: no command objects for operations of two arguments; their natural place is `04-command-query-separation`, or an operation that has to be passed on as a whole.
+
 The departures 1, 2 and 4 above are the present distance from the target. The value objects and the place of the rules of a value are an open question of the [README of 01](../../01-monolith/README.md#open-questions).
 
 ## Consequences
