@@ -148,6 +148,7 @@ The report then has at most four parts: what was done, how it was checked, what 
 | the storages were called an example of good polymorphism, and a comparison of their files showed the same decision written three times | the structure was judged by its interfaces and not by the text behind them | parts that are alike are compared line by line before they are praised |
 | most smells were first listed as "present on purpose", and the author answered that smells are to be avoided radically | what the code does now was defended before a way out was looked for | the present code is no argument for itself: for each place the way out is named first, and then what stands against it |
 | the author gave up the "pragmatic" structure on the evening on which its contradiction with the theme had been noted as an open question | a decision was still used as an argument after its reasons had fallen away | when a new decision takes the reason from an older one, all records are searched for the older one at once, and those that still rest on it are named |
+| the requirement that `core` is understood without knowing a technology showed traces that the scheme had missed: regular expressions, a comment about PostgreSQL, hints for the editor | the core had been checked by its dependencies, and not by what its reader has to know | a requirement of the author is turned into one question and asked of every file; after a stricter requirement the milder wordings of it are corrected as well |
 
 ## To be considered: the command to commit
 
