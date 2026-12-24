@@ -157,9 +157,11 @@ The following still rests on tests or on care:
 | the content of a note has no rule | PostgreSQL rejects the character with the code zero, MySQL stores it (tried on the copy); MongoDB has not been tried | one rule in `core`, before notes are created on a page |
 | the list of notes has no order | the stores may return it differently | an order by the date of creation, possible since the dates exist |
 | `null` is checked only by the editor | a mistake gets into the build | a check in the build, such as NullAway |
-| the username and the hash of the password are both a `String` | a conversion can swap them | types of their own, considered in 75 |
+| the check of the username and the password in a service rests on `@Validated` and the constraints of its parameters | without `@Validated` the password `x` was accepted, and its hash was stored (tried on 24 December 2026) | a type that cannot be created with an invalid value; an open question of the README of 01 |
+| the username, the password and the hash of the password are all a `String` | a conversion can swap them, or the password itself can be stored in place of its hash | types of their own, recommended for 01 and not decided |
+| the identifiers of a note and of a user are both a `UUID` | a call can swap them, which matters most once a note is shared in 06 | types of their own, to be considered before 06 |
 | no `@Transactional` may surround the creation of a user | PostgreSQL would answer a taken username with an error | an adapter that refuses to work inside a foreign transaction |
-| a page could call `UserStorage` past the service, because both are public in `core` | the rules of the service would be passed by; no such call exists | a test of the dependencies, if it ever happens |
+| a page could call `UserStorage` past the service, because both are public in `core` | the rules of the service would be passed by; no such call exists | ports of the storage that the module of the pages does not see; how is not worked out |
 | a service returns a `User` together with the hash of the password | the REST API could expose the hash by mistake | a decision about what a service returns about a user, before the REST API |
 | the names of columns in JDBC | a wrong one fails only at the query, while JPA checks the names at the start | stays with the tests |
 | the unique index of MongoDB | without its setting equal usernames are stored silently | stays with the tests |

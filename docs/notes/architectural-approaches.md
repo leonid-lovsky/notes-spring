@@ -96,6 +96,8 @@ Three kinds of objects are easily confused, because each of them may be a `recor
 
 `new CreateUser(password, username)` compiles as readily as `create(password, username)` when both are a `String`; only different types prevent the mistake. A method with one argument is not a functional interface either: that is an interface with one abstract method, whatever the number of its arguments. Recommended: no command objects for operations of two arguments; their natural place is `04-command-query-separation`, or an operation that has to be passed on as a whole.
 
+The value object follows a principle known from functional programming as "parse, don't validate": a text is not checked again in every layer but turned once, at the boundary, into a type whose existence proves that it was checked. What protects there is not the functional style by itself but strict types, objects that do not change and functions without hidden state, all of which Java offers: `User` and `Note` do not change, and the `switch` over `UserCreation` does not compile while an outcome is unanswered. Types do not replace tests altogether: they prove that a value was checked, not that the rule is the right one or how a DBMS stores the value.
+
 The departures 1, 2 and 4 above are the present distance from the target. The value objects and the place of the rules of a value are an open question of the [README of 01](../../01-monolith/README.md#open-questions).
 
 ## Consequences
