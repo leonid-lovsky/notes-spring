@@ -146,6 +146,23 @@ The outcome calls the method that fits it, `outcome.answer(answers)`, and every 
 
 None of them is tried in code. The choice belongs to the fifth step of the scheme of the core, and whether a beginner reads the first option without an explanation decides about it.
 
+### A core that is read without knowing a technology
+
+Required by the author on 24 December 2026: any developer understands `core` without knowing a technology. This is stricter than a core without dependencies, because a technology can also be known to a comment, a regular expression or a number. The check is made file by file with one question: what has to be known, besides the language and the domain, to say what this file states?
+
+On that day 8 of the 27 files of `core`, not counting `package-info.java`, import Spring or Jakarta Validation. What has to be known today, and what answers it, as recommended:
+
+| To be known today | Where | Answer |
+|---|---|---|
+| Spring and Spring Security | the implementations of the services, the package `security` | steps 1 and 5 of the scheme of the core |
+| Jakarta Validation: a constraint made of constraints, `groups`, `payload`, keys of messages in braces | `ValidUsername`, `ValidPassword`, `ValidNoteContent`, `ValueValidator` | step 6, rules in plain Java |
+| regular expressions, a lookahead among them | the patterns of `UserConstants` and `NoteConstants` | step 6 as well: a rule is named and written in the words of the domain, such as "no two hyphens in a row", so that no expression has to be decoded |
+| the habits of a DBMS | the comment about PostgreSQL in `NoteConstants`; the milliseconds "that every store keeps" in `CurrentTime` | the rule states what a content or a moment is; the reason that lies in a store stands with the storages or in the documentation |
+| the form of a UUID | `UserId`, `NoteId` | step 2 |
+| the hints for an editor | `@SuppressWarnings` for Spring and for records | the first leave with the services; the others are asked about when `User` and `Note` are next changed |
+
+JSpecify, `@Nullable` and `@NullMarked`, is a library too, but its names say what they mean, and it has no behaviour. Whether it stays is to be considered.
+
 ### The functional paradigm
 
 A part of the direction since 24 December 2026, when the author required that the core is declarative and documents itself, so that it can be moved to another language with ease, and the shell around it is imperative. The extent below is recommended. The paradigm answers a question that the other approaches do not answer directly: how a mistake is made impossible to express. Its place is the centre, the model, while the DBMS, HTTP and Spring stay outside, an arrangement known as a functional core with an imperative shell.
