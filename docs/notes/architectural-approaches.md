@@ -84,6 +84,20 @@ Where the approaches collide, the collision is settled as follows:
 
 Recommended as the measure of every new class on this way: which mistake it prevents, or which change it makes cheaper. A class without an answer is not needed, whatever the approach calls it.
 
+### The functional paradigm
+
+Proposed by the author on 24 December 2026 as a part of the direction; recommended in the extent below and not decided. It answers a question that the other approaches do not answer directly: how a mistake is made impossible to express. Its place is the centre, the model, while the DBMS, HTTP and Spring stay outside, an arrangement known as a functional core with an imperative shell.
+
+- To be taken: objects that do not change, so that a change of a note returns a new `Note`; types instead of texts; the outcome of an operation as a type that has to be answered, as `UserCreation` is; and the time and a random UUID given to the model from outside, as the services do now.
+- Not to be taken: monads, an `Either` in place of every exception and libraries such as Vavr. They are foreign to the style of Spring and make the code harder for a beginner, for a small gain.
+- Its collision with object-oriented programming, where the behaviour stands in the object, is settled by methods that stay in the object and return a new one. Its collision with JPA, whose entities change, is settled already: the mapped classes stay inside the adapter.
+
+Recommended as the wording of the whole direction, because a list of names does not say what to do:
+
+1. The dependencies point inwards, and the technologies can be replaced.
+2. The model keeps its own rules, does not change, and cannot be created in a wrong state.
+3. Everything else is as simple as possible.
+
 ### Data transfer object, command and value object
 
 Three kinds of objects are easily confused, because each of them may be a `record`:
