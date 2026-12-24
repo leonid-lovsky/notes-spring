@@ -1,15 +1,11 @@
 package com.example.notes.note;
 
-import jakarta.validation.Valid;
-import org.springframework.validation.annotation.Validated;
-
 import java.util.List;
 import java.util.UUID;
 
-@Validated
 public interface NoteStorage {
 
-    void create(@Valid Note note);
+    void create(Note note);
 
     List<Note> findByCreatorUUID(UUID creatorUUID);
 }

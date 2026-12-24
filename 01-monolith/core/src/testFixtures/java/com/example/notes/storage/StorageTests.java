@@ -1,6 +1,7 @@
 package com.example.notes.storage;
 
 import com.example.notes.note.Note;
+import com.example.notes.note.NoteContent;
 import com.example.notes.note.NoteStorage;
 import com.example.notes.user.User;
 import com.example.notes.user.UserCreation;
@@ -30,7 +31,7 @@ public abstract class StorageTests {
 
     private static final String PASSWORD = "correct horse";
     private static final String PASSWORD_HASH = "{noop}correct horse";
-    private static final String CONTENT = "Купить молоко 😀";
+    private static final NoteContent CONTENT = new NoteContent("Купить молоко 😀");
     private static final Instant CREATED_AT = Instant.parse("2026-12-19T10:15:30.123Z");
     private static final List<String> TIME_ZONES = List.of("America/New_York", "Asia/Tokyo");
     private static final int ROUNDS = 20;
@@ -122,7 +123,8 @@ public abstract class StorageTests {
     void creationNeverOverwritesANote() {
         User creator = createUser();
         Note note = createNote(creator);
-        Note sameNote = new Note(note.getUUID(), CREATED_AT, "", creator.getUUID());
+        NoteContent otherContent = new NoteContent("");
+        Note sameNote = new Note(note.getUUID(), CREATED_AT, otherContent, creator.getUUID());
 
         assertThatThrownBy(() -> this.noteStorage.create(sameNote)).isInstanceOf(DataIntegrityViolationException.class);
 

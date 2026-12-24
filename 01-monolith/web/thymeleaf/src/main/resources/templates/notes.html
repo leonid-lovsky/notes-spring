@@ -9,7 +9,7 @@
 <p th:if="${notes.isEmpty()}">[[#{notes.empty}]]</p>
 <ul class="list-group mb-3" th:unless="${notes.isEmpty()}">
     <!--/*@thymesVar id="note" type="com.example.notes.note.Note"*/-->
-    <li class="list-group-item text-break" th:each="note : ${notes}">[[${note.content}]]</li>
+    <li class="list-group-item text-break" th:each="note : ${notes}">[[${note.content.value}]]</li>
 </ul>
 <a class="btn btn-primary" th:href="@{/notes/new}">[[#{notes.new}]]</a>
 </body>

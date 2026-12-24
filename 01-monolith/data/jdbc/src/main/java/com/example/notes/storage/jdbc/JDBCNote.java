@@ -1,6 +1,7 @@
 package com.example.notes.storage.jdbc;
 
 import com.example.notes.note.Note;
+import com.example.notes.note.NoteContent;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
@@ -26,12 +27,13 @@ record JDBCNote(
 
     static JDBCNote from(Note note) {
         AggregateReference<JDBCUser, UUID> creator = AggregateReference.to(note.getCreatorUUID());
-        return new JDBCNote(note.getUUID(), null, note.getCreatedAt(), note.getUpdatedAt(), note.getContent(), creator);
+        return new JDBCNote(note.getUUID(), null, note.getCreatedAt(), note.getUpdatedAt(), note.getContent().value(), creator);
     }
 
     Note toNote() {
         long storedVersion = Objects.requireNonNull(this.version);
         UUID creatorUUID = Objects.requireNonNull(this.creator.getId());
-        return new Note(this.uuid, storedVersion, this.createdAt, this.updatedAt, this.content, creatorUUID);
+        NoteContent storedContent = new NoteContent(this.content);
+        return new Note(this.uuid, storedVersion, this.createdAt, this.updatedAt, storedContent, creatorUUID);
     }
 }

@@ -1,6 +1,7 @@
 package com.example.notes.storage.mongodb;
 
 import com.example.notes.note.Note;
+import com.example.notes.note.NoteContent;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
@@ -24,11 +25,12 @@ record MongoDBNote(
 ) {
 
     static MongoDBNote from(Note note) {
-        return new MongoDBNote(note.getUUID(), null, note.getCreatedAt(), note.getUpdatedAt(), note.getContent(), note.getCreatorUUID());
+        return new MongoDBNote(note.getUUID(), null, note.getCreatedAt(), note.getUpdatedAt(), note.getContent().value(), note.getCreatorUUID());
     }
 
     Note toNote() {
         long storedVersion = Objects.requireNonNull(this.version);
-        return new Note(this.uuid, storedVersion, this.createdAt, this.updatedAt, this.content, this.creatorUUID);
+        NoteContent storedContent = new NoteContent(this.content);
+        return new Note(this.uuid, storedVersion, this.createdAt, this.updatedAt, storedContent, this.creatorUUID);
     }
 }

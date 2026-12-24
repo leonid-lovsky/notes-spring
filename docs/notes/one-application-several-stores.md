@@ -144,6 +144,7 @@ The modules of 01 were reviewed on 18 December 2026 for the direction of their d
 | Guarantee | Held by |
 |---|---|
 | a service cannot use JPA, JDBC or MongoDB | the compiler: the libraries are not among the dependencies of `core` |
+| a note holds only a text that every store keeps unchanged | the compiler and the constructor of `NoteContent` |
 | nobody uses the classes of an adapter directly | the compiler: they are visible only in their package |
 | a taken username cannot be left without an answer | the compiler: a `switch` over an `enum` without `default` |
 | a changed object is not saved by itself | the fields of `User` and `Note` do not change |
@@ -154,7 +155,6 @@ The following still rests on tests or on care:
 
 | Weak point | What can happen | What would move it into the structure |
 |---|---|---|
-| the content of a note has no rule | PostgreSQL rejects the character with the code zero, MySQL stores it (tried on the copy); MongoDB has not been tried | one rule in `core`, before notes are created on a page |
 | the list of notes has no order | the stores may return it differently | an order by the date of creation, possible since the dates exist |
 | `null` is checked only by the editor | a mistake gets into the build | a check in the build, such as NullAway |
 | the check of the password in a service rests on `@Validated` and the constraints of its parameters | without `@Validated` the password `x` was accepted, and its hash was stored (tried on 24 December 2026) | a value object, as the username has; recommended and not decided |

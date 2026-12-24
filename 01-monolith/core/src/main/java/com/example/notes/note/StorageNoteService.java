@@ -18,7 +18,7 @@ public class StorageNoteService implements NoteService {
     }
 
     @Override
-    public Note create(String content, UUID creatorUUID) {
+    public Note create(NoteContent content, UUID creatorUUID) {
         UUID noteUUID = UUID.randomUUID();
         Instant createdAt = CurrentTime.now();
         Note note = new Note(noteUUID, createdAt, content, creatorUUID);

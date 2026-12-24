@@ -12,14 +12,14 @@ public final class Note {
     private final long version;
     private final Instant createdAt;
     private final Instant updatedAt;
-    private final String content;
+    private final NoteContent content;
     private final UUID creatorUUID;
 
-    public Note(UUID uuid, Instant createdAt, String content, UUID creatorUUID) {
+    public Note(UUID uuid, Instant createdAt, NoteContent content, UUID creatorUUID) {
         this(uuid, RecordConstants.INITIAL_VERSION, createdAt, createdAt, content, creatorUUID);
     }
 
-    public Note(UUID uuid, long version, Instant createdAt, Instant updatedAt, String content, UUID creatorUUID) {
+    public Note(UUID uuid, long version, Instant createdAt, Instant updatedAt, NoteContent content, UUID creatorUUID) {
         this.uuid = Objects.requireNonNull(uuid, RecordConstants.UUID_NULL_MESSAGE);
         this.version = version;
         this.createdAt = Objects.requireNonNull(createdAt, RecordConstants.CREATED_AT_NULL_MESSAGE);
@@ -44,7 +44,7 @@ public final class Note {
         return this.updatedAt;
     }
 
-    public String getContent() {
+    public NoteContent getContent() {
         return this.content;
     }
 
