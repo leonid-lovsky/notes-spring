@@ -84,6 +84,68 @@ Where the approaches collide, the collision is settled as follows:
 
 Recommended as the measure of every new class on this way: which mistake it prevents, or which change it makes cheaper. A class without an answer is not needed, whatever the approach calls it.
 
+### The search for the ideal architecture
+
+The author named the theme of the project on 24 December 2026: the search for the ideal architecture, in an application of the author's own in which principles are tried out. Two statements of the author set its limits:
+
+- **without exotic choices** means without code that a developer does not understand without an explanation and without tools that are rarely used;
+- **the success** is an architecture that may be more than the application needs and is still entirely clear, even to a beginner.
+
+A radical approach is therefore not refused because it is too much for two entities. A principle taken to its end shows what it gives and where it breaks, which a compromise does not show; where it would need code that has to be explained, its limit is found, and that is a result as well.
+
+Clarity has two sides, and a rich structure helps the first and endangers the second: a part is clear when its reader can say what it does, and the whole is clear when the reader finds the way from the page to the store. Recommended as a trial with somebody who has not seen the project, without hints:
+
+1. find where the length of a username is limited;
+2. follow a note from the button to the table when it is saved;
+3. name the files that change when a note gets a title. If one is forgotten, does the compiler notice it?
+
+Also recommended: before a principle is tried, what is expected of it is written down, and afterwards what it gave and what it cost, such as the number of files of `core` that a new storage changed, because an expectation cannot be restored honestly later. The author hopes that some of this may one day be useful to others. The principles themselves are known; what may be of interest is one application carried through many technologies, with the measured price of a principle and with the trials that failed. This is a possible consequence and not a goal, and nothing is built for it in advance.
+
+### Patterns in place of `switch` and private methods
+
+The author prefers patterns to a `switch` and to a private method, as said on 24 December 2026. The reason is known: with a `switch` that is repeated, every copy has to be found when a case is added, which the second edition of "Refactoring" by Martin Fowler lists as the smell "Repeated Switches", and a private method often hides a second responsibility that has no name yet. A pattern does not remove the choice but makes it once, where the object is created, and the rest of the code does not ask again.
+
+| In place of a `switch` | When | Where here |
+|---|---|---|
+| polymorphism | the behaviour depends on the kind of an object | the storages with JPA, JDBC and MongoDB, done |
+| strategy | an algorithm is chosen from outside | a rule of access |
+| state | the behaviour changes in the course of time | a note offered to another user, accepted or declined |
+| visitor, with names of the domain | one outcome has a different answer in each interface | signing up on the page and in the REST API |
+| chain of responsibility | the first one that can answer does so | access as the owner, by a role, by a link |
+| a mapping from an enum to a value | a value is chosen and not a behaviour | what a role allows |
+
+| In place of a private method | When |
+|---|---|
+| value object | it works with one value, as `Username.normalized()` does |
+| a class of its own (Extract Class) | several methods share fields and a reason to change |
+| command (Replace Function with Command) | a long algorithm with many intermediate values |
+| factory | it creates an object |
+| decorator | it adds something before or after the main action |
+| specification | it answers a question of the domain with yes or no |
+
+The tables are candidates and not a plan: a pattern is taken when its place appears. On 24 December 2026 the production code has no private methods except the constructors that forbid an instance, and one `switch`, over `UserCreation` in `StorageUserService.create`; `StorageTests` has four private methods that prepare data, whose place an Object Mother, a factory of test data, could take.
+
+**The outcome of an operation** is the one place where the choice is open. The names below are only examples:
+
+```java
+interface SignUpAnswers<T> {
+
+    T registered(User user);
+
+    T usernameTaken(Username username);
+}
+```
+
+The outcome calls the method that fits it, `outcome.answer(answers)`, and every interface of access brings its own answers: a view for the page, a status for the REST API.
+
+| Option | Gain | Price |
+|---|---|---|
+| answers given to the outcome, a visitor with names of the domain; recommended | no choice by kind anywhere; the core knows no protocol; a new outcome is a new method, so nothing compiles until every interface answers it | a class of answers for each interface, and a generic method, the hardest place for a beginner |
+| the storage throws `UsernameTakenException` | the fewest classes | the refusal is not visible in the type, and the compiler does not notice a forgotten case |
+| a `sealed` interface and a `switch` without `default` | the compiler notices a forgotten case; the whole choice stands in one place | a `switch` in every interface, which the author prefers to avoid |
+
+None of them is tried in code. The choice belongs to the fifth step of the scheme of the core, and whether a beginner reads the first option without an explanation decides about it.
+
 ### The functional paradigm
 
 A part of the direction since 24 December 2026, when the author required that the core is declarative and documents itself, so that it can be moved to another language with ease, and the shell around it is imperative. The extent below is recommended. The paradigm answers a question that the other approaches do not answer directly: how a mistake is made impossible to express. Its place is the centre, the model, while the DBMS, HTTP and Spring stay outside, an arrangement known as a functional core with an imperative shell.
@@ -250,7 +312,7 @@ What is worth taking, recommended and not decided:
 | a scenario reads, calculates and writes, and the answer of the writing is translated at the end | Seemann | the module of steps has this one form for every scenario of a user and of a note | 5 |
 | only what is impure or has several implementations needs an abstraction; a single pure function is called directly | Wlaschin | ports for the hash, the identifier and the time; none for the rules, which are pure | 1, 2, 3, 6 |
 | an expected refusal is a value, a mistake of a programmer or a failure of a DBMS stays an exception | Wlaschin | a taken username becomes an outcome in place of `UsernameTakenException`; a broken connection does not | 5 |
-| an outcome is a `sealed` interface with records, and a `switch` over it does not compile while a case is missing | Goetz, Parlog | the outcome of signing up carries the user or the taken username, which the enum `UserCreation` cannot | 5 |
+| an outcome is a `sealed` interface with records, and a `switch` over it does not compile while a case is missing | Goetz, Parlog | the outcome of signing up carries the user or the taken username, which the enum `UserCreation` cannot; the `switch` gives way to a pattern with the same check by the compiler, if the option recommended in [Patterns in place of `switch` and private methods](#patterns-in-place-of-switch-and-private-methods) is chosen | 5 |
 | the type of an argument is made stricter rather than the check repeated | King, Wlaschin | `UserStorage` still takes the normalized username as a `String`, so a name that was not normalized can be passed by mistake; a type of its own would refuse it | 2 or 3 |
 | a type that only wraps a value is a name; it protects when its constructor is the only way in and checks, or when it keeps two values from being mixed up | King | `Username`, `UserId` and `NoteId` pass this test. For the types of the dates and the version a reason is to be named first, such as "always a moment in UTC" | 3 |
 | a check that returns nothing can be left out unnoticed | King | a record can forget to call `ValueValidator.validate`; the new form of the rules should make the value impossible without the check, if a simple way is found | 6 |
@@ -289,11 +351,11 @@ What is not taken:
 - "Declarative" cannot mean that the core carries out every rule. It can state every rule, and uniqueness shows the difference: stated in the core, kept by the DBMS. This is the most precise wording of the direction found so far.
 - Hombergs, Evans and Palermo name the price: for an application that only stores data such an architecture is too much. Signing up and the content of a note have few rules, so the approach will earn its price with sharing, roles and links.
 
-**Conclusion.** The first step stays as recommended: hashing is impure, since every call gives another hash, and has to be a port. For the third step a reason is named for each type; for the fifth, the form "read, calculate, write" and an outcome as a `sealed` interface are tried on signing up.
+**Conclusion.** The first step stays as recommended: hashing is impure, since every call gives another hash, and has to be a port. For the third step a reason is named for each type; for the fifth, the form "read, calculate, write" and an outcome that carries its data are tried on signing up, with the options of [Patterns in place of `switch` and private methods](#patterns-in-place-of-switch-and-private-methods).
 
 ### What the core gives to later technologies
 
-Weighed on 24 December 2026 by the assistant against the technologies of the plan; recommendations, not tried in code. The common gain is one: a new interface translates the same operations and the same outcomes and brings no rules of its own. With an outcome as a `sealed` interface and a `switch` without a `default` branch, a new outcome stops the compilation of every interface that does not answer it yet, so no interface forgets it.
+Weighed on 24 December 2026 by the assistant against the technologies of the plan; recommendations, not tried in code. The common gain is one: a new interface translates the same operations and the same outcomes and brings no rules of its own. With an outcome that the compiler requires to be answered, whether by a method for each case or by a `switch` without a `default` branch, a new outcome stops the compilation of every interface that does not answer it yet, so no interface forgets it.
 
 | Technology | What the core gives | What it does not give, and what has to be watched |
 |---|---|---|

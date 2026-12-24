@@ -139,6 +139,9 @@ The report then has at most four parts: what was done, how it was checked, what 
 | the author sent the same question four times, each time with more technologies in the list | each answer added a row for the new names, and no rule for a name that is not in the list yet | when a list grows by examples, the rule behind it is looked for and written down, and the examples stand under it |
 | a statement that no example of a field as an interface was found became wrong an hour later, when Apache James was read | the first search looked at four systems chosen from memory | "not found" is said together with where it was looked for, and a wider search precedes a judgement built on it |
 | a command stood still for five minutes on a tool started inside it, and the steps after it did not run | a trial, edits, a commit and a build were joined in one command | a trial that may wait for input runs by itself and with a limit of time |
+| a `switch` over the outcomes was recommended, although the author had long ago called `switch` a smell and the memory held it | the memory was not searched for the topic before the answer | before a construction is recommended, the recorded preferences of the author on it are read |
+| the author said "patterns that replace `switch` and private methods" three times before the patterns were listed | the first answers explained when a `switch` is harmless instead of looking for its replacement | a preference of the author is first carried out to its end; the reservation is one sentence |
+| a border "no choice by kind in the core" was proposed, and the code, read one answer later, did not keep to it | the rule was worded before the code was searched | a rule about the code is checked against the code before it is proposed |
 
 ## To be considered: the command to commit
 
