@@ -97,7 +97,8 @@ Every later stage is measured against a working, tested, conventional Spring app
     | Package | Content |
     |---|---|
     | `user` of `core` | the user with the rules of the username and the password, the service and the interface of the storage |
-    | `note` of `core` | the note, its service and the interface of its storage |
+    | `note` of `core` | the note with the rules of its content, its service and the interface of its storage |
+    | `value` of `core` | the check of a value object by the annotation on its field |
     | `security` of `core` | how Spring Security finds a user and encodes a password |
     | `record` of `core` | what every stored record has: the first version and the dates |
     | `web.thymeleaf` | what every page shares, and the home page |

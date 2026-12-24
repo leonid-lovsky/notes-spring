@@ -22,7 +22,7 @@ The marks, out of 10, are a judgement from reading the code and not a measuremen
 | Layered | 8 | the layers of a page, a service and a storage, with dependencies in one direction; since 20 December 2026 the names of the classes tell them apart and no longer the packages | the same possible bypass; the storage depends on the core rather than the service on the storage, which is deliberate | yes, for the same reason |
 | Onion | 8 | dependencies point inwards, and the domain knows nothing about the storage | the domain, the services and the ports share one module, so the compiler does not check the boundaries between them | no |
 | Clean | 6 | the rule of dependencies | `core` uses Spring and Spring Security, and the services return the domain objects themselves | only for the hash of the password, described below |
-| Domain-driven design | 4 | a note refers to its creator by the UUID; the objects do not change | the model has almost no behaviour, since nothing is changed yet | no, 75 |
+| Domain-driven design | 4 | a note refers to its creator by the identifier; the objects do not change; since 24 December 2026 the fields with rules and the identifiers are value objects, and an entity is equal to another by its identifier | the model has almost no behaviour, since nothing is changed yet | no, 75 |
 | Modules by function | 5 | since 20 December 2026 the packages follow the functions, `user` and `note`, which do not know each other; 3 before | the modules are divided by technology, and `core` holds users and notes together | no, 39 |
 
 Command query responsibility segregation, an event-driven architecture and microservices are deliberately absent and get no mark: they belong to 78, to 39 and 56, and to 60.
@@ -131,6 +131,33 @@ For this application, recommended and not decided:
 - A field has a `record` of its own, which hides its representation.
 - What makes or checks a value is a port of the project in plain Java wherever a second implementation is wanted: the source of identifiers, the source of the time, the hashing of a password. Ports of Spring, such as its `IdGenerator`, are not used in the core.
 - Spring Security leaves `core`: the hashing goes behind a port, and the package `security` becomes a module, an adapter like the storages. Jakarta Validation, a standard, and `@Service`, which changes nothing in a class created by hand, stay.
+
+### Weighing the approach
+
+The direction is chosen by the author: `core` describes the domain, and everything else carries it out. This section records how it was weighed on 24 December 2026. The judgements are those of the assistant and not a measurement.
+
+**What it resembles.** The nearest relatives are the specifications of Java, such as JDBC and Jakarta Persistence, where a description has several implementations, and the common tests of the storages play the part of their compatibility tests. There is one difference in favour of `core`: a specification of interfaces states the behaviour mostly in words, while the rules here are code that no implementation repeats. To describe therefore means to hold the rules as well, and not only the names; a core of interfaces alone would say that a user exists and not what a user is. The measure is that `core` holds what stays true with any technology.
+
+| Gained | Paid |
+|---|---|
+| a mistake cannot be written: an invalid username cannot be made, a password is not a hash | more code: a new field is a type, its rules, three storages and two schemas |
+| a rule changes in one place for every interface and store | a conversion at every boundary, where a mistake is possible too |
+| a technology can be replaced, as the three storages show | a longer way from a page to a table |
+| the rules are read and tried without Spring and a DBMS | some work of the framework is done by hand |
+
+The price is paid at once and with every field, while the gain comes later, when a rule changes, an interface is added or a technology is replaced. It suits an application that lives long, as this one does through its stages, and not a small one made for a single use.
+
+**Where the criticism holds:**
+
+- A port does not hide everything. Transactions, uniqueness and simultaneous changes differ between the stores, and the deletion of a user with their notes will not become equal through a port alone. This is the weakest place, and the approach is proved only when the change of a note from an outdated page and this deletion are described once and behave alike in every store.
+- A second way to make an identifier or to tell the time may never be needed. The reason for those ports is a core without technology and not a present use.
+- A core without `@Service` contradicts the first priority of the project, auto-configuration. Recommended, and to be decided at that step: purity inside `core`, auto-configuration in every other module.
+- The move to another language takes along the rules, the schemas, the REST API and the acceptance tests, but no code.
+- The core can be polished without end while the application still cannot create a note on a page.
+
+**How an experienced developer is likely to take it.** The structure is known and will be understood; the question will be what each part is for. Types that prevent a mistake, a domain without a store and common tests are likely to be approved; services put together by hand in an application with Spring, a type for the version and interfaces of values are likely to be disputed. Each departure from the usual therefore needs an answer in one sentence, usual names and one scenario that can be followed from the form to the table. A check is to give `core` to a developer for ten minutes and to ask what the application does and by which rules.
+
+**Conclusion.** The approach is supported by the assistant, with one exception, the interfaces of values and models, which would move the rules out of the core. Recommended as the order of work: after Spring Security has left `core`, the creation of a note is brought to its page, so that the structure is tried by a working function, and the remaining steps follow with what it has shown.
 
 ### Data transfer object, command and value object
 
