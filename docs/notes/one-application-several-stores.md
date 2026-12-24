@@ -214,6 +214,26 @@ The port takes the place of Hibernate, which checks the entity before it is writ
 
 The check was declared on the interface of the port, with `@Validated` on the interface and `@Valid` on the parameter, until 24 December 2026. It worked for every adapter that is a bean, but neither for an adapter created by hand nor where `@Validated` was forgotten. The value objects replaced it: an entity made of them holds nothing invalid that the port could stop.
 
+## A contract for the types of the fields
+
+Every DBMS knows types of its own, so one value stands in different columns:
+
+| Value | PostgreSQL | MySQL | MongoDB |
+|---|---|---|---|
+| identifier | `uuid` | `binary(16)` | a UUID |
+| date | `timestamp(3) with time zone` | `datetime(3)` | a date with milliseconds |
+| content of a note | `text` | `longtext` | a text |
+
+The author asked on 24 December 2026 whether value objects can settle this in one place. The types of the columns cannot be gathered in `core`, which would then know the stores again. What can be common is a contract, recommended and not decided: every field of the model gives itself in one of three plain forms, and each storage turns each form into its columns in one place.
+
+| Form | Fields |
+|---|---|
+| text | the identifiers, the username, the hash of the password, the content of a note |
+| moment, an `Instant` | the dates |
+| number, a `long` | the version |
+
+A new field then needs no thought about types, and a new DBMS needs one set of conversions rather than a change of every mapped class. The four converters of `MySQLJDBCConfiguration`, for a UUID and a date, are the beginning of it. Not known yet, and to be tried: how short this becomes in JPA, where the converters of the standard are not expected to apply to a key and a version, and how an identifier, which is a text by its form, is told from other texts when its column is a `uuid`.
+
 ## The fields of the model
 
 Most tables have a common set of fields by default: a unique identifier, the date of creation, the date of the last change and a version. A departure has a reason, such as a record that is created once and never changes, like an event of a history, which needs neither a version nor a date of the last change.
