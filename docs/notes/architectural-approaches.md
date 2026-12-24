@@ -74,12 +74,12 @@ The structure is pragmatic now, and the full architecture is the direction in wh
 | How is one class built? | SOLID |
 | When is it enough? | KISS and DRY |
 
-In the target the adapters stand outside: the pages and the REST API with their forms and representations, and the storages with their mapped classes. Inside them the application layer holds the services and the ports and leads a use case: it loads, asks the model and stores. In the centre the model holds the behaviour and the rules, the entities keep their data consistent, and a value with rules of its own has a type of its own.
+In the target the adapters stand outside: the pages and the REST API with their forms and representations, and the storages with their mapped classes. Inside them the application layer leads a use case: it loads, asks the model and stores. In the centre `core` declares the services and the ports, and the model holds the behaviour and the rules, the entities keep their data consistent, and a value with rules of its own has a type of its own.
 
 Where the approaches collide, the collision is settled as follows:
 
 - Layered and onion: the call goes outwards from the service to the storage, the dependency inwards, through the port.
-- Clean and KISS: models of the input and the output for every use case, and a core without Spring, wait until they have a reason.
+- Clean and KISS: models of the input and the output for every use case wait until they have a reason. A core without Spring no longer waits: it is decided since 24 December 2026.
 - DRY and the boundaries: the fields of a form, a domain object and a mapped class may repeat, because they change for different reasons; a rule may not.
 
 Recommended as the measure of every new class on this way: which mistake it prevents, or which change it makes cheaper. A class without an answer is not needed, whatever the approach calls it.
@@ -145,11 +145,10 @@ The author also states the measure of the core on 24 December 2026: it describes
 For this application, recommended and not decided:
 
 - An identifier holds an opaque text, as in the cargo example, and a port gives a new one, so that `core` does not know of a UUID and a library that makes identifiers stays in its adapter. The interface of James suits stores with keys of different kinds, while here every store keeps the same key.
-
 - `User` and `Note` stay one class each. With an implementation for each store the rules would stand in each of them, as in Syncope, against the requirement that every store behaves alike.
 - A field has a `record` of its own, which hides its representation.
-- What makes or checks a value is a port of the project in plain Java wherever a second implementation is wanted: the source of identifiers, the source of the time, the hashing of a password. Ports of Spring, such as its `IdGenerator`, are not used in the core.
-- Spring Security leaves `core`: the hashing goes behind a port, and the package `security` becomes a module, an adapter like the storages. Jakarta Validation, a standard, and `@Service`, which changes nothing in a class created by hand, stay.
+- What makes a value is a port of the project in plain Java wherever a second implementation is wanted: the source of identifiers, the source of the time, the hashing of a password. The rules that check a value stand in the core, as a list in plain Java. Ports of Spring, such as its `IdGenerator`, are not used in the core.
+- Spring Security leaves `core`: the hashing goes behind a port, and the package `security` becomes a module, an adapter like the storages. The implementations of the services follow, with `@Service`, into a module of their own, and Jakarta Validation leaves last. The steps are listed in the [README of 01](../../01-monolith/README.md#open-questions).
 
 ### Weighing the approach
 
@@ -190,6 +189,15 @@ The price is paid at once and with every field, while the gain comes later, when
 The description of the last book was read, and not the book. No common name for the whole combination is known to the assistant; "ports and adapters with a functional core" says it to a developer at once. What is stricter here is that the steps of a scenario leave the core, while most of these approaches keep them inside.
 
 It is a choice among these approaches rather than the true form of all of them, because they do not want the same: object-oriented programming keeps the behaviour in the object, the functional paradigm often apart from the data. The strongest thing to say of it is that it takes what they agree on, that the important does not depend on the replaceable, and brings it to working code that can be opened and checked.
+
+Mature books exist, although none is known to the assistant that joins the whole combination for Java and Spring. They were not read for this note:
+
+- Scott Wlaschin, "Domain Modeling Made Functional", with examples in F#, the nearest in thought and recommended first;
+- Tom Hombergs, "Get Your Hands Dirty on Clean Architecture", ports and adapters with Java and Spring, whose code is [buckpal](https://github.com/thombergs/buckpal);
+- Vaughn Vernon, "Implementing Domain-Driven Design", whose code is [IDDD_Samples](https://github.com/VaughnVernon/IDDD_Samples);
+- Alistair Cockburn and Juan Manuel Garrido de Paz, "Hexagonal Architecture Explained", 2024.
+
+The impression that the approach is exotic comes, in the judgement of the assistant, from the combination: each part is usual, and all of them together and without an exception are rare.
 
 **Why it is not used everywhere,** in the judgement of the assistant:
 
@@ -234,6 +242,6 @@ The departures 1, 2 and 4 above are the present distance from the target. The ru
 
 ## Consequences
 
-- **No change of the structure is recommended now.** This is a recommendation and not a decision: like every decision of the project, the structure may be reconsidered, and the evaluation describes its state on the date above and is reviewed together with it. A complete clean architecture, with a model of its own for the input and the output of every use case and no framework in the core, is not recommended: for an application of this size it would add classes and conversions without a benefit to the user.
+- **The core changes, and the modules around it stay.** The evaluation of 19 December 2026 recommended no change of the structure. The author decided otherwise for `core` on 24 December 2026: it becomes radically declarative and free of frameworks, step by step. The marks above describe the state before it and are reviewed after the steps. A model of its own for the input and the output of every use case is still not recommended: for an application of this size it would add classes and conversions without a benefit to the user.
 - **The plan is affected.** The step of `76-hexagonal-architecture` is essentially made in 01, and that of `77-mongodb` for every function built so far. What becomes of both stages is an open question of [ADR 0001](../adr/0001-evolution-in-stages.md).
 - **The greatest risk lies in what is not built**: the change of a note with the expected version and the deletion of a user together with their notes, above all on MongoDB, whose standalone server supports no transactions.
