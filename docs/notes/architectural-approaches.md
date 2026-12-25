@@ -210,8 +210,8 @@ The tables are candidates and not a plan: a pattern is taken when its place appe
 | the private method `from` of `JDBCNote` and `MongoDBNote` | `forInsert` and `forUpdate` each call the constructor of the record; done on 25 December 2026 | one line is written twice; a new field does not compile until both have it |
 | the `switch` over `UserCreation` in `SpringCreateUserService` | a guard `if`, like the one for a taken name a few lines above; done on 25 December 2026 | the compiler does not notice a third outcome, which nobody plans; the choice of a form for all outcomes, below, stays open |
 | `th:switch` in `error.html` | stays: `error.html` of the Spring PetClinic is written in the same way, and the rule of the author for `spring-web` follows it. The other way, a page for each status such as `error/404.html`, which Spring Boot finds by itself, was not tried | the one `switch` of the application |
-| eight private methods of `StorageTests`; not tried | an Object Mother, a class that creates the users and notes of the tests | one class more |
-| fifteen private methods of `PageTests`; not tried | page objects, a class for each page with what a user can do on it | a class for each page |
+| eight private methods of `StorageTests` | `TestUsers` and `TestNotes` create the users and the notes, and `TwiceAtOnce` does one action twice at the same moment; done on 25 December 2026 | four files more, with the constants that they share |
+| fifteen private methods of `PageTests` | stay: the tests of the web follow the Spring PetClinic, whose tests keep their helpers as private methods of the class, such as `george()` of `OwnerControllerTests`; classes for the browser, the visitor and the pages were written and taken back | private methods in the tests of the web |
 
 The places are discussed one at a time, as the author asked, beginning with the files of constants.
 
@@ -390,7 +390,7 @@ Where the principles disagree, the measure of the core decides.
 
 | Principle | What it means here | Where it is not met yet |
 |---|---|---|
-| single responsibility | a rule, a class, an interface and a module each have one reason to change | `UserConstants` holds the name, the password and its hash |
+| single responsibility | a rule, a class, an interface and a module each have one reason to change | `UserConstants` holds the name, the password and its hash. By the wording of Martin, which asks who wants a change, these are several reasons; the author counts by what is changed, so that a constant, the data and the behaviour are changed by different actions, and by this measure the file has one |
 | open for extension, closed for change | a new storage is a new module and changes no other part | – |
 | substitution | every storage keeps the same promises, stated once in `StorageTests`, and names every expected refusal itself, `USERNAME_TAKEN` and `ID_TAKEN` | – |
 | interface segregation | one action for an interface, and a caller receives only what it uses | `ReadUserStorage` has three methods for three callers: the page, sign-in and signing up |

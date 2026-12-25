@@ -1,0 +1,34 @@
+package com.example.notes.web.thymeleaf.user;
+
+import com.example.notes.user.service.ReadUserService;
+import com.example.notes.web.thymeleaf.security.SecurityConfiguration;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+
+@WebMvcTest(LoginController.class)
+@Import(SecurityConfiguration.class)
+class LoginControllerTests {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private ReadUserService readUserService;
+
+    @Test
+    void initLoginForm() throws Exception {
+        this.mockMvc.perform(get("/login"))
+            .andExpect(status().isOk())
+            .andExpect(model().attributeExists("loginForm"))
+            .andExpect(view().name("users/login"));
+    }
+}

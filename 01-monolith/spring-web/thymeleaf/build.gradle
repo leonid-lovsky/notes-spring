@@ -10,4 +10,7 @@ dependencies {
     runtimeOnly 'org.springframework.boot:spring-boot-starter-thymeleaf'
     runtimeOnly 'org.webjars:webjars-locator-lite'
     runtimeOnly 'org.webjars.npm:bootstrap:5.3.9'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

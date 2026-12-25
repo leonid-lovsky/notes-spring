@@ -576,6 +576,7 @@ The author extended this on 25 December 2026 to the whole of `spring-web` and it
 | the texts in the directory `messages` | `messages.properties` at the root of the resources | the default of Spring Boot |
 | a list is a table, and its rows are read in pages | a list of links, without pages | a note has one field to show; pages come in 03 |
 | no sign-in | pages of sign-up, sign-in and sign-out | they follow the documentation of Spring Security |
+| integration tests ask for a page with `RestClient` | `PageTests` works as a user in a browser with HtmlUnit, in every combination of storage and DBMS | identical behaviour with every storage is a requirement of the application |
 
 The PetClinic REST has changed as well: its controllers stand in packages by version, `controller.v1` and `controller.v2`, both under `/api`, and only the list with pages has an address of the second version, `/api/v2/owners`. Whether the API of 01 names a version is to be considered when it is built.
 
