@@ -288,6 +288,17 @@ spring-application/     what is started
 
 The dependencies go one way, from the modules of Spring to those of `core`. There are 23 modules and no more than two levels. `user` and `note` share only the language of the rules. A module `core-model/record` for the dates was rejected, because nothing whole was left for it.
 
+**The structure tried by functions.** Four changes of behaviour were made after the division, on 25 December 2026, and git shows which modules each of them touched, the tests aside:
+
+| Function | Modules |
+|---|---|
+| a note is saved from its page | the pages |
+| a form sent twice makes one note | `core-service/note`, `core-storage/note`, `spring-service/note`, the three storages, the pages |
+| a note has a page of its own | `core-service/note`, `spring-service/note`, the pages |
+| the page of the note opens after its creation | the pages |
+
+No function of a note touched a module of the user, and `core` changed only where the application learned something new. The price is seen as well: what the storage has to do is written three times, nearly alike. The first change of a stored record, in step 7, is the next trial.
+
 **The packages `service` and `storage`** were named `port.in` and `port.out` until 25 December 2026, when the author noticed that these names pass the check of this section badly: "in" and "out" do not say of what, the package repeats what `...UseCase` and `...Port` already say, and `port` is a level that holds nothing else. They are in use, but there is no common word. Of the twelve Java repositories with the most stars that GitHub finds for "hexagonal architecture", looked through on that day, two have `port/in` and `port/out`, [buckpal](https://github.com/thombergs/buckpal), the example of a book, and the one of [Woltmann](https://github.com/SvenWoltmann/hexagonal-architecture-java); others say `ports/inbound`, `port/input` or `ports/driving`, and [one](https://github.com/AlicanAkkus/Modular-Architecture-Hexagonal-Demo-Project) has `usecase` and `port` side by side in each function. That pair was tried first, and `port` failed the same check: a developer who does not know the approach thinks of a network port, and the author asked at once how `usecase` differs from `port`. The package is therefore named after what the application needs, as the author proposed: `storage`, and a package of its own for `PasswordHasher`, which stores nothing, now `user.security`. A later need gets a package of its own name, so that the tree lists the needs.
 
 **One rule for the names**, taken on the same day on the questions of the author. A layer has one word, which stands in the module, the package and the ending of the interface, and the implementation puts its technology in front:

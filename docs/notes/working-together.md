@@ -190,6 +190,8 @@ The report then has at most four parts: what was done, how it was checked, what 
 | the assistant said that the Spring PetClinic edits and deletes through addresses of their own, and its controllers have no deletion at all | the statement came from memory | a reference is opened before it is used as an argument, and what it does not have is said as well |
 | the Spring PetClinic REST answers an empty list with `404` and opens its API to every origin | a reference application is an example and no standard | the approach is followed, and each departure is written down with its reason, as `CLAUDE.md` asks |
 | two pictures of the pages showed no styles, and the page of an error seemed to lack its text; both were mistakes of the check, which found files of an earlier run and did not present itself as a browser | the check had not started from a clean state | a surprising result is first tried again with a clean check, and only then looked for in the application |
+| the list after a creation was confirmed by the author and gave way to the page of the note a few steps later | the decision was taken when the page did not exist yet, and nobody had written down on what it depended | a decision is recorded with its condition, and when the condition changes the assistant names the decision again |
+| the structure was called good or excessive by opinion | nothing had been counted | after a function the modules that it touched are taken from git, and the table in `architectural-approaches.md` goes on |
 
 ## To be considered: the command to commit
 

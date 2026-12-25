@@ -244,7 +244,7 @@ While the stage is in progress, it is built in the following order. Every step c
         - The UUID comes from the client and is not trusted: a change looks for the note only among the notes of the user, so a UUID that belongs to a note of another user neither changes that note nor reveals that it exists.
         - The redirect after the creation stays, because it protects against something else, a reload of the page after the form was sent; alone it does not stop two quick clicks, whose requests both leave before the first answer. Disabling the button with JavaScript is rejected as the protection, because it works only in the browser and leaves a repeated request of any other client unprotected.
 6. Viewing an own note: a page of its own, opened from the list, and `404 Not Found` for a note of another user, as for a missing one. Tried in all five combinations. Done on 25 December 2026.
-7. Editing an own note, with `GET` and `POST` of `/notes/{noteId}/edit`. A note has a version, a number that grows with every change, and the form sends back the version that the note had when the page was opened. A save makes one check:
+7. Editing an own note, with `GET` and `POST` of `/notes/{noteId}/edit`. Proposed on 25 December 2026, to be made on a command, in two commits: first the change of a record in `core` and the three storages with its tests, then the form with the text of the note, opened by a button on the page of the note, to which the saving returns. A note has a version, a number that grows with every change, and the form sends back the version that the note had when the page was opened. A save makes one check:
 
     | The version in the database | Result of the save |
     |---|---|
