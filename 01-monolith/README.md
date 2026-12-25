@@ -10,11 +10,11 @@ The state of the work, updated when a step begins and when it is finished. The a
 |---|---|
 | Milestone | 1, the application grows |
 | Function | editing an own note (step 7). Viewing, step 6, is finished |
-| Next action | the addresses and the methods of the forms for editing and deleting |
-| Whose action | the author decides; the assistant shows the options |
-| Done when | the decision is recorded; the other decisions of step 7 follow one at a time |
+| Next action | the page with the form of a note that exists, and its saving, in the way of the Spring PetClinic |
+| Whose action | the author gives the command; the assistant builds the step |
+| Done when | a note is changed on its page, a note changed elsewhere in the meantime is not overwritten and the typed text becomes a new note, in all five combinations, with the scenarios in `PageTests` |
 | After it | deleting a note, the account. The improvements of the core wait beside them and are taken when a function needs them: the time and the identifiers through interfaces of their own, one form of an outcome in the services, the narrow interfaces of reading, the UUID of the creator in JPA and JDBC, and the constants next to their values; they are in `docs/notes/architectural-approaches.md`, "The measure of the core" and "SOLID on every level" |
-| Decision needed before the function | separate `POST` addresses or the hidden method filter, the first of the decisions for step 7 in the table below |
+| Decision needed before the function | how a changed field is expressed in the domain; recommended is that a change returns a new `Note`. What happens to a note deleted in the meantime waits for step 8 |
 
 ## Road to publication
 
@@ -40,7 +40,7 @@ Decisions that each milestone needs, taken one at a time, when the work reaches 
 
 | Before | Decision |
 |---|---|
-| 7 editing | whether a created note stays open as an editor; the change with an expected version in every store; the change of a field in the domain; the addresses of the forms; a note deleted in the meantime |
+| 7 editing | whether a created note stays open as an editor; the change with an expected version in every store; the change of a field in the domain; a note deleted in the meantime |
 | 8 and 9 deleting, the account | whether a note can be restored; what happens to the notes of a deleted user; an action on several records; overlapping changes of an account |
 | the REST API | its place among the steps; what a service returns about a user |
 | milestone 2 | the repeated address of the sign-up page; the lengths in the model and the mapping |
@@ -244,7 +244,7 @@ While the stage is in progress, it is built in the following order. Every step c
         - The UUID comes from the client and is not trusted: a change looks for the note only among the notes of the user, so a UUID that belongs to a note of another user neither changes that note nor reveals that it exists.
         - The redirect after the creation stays, because it protects against something else, a reload of the page after the form was sent; alone it does not stop two quick clicks, whose requests both leave before the first answer. Disabling the button with JavaScript is rejected as the protection, because it works only in the browser and leaves a repeated request of any other client unprotected.
 6. Viewing an own note: a page of its own, opened from the list, and `404 Not Found` for a note of another user, as for a missing one. Tried in all five combinations. Done on 25 December 2026.
-7. Editing an own note, after the methods of a form are decided. A note has a version, a number that grows with every change, and the form sends back the version that the note had when the page was opened. A save makes one check:
+7. Editing an own note, with `GET` and `POST` of `/notes/{noteId}/edit`. A note has a version, a number that grows with every change, and the form sends back the version that the note had when the page was opened. A save makes one check:
 
     | The version in the database | Result of the save |
     |---|---|
@@ -282,10 +282,11 @@ The author asked on 25 December 2026 to record everything that the application d
 |---|---|---|
 | May a note be empty? | yes, and a request without a text is an empty note | a message that a text is needed |
 | How long is a text? | at most 100 000 characters | another limit |
-| What opens after a creation? | the list | the created note, open for editing |
+| What opens after a creation? | the list | the page of the created note, as in the PetClinic; the created note, open for editing |
 | The same text is sent again from the same form | nothing is created, the list opens | a message; a second note |
 | Another text is sent from a form used before | a new note, without a message | a change of the first note |
 | The form names the identifier of a note of another user | the text becomes a new note, the other one is untouched | a refusal |
+| Where is a note edited and deleted? | addresses of their own, `/notes/{noteId}/edit` and `/notes/{noteId}/delete` (not built yet) | `PUT` and `DELETE` through the hidden method filter |
 | What does the list show? | the beginning of each text in one line, "Empty note" for an empty one | the whole texts; a title |
 | How is a note shown? | the whole text with its line breaks | with its dates |
 | The address of a note of another user | `404`, the same page as for a missing note | `403` |
@@ -304,7 +305,7 @@ A question moves into the sections above once it is decided.
     - the time for which a browser keeps the static files, `spring.web.resources.cache.cachecontrol.max-age`;
     - `spring.jpa.properties.hibernate.default_batch_fetch_size`, once a page reads associations.
 
-    The rest of both projects, such as the controllers of the REST API, the errors and the tests, has not been read for this purpose yet; the REST API of 01 is the occasion for it.
+    The addresses and the methods of both projects are taken over, as described in [docs/notes/one-application-several-stores.md](../docs/notes/one-application-several-stores.md#addresses-as-in-the-spring-petclinic). The errors and the tests of the REST project have not been read whole for this purpose yet; the REST API of 01 is the occasion for it.
 - To be considered: the guard of the profiles. The line `spring.config.import` guards `spring.profiles.active`; a wrong value in `include` or `default` and two DBMS at once through `include` are not noticed. One check at the start would cover them, as [One application, several stores](../docs/notes/one-application-several-stores.md#mistakes-in-the-choice-of-profiles) describes. A misspelt or forgotten part in `include` silently leaves its file of settings unread; a common name of the file of the interchangeable parts, imported by every starting point, is proposed in [Conventions of the structure](../docs/notes/one-application-several-stores.md#conventions-of-the-structure).
 - A storage without its tests: a new DBMS or a new starting point whose test class was forgotten builds and starts untested. The options with rules of the build were declined by the author on 22 December 2026, because the identity rests on the structure and the tests only confirm it; recommended and not decided: the gap is kept as a known limitation. The options are in [One application, several stores](../docs/notes/one-application-several-stores.md#a-storage-without-its-tests).
 - To be considered: every convention of the structure either is load-bearing, so that a mistake stops the start or the first request, or costs only order when it is broken; two conventions of 01 break silently and change the behaviour, as [Conventions of the structure](../docs/notes/one-application-several-stores.md#conventions-of-the-structure) describes.
@@ -329,7 +330,6 @@ A question moves into the sections above once it is decided.
     Other systems mostly delete the content with the account: [Evernote](https://help.evernote.com/hc/en-us/articles/360056549574-Permanently-close-your-Evernote-account), [Simplenote](https://simplenote.com/help/) and [Standard Notes](https://standardnotes.com/reset) delete all notes for good and advise to export them first, [Notion](https://www.notion.com/help/delete-your-account) may restore an account within 30 days through its support, and [GitHub](https://docs.github.com/en/account-and-profile/reference/personal-account-reference) deletes the repositories of the user, asks the only owner of an organization to hand it over or delete it first, and frees the username after 90 days. GitHub was checked on its pages, the others only in the results of a search over their help.
 - Remember-me, a sign-in that outlives the session: not required by anything yet. Recommended: not in 01, because it is one more long-lived key to an account; if it is needed, with Spring Session in 34 as a long session, which needs neither a second cookie nor a table nor a search for the user; if earlier, as a token in the database rather than a signed cookie, and then `StorageUserDetailsService` also has to find a user by the UUID. The ways are compared in [docs/notes/sessions-and-tokens.md](../docs/notes/sessions-and-tokens.md).
 - Restoring a forgotten password, which a finished product offers: it needs the sending of email, which arrives in 16, so 01 either names its absence as a limitation of its first version or gets it in another way.
-- Editing and deleting from a form, which sends only `GET` and `POST`: separate `POST` endpoints such as `POST /notes/{id}/delete`, or the hidden method filter of Spring MVC (`spring.mvc.hiddenmethod.filter.enabled`, off by default).
 - The protection of the data of a user against a change made elsewhere, for which a copy has no meaning, in steps 9.2 and 9.3: a change of the username and a change of the password that overlap must not undo each other. The kinds of changes and their protection are described in [ADR 0001](../docs/adr/0001-evolution-in-stages.md).
 - The answer to saving a note that has been deleted on another device in the meantime, where the typed text should not be lost; saving it as a new note, as in step 7, is the natural candidate.
 - The URL of the sign-up page is written twice: in `UserWebConstants.SIGN_UP_URL` and in `th:action="@{/signup}"` of `signup.html`, because a template does not see the constants of Java. The options, whose behaviour in Thymeleaf 3.1 is checked when the question is decided:

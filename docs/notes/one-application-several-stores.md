@@ -519,6 +519,28 @@ The DBMS is chosen in the same way in all three, by `spring.profiles.active`, an
 
 Which practices of the two projects are worth taking over is open; the candidates are in the open questions of [01-monolith](../../01-monolith/README.md#open-questions).
 
+### Addresses as in the Spring PetClinic
+
+The author decided on 25 December 2026 to follow the Spring PetClinic for the pages and the Spring PetClinic REST for the REST API. Their controllers were read on that day.
+
+| Action | Page, as in the PetClinic | REST API, as in the PetClinic REST |
+|---|---|---|
+| list | `GET /notes` | `GET /api/notes`, `200` |
+| one note | `GET /notes/{noteId}` | `GET /api/notes/{noteId}`, `200` or `404` |
+| create | `GET` and `POST /notes/new` | `POST /api/notes`, `201` with the address in `Location` |
+| change | `GET` and `POST /notes/{noteId}/edit` | `PUT /api/notes/{noteId}`, `204` or `404` |
+| delete | `POST /notes/{noteId}/delete` | `DELETE /api/notes/{noteId}`, `204` or `404` |
+
+The PetClinic has no page that deletes, so the address for it continues the pattern of `/edit`. After a change it opens the page of the record; after a creation as well, where 01 opens the list for now.
+
+What is not taken over, with the reason:
+
+- the change without a check of the version: `save` overwrites what somebody else has changed since the form was opened, while here no text is lost;
+- `404` for an empty list in the first version of the REST API: a user without notes has an empty list, which is a right answer and no missing address;
+- `404` for a `DataIntegrityViolationException`, because the cause of such an error is not known, and `204` together with a body, which HTTP does not allow;
+- `@CrossOrigin` without a limit, which lets a page of any origin call the API;
+- the entity as the object of a form, because a request could then set a field that the form does not show.
+
 ## Sources
 
 - [Production Considerations](https://www.mongodb.com/docs/manual/core/transactions-production-consideration/) of transactions and [MongoDB Limits and Thresholds](https://www.mongodb.com/docs/manual/reference/limits/), MongoDB
