@@ -3,7 +3,10 @@ package com.example.notes.storage.jpa;
 import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserConstants;
+import com.example.notes.user.model.UserCreatedAt;
 import com.example.notes.user.model.UserId;
+import com.example.notes.user.model.UserUpdatedAt;
+import com.example.notes.user.model.UserVersion;
 import com.example.notes.user.model.Username;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -52,8 +55,8 @@ class JPAUser {
     static JPAUser from(User user, PasswordHash passwordHash) {
         JPAUser newUser = new JPAUser();
         newUser.uuid = user.getId().value();
-        newUser.createdAt = user.getCreatedAt();
-        newUser.updatedAt = user.getUpdatedAt();
+        newUser.createdAt = user.getCreatedAt().value();
+        newUser.updatedAt = user.getUpdatedAt().value();
         newUser.username = user.getUsername().value();
         newUser.normalizedUsername = user.getNormalizedUsername();
         newUser.passwordHash = passwordHash.value();
@@ -61,10 +64,13 @@ class JPAUser {
     }
 
     User toUser() {
-        long storedVersion = Objects.requireNonNull(this.version);
+        long versionNumber = Objects.requireNonNull(this.version);
+        UserVersion storedVersion = new UserVersion(versionNumber);
+        UserCreatedAt storedCreatedAt = new UserCreatedAt(this.createdAt);
+        UserUpdatedAt storedUpdatedAt = new UserUpdatedAt(this.updatedAt);
         Username storedUsername = new Username(this.username);
         UserId storedId = new UserId(this.uuid);
-        return new User(storedId, storedVersion, this.createdAt, this.updatedAt, storedUsername);
+        return new User(storedId, storedVersion, storedCreatedAt, storedUpdatedAt, storedUsername);
     }
 
     PasswordHash toPasswordHash() {

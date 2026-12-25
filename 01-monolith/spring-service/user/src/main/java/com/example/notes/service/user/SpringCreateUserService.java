@@ -3,6 +3,7 @@ package com.example.notes.service.user;
 import com.example.notes.user.model.Password;
 import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;
+import com.example.notes.user.model.UserCreatedAt;
 import com.example.notes.user.model.UserId;
 import com.example.notes.user.model.Username;
 import com.example.notes.user.service.CreateUserService;
@@ -45,7 +46,8 @@ public class SpringCreateUserService implements CreateUserService {
         PasswordHash passwordHash = this.passwordHasher.hash(password);
         UUID userUUID = this.idGenerator.generateId();
         UserId userId = new UserId(userUUID);
-        Instant createdAt = this.instantSource.instant();
+        Instant now = this.instantSource.instant();
+        UserCreatedAt createdAt = new UserCreatedAt(now);
         User user = new User(userId, createdAt, username);
         UserCreation creation = this.createUserStorage.create(user, passwordHash);
         return switch (creation) {

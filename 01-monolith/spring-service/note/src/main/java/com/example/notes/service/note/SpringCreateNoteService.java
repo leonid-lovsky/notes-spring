@@ -3,6 +3,7 @@ package com.example.notes.service.note;
 import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
+import com.example.notes.note.model.NoteCreatedAt;
 import com.example.notes.note.model.NoteId;
 import com.example.notes.note.service.CreateNoteService;
 import com.example.notes.note.storage.CreateNoteStorage;
@@ -34,7 +35,8 @@ public class SpringCreateNoteService implements CreateNoteService {
 
     @Override
     public Note create(NoteId id, NoteContent content, CreatorId creatorId) {
-        Instant createdAt = this.instantSource.instant();
+        Instant now = this.instantSource.instant();
+        NoteCreatedAt createdAt = new NoteCreatedAt(now);
         Note note = new Note(id, createdAt, content, creatorId);
         NoteCreation creation = this.createNoteStorage.create(note);
         if (creation == NoteCreation.CREATED) {

@@ -2,26 +2,26 @@ package com.example.notes.note.model;
 
 import org.jspecify.annotations.Nullable;
 
-import java.time.Instant;
 import java.util.Objects;
 
 @SuppressWarnings("ClassCanBeRecord")
 public final class Note {
 
     private final NoteId id;
-    private final long version;
-    private final Instant createdAt;
-    private final Instant updatedAt;
+    private final NoteVersion version;
+    private final NoteCreatedAt createdAt;
+    private final NoteUpdatedAt updatedAt;
     private final NoteContent content;
     private final CreatorId creatorId;
 
-    public Note(NoteId id, Instant createdAt, NoteContent content, CreatorId creatorId) {
-        this(id, NoteConstants.INITIAL_VERSION, createdAt, createdAt, content, creatorId);
+    public Note(NoteId id, NoteCreatedAt createdAt, NoteContent content, CreatorId creatorId) {
+        NoteUpdatedAt updatedAt = new NoteUpdatedAt(createdAt.value());
+        this(id, NoteVersion.INITIAL, createdAt, updatedAt, content, creatorId);
     }
 
-    public Note(NoteId id, long version, Instant createdAt, Instant updatedAt, NoteContent content, CreatorId creatorId) {
+    public Note(NoteId id, NoteVersion version, NoteCreatedAt createdAt, NoteUpdatedAt updatedAt, NoteContent content, CreatorId creatorId) {
         this.id = Objects.requireNonNull(id, NoteConstants.ID_NULL_MESSAGE);
-        this.version = version;
+        this.version = Objects.requireNonNull(version, NoteConstants.VERSION_NULL_MESSAGE);
         this.createdAt = Objects.requireNonNull(createdAt, NoteConstants.CREATED_AT_NULL_MESSAGE);
         this.updatedAt = Objects.requireNonNull(updatedAt, NoteConstants.UPDATED_AT_NULL_MESSAGE);
         this.content = Objects.requireNonNull(content, NoteConstants.CONTENT_NULL_MESSAGE);
@@ -32,15 +32,15 @@ public final class Note {
         return this.id;
     }
 
-    public long getVersion() {
+    public NoteVersion getVersion() {
         return this.version;
     }
 
-    public Instant getCreatedAt() {
+    public NoteCreatedAt getCreatedAt() {
         return this.createdAt;
     }
 
-    public Instant getUpdatedAt() {
+    public NoteUpdatedAt getUpdatedAt() {
         return this.updatedAt;
     }
 
@@ -53,7 +53,7 @@ public final class Note {
     }
 
     // the version stays the one that was read, because only the storage increases it
-    public Note withContent(NoteContent newContent, Instant changedAt) {
+    public Note withContent(NoteContent newContent, NoteUpdatedAt changedAt) {
         return new Note(this.id, this.version, this.createdAt, changedAt, newContent, this.creatorId);
     }
 

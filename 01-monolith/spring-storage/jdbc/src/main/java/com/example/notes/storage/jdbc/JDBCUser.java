@@ -2,7 +2,10 @@ package com.example.notes.storage.jdbc;
 
 import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;
+import com.example.notes.user.model.UserCreatedAt;
 import com.example.notes.user.model.UserId;
+import com.example.notes.user.model.UserUpdatedAt;
+import com.example.notes.user.model.UserVersion;
 import com.example.notes.user.model.Username;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
@@ -28,14 +31,17 @@ record JDBCUser(
 ) {
 
     static JDBCUser from(User user, PasswordHash passwordHash) {
-        return new JDBCUser(user.getId().value(), null, user.getCreatedAt(), user.getUpdatedAt(), user.getUsername().value(), user.getNormalizedUsername(), passwordHash.value());
+        return new JDBCUser(user.getId().value(), null, user.getCreatedAt().value(), user.getUpdatedAt().value(), user.getUsername().value(), user.getNormalizedUsername(), passwordHash.value());
     }
 
     User toUser() {
-        long storedVersion = Objects.requireNonNull(this.version);
+        long versionNumber = Objects.requireNonNull(this.version);
+        UserVersion storedVersion = new UserVersion(versionNumber);
+        UserCreatedAt storedCreatedAt = new UserCreatedAt(this.createdAt);
+        UserUpdatedAt storedUpdatedAt = new UserUpdatedAt(this.updatedAt);
         Username storedUsername = new Username(this.username);
         UserId storedId = new UserId(this.uuid);
-        return new User(storedId, storedVersion, this.createdAt, this.updatedAt, storedUsername);
+        return new User(storedId, storedVersion, storedCreatedAt, storedUpdatedAt, storedUsername);
     }
 
     PasswordHash toPasswordHash() {

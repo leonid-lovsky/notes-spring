@@ -4,6 +4,7 @@ import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
 import com.example.notes.note.model.NoteId;
+import com.example.notes.note.model.NoteVersion;
 import com.example.notes.note.service.CreateNoteService;
 import com.example.notes.note.service.ReadNoteService;
 import com.example.notes.note.service.ReadNotesService;
@@ -95,7 +96,7 @@ public class NoteController {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         NoteForm noteForm = new NoteForm();
         noteForm.setNoteId(noteUUID);
-        noteForm.setVersion(note.getVersion());
+        noteForm.setVersion(note.getVersion().value());
         noteForm.setContent(note.getContent().value());
         model.addAttribute(NoteWebConstants.NOTE_FORM_ATTRIBUTE, noteForm);
         return NoteWebConstants.NOTE_FORM_VIEW;
@@ -110,7 +111,8 @@ public class NoteController {
         NoteContent content = noteForm.toNoteContent();
         CreatorId creatorId = CreatorId.parse(principal.getName());
         // a request without a version does not say which text was seen, so it is treated as an outdated one
-        long version = Objects.requireNonNullElse(noteForm.getVersion(), NoteWebConstants.UNKNOWN_VERSION);
+        long seenVersion = Objects.requireNonNullElse(noteForm.getVersion(), NoteWebConstants.UNKNOWN_VERSION);
+        NoteVersion version = new NoteVersion(seenVersion);
         NoteId noteId = new NoteId(noteUUID);
         UpdateNoteOutcome outcome = this.updateNoteService.update(noteId, version, content, creatorId);
         if (outcome == UpdateNoteOutcome.NOT_FOUND) {

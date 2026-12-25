@@ -3,7 +3,9 @@ package com.example.notes.storage;
 import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
+import com.example.notes.note.model.NoteCreatedAt;
 import com.example.notes.note.model.NoteId;
+import com.example.notes.note.model.NoteUpdatedAt;
 import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
 import com.example.notes.note.storage.CreateNoteStorage;
@@ -15,6 +17,7 @@ import com.example.notes.note.storage.UpdateNoteStorage;
 import com.example.notes.user.model.Password;
 import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;
+import com.example.notes.user.model.UserCreatedAt;
 import com.example.notes.user.model.UserId;
 import com.example.notes.user.model.Username;
 import com.example.notes.user.service.CreateUserService;
@@ -48,6 +51,9 @@ public abstract class StorageTests {
     private static final NoteContent OTHER_CONTENT = new NoteContent("");
     private static final Instant CREATED_AT = Instant.parse("2026-12-19T10:15:30.123Z");
     private static final Instant UPDATED_AT = Instant.parse("2026-12-20T10:15:30.123Z");
+    private static final UserCreatedAt USER_CREATED_AT = new UserCreatedAt(CREATED_AT);
+    private static final NoteCreatedAt NOTE_CREATED_AT = new NoteCreatedAt(CREATED_AT);
+    private static final NoteUpdatedAt NOTE_UPDATED_AT = new NoteUpdatedAt(UPDATED_AT);
     private static final List<String> TIME_ZONES = List.of("America/New_York", "Asia/Tokyo");
     private static final int ROUNDS = 20;
 
@@ -163,7 +169,7 @@ public abstract class StorageTests {
         CreatorId creatorId = creatorId(creator);
         for (int round = 0; round < ROUNDS; round++) {
             NoteId noteId = randomNoteId();
-            Note note = new Note(noteId, CREATED_AT, CONTENT, creatorId);
+            Note note = new Note(noteId, NOTE_CREATED_AT, CONTENT, creatorId);
 
             List<NoteCreation> creations = twiceAtOnce(() -> this.createNoteStorage.create(note));
 
@@ -189,7 +195,7 @@ public abstract class StorageTests {
         User creator = createUser();
         Note note = createNote(creator);
         CreatorId creatorId = creatorId(creator);
-        Note sameNote = new Note(note.getId(), CREATED_AT, OTHER_CONTENT, creatorId);
+        Note sameNote = new Note(note.getId(), NOTE_CREATED_AT, OTHER_CONTENT, creatorId);
 
         NoteCreation creation = this.createNoteStorage.create(sameNote);
 
@@ -202,21 +208,21 @@ public abstract class StorageTests {
     void noteIsReadAsItWasUpdated() {
         User creator = createUser();
         Note note = createNote(creator);
-        Note updatedNote = note.withContent(OTHER_CONTENT, UPDATED_AT);
+        Note updatedNote = note.withContent(OTHER_CONTENT, NOTE_UPDATED_AT);
 
         NoteUpdate update = this.updateNoteStorage.update(updatedNote);
 
         Note storedNote = storedNote(note);
         assertThat(update).isEqualTo(NoteUpdate.UPDATED);
         assertThat(storedNote).usingRecursiveComparison().ignoringFields("version").isEqualTo(updatedNote);
-        assertThat(storedNote.getVersion()).isGreaterThan(note.getVersion());
+        assertThat(storedNote.getVersion().value()).isGreaterThan(note.getVersion().value());
     }
 
     @Test
     void outdatedNoteReplacesNothing() {
         User creator = createUser();
         Note note = createNote(creator);
-        Note newerNote = note.withContent(OTHER_CONTENT, UPDATED_AT);
+        Note newerNote = note.withContent(OTHER_CONTENT, NOTE_UPDATED_AT);
         this.updateNoteStorage.update(newerNote);
         Note storedNote = storedNote(note);
 
@@ -232,7 +238,7 @@ public abstract class StorageTests {
         User creator = createUser();
         NoteId noteId = randomNoteId();
         CreatorId creatorId = creatorId(creator);
-        Note missingNote = new Note(noteId, CREATED_AT, CONTENT, creatorId);
+        Note missingNote = new Note(noteId, NOTE_CREATED_AT, CONTENT, creatorId);
 
         NoteUpdate update = this.updateNoteStorage.update(missingNote);
 
@@ -245,7 +251,7 @@ public abstract class StorageTests {
         User creator = createUser();
         for (int round = 0; round < ROUNDS; round++) {
             Note note = createNote(creator);
-            Note updatedNote = note.withContent(OTHER_CONTENT, UPDATED_AT);
+            Note updatedNote = note.withContent(OTHER_CONTENT, NOTE_UPDATED_AT);
 
             List<NoteUpdate> updates = twiceAtOnce(() -> this.updateNoteStorage.update(updatedNote));
 
@@ -322,7 +328,7 @@ public abstract class StorageTests {
     private Note createNote(User creator) {
         NoteId noteId = randomNoteId();
         CreatorId creatorId = creatorId(creator);
-        Note note = new Note(noteId, CREATED_AT, CONTENT, creatorId);
+        Note note = new Note(noteId, NOTE_CREATED_AT, CONTENT, creatorId);
         this.createNoteStorage.create(note);
         return note;
     }
@@ -339,7 +345,7 @@ public abstract class StorageTests {
     private static User newUser(Username username) {
         UUID userUUID = UUID.randomUUID();
         UserId userId = new UserId(userUUID);
-        return new User(userId, CREATED_AT, username);
+        return new User(userId, USER_CREATED_AT, username);
     }
 
     private static Username uniqueUsername() {

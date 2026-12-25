@@ -3,7 +3,10 @@ package com.example.notes.storage.jpa;
 import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
+import com.example.notes.note.model.NoteCreatedAt;
 import com.example.notes.note.model.NoteId;
+import com.example.notes.note.model.NoteUpdatedAt;
+import com.example.notes.note.model.NoteVersion;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -51,25 +54,28 @@ class JPANote {
 
     // the version tells the update which stored one it may replace
     static JPANote forUpdate(Note note) {
-        return from(note, note.getVersion());
+        return from(note, note.getVersion().value());
     }
 
     private static JPANote from(Note note, @Nullable Long version) {
         JPANote mappedNote = new JPANote();
         mappedNote.uuid = note.getId().value();
         mappedNote.version = version;
-        mappedNote.createdAt = note.getCreatedAt();
-        mappedNote.updatedAt = note.getUpdatedAt();
+        mappedNote.createdAt = note.getCreatedAt().value();
+        mappedNote.updatedAt = note.getUpdatedAt().value();
         mappedNote.content = note.getContent().value();
         mappedNote.creatorUUID = note.getCreatorId().value();
         return mappedNote;
     }
 
     Note toNote() {
-        long storedVersion = Objects.requireNonNull(this.version);
+        long versionNumber = Objects.requireNonNull(this.version);
+        NoteVersion storedVersion = new NoteVersion(versionNumber);
+        NoteCreatedAt storedCreatedAt = new NoteCreatedAt(this.createdAt);
+        NoteUpdatedAt storedUpdatedAt = new NoteUpdatedAt(this.updatedAt);
         CreatorId creatorId = new CreatorId(this.creatorUUID);
         NoteContent storedContent = new NoteContent(this.content);
         NoteId storedId = new NoteId(this.uuid);
-        return new Note(storedId, storedVersion, this.createdAt, this.updatedAt, storedContent, creatorId);
+        return new Note(storedId, storedVersion, storedCreatedAt, storedUpdatedAt, storedContent, creatorId);
     }
 }

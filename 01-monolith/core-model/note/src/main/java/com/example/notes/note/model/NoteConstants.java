@@ -2,8 +2,8 @@ package com.example.notes.note.model;
 
 final class NoteConstants {
 
-    static final long INITIAL_VERSION = 0;
     static final String ID_NULL_MESSAGE = "id must not be null";
+    static final String VERSION_NULL_MESSAGE = "version must not be null";
     static final String CREATED_AT_NULL_MESSAGE = "createdAt must not be null";
     static final String UPDATED_AT_NULL_MESSAGE = "updatedAt must not be null";
 
