@@ -10,7 +10,7 @@ The state of the work, updated when a step begins and when it is finished. The a
 |---|---|
 | Milestone | 1, the application grows |
 | Function | deleting an own note (step 8). Editing, step 7, is finished |
-| Next action | the production code without private constructors, private methods and `switch`, one place at a time, beginning with the files of constants, whose options are in [Patterns in place of `switch` and private methods](../docs/notes/architectural-approaches.md#patterns-in-place-of-switch-and-private-methods); then one place for the signed-in user, with a type of its own for the one who asks, for which `RequesterId` is proposed, recommended in [The structure checked by lists](../docs/notes/architectural-approaches.md#the-structure-checked-by-lists); it waits for a command. The decisions of step 8 follow |
+| Next action | the private constructors leave `core`: each constant moves into the type that it describes, as recommended in [A core that is read without knowing a technology](../docs/notes/architectural-approaches.md#a-core-that-is-read-without-knowing-a-technology) and tried on a copy; it waits for a command. The other problems raised on 25 December 2026 follow one at a time, in the order of "Open questions"; then one place for the signed-in user with the type `RequesterId`, and the decisions of step 8 |
 | Whose action | the author decides; the assistant shows the options |
 | Done when | the decisions are recorded, and the page of a note has a button that deletes it |
 | After it | the account. The improvements of the core wait beside them and are taken when a function needs them: one form of an outcome in the services, the narrow interfaces of reading, and the constants next to their values; they are in `docs/notes/architectural-approaches.md`, "The measure of the core" and "SOLID on every level" |
@@ -305,6 +305,19 @@ The author asked on 25 December 2026 to record everything that the application d
 ## Open questions
 
 A question moves into the sections above once it is decided.
+
+- Raised by the author on 25 December 2026 and to be worked through one at a time, in this order; the options with their prices are in [Architectural approaches](../docs/notes/architectural-approaches.md):
+
+    | Problem | Options | Recommended |
+    |---|---|---|
+    | the files of constants need a private constructor, a smell for the author, and without it SonarQube warns | constants in the types that they describe; no constructor; as it is | [constants in their types](../docs/notes/architectural-approaches.md#a-core-that-is-read-without-knowing-a-technology), tried for the whole of `core` |
+    | private constructors, private methods and `switch` elsewhere: the adapters, the pages, the page of errors, the tests | a remedy for each place | [the table of the places](../docs/notes/architectural-approaches.md#patterns-in-place-of-switch-and-private-methods) |
+    | a store refuses a note, and the typed text is lost | the form comes back with the text; an outcome in `core`; parts in the adapter of MongoDB | [the form with the text](../docs/notes/architectural-approaches.md#a-note-without-a-limit-of-its-own), tried |
+    | the server refuses a form of more than 2 MB, and the page of the error does not have the text | a higher setting and a page that leads back; a note saved in parts | the setting and the page |
+    | the list of notes reads and shows every text whole | the beginning of each text only; pages of a list in 03 | the beginning only |
+    | no page can be built while the DBMS does not answer, because each one reads the name of the user | not considered yet | – |
+    | the length of a password leans on the rule about its characters and on BCrypt, the length of a username on the Latin letters | each part guards its own limit; tests at the joints; a rule in bytes | [each part its own](../docs/notes/architectural-approaches.md#limits-that-lean-on-another-rule) |
+    | the length of the hash of a password stands in `core`, though only a column needs it | in the module of the storage | the module of the storage |
 
 - The structure was checked by lists on 25 December 2026, at the request of the author; what was found is in [Architectural approaches](../docs/notes/architectural-approaches.md#the-structure-checked-by-lists). Two breaches of a rule were corrected at once, and the rest waits for a decision, one at a time. Recommended before step 9, because the account would repeat the unevennesses, and once more before the REST API, whose contract makes changes expensive.
 - What remains of the requirement of identical behaviour with every combination of technologies: the REST API, the check of every row of the table of the features of a store in [docs/notes/one-application-several-stores.md](../docs/notes/one-application-several-stores.md#identical-behaviour-by-architecture), and the operations of the storage that the following steps need, such as deleting.

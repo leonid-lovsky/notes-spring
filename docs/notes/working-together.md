@@ -215,6 +215,7 @@ The report then has at most four parts: what was done, how it was checked, what 
 | the limit of a note was defended with the standard and the settings of today, first for a short note and then for any future character; the author asked about long documents and about a change of the standard | the calculation was correct, and it was not asked what happens when its premises change | a number that rests on a foreign limit is weighed by what happens when that limit changes, and who notices it |
 | a new limit of a note was recommended, and the author said that it was taken out of thin air | the number followed from an estimate of the assistant, which was not named as one | a number has a source, such as a known system or a need of the application, or it is called an estimate |
 | after three numbers for the limit of a note the author said that the limit was being fitted and the problem not solved | every remark was answered with another number, and the first question, what the limit is for, was not taken as a question about the rule itself | when a value is doubted a second time, it is asked whether the thing it belongs to is needed, and whether it stands in the right place |
+| the name of the limit, its unit, its number, its place and the lean of the password on BCrypt were found by the author one after another | each remark was closed by itself, and nobody asked what the other limits of the project look like | a fault found in one place is looked for at once in all like places, and the finding becomes a question of the check |
 | a type `Version` was planned for the core and met the annotation `@Version` in six classes of the storages | the name was weighed inside the core alone | a name of the core is also tried beside the names of the libraries that the adapters use |
 
 ## The check of the structure
@@ -231,6 +232,8 @@ Asked by the author on 25 December 2026 for every "выводы", "фиксир�
 | the changed files in the inspections of the editor | no warnings caused by the project |
 | the local variables beside the fields of their class | none has the name of a field; the inspections that the assistant can start do not report it |
 | the constants | each is used, stands in the file of its function, and is public only if another package needs it |
+| the limits and lengths | each passes [the questions to a limit](architectural-approaches.md#questions-to-a-limit) |
+| private constructors, private methods and `switch` | none in new code; those that remain stand in the list of the open questions |
 | the comments | none, apart from the hints for a tool |
 | the documentation | no old names and no "not yet" about what exists; every link between the documents leads to a file and a heading that exist, also when no code has changed |
 

@@ -146,6 +146,17 @@ The answer to a refusing store was tried on a copy with MongoDB: 9 million lette
 
 The limits of a username and of a password stay, because they are rules about these values. The list of notes, which reads every text whole, is to be considered as well.
 
+### Questions to a limit
+
+The conclusions of 25 December 2026, for every limit of the present and the later stages:
+
+1. Whose is it? A limit that a person would name when describing the thing belongs to `core`; one that a server, a store or an algorithm needs belongs to its adapter.
+2. What does it measure? Its name says the unit, and characters do not measure a size.
+3. What does it lean on? If it is right only together with another rule or a limit of a technology, one of the two is in the wrong place.
+4. Where does the number come from? From a need or a known source; otherwise it is called an estimate.
+5. What happens when its premise changes, such as Unicode, a setting or an algorithm, and who notices it?
+6. What happens to the text of the user when the limit is reached? It is never lost silently.
+
 ### Limits that lean on another rule
 
 The author remarked on 25 December 2026 that the length of a password and the characters that it accepts are different rules, which may not know of each other, and that the same holds for a username and for similar fields. Looked up in the code and tried with Spring Security 7.2.0 and Java 25:
@@ -327,7 +338,14 @@ The packages were `model.value` and `model.constant` at first and became `model.
 
 The author regards a private constructor as a smell, and the final class without a constructor, recommended for a few hours, was withdrawn on the same day: rule [S1118](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1118.html) of SonarQube, which the editor of the author shows, answers it with "Add a private constructor to hide the implicit public one". Rule [S1214](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1214.html) forbids the interface and names the way out: the constants move to the class that is their main user. The warnings and the private constructor have one cause, a class that is no type and only holds a list.
 
-Recommended and not decided, nor tried yet: in `core` each constant stands in the type that it describes, such as `NoteContent.MAX_LENGTH`. Almost every constant there has one such type already. It reverses the rule of the author about files of constants and dissolves the packages `model.constants`. The names of tables, addresses and pages are a question of their own.
+Recommended and not decided: in `core` each constant stands in the type that it describes. Tried on a copy, where all the tests passed in the five combinations and `core` has no private constructor left:
+
+- a value holds its own limits and texts, such as `Password.MAX_CHARACTERS` and `NoteContent.HIDDEN_TEXT`, and every value that is checked for `null` has a `NULL_MESSAGE`, which the entity uses as well;
+- `Characters` becomes a type, a set of characters such as `Characters.DIGITS`, instead of a list of texts, and `Rule` passes `NO_LIMITS`;
+- the message of an exception stands in the class that throws it, and the length of the hash of a password in the module of JPA, which alone needs it;
+- `CommonConstants`, `NoteConstants`, `UserConstants`, `RuleConstants` and the packages `model.constants` leave the project.
+
+It reverses the rule of the author about files of constants. Seven private constructors remain outside `core`, in the files of constants of the storages and of the pages and in `FormRules`; the names of tables, addresses and pages are a question of their own.
 
 **A common ancestor, generics and interfaces for the models.** The author wants the entities and the values to have a common ancestor each, so that the declaration says of which kind a type is, and asked on 25 December 2026 whether they should be generic or interfaces, for the sake of moving the core elsewhere. Tried on a copy with all the tests in the five combinations, and done on the same day at the word of the author.
 
