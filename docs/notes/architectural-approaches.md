@@ -147,7 +147,7 @@ The tables are candidates and not a plan: a pattern is taken when its place appe
 
 | Place | Remedy | What has to be given up |
 |---|---|---|
-| private constructors of the ten files of constants, of `Characters` and of `FormRules` | left out | someone can create an empty object, which does no harm |
+| private constructors of the ten files of constants, of `Characters` and of `FormRules` | left out on the copy, and withdrawn since, because SonarQube warns of it; the constants of `core` in the types that they describe are recommended instead | the files of constants in `core` |
 | the private constructor of `Rule` that fills in the empty list of limits | the factories pass the constant `NO_LIMITS` | nothing |
 | the private method `from` of `JPANote` | `forUpdate` takes the result of `forInsert` and sets the version | nothing |
 | the private method `from` of `JDBCNote` and `MongoDBNote` | `forInsert` and `forUpdate` each call the constructor of the record | one line is written twice; a new field does not compile until both have it |
@@ -156,7 +156,7 @@ The tables are candidates and not a plan: a pattern is taken when its place appe
 | eight private methods of `StorageTests`; not tried | an Object Mother, a class that creates the users and notes of the tests | one class more |
 | fifteen private methods of `PageTests`; not tried | page objects, a class for each page with what a user can do on it | a class for each page |
 
-Recommended and not decided: the production code first, in one step, then the page of errors, then each of the two suites of tests in a step of its own.
+The places are discussed one at a time, as the author asked, beginning with the files of constants.
 
 **The outcome of an operation** is the one place where the choice is open. The names below are only examples:
 
@@ -273,14 +273,16 @@ The packages were `model.value` and `model.constant` at first and became `model.
 
 | Form | What it gives | What has to be given up |
 |---|---|---|
-| a final class without a constructor of its own | nothing superfluous is written, and each constant is public or visible in its package only | someone can write `new NoteConstants()`, which gives an empty object and does no harm |
+| a final class without a constructor of its own | nothing superfluous is written, and each constant is public or visible in its package only | someone can write `new NoteConstants()`, which gives an empty object and does no harm; SonarQube warns of it |
 | a final class with a private constructor, as `WebAttributes` of Spring Security; the present form | it can be neither created nor extended, and each constant is public or visible in its package only | three lines that say nothing about the constants |
 | an interface with constants, as `AvailableSettings` of Hibernate | the shortest: no constructor and no `public static final` | an interface promises that something implements it, and any class can do so and take the constants in; [Checkstyle](https://checkstyle.sourceforge.io/checks/design/interfaceistype.html) reports it after "Effective Java" by Joshua Bloch. Every constant is public, while the files of the pages and of JDBC keep some to their package |
 | an enum without values, `enum NoteConstants { ; … }` | no constructor, and nothing can be created | a trick that a beginner does not understand without an explanation |
 | an enum whose values hold the constants | a real type | does not compile in an annotation, and an enum of this project has no fields |
 | the constant in the type that it describes, such as `NoteContent.MAX_LENGTH`, as `Integer.MAX_VALUE` of the JDK and `EntityVersion.INITIAL` here | no file and no constructor, and the name says whose the constant is | the rule that constants stand in a file of their own, and the packages `model.constants`; the names of tables, addresses and pages have no such type and keep their files |
 
-The author regards a private constructor as a smell. Recommended and not decided: the final class without a constructor of its own. The constructor protected from nothing but a useless object, so by the measure of this project, what happens when a convention is broken, it is not needed. The interface and the enum are as short but mislead or puzzle. The last row is better in substance where a type exists, and it reverses a rule of the author, so it is a question of its own.
+The author regards a private constructor as a smell, and the final class without a constructor, recommended for a few hours, was withdrawn on the same day: rule [S1118](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1118.html) of SonarQube, which the editor of the author shows, answers it with "Add a private constructor to hide the implicit public one". Rule [S1214](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1214.html) forbids the interface and names the way out: the constants move to the class that is their main user. The warnings and the private constructor have one cause, a class that is no type and only holds a list.
+
+Recommended and not decided, nor tried yet: in `core` each constant stands in the type that it describes, such as `NoteContent.MAX_LENGTH`. Almost every constant there has one such type already. It reverses the rule of the author about files of constants and dissolves the packages `model.constants`. The names of tables, addresses and pages are a question of their own.
 
 **A common ancestor, generics and interfaces for the models.** The author wants the entities and the values to have a common ancestor each, so that the declaration says of which kind a type is, and asked on 25 December 2026 whether they should be generic or interfaces, for the sake of moving the core elsewhere. Tried on a copy with all the tests in the five combinations, and done on the same day at the word of the author.
 
