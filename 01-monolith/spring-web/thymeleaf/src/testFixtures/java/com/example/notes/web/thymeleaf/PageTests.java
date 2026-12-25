@@ -1,4 +1,4 @@
-package com.example.notes.web;
+package com.example.notes.web.thymeleaf;
 
 import org.htmlunit.WebClient;
 import org.htmlunit.html.DomNode;

@@ -10,7 +10,7 @@ The application is a monolith with a hexagonal architecture, ports and adapters,
 spring-web/thymeleaf ──> core-service <── spring-service ──> core-storage <── spring-storage/jpa | spring-storage/jdbc | spring-storage/mongodb
 ```
 
-The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and `spring-storage-tests` have left `core`, `core` has been divided into eight and `spring-service` into two, and there are twenty-three. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
+The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and the tests of the storages have left `core`, `core` has been divided into eight and `spring-service` into two, and there are twenty-four. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
 
 ## Comparison with the approaches
 
@@ -422,15 +422,13 @@ core-storage/           what is needed of a storage
 core-security/          that a password is hashed
 spring-service/         how it is carried out                       Spring
     user/  note/  configuration/
-spring-web/             how it is shown
+spring-web/             how it is shown, and in its test fixtures what a user does in a browser
     thymeleaf/
 spring-security/        how a user is recognised
-spring-storage/         how it is stored
+spring-storage/         how it is stored, and in its test fixtures what every storage promises
     jpa/  jdbc/  mongodb/
 spring-database/        where it is stored
     postgresql/  mysql/  mongodb/
-spring-storage-tests/   what every storage promises
-spring-web-tests/       what a user does in a browser
 spring-application/     what is started
     jpa/  jdbc/  mongodb/
 ```

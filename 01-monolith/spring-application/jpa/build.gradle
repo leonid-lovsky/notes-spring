@@ -21,8 +21,8 @@ dependencies {
     runtimeOnly project(':spring-storage:jpa')
     runtimeOnly project(':spring-database:postgresql')
     runtimeOnly project(':spring-database:mysql')
-    testImplementation project(':spring-storage-tests')
-    testImplementation project(':spring-web-tests')
+    testImplementation testFixtures(project(':spring-storage'))
+    testImplementation testFixtures(project(':spring-web:thymeleaf'))
     testImplementation testFixtures(project(':spring-database:postgresql'))
     testImplementation testFixtures(project(':spring-database:mysql'))
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

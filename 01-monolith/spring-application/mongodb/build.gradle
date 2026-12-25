@@ -20,8 +20,8 @@ dependencies {
     runtimeOnly project(':spring-security')
     runtimeOnly project(':spring-storage:mongodb')
     runtimeOnly project(':spring-database:mongodb')
-    testImplementation project(':spring-storage-tests')
-    testImplementation project(':spring-web-tests')
+    testImplementation testFixtures(project(':spring-storage'))
+    testImplementation testFixtures(project(':spring-web:thymeleaf'))
     testImplementation testFixtures(project(':spring-database:mongodb'))
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
