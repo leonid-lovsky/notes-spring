@@ -1,4 +1,7 @@
-package com.example.notes.user;
+package com.example.notes.user.port.out;
+
+import com.example.notes.user.model.User;
+import com.example.notes.user.model.UserId;
 
 import java.util.Optional;
 

@@ -1,10 +1,10 @@
 package com.example.notes.storage.jpa;
 
-import com.example.notes.user.PasswordHash;
-import com.example.notes.user.User;
-import com.example.notes.user.UserConstants;
-import com.example.notes.user.UserId;
-import com.example.notes.user.Username;
+import com.example.notes.user.model.PasswordHash;
+import com.example.notes.user.model.User;
+import com.example.notes.user.model.UserConstants;
+import com.example.notes.user.model.UserId;
+import com.example.notes.user.model.Username;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

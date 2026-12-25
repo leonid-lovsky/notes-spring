@@ -1,8 +1,8 @@
-package com.example.notes.user;
+package com.example.notes.user.model;
 
-import com.example.notes.rule.Characters;
-import com.example.notes.rule.Rule;
-import com.example.notes.rule.Rules;
+import com.example.notes.common.validation.Characters;
+import com.example.notes.common.validation.Rule;
+import com.example.notes.common.validation.Rules;
 
 import java.util.Locale;
 

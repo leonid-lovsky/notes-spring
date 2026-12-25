@@ -1,8 +1,8 @@
 package com.example.notes.web.thymeleaf.note;
 
-import com.example.notes.note.Note;
-import com.example.notes.note.NoteService;
-import com.example.notes.user.UserId;
+import com.example.notes.note.model.Note;
+import com.example.notes.note.port.in.NoteService;
+import com.example.notes.user.model.UserId;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;

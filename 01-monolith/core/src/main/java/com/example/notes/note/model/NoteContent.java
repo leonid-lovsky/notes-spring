@@ -1,7 +1,7 @@
-package com.example.notes.note;
+package com.example.notes.note.model;
 
-import com.example.notes.rule.Rule;
-import com.example.notes.rule.Rules;
+import com.example.notes.common.validation.Rule;
+import com.example.notes.common.validation.Rules;
 
 public record NoteContent(String value) {
 

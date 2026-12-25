@@ -1,9 +1,9 @@
 package com.example.notes.web.thymeleaf;
 
-import com.example.notes.user.User;
-import com.example.notes.user.UserId;
-import com.example.notes.user.UserService;
-import com.example.notes.user.Username;
+import com.example.notes.user.model.User;
+import com.example.notes.user.model.UserId;
+import com.example.notes.user.model.Username;
+import com.example.notes.user.port.in.UserService;
 import com.example.notes.web.thymeleaf.user.LogoutForm;
 import com.example.notes.web.thymeleaf.user.UserWebConstants;
 import org.jspecify.annotations.Nullable;

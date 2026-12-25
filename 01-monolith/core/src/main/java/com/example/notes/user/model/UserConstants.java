@@ -1,10 +1,10 @@
-package com.example.notes.user;
+package com.example.notes.user.model;
 
 public final class UserConstants {
 
     public static final int USERNAME_MAX_LENGTH = 32;
     static final String USERNAME_NULL_MESSAGE = "username must not be null";
-    static final String USERNAME_TAKEN_MESSAGE = "Username %s is already taken";
+    public static final String USERNAME_TAKEN_MESSAGE = "Username %s is already taken";
 
     public static final int PASSWORD_MIN_LENGTH = 8;
     public static final int PASSWORD_MAX_LENGTH = 64;

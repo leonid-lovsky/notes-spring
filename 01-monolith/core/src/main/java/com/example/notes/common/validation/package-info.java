@@ -1,4 +1,4 @@
 @NullMarked
-package com.example.notes.note;
+package com.example.notes.common.validation;
 
 import org.jspecify.annotations.NullMarked;

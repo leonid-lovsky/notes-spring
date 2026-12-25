@@ -1,4 +1,7 @@
-package com.example.notes.user;
+package com.example.notes.user.port.in;
+
+import com.example.notes.user.model.UserConstants;
+import com.example.notes.user.model.Username;
 
 public class UsernameTakenException extends RuntimeException {
 

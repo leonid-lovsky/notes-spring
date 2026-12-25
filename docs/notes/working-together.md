@@ -162,6 +162,7 @@ The report then has at most four parts: what was done, how it was checked, what 
 | a replacement of the names of the modules in all the documents also changed `${database:mysql}`, a property | the pattern saw the text and not its meaning | every place that an automatic replacement has changed is read before the commit, as was done here |
 | several commits of documents alone were made without the build that `CLAUDE.md` asks for before a commit | the open proposal to leave it out for documents was treated as if it had been decided | a proposal that is not decided changes nothing in the way of work |
 | a new order of the steps of the core dropped two ports that the author had asked for, and "do you remember our discussion of the architecture?" was needed to notice it | the plan was simplified by its own logic and not read against the recorded requirements | a changed plan is compared with every requirement of the author on its subject before it is shown |
+| the packages `operation` and `need` were proposed, and the author had never heard of them | the names were made up, and it was not said that they were | a structure and its names are looked for in known projects before they are proposed, and an own name is called so |
 
 ## To be considered: the command to commit
 

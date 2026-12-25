@@ -1,4 +1,4 @@
-package com.example.notes.user;
+package com.example.notes.user.model;
 
 import com.example.notes.record.RecordConstants;
 import org.jspecify.annotations.Nullable;

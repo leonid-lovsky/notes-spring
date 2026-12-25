@@ -1,4 +1,4 @@
-package com.example.notes.user;
+package com.example.notes.user.port.out;
 
 public enum UserCreation {
 

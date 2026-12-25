@@ -1,9 +1,9 @@
 package com.example.notes.storage.jdbc;
 
-import com.example.notes.user.User;
-import com.example.notes.user.UserCreation;
-import com.example.notes.user.UserId;
-import com.example.notes.user.UserStorage;
+import com.example.notes.user.model.User;
+import com.example.notes.user.model.UserId;
+import com.example.notes.user.port.out.UserCreation;
+import com.example.notes.user.port.out.UserStorage;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 

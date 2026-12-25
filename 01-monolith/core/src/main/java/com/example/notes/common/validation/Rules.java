@@ -1,4 +1,4 @@
-package com.example.notes.rule;
+package com.example.notes.common.validation;
 
 import java.util.List;
 

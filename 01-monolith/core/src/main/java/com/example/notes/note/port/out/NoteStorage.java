@@ -1,6 +1,7 @@
-package com.example.notes.note;
+package com.example.notes.note.port.out;
 
-import com.example.notes.user.UserId;
+import com.example.notes.note.model.Note;
+import com.example.notes.user.model.UserId;
 
 import java.util.List;
 

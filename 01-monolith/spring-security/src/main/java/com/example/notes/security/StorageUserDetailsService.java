@@ -1,9 +1,9 @@
 package com.example.notes.security;
 
-import com.example.notes.user.User;
-import com.example.notes.user.UserConstants;
-import com.example.notes.user.UserStorage;
-import com.example.notes.user.Username;
+import com.example.notes.user.model.User;
+import com.example.notes.user.model.UserConstants;
+import com.example.notes.user.model.Username;
+import com.example.notes.user.port.out.UserStorage;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;

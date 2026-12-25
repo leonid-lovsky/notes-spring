@@ -157,7 +157,7 @@ On that day 8 of the 27 files of `core`, not counting `package-info.java`, impor
 | To be known today | Where | Answer |
 |---|---|---|
 | Spring and Spring Security, until 25 December 2026 | the implementations of the services and the package `security`, now the modules `spring-service` and `spring-security` | done; no file imports a library except JSpecify |
-| Jakarta Validation: a constraint made of constraints, `groups`, `payload`, keys of messages in braces | `ValidUsername`, `ValidPassword`, `ValidNoteContent`, `ValueValidator`, until 25 December 2026 | done, rules in plain Java in the package `rule` |
+| Jakarta Validation: a constraint made of constraints, `groups`, `payload`, keys of messages in braces | `ValidUsername`, `ValidPassword`, `ValidNoteContent`, `ValueValidator`, until 25 December 2026 | done, rules in plain Java in the package `common.validation` |
 | regular expressions, a lookahead among them | the patterns of `UserConstants` and `NoteConstants` | step 6 as well: a rule is named and written in the words of the domain, such as "no two hyphens in a row", so that no expression has to be decoded |
 | the habits of a DBMS | the comment about PostgreSQL in `NoteConstants`; the milliseconds "that every store keeps" in `CurrentTime` | the rule states what a content or a moment is; the reason that lies in a store stands with the storages or in the documentation |
 | the form of a UUID | `UserId`, `NoteId` | step 2 |

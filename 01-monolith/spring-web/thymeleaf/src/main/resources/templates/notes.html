@@ -4,11 +4,11 @@
     <title>[[#{notes.title}]]</title>
 </head>
 <body>
-<!--/*@thymesVar id="notes" type="java.util.List<com.example.notes.note.Note>"*/-->
+<!--/*@thymesVar id="notes" type="java.util.List<com.example.notes.note.model.Note>"*/-->
 <h2>[[#{notes.title}]]</h2>
 <p th:if="${notes.isEmpty()}">[[#{notes.empty}]]</p>
 <ul class="list-group mb-3" th:unless="${notes.isEmpty()}">
-    <!--/*@thymesVar id="note" type="com.example.notes.note.Note"*/-->
+    <!--/*@thymesVar id="note" type="com.example.notes.note.model.Note"*/-->
     <li class="list-group-item text-break" th:each="note : ${notes}">[[${note.content.value}]]</li>
 </ul>
 <a class="btn btn-primary" th:href="@{/notes/new}">[[#{notes.new}]]</a>

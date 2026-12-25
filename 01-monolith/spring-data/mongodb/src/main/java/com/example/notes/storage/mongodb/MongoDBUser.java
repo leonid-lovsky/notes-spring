@@ -1,9 +1,9 @@
 package com.example.notes.storage.mongodb;
 
-import com.example.notes.user.PasswordHash;
-import com.example.notes.user.User;
-import com.example.notes.user.UserId;
-import com.example.notes.user.Username;
+import com.example.notes.user.model.PasswordHash;
+import com.example.notes.user.model.User;
+import com.example.notes.user.model.UserId;
+import com.example.notes.user.model.Username;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;

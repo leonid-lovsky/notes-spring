@@ -1,9 +1,9 @@
 package com.example.notes.storage.jdbc;
 
-import com.example.notes.note.Note;
-import com.example.notes.note.NoteContent;
-import com.example.notes.note.NoteId;
-import com.example.notes.user.UserId;
+import com.example.notes.note.model.Note;
+import com.example.notes.note.model.NoteContent;
+import com.example.notes.note.model.NoteId;
+import com.example.notes.user.model.UserId;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;

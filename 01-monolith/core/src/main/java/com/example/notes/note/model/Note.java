@@ -1,7 +1,7 @@
-package com.example.notes.note;
+package com.example.notes.note.model;
 
 import com.example.notes.record.RecordConstants;
-import com.example.notes.user.UserId;
+import com.example.notes.user.model.UserId;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;

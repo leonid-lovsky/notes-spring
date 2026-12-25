@@ -1,4 +1,4 @@
-package com.example.notes.note;
+package com.example.notes.note.model;
 
 import com.example.notes.record.RecordConstants;
 
