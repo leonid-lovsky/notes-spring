@@ -1,4 +1,4 @@
-package com.example.notes.storage;
+package com.example.notes.service.user;
 
 import com.example.notes.user.model.entity.User;
 import com.example.notes.user.model.values.UserId;
@@ -7,7 +7,7 @@ import com.example.notes.user.storage.CreateUserStorage;
 
 import java.util.UUID;
 
-record TestUsers(CreateUserStorage createUserStorage) {
+public record TestUsers(CreateUserStorage createUserStorage) {
 
     Username uniqueUsername() {
         String uniquePart = UUID.randomUUID().toString().substring(0, 8);
@@ -17,13 +17,13 @@ record TestUsers(CreateUserStorage createUserStorage) {
     User newUser(Username username) {
         UUID userUUID = UUID.randomUUID();
         UserId userId = new UserId(userUUID);
-        return new User(userId, StorageTestConstants.USER_CREATED_AT, username);
+        return new User(userId, UserTestConstants.USER_CREATED_AT, username);
     }
 
-    User createUser() {
+    public User createUser() {
         Username username = this.uniqueUsername();
         User user = this.newUser(username);
-        this.createUserStorage.create(user, StorageTestConstants.PASSWORD_HASH);
+        this.createUserStorage.create(user, UserTestConstants.PASSWORD_HASH);
         return user;
     }
 }

@@ -1,7 +1,19 @@
+plugins {
+    id 'java-test-fixtures'
+}
+
 dependencies {
     implementation project(':core-model:common')
     implementation project(':core-model:note')
     implementation project(':core-service:note')
     implementation project(':core-storage:note')
     implementation 'org.springframework:spring-context'
+    testFixturesApi 'org.springframework.boot:spring-boot-starter-test'
+    testFixturesImplementation project(':core-model:common')
+    testFixturesImplementation project(':core-model:note')
+    testFixturesImplementation project(':core-model:user')
+    testFixturesImplementation project(':core-service:note')
+    testFixturesImplementation project(':core-storage:note')
+    testFixturesImplementation project(':core-storage:user')
+    testFixturesImplementation testFixtures(project(':spring-service:user'))
 }

@@ -10,7 +10,7 @@ The application is a monolith with a hexagonal architecture, ports and adapters,
 spring-web/thymeleaf ──> core-service <── spring-service ──> core-storage <── spring-storage/jpa | spring-storage/jdbc | spring-storage/mongodb
 ```
 
-The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and the tests of the storages have left `core`, `core` has been divided into eight and `spring-service` into two, and there are twenty-four. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
+The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and the tests of the storages have left `core`, `core` has been divided into eight and `spring-service` into two, and there are twenty-three. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
 
 ## Comparison with the approaches
 
@@ -210,7 +210,7 @@ The tables are candidates and not a plan: a pattern is taken when its place appe
 | the private method `from` of `JDBCNote` and `MongoDBNote` | `forInsert` and `forUpdate` each call the constructor of the record; done on 25 December 2026 | one line is written twice; a new field does not compile until both have it |
 | the `switch` over `UserCreation` in `SpringCreateUserService` | a guard `if`, like the one for a taken name a few lines above; done on 25 December 2026 | the compiler does not notice a third outcome, which nobody plans; the choice of a form for all outcomes, below, stays open |
 | `th:switch` in `error.html` and in `inputField.html`, where it chooses the kind of a field | stays: both files of the Spring PetClinic are written in the same way, and the rule of the author for `spring-web` follows it. The other way for the errors, a page for each status such as `error/404.html`, which Spring Boot finds by itself, was not tried | the only two of the application |
-| eight private methods of `StorageTests` | `TestUsers` and `TestNotes` create the users and the notes, and `TwiceAtOnce` does one action twice at the same moment; done on 25 December 2026 | four files more, with the constants that they share |
+| eight private methods of `StorageTests`, which is divided into `UserStorageTests` and `NoteStorageTests` now | `TestUsers` and `TestNotes` create the users and the notes, and `TwiceAtOnce` does one action twice at the same moment; done on 25 December 2026 | four files more, with the constants that they share |
 | fifteen private methods of `PageTests` | stay: the tests of the web follow the Spring PetClinic, whose tests keep their helpers as private methods of the class, such as `george()` of `OwnerControllerTests`; classes for the browser, the visitor and the pages were written and taken back | private methods in the tests of the web |
 
 The places are discussed one at a time, as the author asked, beginning with the files of constants.
@@ -392,7 +392,7 @@ Where the principles disagree, the measure of the core decides.
 |---|---|---|
 | single responsibility | a rule, a class, an interface and a module each have one reason to change | `UserConstants` holds the name, the password and its hash. By the wording of Martin, which asks who wants a change, these are several reasons; the author counts by what is changed, so that a constant, the data and the behaviour are changed by different actions, and by this measure the file has one |
 | open for extension, closed for change | a new storage is a new module and changes no other part | – |
-| substitution | every storage keeps the same promises, stated once in `StorageTests`, and names every expected refusal itself, `USERNAME_TAKEN` and `ID_TAKEN` | – |
+| substitution | every storage keeps the same promises, stated once in `UserStorageTests` and `NoteStorageTests`, and names every expected refusal itself, `USERNAME_TAKEN` and `ID_TAKEN` | – |
 | interface segregation | one action for an interface, and a caller receives only what it uses | `ReadUserStorage` has three methods for three callers: the page, sign-in and signing up |
 | dependency inversion | the technologies depend on the description of the application, never the reverse | – |
 
@@ -420,12 +420,13 @@ core-service/          what can be done
 core-storage/           what is needed of a storage
     user/  note/
 core-security/          that a password is hashed
-spring-service/         how it is carried out                       Spring
+spring-service/         how it is carried out, and in the test       Spring
+                        fixtures what every storage promises
     user/  note/  configuration/
 spring-web/             how it is shown, and in its test fixtures what a user does in a browser
     thymeleaf/
 spring-security/        how a user is recognised
-spring-storage/         how it is stored, and in its test fixtures what every storage promises
+spring-storage/         how it is stored
     jpa/  jdbc/  mongodb/
 spring-database/        where it is stored
     postgresql/  mysql/  mongodb/
@@ -505,7 +506,7 @@ What is uneven, in the order in which the assistant recommends to take it; none 
 | names of the outcomes | `NoteCreation`, `NoteUpdate` and `UserCreation` in the storage, `UpdateNoteOutcome` in the service; the first ones do not say that they are outcomes | one ending, chosen together with the row above |
 | the parameter `creatorId` of the actions | it means the one who asks, and not the creator of the note | a type of its own, together with one place for the signed-in user, described below |
 | visibility | the storages are hidden in their packages, while the controllers, the services and the classes of `spring-security` are `public`, although no other package uses them | hidden as well, as the controllers of the PetClinic are; the form objects stay `public`, because Spring reads them |
-| `StorageTests` | since the change of a note it also tests the rules of the services | the tests of the services in a class of their own |
+| `UserStorageTests` and `NoteStorageTests` | they also test the rules of the services | the tests of the services in classes of their own |
 | `ReadUserStorage`, `UserConstants` | three methods for three callers; the constants of the name, the password and its hash together | divided when a user is changed, in step 9 |
 
 **`NoteCreatorId` and `UserId`**, asked by the author on 25 December 2026: are they compatible, and can they come apart? For the compiler they are two types, and neither is accepted in place of the other. They agree only by the value: both hold the UUID of the user. No class of the application turns one into the other; both are read from `Principal.getName()`, `UserId` in `LayoutControllerAdvice` and `NoteCreatorId` in five methods of `NoteController`. What follows:
@@ -571,7 +572,7 @@ What the move to another language asks of `core`, recommended:
 The other half of the requirement concerns the adapters: the core is poor in means, and an adapter is rich. Inside its boundary it uses everything that its technology offers, such as the check of the version by Hibernate or an index of MongoDB, and neither gives it up for the sake of likeness nor lets it out. A means that ties two functions together is given up all the same, as the `@ManyToOne` from a note to its user was: the boundary between the functions weighs more than the convenience of one technology. Recommended, so that both hold at once:
 
 - a port is worded by the need of the application and not by the means of a technology: "find the notes that contain these words" lets Elasticsearch use its full-text index and PostgreSQL its own, while "run this query" would tie the core to one of them, and "return all the notes" would waste the power of both;
-- what every implementation must guarantee is stated at the port and confirmed by common tests, as `StorageTests` does for the storages; an adapter in another language passes the same tests through the module that connects it;
+- what every implementation must guarantee is stated at the port and confirmed by common tests, as `UserStorageTests` and `NoteStorageTests` do for the storages; an adapter in another language passes the same tests through the module that connects it;
 - a means that no other technology has stays inside its adapter as a gain in speed or simplicity; when the application itself needs it, the need becomes a part of the port, and every other adapter has to meet it in its own way.
 
 A contract in a neutral language, such as Protocol Buffers, with generated ports was weighed as well and is left to `70-grpc`: it opens the adapters to every language at once, at the price of generated code and a core that is harder to read. A core in Kotlin Multiplatform would run on several platforms without being rewritten, but the project shows Java.

@@ -1,7 +1,7 @@
 package com.example.notes;
 
 import com.example.notes.database.postgresql.PostgreSQLContainerConfiguration;
-import com.example.notes.storage.StorageTests;
+import com.example.notes.service.user.UserStorageTests;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
@@ -9,6 +9,6 @@ import org.springframework.test.context.ActiveProfiles;
 @SpringBootTest
 @ActiveProfiles("database-postgresql")
 @Import(PostgreSQLContainerConfiguration.class)
-class JPAPostgreSQLStorageTests extends StorageTests {
+class JDBCPostgreSQLUserStorageTests extends UserStorageTests {
 
 }

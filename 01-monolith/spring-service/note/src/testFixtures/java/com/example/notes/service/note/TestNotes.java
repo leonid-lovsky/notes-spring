@@ -1,4 +1,4 @@
-package com.example.notes.storage;
+package com.example.notes.service.note;
 
 import com.example.notes.note.model.entity.Note;
 import com.example.notes.note.model.values.NoteCreatorId;
@@ -15,7 +15,7 @@ record TestNotes(CreateNoteStorage createNoteStorage, ReadNoteStorage readNoteSt
         UUID noteUUID = UUID.randomUUID();
         NoteId noteId = new NoteId(noteUUID);
         NoteCreatorId creatorId = new NoteCreatorId(creator.id().value());
-        return new Note(noteId, StorageTestConstants.NOTE_CREATED_AT, StorageTestConstants.CONTENT, creatorId);
+        return new Note(noteId, NoteTestConstants.NOTE_CREATED_AT, NoteTestConstants.CONTENT, creatorId);
     }
 
     Note createNote(User creator) {

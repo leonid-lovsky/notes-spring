@@ -1,3 +1,7 @@
+plugins {
+    id 'java-test-fixtures'
+}
+
 dependencies {
     implementation project(':core-model:common')
     implementation project(':core-model:user')
@@ -5,4 +9,9 @@ dependencies {
     implementation project(':core-storage:user')
     implementation project(':core-security')
     implementation 'org.springframework:spring-context'
+    testFixturesApi 'org.springframework.boot:spring-boot-starter-test'
+    testFixturesApi project(':core-model:user')
+    testFixturesApi project(':core-storage:user')
+    testFixturesImplementation project(':core-model:common')
+    testFixturesImplementation project(':core-service:user')
 }

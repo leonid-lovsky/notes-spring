@@ -1,4 +1,4 @@
-package com.example.notes.storage;
+package com.example.notes.service.user;
 
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -7,9 +7,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
-record TwiceAtOnce<T>(Callable<T> action) {
+public record TwiceAtOnce<T>(Callable<T> action) {
 
-    List<T> outcomes() throws Exception {
+    public List<T> outcomes() throws Exception {
         CyclicBarrier barrier = new CyclicBarrier(2);
         Callable<T> actionAtTheBarrier = () -> {
             barrier.await();

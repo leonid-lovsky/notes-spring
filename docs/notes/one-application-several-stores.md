@@ -451,14 +451,14 @@ To be considered next, neither decided nor tried: one check in an `EnvironmentPo
 
 ### A storage without its tests
 
-`StorageTests` is abstract and runs only through a subclass in a starting point, one for each DBMS. A subclass that was forgotten is not noticed: the build passes and the application starts with a storage that was never tested. This happens in two cases, a new DBMS in an existing starting point and a new starting point without any tests, for which Gradle reports only `NO-SOURCE`. The cause is that the starting points repeat one another by hand, and nothing guarantees that the repetition is complete. All five present combinations have their tests.
+`UserStorageTests` and `NoteStorageTests` are abstract and run only through a subclass in a starting point, one for each DBMS. A subclass that was forgotten is not noticed: the build passes and the application starts with a storage that was never tested. This happens in two cases, a new DBMS in an existing starting point and a new starting point without any tests, for which Gradle reports only `NO-SOURCE`. The cause is that the starting points repeat one another by hand, and nothing guarantees that the repetition is complete. All five present combinations have their tests.
 
 The identity of the combinations is guaranteed by the structure, as the [conventions of the structure](#conventions-of-the-structure) describe, and the tests only confirm it, so a forgotten subclass loses a confirmation and leaves the behaviour as it is. The options below were compared on 21 December 2026, and on 22 December the author declined all of them, because each one needs rules of the build of the project's own, while the project relies on the architecture and the structure rather than on tests and rules of the build. Recommended by the assistant and not decided: the gap is kept as a known limitation of the stage. The completeness rests on discipline, which is no protection.
 
 | Option, declined | Covers | Against it |
 |---|---|---|
-| no classes to forget: `StorageTests` becomes an ordinary class, and Gradle runs it in every starting point once for each `spring-database:*` module among its dependencies, with the profile of that module, which also switches on its container; a starting point without such a module stops the build | both cases, because to add a DBMS is to test it | some build logic of the project's own; in the editor the test takes the default DBMS unless a profile is given; a DBMS without a container must fail rather than reach a local server |
-| a test of completeness next to `StorageTests`, which Gradle runs in every starting point with the list of its `spring-database:*` modules and which demands a subclass of `StorageTests` for each | both cases | it finds the mistake of copying but leaves the copying; it does not see whether the class imports the right container |
+| no classes to forget: the suites become ordinary classes, and Gradle runs it in every starting point once for each `spring-database:*` module among its dependencies, with the profile of that module, which also switches on its container; a starting point without such a module stops the build | both cases, because to add a DBMS is to test it | some build logic of the project's own; in the editor the test takes the default DBMS unless a profile is given; a DBMS without a container must fail rather than reach a local server |
+| a test of completeness next to the suites, which Gradle runs in every starting point with the list of its `spring-database:*` modules and which demands a subclass of each suite for each | both cases | it finds the mistake of copying but leaves the copying; it does not see whether the class imports the right container |
 | the same test with the list taken from the files `application-database-*.properties` | not a DBMS that works with the defaults and has no file | a file of settings is no reliable sign of a DBMS |
 | a sentence in the documentation | nothing | a text stops nobody |
 
@@ -481,7 +481,7 @@ The parts of 01 are put together by conventions: names of files and profiles, th
 | a module of storage in a starting point | no bean `CreateNoteStorage`, and the start fails | reasoned |
 | the name `schema-{platform}.sql` | an error, at the start or only at the first query | to be tried |
 | the name of a class of tests | nothing: Gradle runs the tests whatever their names | reasoned |
-| a subclass of `StorageTests` for each DBMS | silent, a confirmation is lost | tried, [A storage without its tests](#a-storage-without-its-tests) |
+| a subclass of `UserStorageTests` and `NoteStorageTests` for each DBMS | silent, a confirmation is lost | tried, [A storage without its tests](#a-storage-without-its-tests) |
 | `package-info.java` with `@NullMarked` | silent, the editor stops checking `null` | reasoned |
 | the profile of MySQL named in `MySQLJDBCConfiguration` | **silent, and the behaviour changes** | reasoned |
 | a part named in `spring.profiles.include` | **silent, and the behaviour changes** | reasoned |
