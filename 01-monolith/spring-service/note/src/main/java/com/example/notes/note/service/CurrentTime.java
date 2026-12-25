@@ -1,4 +1,4 @@
-package com.example.notes.service;
+package com.example.notes.note.service;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;

@@ -1,4 +1,4 @@
-package com.example.notes.service;
+package com.example.notes.user.service;
 
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
