@@ -7,7 +7,7 @@ This note compares the architecture of `01-monolith` with the main architectural
 The application is a monolith with a hexagonal architecture, ports and adapters, on the side of the storage and a classic layered one on the side of the pages:
 
 ```
-spring-web/thymeleaf ──> core: UserService, NoteService <── spring-service ──> core: UserStorage, NoteStorage <── spring-data/jpa | spring-data/jdbc | spring-data/mongodb
+spring-web/thymeleaf ──> core: port.in <── spring-service ──> core: port.out <── spring-data/jpa | spring-data/jdbc | spring-data/mongodb
 ```
 
 The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and `spring-storage-tests` have left `core`, and there are fourteen. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
@@ -18,7 +18,7 @@ The marks, out of 10, are a judgement from reading the code and not a measuremen
 
 | Approach | Mark | What corresponds | What does not | Needed more fully in 01 |
 |---|---|---|---|---|
-| Hexagonal | 9 | the ports of the storage belong to `core` and have three adapters; `UserService` and `NoteService` are the entry ports; a service cannot use JPA, because the library is not among the dependencies of `core` | the pages see the ports of the storage and could pass by the services | yes, by the time the services hold rules of access |
+| Hexagonal | 9 | the ports of the storage belong to `core` and have three adapters; the use cases, such as `CreateUserUseCase`, are the entry ports; a service cannot use JPA, because the library is not among the dependencies of `core` | the pages see the ports of the storage and could pass by the services | yes, by the time the services hold rules of access |
 | Layered | 8 | the layers of a page, a service and a storage, with dependencies in one direction; since 20 December 2026 the names of the classes tell them apart and no longer the packages | the same possible bypass; the storage depends on the core rather than the service on the storage, which is deliberate | yes, for the same reason |
 | Onion | 8 | dependencies point inwards, and the domain knows nothing about the storage | the domain, the services and the ports share one module, so the compiler does not check the boundaries between them | no |
 | Clean | 6 | the rule of dependencies | `core` uses Spring and Spring Security, and the services return the domain objects themselves | only for the hash of the password, described below |
@@ -32,7 +32,7 @@ Command query responsibility segregation, an event-driven architecture and micro
 The services with the model are the application itself, the controllers are wrappers around it, and the storages are replaceable details that owe it certain guarantees, such as the uniqueness of a username. Both sides depend on `core`, which knows neither:
 
 - A service calls the storage against the direction of the dependency, so the interface in between, such as `NoteStorage`, is indispensable.
-- A controller calls a service in the direction of the dependency, so the interface there is not needed for the boundary; `UserService` and `NoteService` are interfaces because the project wants classes to depend on interfaces and every service to be built alike.
+- A controller calls a service in the direction of the dependency, so the interface there is not needed for the boundary; the use cases are interfaces because they describe in `core` what `spring-service` carries out and because the project wants classes to depend on interfaces and every service to be built alike.
 
 The ideal of the author is that the view reports what the user does without knowing who listens, and that the application announces its changes to the views without knowing them. 01 has the first half: a form sends a request, Spring MVC finds the method that is subscribed to its address with a mapping such as `@PostMapping`, and the controller translates the request into the language of the application. It calls the service directly rather than through an event, because a request needs its answer at once, a refusal such as a taken username included, and an event returns none. A callback in place of the returned value was considered for the same call: it would need an object for each request, because one controller serves all of them.
 
@@ -55,7 +55,7 @@ The overall mark is 8 of 10. It is to be reviewed after the two operations of th
 
 In the order of importance:
 
-1. **The hash of the password reaches the web layer.** `UserService.findById` returns a `User` with `getPasswordHash()`, while the page needs only the username. Nothing leaks now, but with the REST API a mistake could expose it. `User` also joins the data of sign-in with the data of the application, which the move to an identity provider has to separate. Recommended: to decide before the REST API what a service returns about a user.
+1. **The hash of the password reaches the web layer.** `FindUserUseCase.findById` returns a `User` with `getPasswordHash()`, while the page needs only the username. Nothing leaks now, but with the REST API a mistake could expose it. `User` also joins the data of sign-in with the data of the application, which the move to an identity provider has to separate. Recommended: to decide before the REST API what a service returns about a user.
 2. **A controller can pass by a service.** `UserStorage` and `NoteStorage` are public in `core`, so `spring-web/thymeleaf` sees them. No such call exists, but once the services hold the rules of access to a note, a bypass would be a problem of security.
 3. **A note is tied to a user in JPA.** `JPANote` has a `@ManyToOne` to `JPAUser`, and `JPANoteStorage` uses `JPAUserRepository`. This follows the decision that each technology keeps a reference in the way natural to it. The link and the foreign key in the schemas will have to be reconsidered when functions become modules in 39 and services in 60; nothing needs to change before.
 4. **The model has almost no behaviour.** Since 24 December 2026 the username, the password, its hash and the content of a note are value objects, so an entity with an invalid value cannot be created. The methods that change an entity come with the functions that need them.
@@ -125,7 +125,7 @@ The author prefers patterns to a `switch` and to a private method, as said on 24
 | decorator | it adds something before or after the main action |
 | specification | it answers a question of the domain with yes or no |
 
-The tables are candidates and not a plan: a pattern is taken when its place appears. On 24 December 2026 the production code has no private methods except the constructors that forbid an instance, and one `switch`, over `UserCreation` in `StorageUserService.create`; `StorageTests` has four private methods that prepare data, whose place an Object Mother, a factory of test data, could take.
+The tables are candidates and not a plan: a pattern is taken when its place appears. On 24 December 2026 the production code has no private methods except the constructors that forbid an instance, and one `switch`, over `UserCreation` in `CreateUserService.create`; `StorageTests` has four private methods that prepare data, whose place an Object Mother, a factory of test data, could take.
 
 **The outcome of an operation** is the one place where the choice is open. The names below are only examples:
 
@@ -197,7 +197,7 @@ A part of the direction since 24 December 2026, when the author required that th
 - Not to be taken: monads, an `Either` in place of every exception and libraries such as Vavr. They are foreign to the style of Spring and make the code harder for a beginner, for a small gain.
 - Its collision with object-oriented programming, where the behaviour stands in the object, is settled by methods that stay in the object and return a new one. Its collision with JPA, whose entities change, is settled already: the mapped classes stay inside the adapter.
 
-The rules of a username are declarative already, a list of what a username is. Signing up is not: `StorageUserService.create` looks for the name, hashes, makes the identifier, asks the time and stores, so the rule has to be read out of the steps. The direction is a function of the core without side effects, which receives the identifier, the time, the username and the hash and returns the user, and an outcome described by a type, such as registered or username taken, which has to be answered. The shell obtains the arguments and stores the result. Whether a username is free at the moment of writing only the store knows, so the core describes both outcomes and the port reports which one happened, as `UserCreation` does now.
+The rules of a username are declarative already, a list of what a username is. Signing up is not: `CreateUserService.create` looks for the name, hashes, makes the identifier, asks the time and stores, so the rule has to be read out of the steps. The direction is a function of the core without side effects, which receives the identifier, the time, the username and the hash and returns the user, and an outcome described by a type, such as registered or username taken, which has to be answered. The shell obtains the arguments and stores the result. Whether a username is free at the moment of writing only the store knows, so the core describes both outcomes and the port reports which one happened, as `UserCreation` does now.
 
 What the move to another language asks of `core`, recommended:
 
@@ -325,7 +325,7 @@ That the approach is natural answers what is right and not when it pays off; an 
 - What the core then holds are five kinds of statements: what there is, what holds, what can be done, how it can end and what is needed from outside. A file of `core` that fits none of them does not belong there. `CurrentTime` is an example, because it carries out rather than describes.
 - The rules belong to the core and are composed of small parts, so that they are changed at will by changing a list. To connect them from outside would give more freedom and take away the description, and the description is the purpose.
 - The scenario of signing up stands in two places afterwards, its meaning in the core and its steps in the shell. Whether this reads well is the open risk of the decision, and the first scenario moved will show it.
-- The present code meets the measure in part. The rules of the values are declarative; `StorageUserService` is still a list of steps, the identifiers know of a UUID, and the values check themselves through Jakarta Validation, the simplest form that was found and one that has to change again. The hardest step is therefore the last one: rules in plain Java that are as easy to read as `@Size` and `@Pattern`.
+- The present code meets the measure in part. The rules of the values are declarative; `CreateUserService` is still a list of steps, the identifiers know of a UUID, and the values check themselves through Jakarta Validation, the simplest form that was found and one that has to change again. The hardest step is therefore the last one: rules in plain Java that are as easy to read as `@Size` and `@Pattern`.
 
 **Conclusion.** The approach is supported by the assistant, with one exception, the interfaces of values and models, which would move the rules out of the core. Recommended as the order of work: after Spring Security has left `core`, the creation of a note is brought to its page, so that the structure is tried by a working function, and the remaining steps follow with what it has shown.
 

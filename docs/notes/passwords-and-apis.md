@@ -31,7 +31,7 @@ This is the goal, from which only the exception above departs.
 
 The password of a user is never passed through an API, neither a public nor an internal one, without exceptions. It is typed on the sign-up or sign-in page of the one who keeps it, goes to that server and becomes a hash; further on only tokens and identifiers move through the system.
 
-"An API" means REST, GraphQL and gRPC, calls between services, and messages of a broker. A call inside one program, such as `UserService.create(username, password)`, is not one: the password does not leave the process. Secrets of a program, such as the password of the database or the secret of a service, are not passwords of a user and are kept in the configuration of the environment.
+"An API" means REST, GraphQL and gRPC, calls between services, and messages of a broker. A call inside one program, such as `CreateUserUseCase.create(username, password)`, is not one: the password does not leave the process. Secrets of a program, such as the password of the database or the secret of a service, are not passwords of a user and are kept in the configuration of the environment.
 
 ## Why
 
@@ -93,7 +93,7 @@ The server-rendered pages of these actions are therefore the right place of a pa
 An API is prepared for through the boundaries, not through code written in advance. The code of `01-monolith` was read with this question on 12 December 2026:
 
 - Ready: the services know nothing of forms; they take a `Username` and a `Password`, which are always valid, so an API cannot pass the rules by; a taken username is an exception of its own; a user and a note have a `uuid` to show outside instead of the key of the database.
-- To watch: `UserService.create` returns the entity `User`, which holds the hash of the password, so no interface may write an entity into an answer; `UsernameTakenException` holds the username only inside an English sentence, while a client needs a code and the value; the security of the pages — CSRF, the session, the redirect to `/login` — does not suit an API, which needs a chain of its own that answers `401`.
+- To watch: `CreateUserUseCase.create` returns the entity `User`, which holds the hash of the password, so no interface may write an entity into an answer; `UsernameTakenException` holds the username only inside an English sentence, while a client needs a code and the value; the security of the pages — CSRF, the session, the redirect to `/login` — does not suit an API, which needs a chain of its own that answers `401`.
 
 The difference between the public API and the model of a page, on a note:
 

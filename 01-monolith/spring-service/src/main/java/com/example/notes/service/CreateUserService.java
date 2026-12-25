@@ -6,7 +6,7 @@ import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
 import com.example.notes.user.model.Username;
-import com.example.notes.user.port.in.UserService;
+import com.example.notes.user.port.in.CreateUserUseCase;
 import com.example.notes.user.port.in.UsernameTakenException;
 import com.example.notes.user.port.out.PasswordHasher;
 import com.example.notes.user.port.out.UserCreation;
@@ -14,16 +14,15 @@ import com.example.notes.user.port.out.UserStorage;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.util.Optional;
 
 @Service
-public class StorageUserService implements UserService {
+public class CreateUserService implements CreateUserUseCase {
 
     private final UserStorage userStorage;
     private final PasswordHasher passwordHasher;
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public StorageUserService(UserStorage userStorage, PasswordHasher passwordHasher) {
+    public CreateUserService(UserStorage userStorage, PasswordHasher passwordHasher) {
         this.userStorage = userStorage;
         this.passwordHasher = passwordHasher;
     }
@@ -43,10 +42,5 @@ public class StorageUserService implements UserService {
             case CREATED -> user;
             case USERNAME_TAKEN -> throw new UsernameTakenException(username);
         };
-    }
-
-    @Override
-    public Optional<User> findById(UserId id) {
-        return this.userStorage.findById(id);
     }
 }

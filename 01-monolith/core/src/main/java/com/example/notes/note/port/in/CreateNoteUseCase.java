@@ -4,11 +4,7 @@ import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
 import com.example.notes.user.model.UserId;
 
-import java.util.List;
-
-public interface NoteService {
+public interface CreateNoteUseCase {
 
     Note create(NoteContent content, UserId creatorId);
-
-    List<Note> findByCreatorId(UserId creatorId);
 }

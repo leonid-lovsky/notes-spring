@@ -9,7 +9,7 @@ import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
 import com.example.notes.user.model.Username;
-import com.example.notes.user.port.in.UserService;
+import com.example.notes.user.port.in.CreateUserUseCase;
 import com.example.notes.user.port.in.UsernameTakenException;
 import com.example.notes.user.port.out.UserCreation;
 import com.example.notes.user.port.out.UserStorage;
@@ -41,7 +41,7 @@ public abstract class StorageTests {
     private static final int ROUNDS = 20;
 
     @Autowired
-    private UserService userService;
+    private CreateUserUseCase createUserUseCase;
 
     @Autowired
     private UserStorage userStorage;
@@ -88,7 +88,7 @@ public abstract class StorageTests {
         UserCreation creation = this.userStorage.create(sameUser);
 
         assertThat(creation).isEqualTo(UserCreation.USERNAME_TAKEN);
-        assertThatThrownBy(() -> this.userService.create(sameUsername, PASSWORD)).isInstanceOf(UsernameTakenException.class);
+        assertThatThrownBy(() -> this.createUserUseCase.create(sameUsername, PASSWORD)).isInstanceOf(UsernameTakenException.class);
     }
 
     @Test
