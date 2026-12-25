@@ -146,6 +146,24 @@ The answer to a refusing store was tried on a copy with MongoDB: 9 million lette
 
 The limits of a username and of a password stay, because they are rules about these values. The list of notes, which reads every text whole, is to be considered as well.
 
+### Limits that lean on another rule
+
+The author remarked on 25 December 2026 that the length of a password and the characters that it accepts are different rules, which may not know of each other, and that the same holds for a username and for similar fields. Looked up in the code and tried with Spring Security 7.2.0 and Java 25:
+
+| Limit | What it leans on | What happens when the other rule changes |
+|---|---|---|
+| a password of at most 64 characters | BCrypt takes at most 72 bytes, and 64 characters are 64 bytes only because `Password` accepts nothing but ASCII | with Cyrillic letters allowed, a password of 37 of them fails with an exception while it is hashed, and one of 36 is accepted at sign-in with anything typed after it |
+| a username of at most 32 characters, and the column `normalized_username` of the same length | the lowercase form is as long as the username only because `Username` accepts nothing but Latin letters | `İ` becomes two characters in lowercase, so a valid username may not fit into its column |
+| a hash of at most 500 characters | a column of the relational schemas; the number stands in `core` as `PASSWORD_HASH_MAX_LENGTH`, though only `JPAUser` uses it | another algorithm may need more, and `core` would have to change |
+
+Nothing is broken today, because both rules hold. The cause is the same as with the length of a note: a limit of a technology stands in `core`, or is kept there by luck.
+
+| Option | Gain | Price |
+|---|---|---|
+| each part guards its own limit and leans on no rule of another: `core` keeps only what is wanted of a password and a username, the module of the security takes a password of any length, the module of a storage gives its columns a length with a reserve and holds the length of the hash; recommended | a rule of `core` can change alone, as `CLAUDE.md` asks of every part | another algorithm for the hash, such as Argon2id, which OWASP puts first and which needs Bouncy Castle, or PBKDF2, which the JDK has: tried, it hashes 64 Cyrillic letters and tells the last one apart |
+| tests at the joints, such as the longest password that the rules allow, hashed and checked | little code, and a change of one rule is noticed | the dependence stays, and only a test knows of it |
+| a rule in `core` that names both, such as a length in bytes | the dependence is visible | BCrypt and an encoding enter the model |
+
 ### Patterns in place of `switch` and private methods
 
 The author prefers patterns to a `switch` and to a private method, as said on 24 December 2026. The reason is known: with a `switch` that is repeated, every copy has to be found when a case is added, which the second edition of "Refactoring" by Martin Fowler lists as the smell "Repeated Switches", and a private method often hides a second responsibility that has no name yet. A pattern does not remove the choice but makes it once, where the object is created, and the rest of the code does not ask again.
