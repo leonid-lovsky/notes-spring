@@ -1,6 +1,7 @@
 rootProject.name = 'notes'
 
 include 'core'
+include 'spring-service'
 include 'spring-security'
 include 'spring-web:thymeleaf'
 include 'spring-data:jpa'

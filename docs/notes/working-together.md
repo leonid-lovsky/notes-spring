@@ -161,6 +161,7 @@ The report then has at most four parts: what was done, how it was checked, what 
 | `runtimeOnly project(':security')` was added right under `implementation project(':core')`, and the author's question about the two words showed that the older line was wrong | the new line was weighed, and its neighbours were taken as right because they had stood there before | when a line is added to a list, the lines beside it are checked by the same rule |
 | a replacement of the names of the modules in all the documents also changed `${database:mysql}`, a property | the pattern saw the text and not its meaning | every place that an automatic replacement has changed is read before the commit, as was done here |
 | several commits of documents alone were made without the build that `CLAUDE.md` asks for before a commit | the open proposal to leave it out for documents was treated as if it had been decided | a proposal that is not decided changes nothing in the way of work |
+| a new order of the steps of the core dropped two ports that the author had asked for, and "do you remember our discussion of the architecture?" was needed to notice it | the plan was simplified by its own logic and not read against the recorded requirements | a changed plan is compared with every requirement of the author on its subject before it is shown |
 
 ## To be considered: the command to commit
 

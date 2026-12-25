@@ -7,10 +7,10 @@ This note compares the architecture of `01-monolith` with the main architectural
 The application is a monolith with a hexagonal architecture, ports and adapters, on the side of the storage and a classic layered one on the side of the pages:
 
 ```
-spring-web/thymeleaf ──> core: services ──> core: UserStorage, NoteStorage <── spring-data/jpa | spring-data/jdbc | spring-data/mongodb
+spring-web/thymeleaf ──> core: UserService, NoteService <── spring-service ──> core: UserStorage, NoteStorage <── spring-data/jpa | spring-data/jdbc | spring-data/mongodb
 ```
 
-The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security` has left `core`, and there are twelve. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
+The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security` and `spring-service` have left `core`, and there are thirteen. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
 
 ## Comparison with the approaches
 
@@ -156,12 +156,12 @@ On that day 8 of the 27 files of `core`, not counting `package-info.java`, impor
 
 | To be known today | Where | Answer |
 |---|---|---|
-| Spring; Spring Security as well until 25 December 2026, when step 1 moved it to the module `spring-security` | the implementations of the services | step 5 of the scheme of the core |
+| Spring and Spring Security, until 25 December 2026 | the implementations of the services and the package `security`, now the modules `spring-service` and `spring-security` | done; since then 4 of the 24 files import a library, Jakarta Validation |
 | Jakarta Validation: a constraint made of constraints, `groups`, `payload`, keys of messages in braces | `ValidUsername`, `ValidPassword`, `ValidNoteContent`, `ValueValidator` | step 6, rules in plain Java |
 | regular expressions, a lookahead among them | the patterns of `UserConstants` and `NoteConstants` | step 6 as well: a rule is named and written in the words of the domain, such as "no two hyphens in a row", so that no expression has to be decoded |
 | the habits of a DBMS | the comment about PostgreSQL in `NoteConstants`; the milliseconds "that every store keeps" in `CurrentTime` | the rule states what a content or a moment is; the reason that lies in a store stands with the storages or in the documentation |
 | the form of a UUID | `UserId`, `NoteId` | step 2 |
-| the hints for an editor | `@SuppressWarnings` for Spring and for records | the first leave with the services; the others are asked about when `User` and `Note` are next changed |
+| the hints for an editor | `@SuppressWarnings` for Spring and for records | the first have left with the services; the others are asked about when `User` and `Note` are next changed |
 
 The author asks of the core that it is declarative, independent of technologies and pure at once. The steps of the scheme do not give the three in equal measure:
 
@@ -242,7 +242,7 @@ For this application, recommended and not decided:
 - `User` and `Note` stay one class each. With an implementation for each store the rules would stand in each of them, as in Syncope, against the requirement that every store behaves alike.
 - A field has a `record` of its own, which hides its representation.
 - What makes a value is a port of the project in plain Java wherever a second implementation is wanted: the source of identifiers, the source of the time, the hashing of a password. The rules that check a value stand in the core, as a list in plain Java. Ports of Spring, such as its `IdGenerator`, are not used in the core.
-- Spring Security has left `core`: the hashing stands behind the port `PasswordHasher`, and the package `security` is a module, `spring-security`, an adapter like the storages. The implementations of the services follow, with `@Service`, into a module of their own, and Jakarta Validation leaves last. The steps are listed in the [README of 01](../../01-monolith/README.md#open-questions).
+- Spring Security has left `core`: the hashing stands behind the port `PasswordHasher`, and the package `security` is a module, `spring-security`, an adapter like the storages. The implementations of the services, with `@Service`, stand in the module `spring-service`, and Jakarta Validation leaves last. The steps are listed in the [README of 01](../../01-monolith/README.md#open-questions).
 
 ### Weighing the approach
 
@@ -263,7 +263,7 @@ The price is paid at once and with every field, while the gain comes later, when
 
 - A port does not hide everything. Transactions, uniqueness and simultaneous changes differ between the stores, and the deletion of a user with their notes will not become equal through a port alone. This is the weakest place, and the approach is proved only when the change of a note from an outdated page and this deletion are described once and behave alike in every store.
 - A second way to make an identifier or to tell the time may never be needed. The reason for those ports is a core without technology and not a present use.
-- A core without `@Service` seemed to contradict the first priority of the project, auto-configuration. The contradiction disappears once the steps leave the core altogether: the implementations of the services move to a module of their own, where `@Service` is in its place. Recommended for the step that makes it.
+- A core without `@Service` seemed to contradict the first priority of the project, auto-configuration. The contradiction disappears once the steps leave the core altogether: the implementations of the services move to a module of their own, where `@Service` is in its place. Done on 25 December 2026.
 - The move to another language takes along the rules, the schemas, the REST API and the acceptance tests, but no code.
 - The core can be polished without end while the application still cannot create a note on a page.
 

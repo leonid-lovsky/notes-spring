@@ -1,6 +1,16 @@
-package com.example.notes.user;
+package com.example.notes.service;
 
 import com.example.notes.record.CurrentTime;
+import com.example.notes.user.Password;
+import com.example.notes.user.PasswordHash;
+import com.example.notes.user.PasswordHasher;
+import com.example.notes.user.User;
+import com.example.notes.user.UserCreation;
+import com.example.notes.user.UserId;
+import com.example.notes.user.UserService;
+import com.example.notes.user.UserStorage;
+import com.example.notes.user.Username;
+import com.example.notes.user.UsernameTakenException;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;

@@ -1,5 +1,10 @@
-package com.example.notes.note;
+package com.example.notes.service;
 
+import com.example.notes.note.Note;
+import com.example.notes.note.NoteContent;
+import com.example.notes.note.NoteId;
+import com.example.notes.note.NoteService;
+import com.example.notes.note.NoteStorage;
 import com.example.notes.record.CurrentTime;
 import com.example.notes.user.UserId;
 import org.springframework.stereotype.Service;
