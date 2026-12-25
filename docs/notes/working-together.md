@@ -238,6 +238,7 @@ Asked by the author on 25 December 2026 for every "выводы", "фиксир�
 | the limits and lengths | each passes [the questions to a limit](architectural-approaches.md#questions-to-a-limit) |
 | private constructors, private methods and `switch`, searched for in every file of Java and every template | none; those that remain stand in [the table of the places](architectural-approaches.md#patterns-in-place-of-switch-and-private-methods) with their reason; the report says what was found |
 | the files of `spring-web` and the tests of the web beside the matching files of the Spring PetClinic and the Spring PetClinic REST | done in the same way, even against the rules of the other parts of the project; each departure stands with its reason in [Implementation and interfaces as in the Spring PetClinic](one-application-several-stores.md#implementation-and-interfaces-as-in-the-spring-petclinic); the report says whether the rule is kept |
+| the order of the repository and what would surprise an experienced developer of Spring | no leftover files, old names or lines without an effect; a departure from common practice that really surprises is named in the report with its reason, and corrected or put into the open questions if it has none; a small or usual difference is not reported |
 | the comments | none, apart from the hints for a tool |
 | the documentation | no old names and no "not yet" about what exists; every link between the documents leads to a file and a heading that exist, also when no code has changed |
 

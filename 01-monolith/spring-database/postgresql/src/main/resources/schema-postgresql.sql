@@ -16,3 +16,5 @@ create table if not exists "note" (
     "content" text not null,
     "creator_uuid" uuid not null references "user" ("uuid")
 );
+
+create index if not exists "idx_note_creator_uuid" on "note" ("creator_uuid");

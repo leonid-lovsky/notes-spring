@@ -493,7 +493,7 @@ Two conventions break the rule. The options for them are not tried and not decid
 - Recommended: the bean `JdbcCustomConversions`, which already receives the `JdbcDialect`, adds the converters only for the dialect of MySQL; `JdbcMySqlDialect` is in `spring-data-jdbc` 4.2.0, as its jar shows. The converters then follow the DBMS of the connection, the profile and its constant leave `spring-storage/jdbc`, and the module knows MySQL only as a dialect of its library. To be tried: how Spring Boot 4 chooses the dialect, whether `JdbcMariaDbDialect` extends `JdbcMySqlDialect`, and that `datesDoNotDependOnTheTimeZone` passes and PostgreSQL works without the converters.
 - Rejected: a module of its own for the pair, because `spring-application/jdbc` holds both DBMS, so the switch would still be needed and the modules would grow in number.
 
-**The settings of the parts.** A starting point names its parts in `spring.profiles.include=web-thymeleaf,data-jpa`. A missing or misspelt name is not reported, and the file of the part is not read: without the file of JPA `ddl-auto` falls back to `none`, the schema is not validated and the names are not quoted, so some combinations fail and others run unchecked. The option: the interchangeable parts give their file one common name, and every starting point imports it with `spring.config.import`, without `optional:`, so a starting point without a part of storage does not start, and the line is the same in all three. Against it: loading the files of the parts by an import was given up before because IntelliJ IDEA reports a file of another module as missing, although the same false report has since been accepted for the file of the DBMS and is suppressed by a comment; the line of the import itself can still be forgotten, but it is now alike in every starting point; the names must not meet on the class path, as they did with MongoDB.
+**The settings of the parts.** A starting point names its parts in `spring.profiles.include=web-thymeleaf,storage-jpa`. A missing or misspelt name is not reported, and the file of the part is not read: without the file of JPA `ddl-auto` falls back to `none`, the schema is not validated and the names are not quoted, so some combinations fail and others run unchecked. The option: the interchangeable parts give their file one common name, and every starting point imports it with `spring.config.import`, without `optional:`, so a starting point without a part of storage does not start, and the line is the same in all three. Against it: loading the files of the parts by an import was given up before because IntelliJ IDEA reports a file of another module as missing, although the same false report has since been accepted for the file of the DBMS and is suppressed by a comment; the line of the import itself can still be forgotten, but it is now alike in every starting point; the names must not meet on the class path, as they did with MongoDB.
 
 ### Comparison with the Spring PetClinic
 
@@ -501,7 +501,7 @@ The files of the [Spring PetClinic](https://github.com/spring-projects/spring-pe
 
 | | PetClinic | PetClinic REST | `01-monolith` |
 |---|---|---|---|
-| Profiles in `application.properties` | none | `active=h2,spring-data-jpa` | `include=web-thymeleaf,data-jpa` and `active=database-mysql` |
+| Profiles in `application.properties` | none | `active=h2,spring-data-jpa` | `include=web-thymeleaf,storage-jpa` and `active=database-mysql` |
 | DBMS without a choice | H2 | H2 | MySQL |
 | Choice of MySQL or PostgreSQL | `SPRING_PROFILES_ACTIVE=mysql` | `SPRING_PROFILES_ACTIVE=mysql,spring-data-jpa` | `SPRING_PROFILES_ACTIVE=database-postgresql` |
 | Choice of JPA or JDBC | JPA only | a profile, with `@Profile` on the repositories | an application for each |
@@ -579,6 +579,24 @@ The author extended this on 25 December 2026 to the whole of `spring-web` and it
 | a list is a table, and its rows are read in pages | a list of links, without pages | a note has one field to show; pages come in 03 |
 | no sign-in | pages of sign-up, sign-in and sign-out | they follow the documentation of Spring Security |
 | integration tests ask for a page with `RestClient` | `PageTests` works as a user in a browser with HtmlUnit, in every combination of storage and DBMS | identical behaviour with every storage is a requirement of the application |
+
+The author then asked for a comparison of the whole application, which was made on 25 December 2026. Outside `spring-web` the two projects are an example and no rule; `core` and its boundaries are the author's own search. The two projects differ from each other as well, so both are named.
+
+| Part | PetClinic | PetClinic REST | `01-monolith` | Why it differs |
+|---|---|---|---|---|
+| Modules | one | one | a module for each part and function, and three starting points | SOLID on every level; a storage can be replaced |
+| Packages | by function: `owner`, `vet`, `system`, `model` | by layer: `model`, `repository`, `service`, `rest` | by function inside a module | as the PetClinic |
+| Model | classes of JPA that change, with a number `id` | the same classes for every storage | records without annotations; each storage has mapped classes of its own; a UUID | no technology in `core`; one key in every store |
+| Rules of the data | Jakarta Validation and a `Validator` | Jakarta Validation, partly from `openapi.yml` | the lists of rules in `core`, called by a `Validator` | one rule for every interface and store |
+| Service | none, a controller calls the repository | `ClinicService` for everything | an interface for each action | the interfaces are divided by action |
+| Transactions | those of Spring Data, `@Transactional` on two methods of reading | `@Transactional` on the methods of the service | those of Spring Data | an action writes one record, and a surrounding transaction would break the answer to a taken username in PostgreSQL |
+| Choice of the storage | JPA alone | a profile: `jdbc`, `jpa` or `spring-data-jpa` | a starting point for each | auto-configuration sees one storage only |
+| Choice of the DBMS | a profile, H2 by default | the same | a profile, MySQL by default | the application runs against a real server; H2 is an open question |
+| Connection | `${MYSQL_URL:…}` in the file of the profile, Docker Compose | the same | fixed values in the file of the profile; `SPRING_DATASOURCE_URL` replaces them without a placeholder | Docker Compose comes in 25, the environment in 26 |
+| Schema | `schema.sql` for each DBMS, run at every start, with an index on the columns that are searched, such as `pets.owner_id` | the same | the same; `note.creator_uuid` is written as an index in PostgreSQL only, because MySQL creates one for a foreign key by itself | no example data, because users sign up themselves |
+| Sign-in | none | HTTP Basic with BCrypt, switched off by default, protection against CSRF off | a form, always on, protection against CSRF on, `DelegatingPasswordEncoder` | notes are private |
+| Tests of the storage | integration tests with MySQL and PostgreSQL | an abstract class with a subclass for each storage, H2 and HSQLDB in memory | an abstract class for each function with a subclass for each storage and DBMS | real servers of every DBMS |
+| Tools | Actuator, a cache, DevTools, a formatter, Checkstyle, JaCoCo | OpenAPI Generator, MapStruct, Swagger UI | none yet | Actuator comes in 22, the cache in 32, OpenAPI in 21; the formatter has no stage yet; DevTools and JaCoCo are to be considered |
 
 The PetClinic REST has changed as well: its controllers stand in packages by version, `controller.v1` and `controller.v2`, both under `/api`, and only the list with pages has an address of the second version, `/api/v2/owners`. Whether the API of 01 names a version is to be considered when it is built.
 
