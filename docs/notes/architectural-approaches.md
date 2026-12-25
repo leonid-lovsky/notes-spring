@@ -234,6 +234,8 @@ DRY, KISS, object-oriented programming and SOLID, which the author added to the 
 
 Where the principles disagree, the measure of the core decides.
 
+MVC, MVP and MVVM, added to the list as well, are patterns of an interface and not of the core: they say how a screen is divided, and stand in an adapter in front of `port.in`. The pages here follow MVC, the way of Spring MVC with Thymeleaf; a client in React or on a mobile device may follow MVVM later, with a view model of its own. The core does not know which of them is used, and this is one more trial of its measure: a change from one to another changes no file of it.
+
 One limit is known: Spring WebFlux of 81 needs signatures that do not block, and so ports of its own, unless that stage finds another way.
 
 JSpecify, `@Nullable` and `@NullMarked`, is a library too, but its names say what they mean, and it has no behaviour. Whether it stays is to be considered.
