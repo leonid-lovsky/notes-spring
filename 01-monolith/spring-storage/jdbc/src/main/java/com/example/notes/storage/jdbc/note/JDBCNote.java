@@ -30,16 +30,12 @@ record JDBCNote(
 ) {
 
     static JDBCNote forInsert(Note note) {
-        return from(note, null);
+        return new JDBCNote(note.id().value(), null, note.createdAt().value(), note.updatedAt().value(), note.content().value(), note.creatorId().value());
     }
 
     static JDBCNote forUpdate(Note note) {
         Long replacedVersion = note.version().value();
-        return from(note, replacedVersion);
-    }
-
-    private static JDBCNote from(Note note, @Nullable Long version) {
-        return new JDBCNote(note.id().value(), version, note.createdAt().value(), note.updatedAt().value(), note.content().value(), note.creatorId().value());
+        return new JDBCNote(note.id().value(), replacedVersion, note.createdAt().value(), note.updatedAt().value(), note.content().value(), note.creatorId().value());
     }
 
     Note toNote() {

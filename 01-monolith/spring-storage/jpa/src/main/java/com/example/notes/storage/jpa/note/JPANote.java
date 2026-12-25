@@ -49,22 +49,18 @@ class JPANote {
     }
 
     static JPANote forInsert(Note note) {
-        return from(note, null);
-    }
-
-    static JPANote forUpdate(Note note) {
-        Long replacedVersion = note.version().value();
-        return from(note, replacedVersion);
-    }
-
-    private static JPANote from(Note note, @Nullable Long version) {
         JPANote mappedNote = new JPANote();
         mappedNote.uuid = note.id().value();
-        mappedNote.version = version;
         mappedNote.createdAt = note.createdAt().value();
         mappedNote.updatedAt = note.updatedAt().value();
         mappedNote.content = note.content().value();
         mappedNote.creatorUUID = note.creatorId().value();
+        return mappedNote;
+    }
+
+    static JPANote forUpdate(Note note) {
+        JPANote mappedNote = forInsert(note);
+        mappedNote.version = note.version().value();
         return mappedNote;
     }
 

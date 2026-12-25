@@ -51,9 +51,9 @@ public class SpringCreateUserService implements CreateUserService {
         EntityCreatedAt createdAt = new EntityCreatedAt(now);
         User user = new User(userId, createdAt, username);
         UserCreation creation = this.createUserStorage.create(user, passwordHash);
-        return switch (creation) {
-            case CREATED -> user;
-            case USERNAME_TAKEN -> throw new UsernameTakenException(username);
-        };
+        if (creation == UserCreation.USERNAME_TAKEN) {
+            throw new UsernameTakenException(username);
+        }
+        return user;
     }
 }

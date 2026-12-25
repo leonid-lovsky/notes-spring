@@ -30,16 +30,12 @@ record MongoDBNote(
 ) {
 
     static MongoDBNote forInsert(Note note) {
-        return from(note, null);
+        return new MongoDBNote(note.id().value(), null, note.createdAt().value(), note.updatedAt().value(), note.content().value(), note.creatorId().value());
     }
 
     static MongoDBNote forUpdate(Note note) {
         Long replacedVersion = note.version().value();
-        return from(note, replacedVersion);
-    }
-
-    private static MongoDBNote from(Note note, @Nullable Long version) {
-        return new MongoDBNote(note.id().value(), version, note.createdAt().value(), note.updatedAt().value(), note.content().value(), note.creatorId().value());
+        return new MongoDBNote(note.id().value(), replacedVersion, note.createdAt().value(), note.updatedAt().value(), note.content().value(), note.creatorId().value());
     }
 
     Note toNote() {

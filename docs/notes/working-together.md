@@ -234,7 +234,7 @@ Asked by the author on 25 December 2026 for every "выводы", "фиксир�
 | the local variables beside the fields of their class | none has the name of a field; the inspections that the assistant can start do not report it |
 | the constants | each is used, stands in the file of its function, and is public only if another package needs it |
 | the limits and lengths | each passes [the questions to a limit](architectural-approaches.md#questions-to-a-limit) |
-| private constructors, private methods and `switch` | none in new code; those that remain stand in the list of the open questions |
+| private constructors, private methods and `switch`, searched for in every file of Java and every template | none; those that remain stand in [the table of the places](architectural-approaches.md#patterns-in-place-of-switch-and-private-methods) with their reason; the report says what was found |
 | the files of `spring-web` beside the matching files of the Spring PetClinic and the Spring PetClinic REST | done in the same way; each departure stands with its reason in [Implementation and interfaces as in the Spring PetClinic](one-application-several-stores.md#implementation-and-interfaces-as-in-the-spring-petclinic); the report says whether the rule is kept |
 | the comments | none, apart from the hints for a tool |
 | the documentation | no old names and no "not yet" about what exists; every link between the documents leads to a file and a heading that exist, also when no code has changed |

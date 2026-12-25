@@ -10,7 +10,7 @@ The state of the work, updated when a step begins and when it is finished. The a
 |---|---|
 | Milestone | 1, the application grows |
 | Function | deleting an own note (step 8). Editing, step 7, is finished |
-| Next action | the first of the problems raised on 25 December 2026, which stand in "Open questions" and are worked through one at a time: private methods and `switch`. No private constructor is left since that day. After them come one place for the signed-in user with the type `RequesterId`, and the decisions of step 8 |
+| Next action | the first of the problems raised on 25 December 2026, which stand in "Open questions" and are worked through one at a time: the private methods of `StorageTests` and `PageTests`. The code of the application has had no private constructor, private method or `switch` since that day, apart from `th:switch` in `error.html`, as in the Spring PetClinic. After them come one place for the signed-in user with the type `RequesterId`, and the decisions of step 8 |
 | Whose action | the author decides; the assistant shows the options |
 | Done when | the decisions are recorded, and the page of a note has a button that deletes it |
 | After it | the account. The improvements of the core wait beside them and are taken when a function needs them: one form of an outcome in the services, the narrow interfaces of reading, and the constants next to their values; they are in `docs/notes/architectural-approaches.md`, "The measure of the core" and "SOLID on every level" |
@@ -310,7 +310,7 @@ A question moves into the sections above once it is decided.
 
     | Problem | Options | Recommended |
     |---|---|---|
-    | private methods and `switch`: the adapters, the pages, the page of errors, the tests | a remedy for each place | [the table of the places](../docs/notes/architectural-approaches.md#patterns-in-place-of-switch-and-private-methods) |
+    | private methods in the tests: 8 in `StorageTests`, 15 in `PageTests` | a class that creates the users and notes; a class for each page | [the table of the places](../docs/notes/architectural-approaches.md#patterns-in-place-of-switch-and-private-methods) |
     | a store refuses a note, and the typed text is lost | the form comes back with the text; an outcome in `core`; parts in the adapter of MongoDB | [the form with the text](../docs/notes/architectural-approaches.md#a-note-without-a-limit-of-its-own), tried |
     | the server refuses a form of more than 2 MB, and the page of the error does not have the text | a higher setting and a page that leads back; a note saved in parts | the setting and the page |
     | the list of notes reads and shows every text whole | the beginning of each text only; pages of a list in 03 | the beginning only |

@@ -206,10 +206,10 @@ The tables are candidates and not a plan: a pattern is taken when its place appe
 | private constructors of the ten files of constants and of `Characters` | interfaces, as [the form of a file of constants](#a-core-that-is-read-without-knowing-a-technology) describes; done on 25 December 2026 | a line that silences SonarQube in each file |
 | the private constructor of `FormRules`, which only held a static method | a `Validator` for each form, set in `@InitBinder`, as in the Spring PetClinic; `FieldRules` checks one field and is an ordinary object; done on 25 December 2026 | a class for each form |
 | the private constructor of `Rule` that fills in the empty list of limits | the factories pass the constant `RuleConstants.NO_LIMITS`; done on 25 December 2026 | nothing |
-| the private method `from` of `JPANote` | `forUpdate` takes the result of `forInsert` and sets the version | nothing |
-| the private method `from` of `JDBCNote` and `MongoDBNote` | `forInsert` and `forUpdate` each call the constructor of the record | one line is written twice; a new field does not compile until both have it |
-| the `switch` over `UserCreation` in `SpringCreateUserService` | a guard `if`, like the one for a taken name a few lines above | the compiler does not notice a third outcome, which nobody plans; the choice of a form for all outcomes, below, stays open |
-| `th:switch` in `error.html`; not tried | a page for each status, `error/404.html` and `error/500.html`, which Spring Boot finds by itself | three small templates in place of one |
+| the private method `from` of `JPANote` | `forUpdate` takes the result of `forInsert` and sets the version; done on 25 December 2026 | nothing |
+| the private method `from` of `JDBCNote` and `MongoDBNote` | `forInsert` and `forUpdate` each call the constructor of the record; done on 25 December 2026 | one line is written twice; a new field does not compile until both have it |
+| the `switch` over `UserCreation` in `SpringCreateUserService` | a guard `if`, like the one for a taken name a few lines above; done on 25 December 2026 | the compiler does not notice a third outcome, which nobody plans; the choice of a form for all outcomes, below, stays open |
+| `th:switch` in `error.html` | stays: `error.html` of the Spring PetClinic is written in the same way, and the rule of the author for `spring-web` follows it. The other way, a page for each status such as `error/404.html`, which Spring Boot finds by itself, was not tried | the one `switch` of the application |
 | eight private methods of `StorageTests`; not tried | an Object Mother, a class that creates the users and notes of the tests | one class more |
 | fifteen private methods of `PageTests`; not tried | page objects, a class for each page with what a user can do on it | a class for each page |
 
