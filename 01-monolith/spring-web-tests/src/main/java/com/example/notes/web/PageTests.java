@@ -47,7 +47,8 @@ public abstract class PageTests {
     private static final String CONTENT_OF_SEVERAL_LINES = "Купить:\n\n  молоко\n  хлеб";
     private static final String CONTENT_AFTER_AN_EMPTY_LINE = "\n\nКупить молоко";
     private static final int NOT_FOUND = 404;
-    private static final int CONTENT_MAX_CHARACTERS = 100_000;
+    private static final String CONTENT_WITH_A_FORBIDDEN_CHARACTER = CONTENT + "\u0000";
+    private static final int LETTERS_OF_A_LONG_DOCUMENT = 300_000;
 
     @LocalServerPort
     private int port;
@@ -195,24 +196,22 @@ public abstract class PageTests {
     }
 
     @Test
-    void emojiCountsAsOneCharacter() throws IOException {
-        String longestContent = "😀".repeat(CONTENT_MAX_CHARACTERS);
+    void longDocumentIsSaved() throws IOException {
+        String longContent = "ж".repeat(LETTERS_OF_A_LONG_DOCUMENT);
         signUpAndSignIn();
 
-        HtmlPage page = createNote(longestContent);
+        HtmlPage page = createNote(longContent);
 
-        assertThat(textsOf(page, FIELD_ERROR)).isEmpty();
-        assertThat(textsOf(page, NOTE_CONTENT)).containsExactly(longestContent);
+        assertThat(textsOf(page, NOTE_CONTENT)).containsExactly(longContent);
     }
 
     @Test
     void refusedTextIsKeptInTheForm() throws IOException {
-        String tooLongContent = "ж".repeat(CONTENT_MAX_CHARACTERS + 1);
         signUpAndSignIn();
 
-        HtmlPage page = createNote(tooLongContent);
+        HtmlPage page = createNote(CONTENT_WITH_A_FORBIDDEN_CHARACTER);
 
-        assertThat(contentOf(page).getText()).isEqualTo(tooLongContent);
+        assertThat(contentOf(page).getText()).startsWith(CONTENT);
         assertThat(textsOf(page, FIELD_ERROR)).hasSize(1);
         assertThat(textsOf(open(NOTES_URL), NOTE)).isEmpty();
     }
@@ -276,12 +275,11 @@ public abstract class PageTests {
 
     @Test
     void refusedEditIsCorrectedInTheSameForm() throws IOException {
-        String tooLongContent = "ж".repeat(CONTENT_MAX_CHARACTERS + 1);
         signUpAndSignIn();
         HtmlPage notePage = createNote(CONTENT);
 
         HtmlPage form = openEditForm(notePage);
-        HtmlPage refusedForm = sendContent(form, tooLongContent);
+        HtmlPage refusedForm = sendContent(form, CONTENT_WITH_A_FORBIDDEN_CHARACTER);
         HtmlPage page = sendContent(refusedForm, OTHER_CONTENT);
         HtmlPage notesPage = open(NOTES_URL);
 

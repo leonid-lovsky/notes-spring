@@ -8,7 +8,6 @@ import com.example.notes.common.model.values.ValueObject;
 public record NoteContent(String value) implements ValueObject<String> {
 
     public static final Rules RULES = Rules.of(
-        Rule.longest("note.content.too-long", NoteConstants.CONTENT_MAX_CHARACTERS),
         Rule.onlyText("note.content.characters")
     );
 

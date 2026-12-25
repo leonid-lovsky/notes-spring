@@ -123,17 +123,17 @@ Recommended and not decided: the trial with a reader described above as soon as 
 
 The author asked on 25 December 2026 what the limit of 100 000 characters is for, remarked that a note may be a document of several hundred pages, and that a letter and an emoji are one character each while they make notes of different size. Several other numbers were proposed by the assistant before the question was turned round: whether a note has a limit at all.
 
-It has none. Nobody who describes a note says how long it may be. The limit protects the server and the store from too much at once, and that is measured in bytes, which characters do not tell: `я` takes 2 bytes in UTF-8 and `😀` takes 4. So the limit in `core` says something untrue about a note and does not measure what it is meant to protect.
+It has none, as the author decided on the same day: a length belongs neither to the domain nor to the rules of the business, and what cannot be processed is a technical error, to be found and handled where it arises. Nobody who describes a note says how long it may be. The limit protects the server and the store from too much at once, and that is measured in bytes, which characters do not tell: `я` takes 2 bytes in UTF-8 and `😀` takes 4. So the limit in `core` said something untrue about a note and did not measure what it was meant to protect. The rule, its constant, its message and its tests were removed, and a test saves a document of 300 000 Cyrillic letters, about 150 pages, in every combination.
 
 Tried on a copy without the rule and with a form of up to 128 MB, in the five combinations: 1 and 5 million Cyrillic letters are saved everywhere, in less than a second; 9 million, 18 MB in UTF-8, are saved with PostgreSQL and MySQL and end with an error of the server with MongoDB, whose document holds at most 16 MB. Without the rule and with the settings of today Tomcat refuses a form of more than 2 MB with "Error 413".
 
 | Option | Gain | Price |
 |---|---|---|
-| no limit in `core`, and a protection in bytes in the settings of the pages, `server.tomcat.max-http-form-post-size`, below what the smallest store holds; recommended | `core` says only what is true of a note, a change of Unicode, of a server or of a store does not reach it, and every store answers alike | a text beyond the protection ends on a page of an error without the text; every interface, such as the REST API, needs a protection of its own |
+| no limit in `core`, chosen; a protection in bytes in the settings of the pages, `server.tomcat.max-http-form-post-size`, below what the smallest store holds, is recommended and not decided | `core` says only what is true of a note, a change of Unicode, of a server or of a store does not reach it, and every store answers alike | a text beyond the protection ends on a page of an error without the text; every interface, such as the REST API, needs a protection of its own |
 | a limit in bytes in `core` | measures the size | `core` depends on an encoding, and a user cannot understand the message |
 | a note of parts, each saved by itself, as in Notion, whose [API](https://developers.notion.com/reference/request-limits) takes 2 000 characters for a text and 500 KB for a request | a document of any length, and a change sends one part only | a different model of a note, and a function of its own; to be considered with the editing by several users |
 
-With the first option `CONTENT_MAX_CHARACTERS`, its message and its tests leave the project. The limits of a username and of a password stay, because they are rules about these values. The list of notes, which reads every text whole, is to be considered as well.
+How the errors that remain are found and answered, so that the typed text is not lost, is open: the form of more than 2 MB, and the document that MongoDB refuses. The limits of a username and of a password stay, because they are rules about these values. The list of notes, which reads every text whole, is to be considered as well.
 
 ### Patterns in place of `switch` and private methods
 
@@ -521,7 +521,7 @@ What the move to another language asks of `core`, recommended:
 - an expected refusal is a value and not an exception of Java;
 - a port does not count on a common transaction with the core;
 - Jakarta Validation leaves the core, because another language does not have it;
-- a rule does not lean on a habit of Java: `length()` counts most emoji as two, while Python counts one, so the limit of a note would differ, and since 25 December 2026 the rules count the code points of Unicode with `codePoints().count()`; the regular expressions with a lookahead do not work in the standard library of Go;
+- a rule does not lean on a habit of Java: `length()` counts most emoji as two, while Python counts one, so a limit of length would differ, and since 25 December 2026 the rules count the code points of Unicode with `codePoints().count()`; the regular expressions with a lookahead do not work in the standard library of Go;
 - examples of valid and invalid values stand in a plain file that a program in any language can read, so that a moved core proves that it behaves alike.
 
 The other half of the requirement concerns the adapters: the core is poor in means, and an adapter is rich. Inside its boundary it uses everything that its technology offers, such as the check of the version by Hibernate or an index of MongoDB, and neither gives it up for the sake of likeness nor lets it out. A means that ties two functions together is given up all the same, as the `@ManyToOne` from a note to its user was: the boundary between the functions weighs more than the convenience of one technology. Recommended, so that both hold at once:
