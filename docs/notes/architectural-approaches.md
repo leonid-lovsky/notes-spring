@@ -119,6 +119,22 @@ Recommended and not decided: the trial with a reader described above as soon as 
 
 **A model for other applications.** The author wishes, as said on 25 December 2026, that the application serves as a model for others that developers often write for practice: a blog, a shop, reminders, a list of tasks, a notice board, a chat, a service of short links. Recommended: the model is the structure and not a general code. The user, sign-in, the common fields, the ports of the storage and the check of values pass to another application as they are, while the record, its rules and its pages are its own. A universal record or service is not written, because one application does not show what is common, and `core` would become harder to read. A list of tasks, reminders, a blog and a notice board are near to the notes; a shop, which changes several records at once, and a chat need more than the ports promise now. The test is a copy in which the notes become a list of tasks: `user`, `spring-security` and the modules of the DBMS except their schemas stay unchanged, and a storage that is not needed is removed with its module and its starting point. What has to be changed beyond that shows where parts are still mixed; one such place was known, the classes of the user and of the note in one package of each storage, which were divided on 25 December 2026. It makes sense once a note can be created on its page.
 
+### A note without a limit of its own
+
+The author asked on 25 December 2026 what the limit of 100 000 characters is for, remarked that a note may be a document of several hundred pages, and that a letter and an emoji are one character each while they make notes of different size. Several other numbers were proposed by the assistant before the question was turned round: whether a note has a limit at all.
+
+It has none. Nobody who describes a note says how long it may be. The limit protects the server and the store from too much at once, and that is measured in bytes, which characters do not tell: `я` takes 2 bytes in UTF-8 and `😀` takes 4. So the limit in `core` says something untrue about a note and does not measure what it is meant to protect.
+
+Tried on a copy without the rule and with a form of up to 128 MB, in the five combinations: 1 and 5 million Cyrillic letters are saved everywhere, in less than a second; 9 million, 18 MB in UTF-8, are saved with PostgreSQL and MySQL and end with an error of the server with MongoDB, whose document holds at most 16 MB. Without the rule and with the settings of today Tomcat refuses a form of more than 2 MB with "Error 413".
+
+| Option | Gain | Price |
+|---|---|---|
+| no limit in `core`, and a protection in bytes in the settings of the pages, `server.tomcat.max-http-form-post-size`, below what the smallest store holds; recommended | `core` says only what is true of a note, a change of Unicode, of a server or of a store does not reach it, and every store answers alike | a text beyond the protection ends on a page of an error without the text; every interface, such as the REST API, needs a protection of its own |
+| a limit in bytes in `core` | measures the size | `core` depends on an encoding, and a user cannot understand the message |
+| a note of parts, each saved by itself, as in Notion, whose [API](https://developers.notion.com/reference/request-limits) takes 2 000 characters for a text and 500 KB for a request | a document of any length, and a change sends one part only | a different model of a note, and a function of its own; to be considered with the editing by several users |
+
+With the first option `CONTENT_MAX_CHARACTERS`, its message and its tests leave the project. The limits of a username and of a password stay, because they are rules about these values. The list of notes, which reads every text whole, is to be considered as well.
+
 ### Patterns in place of `switch` and private methods
 
 The author prefers patterns to a `switch` and to a private method, as said on 24 December 2026. The reason is known: with a `switch` that is repeated, every copy has to be found when a case is added, which the second edition of "Refactoring" by Martin Fowler lists as the smell "Repeated Switches", and a private method often hides a second responsibility that has no name yet. A pattern does not remove the choice but makes it once, where the object is created, and the rest of the code does not ask again.
