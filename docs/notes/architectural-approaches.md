@@ -237,6 +237,18 @@ DRY, KISS, object-oriented programming and SOLID, which the author added to the 
 
 Where the principles disagree, the measure of the core decides.
 
+**SOLID on every level.** Decided by the author on 25 December 2026: SOLID is applied radically, on every level of the application.
+
+| Principle | What it means here | Where it is not met yet |
+|---|---|---|
+| single responsibility | a rule, a class, an interface and a module each have one reason to change | entities and use cases in one module; `spring-service` serves both functions; `UserConstants` holds the name, the password and its hash |
+| open for extension, closed for change | a new storage is a new module and changes no other part | – |
+| substitution | every storage keeps the same promises, stated once in `StorageTests` | a note that exists already is refused with an exception of Spring, which the port does not name |
+| interface segregation | one action for an interface, and a caller receives only what it uses | `ReadUserPort` has three methods for three callers: the page, sign-in and signing up |
+| dependency inversion | the technologies depend on the description of the application, never the reverse | – |
+
+The limit is the one of the atoms: a part with one reason to change is not divided further.
+
 **The application as a construction set.** The view of the author of 25 December 2026: the more the application is divided into atoms, from classes and packages to modules and later microservices, the closer it is to the ideal architecture. The assistant adds a limit that agrees with the rule of atomicity in `CLAUDE.md`: an atom can be named without "and", understood by itself and changed by itself, and a part that is always changed together with another one is a splinter. The price of dividing grows with the level: a class costs a file, a module a build file and dependencies, a microservice the network, its failures and the loss of a common transaction. A service is therefore not a cleaner module but a module that has to live separately, and good atoms make it easy to take out in 56 and 60.
 
 MVC, MVP and MVVM, added to the list as well, are patterns of an interface and not of the core: they say how a screen is divided, and stand in an adapter in front of `port.in`. The pages here follow MVC, the way of Spring MVC with Thymeleaf; a client in React or on a mobile device may follow MVVM later, with a view model of its own. The core does not know which of them is used, and this is one more trial of its measure: a change from one to another changes no file of it.
