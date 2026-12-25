@@ -3,7 +3,6 @@ package com.example.notes.storage;
 import com.example.notes.note.model.values.NoteCreatorId;
 import com.example.notes.note.model.entity.Note;
 import com.example.notes.note.model.values.NoteContent;
-import com.example.notes.note.model.values.NoteId;
 import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
 import com.example.notes.note.storage.CreateNoteStorage;
@@ -15,7 +14,6 @@ import com.example.notes.note.storage.UpdateNoteStorage;
 import com.example.notes.user.model.values.Password;
 import com.example.notes.user.model.values.PasswordHash;
 import com.example.notes.user.model.entity.User;
-import com.example.notes.user.model.values.UserId;
 import com.example.notes.user.model.values.Username;
 import com.example.notes.user.service.CreateUserService;
 import com.example.notes.user.service.UsernameTakenException;
@@ -23,8 +21,8 @@ import com.example.notes.user.storage.CreateUserStorage;
 import com.example.notes.user.storage.ReadPasswordHashStorage;
 import com.example.notes.user.storage.ReadUserStorage;
 import com.example.notes.user.storage.UserCreation;
-import com.example.notes.common.model.values.EntityCreatedAt;
 import com.example.notes.common.model.values.EntityUpdatedAt;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -32,12 +30,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.TimeZone;
-import java.util.UUID;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CyclicBarrier;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -45,13 +37,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 public abstract class StorageTests {
 
     private static final Password PASSWORD = new Password("correct horse");
-    private static final PasswordHash PASSWORD_HASH = new PasswordHash("{noop}correct horse");
-    private static final NoteContent CONTENT = new NoteContent("Купить молоко 😀");
     private static final NoteContent OTHER_CONTENT = new NoteContent("");
-    private static final Instant CREATED_AT = Instant.parse("2026-12-19T10:15:30.123Z");
     private static final Instant UPDATED_AT = Instant.parse("2026-12-20T10:15:30.123Z");
-    private static final EntityCreatedAt USER_CREATED_AT = new EntityCreatedAt(CREATED_AT);
-    private static final EntityCreatedAt NOTE_CREATED_AT = new EntityCreatedAt(CREATED_AT);
     private static final EntityUpdatedAt NOTE_UPDATED_AT = new EntityUpdatedAt(UPDATED_AT);
     private static final List<String> TIME_ZONES = List.of("America/New_York", "Asia/Tokyo");
     private static final int ROUNDS = 20;
@@ -83,9 +70,19 @@ public abstract class StorageTests {
     @Autowired
     private UpdateNoteService updateNoteService;
 
+    private TestUsers users;
+
+    private TestNotes notes;
+
+    @BeforeEach
+    void prepareUsersAndNotes() {
+        this.users = new TestUsers(this.createUserStorage);
+        this.notes = new TestNotes(this.createNoteStorage, this.readNoteStorage);
+    }
+
     @Test
     void userIsReadAsItWasCreated() {
-        User user = createUser();
+        User user = this.users.createUser();
 
         Optional<User> foundById = this.readUserStorage.readById(user.id());
         Optional<User> foundByUsername = this.readUserStorage.readByNormalizedUsername(user.normalizedUsername());
@@ -93,12 +90,12 @@ public abstract class StorageTests {
 
         assertThat(foundById).get().usingRecursiveComparison().isEqualTo(user);
         assertThat(foundByUsername).get().usingRecursiveComparison().isEqualTo(user);
-        assertThat(foundPasswordHash).contains(PASSWORD_HASH);
+        assertThat(foundPasswordHash).contains(StorageTestConstants.PASSWORD_HASH);
     }
 
     @Test
     void timeOfTheServiceIsStoredWithoutLossOfPrecision() {
-        Username username = uniqueUsername();
+        Username username = this.users.uniqueUsername();
         User user = this.createUserService.create(username, PASSWORD);
 
         Optional<User> found = this.readUserStorage.readById(user.id());
@@ -108,7 +105,7 @@ public abstract class StorageTests {
 
     @Test
     void datesDoNotDependOnTheTimeZone() {
-        User user = createUser();
+        User user = this.users.createUser();
         TimeZone originalTimeZone = TimeZone.getDefault();
         try {
             for (String timeZoneId : TIME_ZONES) {
@@ -126,11 +123,11 @@ public abstract class StorageTests {
 
     @Test
     void usernameTakenInAnotherCaseIsRejected() {
-        User user = createUser();
+        User user = this.users.createUser();
         Username sameUsername = new Username(user.normalizedUsername().value());
-        User sameUser = newUser(sameUsername);
+        User sameUser = this.users.newUser(sameUsername);
 
-        UserCreation creation = this.createUserStorage.create(sameUser, PASSWORD_HASH);
+        UserCreation creation = this.createUserStorage.create(sameUser, StorageTestConstants.PASSWORD_HASH);
 
         assertThat(creation).isEqualTo(UserCreation.USERNAME_TAKEN);
         assertThatThrownBy(() -> this.createUserService.create(sameUsername, PASSWORD)).isInstanceOf(UsernameTakenException.class);
@@ -139,12 +136,13 @@ public abstract class StorageTests {
     @Test
     void onlyOneOfTwoSimultaneousUsersIsCreated() throws Exception {
         for (int round = 0; round < ROUNDS; round++) {
-            Username username = uniqueUsername();
+            Username username = this.users.uniqueUsername();
 
-            List<UserCreation> creations = twiceAtOnce(() -> {
-                User user = newUser(username);
-                return this.createUserStorage.create(user, PASSWORD_HASH);
+            TwiceAtOnce<UserCreation> twiceAtOnce = new TwiceAtOnce<>(() -> {
+                User user = this.users.newUser(username);
+                return this.createUserStorage.create(user, StorageTestConstants.PASSWORD_HASH);
             });
+            List<UserCreation> creations = twiceAtOnce.outcomes();
 
             assertThat(creations).containsExactlyInAnyOrder(UserCreation.CREATED, UserCreation.USERNAME_TAKEN);
         }
@@ -152,8 +150,8 @@ public abstract class StorageTests {
 
     @Test
     void noteIsReadAsItWasCreated() {
-        User creator = createUser();
-        Note note = createNote(creator);
+        User creator = this.users.createUser();
+        Note note = this.notes.createNote(creator);
 
         Optional<Note> found = this.readNoteStorage.readById(note.id());
 
@@ -162,13 +160,12 @@ public abstract class StorageTests {
 
     @Test
     void onlyOneOfTwoSimultaneousNotesIsCreated() throws Exception {
-        User creator = createUser();
-        NoteCreatorId creatorId = creatorId(creator);
+        User creator = this.users.createUser();
         for (int round = 0; round < ROUNDS; round++) {
-            NoteId noteId = randomNoteId();
-            Note note = new Note(noteId, NOTE_CREATED_AT, CONTENT, creatorId);
+            Note note = this.notes.newNote(creator);
 
-            List<NoteCreation> creations = twiceAtOnce(() -> this.createNoteStorage.create(note));
+            TwiceAtOnce<NoteCreation> twiceAtOnce = new TwiceAtOnce<>(() -> this.createNoteStorage.create(note));
+            List<NoteCreation> creations = twiceAtOnce.outcomes();
 
             assertThat(creations).containsExactlyInAnyOrder(NoteCreation.CREATED, NoteCreation.ID_TAKEN);
         }
@@ -176,40 +173,38 @@ public abstract class StorageTests {
 
     @Test
     void onlyNotesOfTheCreatorAreFound() {
-        User creator = createUser();
-        User otherUser = createUser();
-        Note note = createNote(creator);
-        createNote(otherUser);
+        User creator = this.users.createUser();
+        User otherUser = this.users.createUser();
+        Note note = this.notes.createNote(creator);
+        this.notes.createNote(otherUser);
 
-        NoteCreatorId creatorId = creatorId(creator);
-        List<Note> notes = this.readNotesStorage.readByCreatorId(creatorId);
+        List<Note> found = this.readNotesStorage.readByCreatorId(note.creatorId());
 
-        assertThat(notes).usingRecursiveFieldByFieldElementComparator().containsExactly(note);
+        assertThat(found).usingRecursiveFieldByFieldElementComparator().containsExactly(note);
     }
 
     @Test
     void creationNeverOverwritesANote() {
-        User creator = createUser();
-        Note note = createNote(creator);
-        NoteCreatorId creatorId = creatorId(creator);
-        Note sameNote = new Note(note.id(), NOTE_CREATED_AT, OTHER_CONTENT, creatorId);
+        User creator = this.users.createUser();
+        Note note = this.notes.createNote(creator);
+        Note sameNote = new Note(note.id(), note.createdAt(), OTHER_CONTENT, note.creatorId());
 
         NoteCreation creation = this.createNoteStorage.create(sameNote);
 
-        List<Note> notes = this.readNotesStorage.readByCreatorId(creatorId);
+        List<Note> found = this.readNotesStorage.readByCreatorId(note.creatorId());
         assertThat(creation).isEqualTo(NoteCreation.ID_TAKEN);
-        assertThat(notes).usingRecursiveFieldByFieldElementComparator().containsExactly(note);
+        assertThat(found).usingRecursiveFieldByFieldElementComparator().containsExactly(note);
     }
 
     @Test
     void noteIsReadAsItWasUpdated() {
-        User creator = createUser();
-        Note note = createNote(creator);
+        User creator = this.users.createUser();
+        Note note = this.notes.createNote(creator);
         Note updatedNote = note.withContent(OTHER_CONTENT, NOTE_UPDATED_AT);
 
         NoteUpdate update = this.updateNoteStorage.update(updatedNote);
 
-        Note storedNote = storedNote(note);
+        Note storedNote = this.notes.storedNote(note);
         assertThat(update).isEqualTo(NoteUpdate.UPDATED);
         assertThat(storedNote).usingRecursiveComparison().ignoringFields("version").isEqualTo(updatedNote);
         assertThat(storedNote.version().value()).isGreaterThan(note.version().value());
@@ -217,40 +212,39 @@ public abstract class StorageTests {
 
     @Test
     void outdatedNoteReplacesNothing() {
-        User creator = createUser();
-        Note note = createNote(creator);
+        User creator = this.users.createUser();
+        Note note = this.notes.createNote(creator);
         Note newerNote = note.withContent(OTHER_CONTENT, NOTE_UPDATED_AT);
         this.updateNoteStorage.update(newerNote);
-        Note storedNote = storedNote(note);
+        Note storedNote = this.notes.storedNote(note);
 
         NoteUpdate update = this.updateNoteStorage.update(note);
 
-        Note sameNote = storedNote(note);
+        Note sameNote = this.notes.storedNote(note);
         assertThat(update).isEqualTo(NoteUpdate.OUTDATED);
         assertThat(sameNote).usingRecursiveComparison().isEqualTo(storedNote);
     }
 
     @Test
     void updateNeverCreatesANote() {
-        User creator = createUser();
-        NoteId noteId = randomNoteId();
-        NoteCreatorId creatorId = creatorId(creator);
-        Note missingNote = new Note(noteId, NOTE_CREATED_AT, CONTENT, creatorId);
+        User creator = this.users.createUser();
+        Note missingNote = this.notes.newNote(creator);
 
         NoteUpdate update = this.updateNoteStorage.update(missingNote);
 
         assertThat(update).isEqualTo(NoteUpdate.OUTDATED);
-        assertThat(this.readNoteStorage.readById(noteId)).isEmpty();
+        assertThat(this.readNoteStorage.readById(missingNote.id())).isEmpty();
     }
 
     @Test
     void onlyOneOfTwoSimultaneousUpdatesIsStored() throws Exception {
-        User creator = createUser();
+        User creator = this.users.createUser();
         for (int round = 0; round < ROUNDS; round++) {
-            Note note = createNote(creator);
+            Note note = this.notes.createNote(creator);
             Note updatedNote = note.withContent(OTHER_CONTENT, NOTE_UPDATED_AT);
 
-            List<NoteUpdate> updates = twiceAtOnce(() -> this.updateNoteStorage.update(updatedNote));
+            TwiceAtOnce<NoteUpdate> twiceAtOnce = new TwiceAtOnce<>(() -> this.updateNoteStorage.update(updatedNote));
+            List<NoteUpdate> updates = twiceAtOnce.outcomes();
 
             assertThat(updates).containsExactlyInAnyOrder(NoteUpdate.UPDATED, NoteUpdate.OUTDATED);
         }
@@ -258,95 +252,42 @@ public abstract class StorageTests {
 
     @Test
     void onlyTheVersionThatWasSeenIsUpdated() {
-        User creator = createUser();
-        Note note = createNote(creator);
-        NoteCreatorId creatorId = creatorId(creator);
+        User creator = this.users.createUser();
+        Note note = this.notes.createNote(creator);
 
-        UpdateNoteOutcome first = this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, creatorId);
-        UpdateNoteOutcome second = this.updateNoteService.update(note.id(), note.version(), CONTENT, creatorId);
+        UpdateNoteOutcome first = this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, note.creatorId());
+        UpdateNoteOutcome second = this.updateNoteService.update(note.id(), note.version(), note.content(), note.creatorId());
 
         assertThat(first).isEqualTo(UpdateNoteOutcome.UPDATED);
         assertThat(second).isEqualTo(UpdateNoteOutcome.OUTDATED);
-        assertThat(storedNote(note).content()).isEqualTo(OTHER_CONTENT);
+        assertThat(this.notes.storedNote(note).content()).isEqualTo(OTHER_CONTENT);
     }
 
     @Test
     void sameTextSentTwiceAtOnceIsSavedOnce() throws Exception {
-        User creator = createUser();
-        NoteCreatorId creatorId = creatorId(creator);
+        User creator = this.users.createUser();
         for (int round = 0; round < ROUNDS; round++) {
-            Note note = createNote(creator);
+            Note note = this.notes.createNote(creator);
 
-            List<UpdateNoteOutcome> outcomes = twiceAtOnce(() -> this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, creatorId));
+            TwiceAtOnce<UpdateNoteOutcome> twiceAtOnce = new TwiceAtOnce<>(() -> this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, note.creatorId()));
+            List<UpdateNoteOutcome> outcomes = twiceAtOnce.outcomes();
 
             assertThat(outcomes).containsExactly(UpdateNoteOutcome.UPDATED, UpdateNoteOutcome.UPDATED);
-            assertThat(storedNote(note).content()).isEqualTo(OTHER_CONTENT);
+            assertThat(this.notes.storedNote(note).content()).isEqualTo(OTHER_CONTENT);
         }
     }
 
     @Test
     void noteOfAnotherUserIsNotUpdated() {
-        User creator = createUser();
-        User otherUser = createUser();
-        Note note = createNote(creator);
-        NoteCreatorId otherCreatorId = creatorId(otherUser);
+        User creator = this.users.createUser();
+        User otherUser = this.users.createUser();
+        Note note = this.notes.createNote(creator);
+        NoteCreatorId otherCreatorId = new NoteCreatorId(otherUser.id().value());
 
         UpdateNoteOutcome outcome = this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, otherCreatorId);
 
-        Note sameNote = storedNote(note);
+        Note sameNote = this.notes.storedNote(note);
         assertThat(outcome).isEqualTo(UpdateNoteOutcome.NOT_FOUND);
         assertThat(sameNote).usingRecursiveComparison().isEqualTo(note);
-    }
-
-    private Note storedNote(Note note) {
-        return this.readNoteStorage.readById(note.id()).orElseThrow();
-    }
-
-    private static <T> List<T> twiceAtOnce(Callable<T> action) throws Exception {
-        CyclicBarrier barrier = new CyclicBarrier(2);
-        Callable<T> actionAtTheBarrier = () -> {
-            barrier.await();
-            return action.call();
-        };
-        try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
-            Future<T> first = executor.submit(actionAtTheBarrier);
-            Future<T> second = executor.submit(actionAtTheBarrier);
-            return List.of(first.get(), second.get());
-        }
-    }
-
-    private User createUser() {
-        Username username = uniqueUsername();
-        User user = newUser(username);
-        this.createUserStorage.create(user, PASSWORD_HASH);
-        return user;
-    }
-
-    private Note createNote(User creator) {
-        NoteId noteId = randomNoteId();
-        NoteCreatorId creatorId = creatorId(creator);
-        Note note = new Note(noteId, NOTE_CREATED_AT, CONTENT, creatorId);
-        this.createNoteStorage.create(note);
-        return note;
-    }
-
-    private static NoteId randomNoteId() {
-        UUID noteUUID = UUID.randomUUID();
-        return new NoteId(noteUUID);
-    }
-
-    private static NoteCreatorId creatorId(User creator) {
-        return new NoteCreatorId(creator.id().value());
-    }
-
-    private static User newUser(Username username) {
-        UUID userUUID = UUID.randomUUID();
-        UserId userId = new UserId(userUUID);
-        return new User(userId, USER_CREATED_AT, username);
-    }
-
-    private static Username uniqueUsername() {
-        String uniquePart = UUID.randomUUID().toString().substring(0, 8);
-        return new Username("Bob-" + uniquePart);
     }
 }
