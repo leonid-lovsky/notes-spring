@@ -3,13 +3,13 @@ plugins {
 }
 
 dependencies {
-    implementation project(':core')
-    implementation project(':spring-web:thymeleaf')
+    implementation 'org.springframework.boot:spring-boot-starter'
+    runtimeOnly project(':core')
+    runtimeOnly project(':spring-web:thymeleaf')
     runtimeOnly project(':spring-security')
     runtimeOnly project(':spring-data:jdbc')
     runtimeOnly project(':spring-database:postgresql')
     runtimeOnly project(':spring-database:mysql')
-    implementation 'org.springframework.boot:spring-boot-starter'
     testImplementation testFixtures(project(':core'))
     testImplementation testFixtures(project(':spring-database:postgresql'))
     testImplementation testFixtures(project(':spring-database:mysql'))

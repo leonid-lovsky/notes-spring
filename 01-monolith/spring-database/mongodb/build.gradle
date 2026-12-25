@@ -3,7 +3,7 @@ plugins {
 }
 
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-mongodb'
+    runtimeOnly 'org.springframework.boot:spring-boot-starter-mongodb'
     testFixturesImplementation 'org.springframework.boot:spring-boot-starter-test'
     testFixturesImplementation 'org.springframework.boot:spring-boot-testcontainers'
     testFixturesImplementation 'org.testcontainers:testcontainers-mongodb'
