@@ -224,6 +224,16 @@ The ports and the interfaces of the services stay: a declaration carries nothing
 
 A value object for each field is recommended: what is left are the normalized username, the version and the two dates. An interface for each field is not: a field has one meaning and one implementation, its type already hides the representation, and a reader would open two files in place of one.
 
+DRY, KISS, object-oriented programming and SOLID, which the author added to the list, can be followed as well, but not each to its limit at once. SOLID contradicts nothing here: one action for an interface, narrow ports and dependencies inwards are its principles. The others pull in different directions in three places:
+
+| In dispute | Where | Recommended |
+|---|---|---|
+| DRY and clarity | `User` and `Note` repeat the identifier, the version and the dates | the repetition stays, because a common ancestor makes the reader open a second file; DRY forbids to repeat knowledge, such as the rule of a name, and not lines that look alike |
+| KISS and a type for each field | more small files | a type for each field without an interface: more files, each clear at once |
+| objects that act and a core that describes | who decides, the object or the service | a rule about the object itself stays with the object, as `Username.RULES`; the order of the steps stays in the service |
+
+Where the principles disagree, the measure of the core decides.
+
 One limit is known: Spring WebFlux of 81 needs signatures that do not block, and so ports of its own, unless that stage finds another way.
 
 JSpecify, `@Nullable` and `@NullMarked`, is a library too, but its names say what they mean, and it has no behaviour. Whether it stays is to be considered.
