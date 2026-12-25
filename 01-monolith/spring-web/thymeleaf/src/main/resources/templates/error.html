@@ -2,15 +2,15 @@
 <html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title}, 'error')}">
 <head>
     <!--/*@thymesVar id="status" type="java.lang.Integer"*/-->
-    <title>[[#{error.title(${status})}]]</title>
+    <title th:text="#{error.title(${status})}">Error</title>
 </head>
 <body>
 <!--/*@thymesVar id="status" type="java.lang.Integer"*/-->
-<h2>[[#{error.title(${status})}]]</h2>
+<h2 th:text="#{error.title(${status})}">Error</h2>
 <p th:switch="${status}">
-    <span th:case="404">[[#{error.404}]]</span>
-    <span th:case="500">[[#{error.500}]]</span>
-    <span th:case="*">[[#{error.general}]]</span>
+    <span th:case="404" th:text="#{error.404}">The requested page was not found.</span>
+    <span th:case="500" th:text="#{error.500}">An internal server error occurred. Please try again later.</span>
+    <span th:case="*" th:text="#{error.general}">The request could not be completed.</span>
 </p>
 </body>
 </html>

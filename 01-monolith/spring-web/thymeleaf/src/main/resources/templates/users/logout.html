@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title}, 'logout')}">
 <head>
-    <title>[[#{logout.title}]]</title>
+    <title th:text="#{logout.title}">Are you sure you want to sign out?</title>
 </head>
 <body>
 <!--/*@thymesVar id="logoutForm" type="com.example.notes.web.thymeleaf.user.LogoutForm"*/-->
 <form class="col-md-6" method="post" th:action="@{/logout}" th:object="${logoutForm}">
-    <h2>[[#{logout.title}]]</h2>
-    <button type="submit" class="btn btn-primary">[[#{logout.submit}]]</button>
+    <h2 th:text="#{logout.title}">Are you sure you want to sign out?</h2>
+    <button type="submit" class="btn btn-primary" th:text="#{logout.submit}">Sign out</button>
 </form>
 </body>
 </html>

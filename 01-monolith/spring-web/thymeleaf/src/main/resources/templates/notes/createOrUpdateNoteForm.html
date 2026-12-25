@@ -2,20 +2,20 @@
 <html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title}, 'notes')}">
 <head>
     <!--/*@thymesVar id="noteForm" type="com.example.notes.web.thymeleaf.note.NoteForm"*/-->
-    <title>[[${noteForm.version == null} ? #{note.new.title} : #{note.edit.title}]]</title>
+    <title th:text="${noteForm.version == null} ? #{note.new.title} : #{note.edit.title}">New note</title>
 </head>
 <body>
 <!--/*@thymesVar id="noteForm" type="com.example.notes.web.thymeleaf.note.NoteForm"*/-->
 <form method="post" th:action="${noteForm.version == null} ? @{/notes/new} : @{/notes/{noteId}/edit(noteId=${noteForm.noteId})}" th:object="${noteForm}">
-    <h2>[[${noteForm.version == null} ? #{note.new.title} : #{note.edit.title}]]</h2>
+    <h2 th:text="${noteForm.version == null} ? #{note.new.title} : #{note.edit.title}">New note</h2>
     <input type="hidden" th:field="*{noteId}">
     <input type="hidden" th:field="*{version}">
     <div class="mb-3">
-        <label for="content" class="form-label">[[#{note.content}]]</label>
+        <label for="content" class="form-label" th:text="#{note.content}">Text</label>
         <textarea id="content" class="form-control" rows="10" th:errorclass="is-invalid" th:field="*{content}" autofocus></textarea>
         <div class="invalid-feedback" th:errors="*{content}"></div>
     </div>
-    <button type="submit" class="btn btn-primary">[[${noteForm.version == null} ? #{note.new.submit} : #{note.edit.submit}]]</button>
+    <button type="submit" class="btn btn-primary" th:text="${noteForm.version == null} ? #{note.new.submit} : #{note.edit.submit}">Create</button>
 </form>
 </body>
 </html>

@@ -561,13 +561,12 @@ The author asked on 25 December 2026 to keep to the approach of both projects in
 | Interfaces in Java | `ClinicService` for all the entities, a repository for each entity | an interface for each action and each operation |
 | Saving | `save` creates or changes, by whether there is a number `id` | `Create` and `Update` apart, because the application gives the UUID, so its presence does not say whether the record is stored |
 
-The author extended this on 25 December 2026 to the whole of `spring-web` and its content, so every file of the module was compared with the PetClinic. Taken over on that day: the templates in directories by function with the names of the PetClinic, controllers that only their package sees, and `@Configuration(proxyBeanMethods = false)`. What still differs in the pages:
+The author extended this on 25 December 2026 to the whole of `spring-web` and its content, so every file of the module was compared with the PetClinic. Taken over on that day: a `Validator` for each form, the templates in directories by function with the names of the PetClinic, the texts in `th:text` with an example in the element, controllers that only their package sees, and `@Configuration(proxyBeanMethods = false)`. What still differs in the pages:
 
 | PetClinic | `01-monolith` | Reason |
 |---|---|---|
 | the entity is the object of the form, limited with `setAllowedFields` | an object for each form, without `setAllowedFields` | the documentation of Spring, [Model Design](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-data-binding.html), calls dedicated objects safe and asks for `setAllowedFields` with domain objects |
 | a method with `@ModelAttribute` reads the record before every handler | the handler reads the record | the list and a new note need no record, and a save needs no reading before it; the form is put into the model by the handler, as in the Spring guide "Handling Form Submission" |
-| `th:text` with an example text in the element | the expression inside the element, `[[#{...}]]` | the example repeats the text; Thymeleaf allows both and warns that a template with expressions inside is no prototype to open without the application. To be considered: `th:text` is the usual form |
 | a fragment for the field of a form | the markup in each form | later forms need fields with a different markup |
 | addresses and names of views as strings in place | constants | the rule of the project about magic strings |
 | the language in the session, changed with `?lang=` | the language of the browser | the default of Spring Boot, without a class of its own |

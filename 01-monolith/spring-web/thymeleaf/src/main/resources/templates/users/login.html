@@ -1,23 +1,23 @@
 <!DOCTYPE html>
 <html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title}, 'login')}">
 <head>
-    <title>[[#{login.title}]]</title>
+    <title th:text="#{login.title}">Please sign in</title>
 </head>
 <body>
 <form class="col-md-6" method="post" th:action="@{/login}" th:object="${loginForm}">
-    <h2>[[#{login.title}]]</h2>
-    <div class="alert alert-success" role="alert" th:if="${param.registered}">[[#{login.registered}]]</div>
-    <div class="alert alert-success" role="alert" th:if="${param.logout}">[[#{login.logout}]]</div>
-    <div class="alert alert-danger" role="alert" th:if="${param.error}">[[#{login.error}]]</div>
+    <h2 th:text="#{login.title}">Please sign in</h2>
+    <div class="alert alert-success" role="alert" th:if="${param.registered}" th:text="#{login.registered}">Registration successful. Please sign in.</div>
+    <div class="alert alert-success" role="alert" th:if="${param.logout}" th:text="#{login.logout}">You have been signed out</div>
+    <div class="alert alert-danger" role="alert" th:if="${param.error}" th:text="#{login.error}">Could not sign in. Check the username and the password.</div>
     <div class="mb-3">
-        <label for="username" class="form-label">[[#{login.username}]]</label>
+        <label for="username" class="form-label" th:text="#{login.username}">Username</label>
         <input type="text" id="username" class="form-control" th:field="*{username}" required autofocus>
     </div>
     <div class="mb-3">
-        <label for="password" class="form-label">[[#{login.password}]]</label>
+        <label for="password" class="form-label" th:text="#{login.password}">Password</label>
         <input type="password" id="password" class="form-control" th:field="*{password}" required>
     </div>
-    <button type="submit" class="btn btn-primary">[[#{login.submit}]]</button>
+    <button type="submit" class="btn btn-primary" th:text="#{login.submit}">Sign in</button>
 </form>
 </body>
 </html>

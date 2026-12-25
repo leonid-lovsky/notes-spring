@@ -1,22 +1,22 @@
 <!DOCTYPE html>
 <html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title}, 'signup')}">
 <head>
-    <title>[[#{signup.title}]]</title>
+    <title th:text="#{signup.title}">Sign up</title>
 </head>
 <body>
 <form class="col-md-6" method="post" th:action="@{/signup}" th:object="${signUpForm}">
-    <h2>[[#{signup.title}]]</h2>
+    <h2 th:text="#{signup.title}">Sign up</h2>
     <div class="mb-3">
-        <label for="username" class="form-label">[[#{signup.username}]]</label>
+        <label for="username" class="form-label" th:text="#{signup.username}">Username</label>
         <input type="text" id="username" class="form-control" th:errorclass="is-invalid" th:field="*{username}" required autofocus>
         <div class="invalid-feedback" th:errors="*{username}"></div>
     </div>
     <div class="mb-3">
-        <label for="password" class="form-label">[[#{signup.password}]]</label>
+        <label for="password" class="form-label" th:text="#{signup.password}">Password</label>
         <input type="password" id="password" class="form-control" th:errorclass="is-invalid" th:field="*{password}" required>
         <div class="invalid-feedback" th:errors="*{password}"></div>
     </div>
-    <button type="submit" class="btn btn-primary">[[#{signup.submit}]]</button>
+    <button type="submit" class="btn btn-primary" th:text="#{signup.submit}">Sign up</button>
 </form>
 </body>
 </html>

@@ -22,7 +22,7 @@ Each page holds the whole markup of its form, the fields included:
 
 ```html
 <div class="mb-3">
-    <label for="username" class="form-label">[[#{signup.username}]]</label>
+    <label for="username" class="form-label" th:text="#{signup.username}">Username</label>
     <input type="text" id="username" class="form-control" th:errorclass="is-invalid" th:field="*{username}" required autofocus>
     <div class="invalid-feedback" th:errors="*{username}"></div>
 </div>
