@@ -1,4 +1,4 @@
-package com.example.notes.web.thymeleaf;
+package com.example.notes.web.thymeleaf.system;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
@@ -14,8 +14,8 @@ class I18nPropertiesSyncTests {
 
     @Test
     void checkI18nPropertyFilesAreInSync() throws IOException {
-        Resource englishFile = new ClassPathResource("messages.properties");
-        Resource russianFile = new ClassPathResource("messages_ru.properties");
+        Resource englishFile = new ClassPathResource("messages/messages.properties");
+        Resource russianFile = new ClassPathResource("messages/messages_ru.properties");
 
         Properties englishTexts = PropertiesLoaderUtils.loadProperties(englishFile);
         Properties russianTexts = PropertiesLoaderUtils.loadProperties(russianFile);

@@ -561,19 +561,16 @@ The author asked on 25 December 2026 to keep to the approach of both projects in
 | Interfaces in Java | `ClinicService` for all the entities, a repository for each entity | an interface for each action and each operation |
 | Saving | `save` creates or changes, by whether there is a number `id` | `Create` and `Update` apart, because the application gives the UUID, so its presence does not say whether the record is stored |
 
-The author extended this on 25 December 2026 to the whole of `spring-web` and its content, so every file of the module was compared with the PetClinic. Taken over on that day: a `Validator` for each form, the templates in directories by function with the names of the PetClinic, the texts in `th:text` with an example in the element, controllers that only their package sees, the names of their methods, such as `showNote`, `initCreationForm` and `processCreationForm`, and `@Configuration(proxyBeanMethods = false)`. What still differs in the pages:
+The author extended this on 25 December 2026 to the whole of `spring-web` and its content, so every file of the module was compared with the PetClinic. Taken over on that day: a `Validator` for each form, the templates in directories by function with the names of the PetClinic, the texts in `th:text` with an example in the element, controllers that only their package sees, the names of their methods, such as `showNote`, `initCreationForm` and `processCreationForm`, the addresses and names as strings in place, the package `system`, the directory `messages`, `redirect:/notes/{noteId}` without `RedirectAttributes`, and `@Configuration(proxyBeanMethods = false)`. What still differs in the pages:
 
 | PetClinic | `01-monolith` | Reason |
 |---|---|---|
 | the entity is the object of the form, limited with `setAllowedFields` | an object for each form, without `setAllowedFields` | the documentation of Spring, [Model Design](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-data-binding.html), calls dedicated objects safe and asks for `setAllowedFields` with domain objects |
-| a method with `@ModelAttribute` reads the record before every handler | the handler reads the record | the list and a new note need no record, and a save needs no reading before it; the form is put into the model by the handler, as in the Spring guide "Handling Form Submission" |
-| a fragment for the field of a form | the markup in each form | later forms need fields with a different markup |
-| addresses and names of views as strings in place | constants | the rule of the project about magic strings |
-| the language in the session, changed with `?lang=` | the language of the browser | the default of Spring Boot, without a class of its own |
-| the message of the exception on the page of errors | left out | it is meant for developers |
+| a method with `@ModelAttribute` reads the record before every handler, and the request then changes it | the handler reads the record | the version has to come from the page: if the request left it out, the form would keep the current one, and a newer text would be replaced silently |
+| a fragment for the field of a form | the markup in each form | a decision of the author about this place: later forms need fields with a different markup |
+| the language in the session, changed with `?lang=` | the language of the browser | a decision of the author about this place: the settings of Spring Boot alone, without a class |
+| the message of the exception on the page of errors | left out | it shows a stranger the inside of the application |
 | the form of a record has no `action` and returns to its own address | the address stands in `th:action` | Thymeleaf adds the token against CSRF only to a form with `th:action`, and the PetClinic has no Spring Security |
-| the classes of the whole application in the package `system` | in the package of the module, above `note` and `user` | `LayoutControllerAdvice` serves the controllers of its own package and those below it |
-| the texts in the directory `messages` | `messages.properties` at the root of the resources | the default of Spring Boot |
 | a list is a table, and its rows are read in pages | a list of links, without pages | a note has one field to show; pages come in 03 |
 | no sign-in | pages of sign-up, sign-in and sign-out | they follow the documentation of Spring Security |
 | integration tests ask for a page with `RestClient` | `PageTests` works as a user in a browser with HtmlUnit, in every combination of storage and DBMS | identical behaviour with every storage is a requirement of the application |

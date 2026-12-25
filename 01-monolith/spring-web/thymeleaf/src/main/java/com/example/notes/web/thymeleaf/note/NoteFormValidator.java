@@ -7,7 +7,7 @@ import org.springframework.validation.Validator;
 
 public class NoteFormValidator implements Validator {
 
-    private final FieldRules contentRules = new FieldRules(NoteWebConstants.CONTENT_FIELD, NoteContent.RULES);
+    private final FieldRules contentRules = new FieldRules("content", NoteContent.RULES);
 
     @Override
     public boolean supports(Class<?> type) {

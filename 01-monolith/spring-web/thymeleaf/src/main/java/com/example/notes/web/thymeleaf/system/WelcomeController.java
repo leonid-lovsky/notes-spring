@@ -1,4 +1,4 @@
-package com.example.notes.web.thymeleaf;
+package com.example.notes.web.thymeleaf.system;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 class WelcomeController {
 
-    @GetMapping(WebConstants.WELCOME_URL)
+    @GetMapping("/")
     public String welcome() {
-        return WebConstants.WELCOME_VIEW;
+        return "welcome";
     }
 }

@@ -1,18 +1,17 @@
-package com.example.notes.web.thymeleaf;
+package com.example.notes.web.thymeleaf.system;
 
 import com.example.notes.user.model.entity.User;
 import com.example.notes.user.model.values.UserId;
 import com.example.notes.user.model.values.Username;
 import com.example.notes.user.service.ReadUserService;
 import com.example.notes.web.thymeleaf.user.LogoutForm;
-import com.example.notes.web.thymeleaf.user.UserWebConstants;
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.security.Principal;
 
-@ControllerAdvice(basePackageClasses = LayoutControllerAdvice.class)
+@ControllerAdvice("com.example.notes.web.thymeleaf")
 class LayoutControllerAdvice {
 
     private final ReadUserService readUserService;
@@ -22,7 +21,7 @@ class LayoutControllerAdvice {
     }
 
     @Nullable
-    @ModelAttribute(WebConstants.SIGNED_IN_USERNAME_ATTRIBUTE)
+    @ModelAttribute("signedInUsername")
     public String signedInUsername(@Nullable Principal principal) {
         if (principal == null) {
             return null;
@@ -34,7 +33,7 @@ class LayoutControllerAdvice {
             .orElse(null);
     }
 
-    @ModelAttribute(UserWebConstants.LOGOUT_FORM_ATTRIBUTE)
+    @ModelAttribute("logoutForm")
     public LogoutForm logoutForm() {
         return new LogoutForm();
     }

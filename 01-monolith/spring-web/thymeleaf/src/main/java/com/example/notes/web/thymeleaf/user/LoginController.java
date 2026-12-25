@@ -7,10 +7,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 class LoginController {
 
-    @GetMapping(UserWebConstants.LOGIN_URL)
+    @GetMapping("/login")
     public String initLoginForm(Model model) {
         LoginForm loginForm = new LoginForm();
-        model.addAttribute(UserWebConstants.LOGIN_FORM_ATTRIBUTE, loginForm);
-        return UserWebConstants.LOGIN_VIEW;
+        model.addAttribute("loginForm", loginForm);
+        return "users/login";
     }
 }

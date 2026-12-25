@@ -8,8 +8,8 @@ import org.springframework.validation.Validator;
 
 public class SignUpFormValidator implements Validator {
 
-    private final FieldRules usernameRules = new FieldRules(UserWebConstants.USERNAME_FIELD, Username.RULES);
-    private final FieldRules passwordRules = new FieldRules(UserWebConstants.PASSWORD_FIELD, Password.RULES);
+    private final FieldRules usernameRules = new FieldRules("username", Username.RULES);
+    private final FieldRules passwordRules = new FieldRules("password", Password.RULES);
 
     @Override
     public boolean supports(Class<?> type) {

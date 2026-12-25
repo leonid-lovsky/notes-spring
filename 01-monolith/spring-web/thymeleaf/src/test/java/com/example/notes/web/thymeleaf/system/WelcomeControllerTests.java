@@ -1,4 +1,4 @@
-package com.example.notes.web.thymeleaf;
+package com.example.notes.web.thymeleaf.system;
 
 import com.example.notes.user.service.ReadUserService;
 import com.example.notes.web.thymeleaf.security.SecurityConfiguration;
