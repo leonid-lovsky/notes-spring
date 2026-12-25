@@ -142,7 +142,11 @@ Tried on a copy without the rule and with a form of up to 128 MB, in the five co
 | the pages | the list reads and shows every text whole | the list shows the beginning of a text, and the storage reads no more |
 | `core` | nothing | a technical failure is no outcome of an action, so no type of `core` names it |
 
-The answer to a refusing store was tried on a copy with MongoDB: 9 million letters came back in the form complete, and a shortened text was saved from it. It serves every failure of saving and not only a large note. Two alternatives: an outcome "too large" in `core`, which names the cause and brings a limit of the technology back into the model; and a document divided into parts by the adapter of MongoDB, which removes this one refusal only. What stays open: if the DBMS does not answer at all, no page can be built, because `LayoutControllerAdvice` reads the name of the signed-in user for each of them.
+The answer to a refusing store was tried on a copy with MongoDB: 9 million letters came back in the form complete, and a shortened text was saved from it. It serves every failure of saving and not only a large note. Two alternatives: an outcome "too large" in `core`, which names the cause and brings a limit of the technology back into the model; and a document divided into parts by the adapter of MongoDB, which removes this one refusal only.
+
+The recommended place is the controller of the notes, at the creation and at the change alike: it catches `DataAccessException`, the common type of Spring for the errors of a storage, writes it to the log and returns the form with an error, while `core` and the adapters stay as they are. `spring-web` then knows this type of `spring-tx`, though no technology of storage. The Spring PetClinic does the same in `PetController`, which catches `DataIntegrityViolationException` at a save and returns the form, but only for a pet whose name is taken; it lets every other error pass to the page of errors. Catching all of them is a departure, and its reason is the requirement of this application that a typed text is never lost.
+
+What stays open: if the DBMS does not answer at all, no page can be built, because `LayoutControllerAdvice` reads the name of the signed-in user for each of them.
 
 The limits of a username and of a password stay, because they are rules about these values. The list of notes, which reads every text whole, is to be considered as well.
 
