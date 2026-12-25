@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 import java.util.List;
@@ -64,7 +65,7 @@ public class NoteController {
     }
 
     @PostMapping(NoteWebConstants.NEW_NOTE_URL)
-    public String createNote(@ModelAttribute(NoteWebConstants.NOTE_FORM_ATTRIBUTE) NoteForm noteForm, BindingResult bindingResult, Principal principal) {
+    public String createNote(@ModelAttribute(NoteWebConstants.NOTE_FORM_ATTRIBUTE) NoteForm noteForm, BindingResult bindingResult, Principal principal, RedirectAttributes redirectAttributes) {
         FormRules.check(bindingResult, NoteWebConstants.CONTENT_FIELD, NoteContent.RULES, noteForm.getContent());
         if (bindingResult.hasErrors()) {
             return NoteWebConstants.NOTE_FORM_VIEW;
@@ -76,7 +77,8 @@ public class NoteController {
         // a request without an identifier cannot be recognised when it is sent again, so it is always a note of its own
         UUID noteUUID = Objects.requireNonNullElseGet(noteForm.getNoteId(), UUID::randomUUID);
         NoteId noteId = new NoteId(noteUUID);
-        this.createNoteService.create(noteId, content, creatorId);
-        return NoteWebConstants.NOTES_REDIRECT;
+        Note note = this.createNoteService.create(noteId, content, creatorId);
+        redirectAttributes.addAttribute(NoteWebConstants.NOTE_ID_VARIABLE, note.getId().value());
+        return NoteWebConstants.NOTE_REDIRECT;
     }
 }

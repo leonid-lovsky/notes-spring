@@ -105,19 +105,21 @@ public abstract class PageTests {
     }
 
     @Test
-    void createdNoteIsListedAsItWasTyped() throws IOException {
+    void createdNoteIsOpenedAndListedAsItWasTyped() throws IOException {
         signUpAndSignIn();
 
         HtmlPage page = createNote(CONTENT);
+        HtmlPage notesPage = open(NOTES_URL);
 
-        assertThat(pathOf(page)).isEqualTo(NOTES_URL);
-        assertThat(textsOf(page, NOTE)).containsExactly(CONTENT);
+        assertThat(textsOf(page, NOTE_CONTENT)).containsExactly(CONTENT);
+        assertThat(textsOf(notesPage, NOTE)).containsExactly(CONTENT);
     }
 
     @Test
     void noteIsOpenedFromTheListWithItsLines() throws IOException {
         signUpAndSignIn();
-        HtmlPage notesPage = createNote(CONTENT_OF_SEVERAL_LINES);
+        createNote(CONTENT_OF_SEVERAL_LINES);
+        HtmlPage notesPage = open(NOTES_URL);
 
         HtmlPage page = openNote(notesPage);
 
@@ -127,8 +129,7 @@ public abstract class PageTests {
     @Test
     void noteOfAnotherUserLooksLikeAMissingOne() throws IOException {
         signUpAndSignIn();
-        HtmlPage notesPage = createNote(CONTENT);
-        String noteURL = pathOf(openNote(notesPage));
+        String noteURL = pathOf(createNote(CONTENT));
         String missingNoteURL = NOTES_URL + "/" + UUID.randomUUID();
         this.browser.getCookieManager().clearCookies();
         signUpAndSignIn();
@@ -147,11 +148,12 @@ public abstract class PageTests {
         signUpAndSignIn();
         HtmlPage form = open(NEW_NOTE_URL);
 
-        sendContent(form, CONTENT);
-        HtmlPage page = sendContent(form, CONTENT);
+        HtmlPage firstPage = sendContent(form, CONTENT);
+        HtmlPage secondPage = sendContent(form, CONTENT);
+        HtmlPage notesPage = open(NOTES_URL);
 
-        assertThat(pathOf(page)).isEqualTo(NOTES_URL);
-        assertThat(textsOf(page, NOTE)).containsExactly(CONTENT);
+        assertThat(pathOf(secondPage)).isEqualTo(pathOf(firstPage));
+        assertThat(textsOf(notesPage, NOTE)).containsExactly(CONTENT);
     }
 
     @Test
@@ -161,8 +163,10 @@ public abstract class PageTests {
 
         sendContent(form, CONTENT);
         HtmlPage page = sendContent(form, OTHER_CONTENT);
+        HtmlPage notesPage = open(NOTES_URL);
 
-        assertThat(textsOf(page, NOTE)).containsExactlyInAnyOrder(CONTENT, OTHER_CONTENT);
+        assertThat(textsOf(page, NOTE_CONTENT)).containsExactly(OTHER_CONTENT);
+        assertThat(textsOf(notesPage, NOTE)).containsExactlyInAnyOrder(CONTENT, OTHER_CONTENT);
     }
 
     @Test
@@ -176,7 +180,8 @@ public abstract class PageTests {
 
         HtmlPage otherForm = open(NEW_NOTE_URL);
         noteIdOf(otherForm).setValue(noteId);
-        HtmlPage otherPage = sendContent(otherForm, CONTENT);
+        sendContent(otherForm, CONTENT);
+        HtmlPage otherPage = open(NOTES_URL);
         this.browser.getCookieManager().clearCookies();
         signIn(username, PASSWORD);
         HtmlPage page = open(NOTES_URL);

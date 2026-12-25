@@ -531,7 +531,7 @@ The author decided on 25 December 2026 to follow the Spring PetClinic for the pa
 | change | `GET` and `POST /notes/{noteId}/edit` | `PUT /api/notes/{noteId}`, `204` or `404` |
 | delete | `POST /notes/{noteId}/delete` | `DELETE /api/notes/{noteId}`, `204` or `404` |
 
-The PetClinic has no page that deletes, so the address for it continues the pattern of `/edit`. After a change it opens the page of the record; after a creation as well, where 01 opens the list for now.
+The PetClinic has no page that deletes, so the address for it continues the pattern of `/edit`. After a creation and after a change it opens the page of the record, and so does 01.
 
 What is not taken over, with the reason:
 
@@ -539,6 +539,7 @@ What is not taken over, with the reason:
 - `404` for an empty list in the first version of the REST API: a user without notes has an empty list, which is a right answer and no missing address;
 - `404` for a `DataIntegrityViolationException`, because the cause of such an error is not known, and `204` together with a body, which HTTP does not allow;
 - `@CrossOrigin` without a limit, which lets a page of any origin call the API;
+- the message about a success, such as "New Owner Created", because the page shows the note itself and the interface stays quiet;
 - the entity as the object of a form, because a request could then set a field that the form does not show.
 
 ## Sources
