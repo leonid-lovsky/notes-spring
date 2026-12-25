@@ -193,7 +193,7 @@ The ports and the interfaces of the services stay: a declaration carries nothing
 |---|---|---|
 | one interface of a storage for all operations (done on 25 December 2026) | search in Elasticsearch, 40; separate models for reading and writing, 78 | an interface for each operation, as in buckpal; one adapter may implement several |
 | `User` holds the hash of the password (done on 25 December 2026) | an identity provider keeps the password, 42 and 46 | the hash leaves `User` and is passed to the storage beside it, so that one record is still written at once |
-| the outcome of a creation: an enum, an exception, or nothing for a note | the REST API, GraphQL, gRPC, a broker, each with its own form of a refusal | an outcome as a value, of one form for every creation |
+| the outcome of a creation: an enum in the storages, for a note since 25 December 2026, and an exception in the service of a user | the REST API, GraphQL, gRPC, a broker, each with its own form of a refusal | an outcome as a value, of one form for every creation |
 | users and notes in one module, and `UserId` inside a note (done on 25 December 2026) | separate services, 56 and 60 | modules by function, and `CreatorId` in a note |
 | `UserId`, `NoteId` and `CreatorId` hold a UUID | an identifier given by another system | an opaque text, a new one through a port |
 | `CurrentTime`, now in `spring-service` and there twice, once for each function | another source of the time | a port |
@@ -243,7 +243,7 @@ Where the principles disagree, the measure of the core decides.
 |---|---|---|
 | single responsibility | a rule, a class, an interface and a module each have one reason to change | `UserConstants` holds the name, the password and its hash |
 | open for extension, closed for change | a new storage is a new module and changes no other part | – |
-| substitution | every storage keeps the same promises, stated once in `StorageTests` | a note that exists already is refused with an exception of Spring, which the port does not name |
+| substitution | every storage keeps the same promises, stated once in `StorageTests`, and names every expected refusal itself, `USERNAME_TAKEN` and `ID_TAKEN` | – |
 | interface segregation | one action for an interface, and a caller receives only what it uses | `ReadUserStorage` has three methods for three callers: the page, sign-in and signing up |
 | dependency inversion | the technologies depend on the description of the application, never the reverse | – |
 
@@ -258,7 +258,7 @@ The limit is the one of the atoms: a part with one reason to change is not divid
 | the modules `spring-data/*` | their packages are named `storage.jpa` and their tests `spring-storage-tests`, so one thing had two names; their jars were also named like those of Spring Data | `spring-storage/*` |
 | the package `record` | what a record is here; it read like the word of Java and belongs to the language of a storage | dissolved into `spring-service` and the constants of `User` and `Note` |
 | `PasswordHasher` | that it is a port | kept is recommended: the name says what it does, and `HashPasswordPort` would bring back a word that is not clear to everybody |
-| `UserCreation` | that it is an outcome | not decided; goes with the step of the outcome |
+| `UserCreation`, `NoteCreation` | that it is an outcome | not decided; goes with the step of the outcome |
 
 The structure since 25 December 2026:
 
@@ -300,7 +300,7 @@ The dependencies go one way, from the modules of Spring to those of `core`. Ther
 
 `PasswordHasher` is the one interface without the word of its layer: the name says exactly what it does, and `Security` at its end would add nothing. In `core` a package begins with the function, in a module of Spring with the subject of the module. The names before were `core-use-case`, `CreateNoteUseCase` and `CreateNotePort`, the usual words of clean and hexagonal architecture: a service of `core` is a use case, or an entry port, and an interface of the storage an exit port. The price is that these words are lost in the code, that "use case" says more exactly what the module holds, and that from 56 on a service is also a separate application.
 
-A list of all the classes with their modules and packages was compared with the rule on 25 December 2026. `PasswordHasher` is the only interface that departs from it. Two unevennesses are left in the content and not in the names: the outcome of a creation has two forms for a user, `UserCreation` in the storage and `UsernameTakenException` in the service, and none for a note; and `CurrentTime` stands twice. Both have a step of their own in the [README of 01](../../01-monolith/README.md#open-questions). A service has a class for each action, while a storage has one class for all the operations of an entity, because they share the mapping of one technology.
+A list of all the classes with their modules and packages was compared with the rule on 25 December 2026. `PasswordHasher` is the only interface that departs from it. Two unevennesses are left in the content and not in the names: the outcome of a creation in the storage is an enum for both, `UserCreation` and `NoteCreation`, the second since the same day, while a service answers a taken username with `UsernameTakenException`, and a creation of a note cannot be refused; and `CurrentTime` stands twice. Both have a step of their own in the [README of 01](../../01-monolith/README.md#open-questions). A service has a class for each action, while a storage has one class for all the operations of an entity, because they share the mapping of one technology.
 
 **Why both `service` and `storage`**, as the author asked on 25 December 2026, although `ReadNotesService` and `ReadNotesStorage` have the same method today. A use case is called by a page and carried out by a service; an interface of the storage is called by the service and carried out by JPA, JDBC or MongoDB. At a creation the difference is seen: the use case takes a text and a creator and makes the note, with its identifier, date and version, while the storage writes a note that is made already; with one interface every storage would have to make it. The two do not weigh the same. Without the interfaces of the storage the service would depend on one technology, so they are needed. The interfaces of the use cases have one implementation each and could be left out, as many applications with Spring do; they stay so that `core` itself says what the application can do.
 

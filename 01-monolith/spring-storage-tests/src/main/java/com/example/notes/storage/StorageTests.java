@@ -5,6 +5,8 @@ import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
 import com.example.notes.note.model.NoteId;
 import com.example.notes.note.storage.CreateNoteStorage;
+import com.example.notes.note.storage.NoteCreation;
+import com.example.notes.note.storage.ReadNoteStorage;
 import com.example.notes.note.storage.ReadNotesStorage;
 import com.example.notes.user.model.Password;
 import com.example.notes.user.model.PasswordHash;
@@ -19,7 +21,6 @@ import com.example.notes.user.storage.ReadUserStorage;
 import com.example.notes.user.storage.UserCreation;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.Instant;
 import java.util.List;
@@ -58,6 +59,9 @@ public abstract class StorageTests {
 
     @Autowired
     private CreateNoteStorage createNoteStorage;
+
+    @Autowired
+    private ReadNoteStorage readNoteStorage;
 
     @Autowired
     private ReadNotesStorage readNotesStorage;
@@ -127,6 +131,38 @@ public abstract class StorageTests {
     }
 
     @Test
+    void noteIsReadAsItWasCreated() {
+        User creator = createUser();
+        Note note = createNote(creator);
+
+        Optional<Note> found = this.readNoteStorage.readById(note.getId());
+
+        assertThat(found).get().usingRecursiveComparison().isEqualTo(note);
+    }
+
+    @Test
+    void onlyOneOfTwoSimultaneousNotesIsCreated() throws Exception {
+        User creator = createUser();
+        CreatorId creatorId = creatorId(creator);
+        for (int round = 0; round < ROUNDS; round++) {
+            NoteId noteId = NoteId.random();
+            CyclicBarrier barrier = new CyclicBarrier(2);
+            Callable<NoteCreation> creation = () -> {
+                Note note = new Note(noteId, CREATED_AT, CONTENT, creatorId);
+                barrier.await();
+                return this.createNoteStorage.create(note);
+            };
+            try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
+                Future<NoteCreation> first = executor.submit(creation);
+                Future<NoteCreation> second = executor.submit(creation);
+                List<NoteCreation> creations = List.of(first.get(), second.get());
+
+                assertThat(creations).containsExactlyInAnyOrder(NoteCreation.CREATED, NoteCreation.ID_TAKEN);
+            }
+        }
+    }
+
+    @Test
     void onlyNotesOfTheCreatorAreFound() {
         User creator = createUser();
         User otherUser = createUser();
@@ -147,9 +183,10 @@ public abstract class StorageTests {
         CreatorId creatorId = creatorId(creator);
         Note sameNote = new Note(note.getId(), CREATED_AT, otherContent, creatorId);
 
-        assertThatThrownBy(() -> this.createNoteStorage.create(sameNote)).isInstanceOf(DataIntegrityViolationException.class);
+        NoteCreation creation = this.createNoteStorage.create(sameNote);
 
         List<Note> notes = this.readNotesStorage.readByCreatorId(creatorId);
+        assertThat(creation).isEqualTo(NoteCreation.ID_TAKEN);
         assertThat(notes).usingRecursiveFieldByFieldElementComparator().containsExactly(note);
     }
 

@@ -3,6 +3,7 @@ package com.example.notes.web.thymeleaf.note;
 import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
+import com.example.notes.note.model.NoteId;
 import com.example.notes.note.service.CreateNoteService;
 import com.example.notes.note.service.ReadNotesService;
 import com.example.notes.web.thymeleaf.FormRules;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import java.security.Principal;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 @Controller
 public class NoteController {
@@ -38,7 +40,9 @@ public class NoteController {
 
     @GetMapping(NoteWebConstants.NEW_NOTE_URL)
     public String newNotePage(Model model) {
+        NoteId noteId = NoteId.random();
         NoteForm noteForm = new NoteForm();
+        noteForm.setNoteId(noteId.value());
         model.addAttribute(NoteWebConstants.NOTE_FORM_ATTRIBUTE, noteForm);
         return NoteWebConstants.NOTE_FORM_VIEW;
     }
@@ -53,7 +57,10 @@ public class NoteController {
         String typedContent = Objects.requireNonNullElse(noteForm.getContent(), "");
         NoteContent content = new NoteContent(typedContent);
         CreatorId creatorId = CreatorId.parse(principal.getName());
-        this.createNoteService.create(content, creatorId);
+        // a request without an identifier cannot be recognised when it is sent again, so it is always a note of its own
+        UUID noteUUID = Objects.requireNonNullElseGet(noteForm.getNoteId(), UUID::randomUUID);
+        NoteId noteId = new NoteId(noteUUID);
+        this.createNoteService.create(noteId, content, creatorId);
         return NoteWebConstants.NOTES_REDIRECT;
     }
 }

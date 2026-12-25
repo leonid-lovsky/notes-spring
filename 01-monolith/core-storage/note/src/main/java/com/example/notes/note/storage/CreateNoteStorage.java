@@ -4,5 +4,5 @@ import com.example.notes.note.model.Note;
 
 public interface CreateNoteStorage {
 
-    void create(Note note);
+    NoteCreation create(Note note);
 }

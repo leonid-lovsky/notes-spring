@@ -7,6 +7,7 @@
 <!--/*@thymesVar id="noteForm" type="com.example.notes.web.thymeleaf.note.NoteForm"*/-->
 <form method="post" th:action="@{/notes/new}" th:object="${noteForm}">
     <h2>[[#{note.new.title}]]</h2>
+    <input type="hidden" th:field="*{noteId}">
     <div class="mb-3">
         <label for="content" class="form-label">[[#{note.content}]]</label>
         <textarea id="content" class="form-control" rows="10" th:errorclass="is-invalid" th:field="*{content}" autofocus></textarea>

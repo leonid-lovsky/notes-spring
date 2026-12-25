@@ -28,6 +28,7 @@ public abstract class PageTests {
     private static final String NEW_NOTE_URL = "/notes/new";
     private static final String USERNAME_FIELD = "username";
     private static final String PASSWORD_FIELD = "password";
+    private static final String NOTE_ID_FIELD = "noteId";
     private static final String CONTENT_FIELD = "content";
     private static final String BUTTON = "button[type=submit]";
     private static final String SIGNED_IN_USERNAME = ".navbar-text";
@@ -37,6 +38,7 @@ public abstract class PageTests {
     private static final String PASSWORD = "correct horse";
     private static final String OTHER_PASSWORD = "wrong horse";
     private static final String CONTENT = "Купить молоко 😀 <b>сегодня</b>";
+    private static final String OTHER_CONTENT = "Купить хлеб";
     private static final int CONTENT_MAX_LENGTH = 100_000;
 
     @LocalServerPort
@@ -109,6 +111,49 @@ public abstract class PageTests {
     }
 
     @Test
+    void formSentTwiceCreatesOneNote() throws IOException {
+        signUpAndSignIn();
+        HtmlPage form = open(NEW_NOTE_URL);
+
+        sendContent(form, CONTENT);
+        HtmlPage page = sendContent(form, CONTENT);
+
+        assertThat(pathOf(page)).isEqualTo(NOTES_URL);
+        assertThat(textsOf(page, NOTE)).containsExactly(CONTENT);
+    }
+
+    @Test
+    void otherTextInAFormSentAgainIsNotLost() throws IOException {
+        signUpAndSignIn();
+        HtmlPage form = open(NEW_NOTE_URL);
+
+        sendContent(form, CONTENT);
+        HtmlPage page = sendContent(form, OTHER_CONTENT);
+
+        assertThat(textsOf(page, NOTE)).containsExactlyInAnyOrder(CONTENT, OTHER_CONTENT);
+    }
+
+    @Test
+    void identifierOfANoteOfAnotherUserChangesNothing() throws IOException {
+        String username = signUpAndSignIn();
+        HtmlPage form = open(NEW_NOTE_URL);
+        String noteId = noteIdOf(form).getValue();
+        sendContent(form, CONTENT);
+        this.browser.getCookieManager().clearCookies();
+        signUpAndSignIn();
+
+        HtmlPage otherForm = open(NEW_NOTE_URL);
+        noteIdOf(otherForm).setValue(noteId);
+        HtmlPage otherPage = sendContent(otherForm, CONTENT);
+        this.browser.getCookieManager().clearCookies();
+        signIn(username, PASSWORD);
+        HtmlPage page = open(NOTES_URL);
+
+        assertThat(textsOf(otherPage, NOTE)).containsExactly(CONTENT);
+        assertThat(textsOf(page, NOTE)).containsExactly(CONTENT);
+    }
+
+    @Test
     void refusedTextIsKeptInTheForm() throws IOException {
         String tooLongContent = "ж".repeat(CONTENT_MAX_LENGTH + 1);
         signUpAndSignIn();
@@ -134,10 +179,11 @@ public abstract class PageTests {
         assertThat(textsOf(page, NOTE)).isEmpty();
     }
 
-    private void signUpAndSignIn() throws IOException {
+    private String signUpAndSignIn() throws IOException {
         String username = uniqueUsername();
         signUp(username);
         signIn(username, PASSWORD);
+        return username;
     }
 
     private HtmlPage signUp(String username) throws IOException {
@@ -158,10 +204,18 @@ public abstract class PageTests {
     }
 
     private HtmlPage createNote(String content) throws IOException {
-        HtmlPage page = open(NEW_NOTE_URL);
-        HtmlTextArea contentField = page.getHtmlElementById(CONTENT_FIELD);
+        HtmlPage form = open(NEW_NOTE_URL);
+        return sendContent(form, content);
+    }
+
+    private static HtmlPage sendContent(HtmlPage form, String content) throws IOException {
+        HtmlTextArea contentField = form.getHtmlElementById(CONTENT_FIELD);
         contentField.setText(content);
         return send(contentField);
+    }
+
+    private static HtmlInput noteIdOf(HtmlPage form) {
+        return form.getHtmlElementById(NOTE_ID_FIELD);
     }
 
     private HtmlPage open(String url) throws IOException {

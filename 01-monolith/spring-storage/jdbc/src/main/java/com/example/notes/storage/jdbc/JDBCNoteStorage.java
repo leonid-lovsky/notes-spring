@@ -2,16 +2,21 @@ package com.example.notes.storage.jdbc;
 
 import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
+import com.example.notes.note.model.NoteId;
 import com.example.notes.note.storage.CreateNoteStorage;
+import com.example.notes.note.storage.NoteCreation;
+import com.example.notes.note.storage.ReadNoteStorage;
 import com.example.notes.note.storage.ReadNotesStorage;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-class JDBCNoteStorage implements CreateNoteStorage, ReadNotesStorage {
+class JDBCNoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNotesStorage {
 
     private final JDBCNoteRepository noteRepository;
 
@@ -20,9 +25,23 @@ class JDBCNoteStorage implements CreateNoteStorage, ReadNotesStorage {
     }
 
     @Override
-    public void create(Note note) {
+    public NoteCreation create(Note note) {
         JDBCNote newNote = JDBCNote.from(note);
-        this.noteRepository.save(newNote);
+        try {
+            this.noteRepository.save(newNote);
+            return NoteCreation.CREATED;
+        } catch (DataIntegrityViolationException exception) {
+            if (this.noteRepository.existsById(note.getId().value())) {
+                return NoteCreation.ID_TAKEN;
+            }
+            throw exception;
+        }
+    }
+
+    @Override
+    public Optional<Note> readById(NoteId id) {
+        return this.noteRepository.findById(id.value())
+            .map(JDBCNote::toNote);
     }
 
     @Override
