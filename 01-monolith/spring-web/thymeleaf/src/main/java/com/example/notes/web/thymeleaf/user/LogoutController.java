@@ -4,7 +4,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
-public class LogoutController {
+class LogoutController {
 
     @GetMapping(UserWebConstants.LOGOUT_URL)
     public String logoutPage() {

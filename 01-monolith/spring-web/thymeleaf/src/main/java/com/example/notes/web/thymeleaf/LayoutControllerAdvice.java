@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import java.security.Principal;
 
 @ControllerAdvice(basePackageClasses = LayoutControllerAdvice.class)
-public class LayoutControllerAdvice {
+class LayoutControllerAdvice {
 
     private final ReadUserService readUserService;
 

@@ -550,7 +550,7 @@ The author asked on 25 December 2026 to keep to the approach of both projects in
 |---|---|---|
 | Path of a request | the PetClinic: controller, repository; the REST project: controller, `ClinicService`, repository | controller, service, storage, as in the REST project |
 | Ways of storage | one interface of a repository with implementations for JDBC, JPA and Spring Data JPA | the same, with implementations for JPA, JDBC and MongoDB |
-| Form | one template for a new and for an existing record; the errors under the fields | the same, `note-form.html`; the errors under the fields |
+| Form | one template for a new and for an existing record; the errors under the fields | the same, `notes/createOrUpdateNoteForm.html`; the errors under the fields |
 | Check of a form | the PetClinic: a `Validator` for a pet, set in `@InitBinder`, and annotations of Jakarta Validation on an owner; the REST project: annotations on the classes of its data; both ask for the check with `@Valid` | a `Validator` for each form, set in `@InitBinder`, with the rules of `core`; `@Validated` of Spring in place of `@Valid`, which would need a library for one annotation |
 | After a rejected form | the same page with the typed values, through `BindingResult` | the same |
 | After a saved form | a redirect to the page of the record | the same |
@@ -560,6 +560,20 @@ The author asked on 25 December 2026 to keep to the approach of both projects in
 | A missing record | the PetClinic throws `IllegalArgumentException`, which it does not turn into `404` | `404` |
 | Interfaces in Java | `ClinicService` for all the entities, a repository for each entity | an interface for each action and each operation |
 | Saving | `save` creates or changes, by whether there is a number `id` | `Create` and `Update` apart, because the application gives the UUID, so its presence does not say whether the record is stored |
+
+The author extended this on 25 December 2026 to the whole of `spring-web` and its content, so every file of the module was compared with the PetClinic. Taken over on that day: the templates in directories by function with the names of the PetClinic, controllers that only their package sees, and `@Configuration(proxyBeanMethods = false)`. What still differs in the pages:
+
+| PetClinic | `01-monolith` | Reason |
+|---|---|---|
+| the entity is the object of the form, limited with `setAllowedFields` | an object for each form, without `setAllowedFields` | the documentation of Spring, [Model Design](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-data-binding.html), calls dedicated objects safe and asks for `setAllowedFields` with domain objects |
+| a method with `@ModelAttribute` reads the record before every handler | the handler reads the record | the list and a new note need no record, and a save needs no reading before it; the form is put into the model by the handler, as in the Spring guide "Handling Form Submission" |
+| `th:text` with an example text in the element | the expression inside the element, `[[#{...}]]` | the example repeats the text; Thymeleaf allows both and warns that a template with expressions inside is no prototype to open without the application. To be considered: `th:text` is the usual form |
+| a fragment for the field of a form | the markup in each form | later forms need fields with a different markup |
+| addresses and names of views as strings in place | constants | the rule of the project about magic strings |
+| the language in the session, changed with `?lang=` | the language of the browser | the default of Spring Boot, without a class of its own |
+| the message of the exception on the page of errors | left out | it is meant for developers |
+
+The PetClinic REST has changed as well: its controllers stand in packages by version, `controller.v1` and `controller.v2`, both under `/api`, and only the list with pages has an address of the second version, `/api/v2/owners`. Whether the API of 01 names a version is to be considered when it is built.
 
 The interfaces of Java are the one place where the approach of the PetClinic REST contradicts an earlier decision of the author, SOLID on every level. `ClinicService` gives every controller the operations on every entity, and a later microservice would have to divide it. The author took the recommendation on 25 December 2026: the path of a request and the replaceable storage follow the REST project, and the interfaces stay divided by action.
 

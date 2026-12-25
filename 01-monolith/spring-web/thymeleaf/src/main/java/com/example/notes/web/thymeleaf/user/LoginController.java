@@ -5,7 +5,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
-public class LoginController {
+class LoginController {
 
     @GetMapping(UserWebConstants.LOGIN_URL)
     public String loginPage(Model model) {

@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import java.util.Objects;
 
 @Controller
-public class SignUpController {
+class SignUpController {
 
     private final CreateUserService createUserService;
 

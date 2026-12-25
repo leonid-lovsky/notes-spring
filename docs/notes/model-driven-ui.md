@@ -42,7 +42,7 @@ A page can be seen as a composition of parts, as is usual with React. Atomic Des
 | molecule | a field of a form: the label, the input and its error |
 | organism | the header, a form |
 | template | the fragment `layout` |
-| page | `signup.html`, `login.html` |
+| page | `users/signup.html`, `users/login.html` |
 
 The parts can be put together in three ways:
 

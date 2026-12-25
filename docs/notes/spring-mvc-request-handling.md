@@ -8,7 +8,7 @@ Each layer of the application has one task. The example is the sign-up of the us
 
 | Layer | Task | Example |
 |---|---|---|
-| template | renders the page | `signup.html` |
+| template | renders the page | `users/signup.html` |
 | controller | accepts the request and chooses the answer | `SignUpController` |
 | service | performs the action by the rules of the application, in a transaction | `SpringCreateUserService` |
 | storage | reads and saves the data | `CreateUserStorage`, `ReadUserStorage` |
@@ -68,7 +68,7 @@ A parameter that matches nothing else is treated as `@RequestParam` if its type 
 
 | Return value | Answer |
 |---|---|
-| `"signup"` | the template `signup.html` |
+| `"users/signup"` | the template `users/signup.html` |
 | `"redirect:/signup"` | a redirect: the browser opens another address |
 | `"forward:/signup"` | another handler on the server answers, and the address in the browser stays |
 | `ModelAndView` | a view together with its data |

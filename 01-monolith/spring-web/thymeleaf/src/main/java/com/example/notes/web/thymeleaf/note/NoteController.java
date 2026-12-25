@@ -31,7 +31,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Controller
-public class NoteController {
+class NoteController {
 
     private final CreateNoteService createNoteService;
     private final ReadNoteService readNoteService;
