@@ -13,6 +13,7 @@ import com.example.notes.user.model.Username;
 import com.example.notes.user.port.in.CreateUserUseCase;
 import com.example.notes.user.port.in.UsernameTakenException;
 import com.example.notes.user.port.out.CreateUserPort;
+import com.example.notes.user.port.out.ReadPasswordHashPort;
 import com.example.notes.user.port.out.ReadUserPort;
 import com.example.notes.user.port.out.UserCreation;
 import org.junit.jupiter.api.Test;
@@ -52,6 +53,9 @@ public abstract class StorageTests {
     private ReadUserPort readUserPort;
 
     @Autowired
+    private ReadPasswordHashPort readPasswordHashPort;
+
+    @Autowired
     private CreateNotePort createNotePort;
 
     @Autowired
@@ -63,9 +67,11 @@ public abstract class StorageTests {
 
         Optional<User> foundById = this.readUserPort.readById(user.getId());
         Optional<User> foundByUsername = this.readUserPort.readByNormalizedUsername(user.getNormalizedUsername());
+        Optional<PasswordHash> foundPasswordHash = this.readPasswordHashPort.readByUserId(user.getId());
 
         assertThat(foundById).get().usingRecursiveComparison().isEqualTo(user);
         assertThat(foundByUsername).get().usingRecursiveComparison().isEqualTo(user);
+        assertThat(foundPasswordHash).contains(PASSWORD_HASH);
     }
 
     // a date stored in the local time of the JVM is read right in the same time zone, so two others are tried
@@ -93,7 +99,7 @@ public abstract class StorageTests {
         Username sameUsername = new Username(user.getNormalizedUsername());
         User sameUser = newUser(sameUsername);
 
-        UserCreation creation = this.createUserPort.create(sameUser);
+        UserCreation creation = this.createUserPort.create(sameUser, PASSWORD_HASH);
 
         assertThat(creation).isEqualTo(UserCreation.USERNAME_TAKEN);
         assertThatThrownBy(() -> this.createUserUseCase.create(sameUsername, PASSWORD)).isInstanceOf(UsernameTakenException.class);
@@ -107,7 +113,7 @@ public abstract class StorageTests {
             Callable<UserCreation> creation = () -> {
                 User user = newUser(username);
                 barrier.await();
-                return this.createUserPort.create(user);
+                return this.createUserPort.create(user, PASSWORD_HASH);
             };
             try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
                 Future<UserCreation> first = executor.submit(creation);
@@ -147,7 +153,7 @@ public abstract class StorageTests {
     private User createUser() {
         Username username = uniqueUsername();
         User user = newUser(username);
-        this.createUserPort.create(user);
+        this.createUserPort.create(user, PASSWORD_HASH);
         return user;
     }
 
@@ -160,7 +166,7 @@ public abstract class StorageTests {
 
     private static User newUser(Username username) {
         UserId userId = UserId.random();
-        return new User(userId, CREATED_AT, username, PASSWORD_HASH);
+        return new User(userId, CREATED_AT, username);
     }
 
     private static Username uniqueUsername() {

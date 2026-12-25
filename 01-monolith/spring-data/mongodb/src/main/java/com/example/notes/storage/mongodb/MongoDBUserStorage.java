@@ -1,8 +1,10 @@
 package com.example.notes.storage.mongodb;
 
+import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
 import com.example.notes.user.port.out.CreateUserPort;
+import com.example.notes.user.port.out.ReadPasswordHashPort;
 import com.example.notes.user.port.out.ReadUserPort;
 import com.example.notes.user.port.out.UserCreation;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -11,7 +13,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-class MongoDBUserStorage implements CreateUserPort, ReadUserPort {
+class MongoDBUserStorage implements CreateUserPort, ReadUserPort, ReadPasswordHashPort {
 
     private final MongoDBUserRepository userRepository;
 
@@ -20,8 +22,8 @@ class MongoDBUserStorage implements CreateUserPort, ReadUserPort {
     }
 
     @Override
-    public UserCreation create(User user) {
-        MongoDBUser newUser = MongoDBUser.from(user);
+    public UserCreation create(User user, PasswordHash passwordHash) {
+        MongoDBUser newUser = MongoDBUser.from(user, passwordHash);
         try {
             this.userRepository.insert(newUser);
             return UserCreation.CREATED;
@@ -48,5 +50,11 @@ class MongoDBUserStorage implements CreateUserPort, ReadUserPort {
     @Override
     public boolean existsByNormalizedUsername(String normalizedUsername) {
         return this.userRepository.existsByNormalizedUsername(normalizedUsername);
+    }
+
+    @Override
+    public Optional<PasswordHash> readByUserId(UserId userId) {
+        return this.userRepository.findById(userId.value())
+            .map(MongoDBUser::toPasswordHash);
     }
 }

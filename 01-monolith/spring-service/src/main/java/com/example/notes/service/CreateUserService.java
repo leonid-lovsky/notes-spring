@@ -39,8 +39,8 @@ public class CreateUserService implements CreateUserUseCase {
         PasswordHash passwordHash = this.passwordHasher.hash(password);
         UserId userId = UserId.random();
         Instant createdAt = CurrentTime.now();
-        User user = new User(userId, createdAt, username, passwordHash);
-        UserCreation creation = this.createUserPort.create(user);
+        User user = new User(userId, createdAt, username);
+        UserCreation creation = this.createUserPort.create(user, passwordHash);
         return switch (creation) {
             case CREATED -> user;
             case USERNAME_TAKEN -> throw new UsernameTakenException(username);

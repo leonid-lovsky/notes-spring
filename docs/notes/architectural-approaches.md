@@ -21,7 +21,7 @@ The marks, out of 10, are a judgement from reading the code and not a measuremen
 | Hexagonal | 9 | the ports of the storage belong to `core` and have three adapters; the use cases, such as `CreateUserUseCase`, are the entry ports; a service cannot use JPA, because the library is not among the dependencies of `core` | the pages see the ports of the storage and could pass by the services | yes, by the time the services hold rules of access |
 | Layered | 8 | the layers of a page, a service and a storage, with dependencies in one direction; since 20 December 2026 the names of the classes tell them apart and no longer the packages | the same possible bypass; the storage depends on the core rather than the service on the storage, which is deliberate | yes, for the same reason |
 | Onion | 8 | dependencies point inwards, and the domain knows nothing about the storage | the domain, the services and the ports share one module, so the compiler does not check the boundaries between them | no |
-| Clean | 6 | the rule of dependencies | `core` uses Spring and Spring Security, and the services return the domain objects themselves | only for the hash of the password, described below |
+| Clean | 6 | the rule of dependencies | `core` uses Spring and Spring Security, and the services return the domain objects themselves | none for the hash of the password, which left `User` on 25 December 2026 |
 | Domain-driven design | 4 | a note refers to its creator by the identifier; the objects do not change; since 24 December 2026 the fields with rules and the identifiers are value objects, and an entity is equal to another by its identifier | the model has almost no behaviour, since nothing is changed yet | no, 75 |
 | Modules by function | 5 | since 20 December 2026 the packages follow the functions, `user` and `note`, which do not know each other; 3 before | the modules are divided by technology, and `core` holds users and notes together | no, 39 |
 
@@ -44,7 +44,7 @@ The second half needs a view that lives on after the answer, while a page of 01 
 |---|---|---|
 | replacement of the store | 9 | three adapters behind the same ports, of which the services know nothing |
 | direction of dependencies | 9 | everything points to `core`, and the compiler guards the boundaries between modules |
-| readiness for the REST API | 7 | the services do not depend on the web, but return a `User` together with the hash of the password |
+| readiness for the REST API | 7 | the services do not depend on the web and return a `User` without the hash of the password |
 | price of a change | 6 | a new field changes `core`, three adapters and two schemas, as the dates showed on the same day |
 | simplicity | 5 | nine modules for two entities |
 | integrity of the data under change | none yet | the change of a note with the expected version and an action on several records are not built |
@@ -55,7 +55,7 @@ The overall mark is 8 of 10. It is to be reviewed after the two operations of th
 
 In the order of importance:
 
-1. **The hash of the password reaches the web layer.** `ReadUserUseCase.readById` returns a `User` with `getPasswordHash()`, while the page needs only the username. Nothing leaks now, but with the REST API a mistake could expose it. `User` also joins the data of sign-in with the data of the application, which the move to an identity provider has to separate. Recommended: to decide before the REST API what a service returns about a user.
+1. **The hash of the password reached the web layer.** Corrected on 25 December 2026: `User` holds no hash. `CreateUserPort.create` takes it beside the user, so that one record is still written at once, and only sign-in reads it, through `ReadPasswordHashPort`, at the price of one more query at sign-in. The data of sign-in are thereby separate from those of the application, as the move to an identity provider needs.
 2. **A controller can pass by a service.** The ports of the storage are public in `core`, so `spring-web/thymeleaf` sees them. No such call exists, but once the services hold the rules of access to a note, a bypass would be a problem of security.
 3. **A note is tied to a user in JPA.** `JPANote` has a `@ManyToOne` to `JPAUser`, and `JPANoteStorage` uses `JPAUserRepository`. This follows the decision that each technology keeps a reference in the way natural to it. The link and the foreign key in the schemas will have to be reconsidered when functions become modules in 39 and services in 60; nothing needs to change before.
 4. **The model has almost no behaviour.** Since 24 December 2026 the username, the password, its hash and the content of a note are value objects, so an entity with an invalid value cannot be created. The methods that change an entity come with the functions that need them.
@@ -192,7 +192,7 @@ The ports and the interfaces of the services stay: a declaration carries nothing
 | Place | Technology that would change it | Recommended now |
 |---|---|---|
 | one interface of a storage for all operations (done on 25 December 2026) | search in Elasticsearch, 40; separate models for reading and writing, 78 | an interface for each operation in `port.out`, as in buckpal; one adapter may implement several |
-| `User` holds the hash of the password | an identity provider keeps the password, 42 and 46 | the hash leaves `User` and is passed to the storage beside it, so that one record is still written at once |
+| `User` holds the hash of the password (done on 25 December 2026) | an identity provider keeps the password, 42 and 46 | the hash leaves `User` and is passed to the storage beside it, so that one record is still written at once |
 | the outcome of a creation: an enum, an exception, or nothing for a note | the REST API, GraphQL, gRPC, a broker, each with its own form of a refusal | an outcome as a value, of one form for every creation |
 | `UserId` and `NoteId` hold a UUID | an identifier given by another system | an opaque text, a new one through a port |
 | `CurrentTime` | another source of the time | a port |
@@ -208,6 +208,19 @@ The ports and the interfaces of the services stay: a declaration carries nothing
 | [dddsample](https://github.com/citerus/dddsample-core), Citerus | `domain/model/cargo`, `application` | an interface for each entity in the model: `CargoRepository` |
 
 `port/in`, `port/out` and `…UseCase` are shared by the two projects about ports and adapters, and functions first by the library. The projects divide on what is needed from outside: three have one interface for an entity, two one for each operation. The project follows the two, because of its own measure of the core and not because the majority does so.
+
+**One core for all the approaches.** Asked by the author on 25 December 2026: what if the core follows them all at once, clean, onion, hexagonal, domain-driven, functional and declarative, with a value object or an interface for each field. An observation, not a decision. They agree on one rule, that dependencies point inwards to a core that knows no technology, and differ in what they add:
+
+| Approach | What it adds to the core | Conflict |
+|---|---|---|
+| hexagonal, ports and adapters | the ports, `port.in` and `port.out` | none |
+| onion, clean | dependencies only inwards | both keep the implementation of the actions inside, while here it stands in `spring-service`, because the core describes and does not carry out |
+| domain-driven design | the language of the domain, value objects, entities | an entity that changes itself; `User` and `Note` do not change, which suits the functional core as well |
+| functional | data that do not change, decisions without a side effect, an outcome in place of an exception | none; the outcome is the next step |
+| declarative | rules as lists | none |
+| layered | – | in its classic form the domain depends on the storage below it, which is the opposite of the common rule; only its order of the layers is kept |
+
+A value object for each field is recommended: what is left are the normalized username, the version and the two dates. An interface for each field is not: a field has one meaning and one implementation, its type already hides the representation, and a reader would open two files in place of one.
 
 One limit is known: Spring WebFlux of 81 needs signatures that do not block, and so ports of its own, unless that stage finds another way.
 

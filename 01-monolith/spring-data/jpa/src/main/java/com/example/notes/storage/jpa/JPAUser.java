@@ -49,23 +49,26 @@ class JPAUser {
 
     }
 
-    static JPAUser from(User user) {
+    static JPAUser from(User user, PasswordHash passwordHash) {
         JPAUser newUser = new JPAUser();
         newUser.uuid = user.getId().value();
         newUser.createdAt = user.getCreatedAt();
         newUser.updatedAt = user.getUpdatedAt();
         newUser.username = user.getUsername().value();
         newUser.normalizedUsername = user.getNormalizedUsername();
-        newUser.passwordHash = user.getPasswordHash().value();
+        newUser.passwordHash = passwordHash.value();
         return newUser;
     }
 
     User toUser() {
         long storedVersion = Objects.requireNonNull(this.version);
         Username storedUsername = new Username(this.username);
-        PasswordHash storedPasswordHash = new PasswordHash(this.passwordHash);
         UserId storedId = new UserId(this.uuid);
-        return new User(storedId, storedVersion, this.createdAt, this.updatedAt, storedUsername, storedPasswordHash);
+        return new User(storedId, storedVersion, this.createdAt, this.updatedAt, storedUsername);
+    }
+
+    PasswordHash toPasswordHash() {
+        return new PasswordHash(this.passwordHash);
     }
 
     // Hibernate reads the key of a reference without loading the user only through a public getter named after the field

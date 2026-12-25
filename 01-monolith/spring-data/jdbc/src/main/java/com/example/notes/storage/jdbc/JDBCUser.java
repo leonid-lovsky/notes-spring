@@ -27,15 +27,18 @@ record JDBCUser(
     @Column(JDBCConstants.PASSWORD_HASH) String passwordHash
 ) {
 
-    static JDBCUser from(User user) {
-        return new JDBCUser(user.getId().value(), null, user.getCreatedAt(), user.getUpdatedAt(), user.getUsername().value(), user.getNormalizedUsername(), user.getPasswordHash().value());
+    static JDBCUser from(User user, PasswordHash passwordHash) {
+        return new JDBCUser(user.getId().value(), null, user.getCreatedAt(), user.getUpdatedAt(), user.getUsername().value(), user.getNormalizedUsername(), passwordHash.value());
     }
 
     User toUser() {
         long storedVersion = Objects.requireNonNull(this.version);
         Username storedUsername = new Username(this.username);
-        PasswordHash storedPasswordHash = new PasswordHash(this.passwordHash);
         UserId storedId = new UserId(this.uuid);
-        return new User(storedId, storedVersion, this.createdAt, this.updatedAt, storedUsername, storedPasswordHash);
+        return new User(storedId, storedVersion, this.createdAt, this.updatedAt, storedUsername);
+    }
+
+    PasswordHash toPasswordHash() {
+        return new PasswordHash(this.passwordHash);
     }
 }
