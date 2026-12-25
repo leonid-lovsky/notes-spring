@@ -104,6 +104,20 @@ A key names a record and is not a secret, whether or not it is the primary key. 
 - before foreign clients use the API;
 - with the move to Java 29, which creates version 7 without code of the application.
 
+## Another generator or a store without UUIDs
+
+Asked by the author on 25 December 2026. Three changes have to be kept apart:
+
+| Change | What it touches now |
+|---|---|
+| another generator of UUIDs, such as version 7 | three places: `NoteId.random` and `UserId.random` in `core-model`, and `NoteController`, which calls `UUID.randomUUID` for a request without an identifier. No table and no old record changes |
+| a store without a type for a UUID | the adapter of this store alone, which writes the 16 bytes or the 36 characters. It is so already: MySQL has no such type, Hibernate converts to `binary(16)` by itself, and Spring Data JDBC through `MySQLJDBCConfiguration` |
+| an identifier that is no UUID, such as a number of the store | the type inside `NoteId`, `UserId` and `CreatorId`, the forms, the mapped classes, the schemas and every stored record |
+
+The first one is a defect by the measure of the core, because a technology would change `core`. Recommended and not decided: `core` declares that a new identifier is needed, and the implementation outside chooses the generator, in one step with the present time.
+
+The third one is not prepared for. An identifier as an opaque text was recommended earlier for the case that another system gives the identifiers, and this is withdrawn: the identity provider of 42 and 46 gives an identifier of its own, which is stored beside the key of the user and does not replace it. A text would accept any value, so the check of the type would be lost, and the stores would convert it to a UUID again. A number of the store does not suit either, because the form of a new note needs the identifier before anything is stored.
+
 ## Sources
 
 - [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562), Universally Unique Identifiers, sections 2.1, 5.7 and 8

@@ -195,7 +195,7 @@ The ports and the interfaces of the services stay: a declaration carries nothing
 | `User` holds the hash of the password (done on 25 December 2026) | an identity provider keeps the password, 42 and 46 | the hash leaves `User` and is passed to the storage beside it, so that one record is still written at once |
 | the outcome of a creation: an enum in the storages, for a note since 25 December 2026, and an exception in the service of a user | the REST API, GraphQL, gRPC, a broker, each with its own form of a refusal | an outcome as a value, of one form for every creation |
 | users and notes in one module, and `UserId` inside a note (done on 25 December 2026) | separate services, 56 and 60 | modules by function, and `CreatorId` in a note |
-| `UserId`, `NoteId` and `CreatorId` hold a UUID | an identifier given by another system | an opaque text, a new one through a port |
+| `NoteId.random` and `UserId.random` create the UUID in `core`, and `NoteController` once more by itself | another generator, such as one of version 7 | a new identifier through an interface of its own, together with the time; the identifiers go on holding a UUID, as [record-keys.md](record-keys.md#another-generator-or-a-store-without-uuids) explains |
 | `CurrentTime`, now in `spring-service` and there twice, once for each function | another source of the time | a port |
 
 **Known projects compared** (their repositories read on 25 December 2026):
@@ -356,7 +356,7 @@ What is uneven, in the order in which the assistant recommends to take it; none 
 |---|---|---|
 | refusals of the services | a change of a note answers with a value, `UpdateNoteOutcome`, a taken username with an exception, `UsernameTakenException` | a value in both, before step 9 adds a third refusal |
 | names of the outcomes | `NoteCreation`, `NoteUpdate` and `UserCreation` in the storage, `UpdateNoteOutcome` in the service; the first ones do not say that they are outcomes | one ending, chosen together with the row above |
-| `CurrentTime` | the same class in `spring-service/user` and `spring-service/note` | an interface in `core` with one implementation |
+| the time and the new identifiers | `CurrentTime` is the same class in `spring-service/user` and `spring-service/note`; a UUID is created in three places, two of them in `core` | an interface for each in `core`, with one implementation |
 | visibility | the storages are hidden in their packages, while the controllers, the services and the classes of `spring-security` are `public`, although no other package uses them | hidden as well, as the controllers of the PetClinic are; the form objects stay `public`, because Spring reads them |
 | `StorageTests` | since the change of a note it also tests the rules of the services | the tests of the services in a class of their own |
 | `ReadUserStorage`, `UserConstants` | three methods for three callers; the constants of the name, the password and its hash together | divided when a user is changed, in step 9 |
