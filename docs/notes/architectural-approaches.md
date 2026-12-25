@@ -101,6 +101,22 @@ Clarity has two sides, and a rich structure helps the first and endangers the se
 
 Also recommended: before a principle is tried, what is expected of it is written down, and afterwards what it gave and what it cost, such as the number of files of `core` that a new storage changed, because an expectation cannot be restored honestly later. The author hopes that some of this may one day be useful to others. The principles themselves are known; what may be of interest is one application carried through many technologies, with the measured price of a principle and with the trials that failed. This is a possible consequence and not a goal, and nothing is built for it in advance.
 
+**Where the search stands**, judged by the assistant on 25 December 2026 at the question of the author; an opinion that rests on the numbers below and on no outside reader:
+
+| Counted | Result |
+|---|---|
+| modules; files and lines of `core` without imports and blank lines | 24; 49 files with 381 lines, about 8 in each |
+| the three storages | 570 lines, more than any other part, nearly alike three times |
+| imports of `core` beyond the JDK and JSpecify, packages in a circle, project dependencies that are not used | none |
+| commits since 24 December | 7 with a function, 31 that restructure, 67 of documents |
+| the four main documents | about 60,000 words for about 1,500 lines of the application |
+
+What has proved itself: a function of a note touches no module of the user, a page cannot reach a storage, another generator of identifiers is one changed file, and a mistake such as two exchanged dates does not compile. The direction behind the questions of the author is one: a precise name shows a boundary, the boundary gets a type or a module, and then the compiler guards it.
+
+What is not proved: that the whole is clear to a beginner, which is the measure of the success. Nobody but the author and the assistant has read it, and each part being clear says nothing about the way through 24 modules. The movability to another language is not tried either. The documents grow faster than the code, and several outdated records were found on this day alone.
+
+Recommended and not decided: the trial with a reader described above as soon as a note can be deleted; the type for the one who asks before the deletion, because the deletion would repeat the misleading `CreatorId`; and after it a change of the structure only where a function has met an obstacle.
+
 **A model for other applications.** The author wishes, as said on 25 December 2026, that the application serves as a model for others that developers often write for practice: a blog, a shop, reminders, a list of tasks, a notice board, a chat, a service of short links. Recommended: the model is the structure and not a general code. The user, sign-in, the common fields, the ports of the storage and the check of values pass to another application as they are, while the record, its rules and its pages are its own. A universal record or service is not written, because one application does not show what is common, and `core` would become harder to read. A list of tasks, reminders, a blog and a notice board are near to the notes; a shop, which changes several records at once, and a chat need more than the ports promise now. The test is a copy in which the notes become a list of tasks: `user`, `spring-security` and the modules of the DBMS except their schemas stay unchanged, and a storage that is not needed is removed with its module and its starting point. What has to be changed beyond that shows where parts are still mixed; one such place is known, the classes of the user and of the note in one package of each storage. It makes sense once a note can be created on its page.
 
 ### Patterns in place of `switch` and private methods
@@ -381,7 +397,7 @@ The third row is the only silent one. Its remedy is one place that finds the use
 | one type for a user of the notes, and the role only in the name of the field | the fewest types, and an equality without a conversion | the creator and the owner can be exchanged in a constructor without an error of the compiler, and the wrong user gets the rights |
 | `CreatorId` and later `OwnerId` for the fields of the note, and a type of its own for the one who asks | every name says what it means; 06 and 13 change the rule of access and the storage, and leave the signatures of the actions | one more small type, and a comparison of two types by their value, kept in the one place that decides about access |
 
-The third way is recommended and not decided; the name of the type is open. The separate types for the roles have an example in the samples of Vaughn Vernon's book on Domain-Driven Design, whose [context of collaboration](https://github.com/VaughnVernon/IDDD_Samples/tree/master/iddd_collaboration/src/main/java/com/saasovation/collaboration/domain/model/collaborator) has `Creator`, `Owner`, `Author`, `Moderator` and `Participant`, none of which equals another one with the same data, and obtains all of them from the user of another context through one interface, `CollaboratorService`. The type for the one who asks is not taken from there.
+The third way is recommended and not decided; `RequesterId` is proposed as the name of the type. The separate types for the roles have an example in the samples of Vaughn Vernon's book on Domain-Driven Design, whose [context of collaboration](https://github.com/VaughnVernon/IDDD_Samples/tree/master/iddd_collaboration/src/main/java/com/saasovation/collaboration/domain/model/collaborator) has `Creator`, `Owner`, `Author`, `Moderator` and `Participant`, none of which equals another one with the same data, and obtains all of them from the user of another context through one interface, `CollaboratorService`. The type for the one who asks is not taken from there.
 
 It belongs to the step that finds the signed-in user in one place: this place then returns the one who asks, and not a `CreatorId` as the recommendation above assumed. With the REST API built before it, the change would concern twice as many callers.
 

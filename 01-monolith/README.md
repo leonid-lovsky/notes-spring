@@ -10,7 +10,7 @@ The state of the work, updated when a step begins and when it is finished. The a
 |---|---|
 | Milestone | 1, the application grows |
 | Function | deleting an own note (step 8). Editing, step 7, is finished |
-| Next action | one place for the signed-in user, with a type of its own for the one who asks, recommended in [The structure checked by lists](../docs/notes/architectural-approaches.md#the-structure-checked-by-lists); it waits for a command and for the name of the type. The other rows of its table and the decisions of step 8 follow |
+| Next action | one place for the signed-in user, with a type of its own for the one who asks, for which `RequesterId` is proposed, recommended in [The structure checked by lists](../docs/notes/architectural-approaches.md#the-structure-checked-by-lists); it waits for a command. The decisions of step 8 follow, and the other rows of the table when a function meets them |
 | Whose action | the author decides; the assistant shows the options |
 | Done when | the decisions are recorded, and the page of a note has a button that deletes it |
 | After it | the account. The improvements of the core wait beside them and are taken when a function needs them: one form of an outcome in the services, the narrow interfaces of reading, and the constants next to their values; they are in `docs/notes/architectural-approaches.md`, "The measure of the core" and "SOLID on every level" |
