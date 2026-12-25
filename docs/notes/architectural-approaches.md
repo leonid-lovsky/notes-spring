@@ -195,7 +195,7 @@ The ports and the interfaces of the services stay: a declaration carries nothing
 | `User` holds the hash of the password (done on 25 December 2026) | an identity provider keeps the password, 42 and 46 | the hash leaves `User` and is passed to the storage beside it, so that one record is still written at once |
 | the outcome of a creation: an enum in the storages, for a note since 25 December 2026, and an exception in the service of a user | the REST API, GraphQL, gRPC, a broker, each with its own form of a refusal | an outcome as a value, of one form for every creation |
 | users and notes in one module, and `UserId` inside a note (done on 25 December 2026) | separate services, 56 and 60 | modules by function, and `CreatorId` in a note |
-| `NoteId.random` and `UserId.random` create the UUID in `core`, and `NoteController` once more by itself | another generator, such as one of version 7 | a new identifier through an interface of its own, together with the time; the identifiers go on holding a UUID, as [record-keys.md](record-keys.md#another-generator-or-a-store-without-uuids) explains |
+| `NoteId.random` and `UserId.random` create the UUID in `core`, and `NoteController` once more by itself | another generator, such as one of version 7 | the methods leave `core`, and the services take the generator from Spring; the identifiers go on holding a UUID, as [record-keys.md](record-keys.md#another-generator-or-a-store-without-uuids) explains |
 | `CurrentTime`, now in `spring-service` and there twice, once for each function | another source of the time | a port |
 
 **Known projects compared** (their repositories read on 25 December 2026):
@@ -356,7 +356,7 @@ What is uneven, in the order in which the assistant recommends to take it; none 
 |---|---|---|
 | refusals of the services | a change of a note answers with a value, `UpdateNoteOutcome`, a taken username with an exception, `UsernameTakenException` | a value in both, before step 9 adds a third refusal |
 | names of the outcomes | `NoteCreation`, `NoteUpdate` and `UserCreation` in the storage, `UpdateNoteOutcome` in the service; the first ones do not say that they are outcomes | one ending, chosen together with the row above |
-| the time and the new identifiers | `CurrentTime` is the same class in `spring-service/user` and `spring-service/note`; a UUID is created in three places, two of them in `core` | an interface for each in `core`, with one implementation |
+| the time and the new identifiers | `CurrentTime` is the same class in `spring-service/user` and `spring-service/note`; a UUID is created in three places, two of them in `core` | the ready interfaces of the JDK and of Spring, described below |
 | visibility | the storages are hidden in their packages, while the controllers, the services and the classes of `spring-security` are `public`, although no other package uses them | hidden as well, as the controllers of the PetClinic are; the form objects stay `public`, because Spring reads them |
 | `StorageTests` | since the change of a note it also tests the rules of the services | the tests of the services in a class of their own |
 | `ReadUserStorage`, `UserConstants` | three methods for three callers; the constants of the name, the password and its hash together | divided when a user is changed, in step 9 |
@@ -372,6 +372,21 @@ What is uneven, in the order in which the assistant recommends to take it; none 
 | a note is handed over, in 13 | the creator is no longer the one who may change it | an owner of its own beside the creator, as planned |
 
 The third row is the only silent one. Its remedy is one place that finds the user of the application from the signed-in principal, in place of the six that read the name now. Recommended and not decided: before the REST API, which would add more such places, and in any case before 42. One common type for both was rejected again: the notes would need the model of the users.
+
+**What comes from outside: who, when and which identifier.** Thought through on 25 December 2026 at the command of the author; a recommendation and not a decision. The questions about another generator, about `CurrentTime` and about `CreatorId` have one cause: a value that the application receives from its surroundings is fetched wherever it is needed, the identifier in three places, the time in two and the signed-in user in six. Each should enter through one place.
+
+For the time and the identifier no interface of the project is needed, contrary to what was recommended before:
+
+| Need | Ready means | Checked |
+|---|---|---|
+| the present time, in whole milliseconds | `java.time.InstantSource`, which `Clock` implements; `Clock.tickMillis` gives whole milliseconds, so `CurrentTime` disappears, and `InstantSource.fixed` gives a test its time | on Java 25: 200,000 values without a fraction of a millisecond |
+| a new identifier | `org.springframework.util.IdGenerator` of Spring, with `JdkIdGenerator`, which gives a UUID of version 4 | in Spring Framework 7.1.0; `AlternativeJdkIdGenerator` is not suitable, because its values carry no right version and variant |
+
+`core` declares neither. Since the steps of an action moved into `spring-service`, nothing in `core` asks for the time or for an identifier, so `random()` simply leaves `NoteId` and `UserId`, and a service in another language takes the means of that language. The price is two beans declared by hand, because Spring Boot offers neither, and a place for them that both functions share: a small module of its own, put in by the starting points, is recommended over a copy in every starting point.
+
+For the signed-in user the PetClinic shows the way: a method with `@ModelAttribute`, as its `findOwner`, called before every handler of the controller. To be tried on a copy before it is taken: a model attribute can also be filled from the parameters of a request, and a foreign identifier must never enter in this way; an argument resolver of Spring MVC is the alternative without this risk.
+
+Recommended order: the time and the identifier first, then the signed-in user, then one form of a refusal.
 
 ### The functional paradigm
 
