@@ -9,12 +9,12 @@ The state of the work, updated when a step begins and when it is finished. The a
 | | |
 |---|---|
 | Milestone | 1, the application grows |
-| Function | creating a note (step 5.2). Beside it the names and the boundaries of the core are being cleared, by the questions of the author; the other improvements wait in `docs/notes/architectural-approaches.md`, "The measure of the core" and "SOLID on every level" |
-| Next action | the border between steps 5.2 and 7: whether the form stays open with the created note, as an editor, which needs the update of step 7, or the list opens, as now |
+| Function | viewing an own note (step 6), the first function after creating a note, which is finished |
+| Next action | the answer to a request for a note of another user |
 | Whose action | the author decides; the assistant shows the options |
-| Done when | the decision is recorded and step 5.2 is closed |
-| After it | the time and the identifiers through ports, the narrow ports of reading, the UUID of the creator in JPA and JDBC, and the constants next to their values; viewing and editing a note. The scenarios of the pages are tested since 25 December 2026 by `PageTests`, and a new function of the pages adds its own |
-| Decision needed before the function | the border between steps 5.2 and 7, in [Open questions](#open-questions) |
+| Done when | the decision is recorded; then a note opens on a page of its own, whole and with its line breaks, in all five combinations, with its scenarios in `PageTests` |
+| After it | editing and deleting a note, the account. The improvements of the core wait beside them and are taken when a function needs them: the time and the identifiers through interfaces of their own, one form of an outcome in the services, the narrow interfaces of reading, the UUID of the creator in JPA and JDBC, and the constants next to their values; they are in `docs/notes/architectural-approaches.md`, "The measure of the core" and "SOLID on every level" |
+| Decision needed before the function | `404` or `403` for a note of another user, in [Open questions](#open-questions); `404` is recommended |
 
 ## Road to publication
 
@@ -40,9 +40,8 @@ Decisions that each milestone needs, taken one at a time, when the work reaches 
 
 | Before | Decision |
 |---|---|
-| 5.2 creating a note | the rules of the content (decided); the answer to a form sent again (decided); where 5.2 ends and 7 begins |
 | 6 viewing | the answer to a request for a note of another user |
-| 7 editing | the change with an expected version in every store; the change of a field in the domain; the addresses of the forms; a note deleted in the meantime |
+| 7 editing | whether a created note stays open as an editor; the change with an expected version in every store; the change of a field in the domain; the addresses of the forms; a note deleted in the meantime |
 | 8 and 9 deleting, the account | whether a note can be restored; what happens to the notes of a deleted user; an action on several records; overlapping changes of an account |
 | the REST API | its place among the steps; what a service returns about a user |
 | milestone 2 | the repeated address of the sign-up page; the lengths in the model and the mapping |
@@ -227,7 +226,7 @@ While the stage is in progress, it is built in the following order. Every step c
     4. The header, the home page and the styling. Done.
 5. Own notes:
     1. The list of the user's own notes and, on a page of its own, the empty form of a new note, whose submission does nothing yet. Tried on PostgreSQL and MySQL with two users, each of whom sees only their own notes. Done.
-    2. Creating a note. Before it the fields of the model are brought to the decided state, because the creation is built on them, in steps of their own, after each of which the tables are dropped by hand and created again at the next start:
+    2. Creating a note. Done on 25 December 2026. Before it the fields of the model are brought to the decided state, because the creation is built on them, in steps of their own, after each of which the tables are dropped by hand and created again at the next start:
         1. The UUID becomes the only key, and both tables get the version: the number `id` is removed from the model and from both schemas, and `note` refers to `user` by the UUID. The key and the version come together, because without the version Spring Data JPA would take a new record with an assigned key for a stored one. Done.
         2. The creator takes the place of the owner: the field and the column are renamed, and the association stays a `@ManyToOne`. Done.
         3. The storage leaves the model: `User` and `Note` become plain classes, the interfaces of the storage get their implementations with JPA, JDBC and MongoDB, each in a module of its own, and the service creates the UUID. Tried in all five combinations: sign-up, a taken username, sign-in and the empty list of notes. Done.
@@ -241,7 +240,7 @@ While the stage is in progress, it is built in the following order. Every step c
        A request sent twice, such as by a double click on the button, must not create two notes, so the form carries the UUID of the future note:
         - The handler of the page with the empty form creates the UUID, and the form sends it back in a hidden field. The note therefore takes its UUID as a parameter of its constructor. A request without the field gets a UUID from the controller. The note is saved with this UUID, and the unique constraint of the schema lets only one note with it exist, also when both requests arrive at the same moment.
         - Every storage reports that the identifier is taken, as a part of the contract of the interface rather than a property of a DBMS: in MongoDB, for example, `insert` reports an existing identifier while `save` overwrites the document.
-        - After the creation the same form opens with the stored text, so the next save updates the note: for the user it is one editor of one note.
+        - After the creation the list of the notes opens, as the author decided on 25 December 2026, which closes this step. The other option, the same form that stays open as an editor of the created note, needs the update of step 7 and is weighed again there.
         - The UUID comes from the client and is not trusted: a change looks for the note only among the notes of the user, so a UUID that belongs to a note of another user neither changes that note nor reveals that it exists.
         - The redirect after the creation stays, because it protects against something else, a reload of the page after the form was sent; alone it does not stop two quick clicks, whose requests both leave before the first answer. Disabling the button with JavaScript is rejected as the protection, because it works only in the browser and leaves a repeated request of any other client unprotected.
 6. Viewing an own note, after the answer to a note of another user is decided.
@@ -316,7 +315,6 @@ A question moves into the sections above once it is decided.
 - Restoring a forgotten password, which a finished product offers: it needs the sending of email, which arrives in 16, so 01 either names its absence as a limitation of its first version or gets it in another way.
 - The answer to a request for a note of another user: `404 Not Found`, which does not reveal that the note exists, or `403 Forbidden`; `404` is recommended.
 - Editing and deleting from a form, which sends only `GET` and `POST`: separate `POST` endpoints such as `POST /notes/{id}/delete`, or the hidden method filter of Spring MVC (`spring.mvc.hiddenmethod.filter.enabled`, off by default).
-- How steps 5.2 and 7 are divided, since the form that stays open after the creation already needs the update of step 7.
 - The protection of the data of a user against a change made elsewhere, for which a copy has no meaning, in steps 9.2 and 9.3: a change of the username and a change of the password that overlap must not undo each other. The kinds of changes and their protection are described in [ADR 0001](../docs/adr/0001-evolution-in-stages.md).
 - The answer to saving a note that has been deleted on another device in the meantime, where the typed text should not be lost; saving it as a new note, as in step 7, is the natural candidate.
 - The URL of the sign-up page is written twice: in `UserWebConstants.SIGN_UP_URL` and in `th:action="@{/signup}"` of `signup.html`, because a template does not see the constants of Java. The options, whose behaviour in Thymeleaf 3.1 is checked when the question is decided:
