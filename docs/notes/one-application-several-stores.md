@@ -598,6 +598,17 @@ The author then asked for a comparison of the whole application, which was made 
 | Tests of the storage | integration tests with MySQL and PostgreSQL | an abstract class with a subclass for each storage, H2 and HSQLDB in memory | an abstract class for each function with a subclass for each storage and DBMS | real servers of every DBMS |
 | Tools | Actuator, a cache, DevTools, a formatter, Checkstyle, JaCoCo | OpenAPI Generator, MapStruct, Swagger UI | none yet | Actuator comes in 22, the cache in 32, OpenAPI in 21; the formatter has no stage yet; DevTools and JaCoCo are to be considered |
 
+Beyond the parts of the table, these places would surprise a developer who knows the PetClinic or the common practice of Spring:
+
+| Place | Common practice | Reason, or what is open |
+|---|---|---|
+| constants stand in interfaces, such as `UserConstants` | a final class with a private constructor; an interface for constants is widely discouraged | a decision of the author: no private constructors |
+| `UserDetails.getUsername()` returns the UUID of the user | the name typed at the sign-in | the session must not depend on a name that can change |
+| `spring.config.import` names the file of the active profile, which Spring Boot reads anyway | no such line | it stops the start if the profile has no file |
+| `SpringCreateNoteService` and `SpringUpdateNoteService` call themselves again after a conflict | an error for the user, or a retry with a limit | no text is lost; the number of attempts has no limit in the code, to be considered |
+| the constructors of the services suppress an inspection of IntelliJ IDEA | no suppression | the editor does not see the storage, which only a starting point adds |
+| every starting point lists the modules of `core` | only the direct dependencies | none found; in the open questions of 01 |
+
 The PetClinic REST has changed as well: its controllers stand in packages by version, `controller.v1` and `controller.v2`, both under `/api`, and only the list with pages has an address of the second version, `/api/v2/owners`. Whether the API of 01 names a version is to be considered when it is built.
 
 The interfaces of Java are the one place where the approach of the PetClinic REST contradicts an earlier decision of the author, SOLID on every level. `ClinicService` gives every controller the operations on every entity, and a later microservice would have to divide it. The author took the recommendation on 25 December 2026: the path of a request and the replaceable storage follow the REST project, and the interfaces stay divided by action.

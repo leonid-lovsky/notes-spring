@@ -314,6 +314,7 @@ A question moves into the sections above once it is decided.
     | the list of notes reads and shows every text whole | the beginning of each text only; pages of a list in 03 | the beginning only |
     | no page can be built while the DBMS does not answer, because each one reads the name of the user | not considered yet | – |
     | the length of a password leans on the rule about its characters and on BCrypt, the length of a username on the Latin letters | each part guards its own limit; tests at the joints; a rule in bytes | [each part its own](../docs/notes/architectural-approaches.md#limits-that-lean-on-another-rule) |
+    | the creation and the change of a note try again after a conflict without a limit in the code | a limit and an error after it; as it is, because each new attempt meets a new identifier or a newer version | as it is |
     | every starting point lists the nine modules of `core`, although the modules of Spring bring them; a reader looks for a reason that does not exist | without these lines, tried on a copy: the three applications hold the same libraries; as it is, a full list of the parts | without the lines |
     | the length of the hash of a password stands in `core`, though only a column needs it | in the module of the storage | the module of the storage |
     | the language of the pages can be changed only by typing `?lang=ru`, and the sign-out forgets it; both are so in the Spring PetClinic | links in the menu; a cookie, `CookieLocaleResolver`; as it is | links in the menu, a departure from the PetClinic |
