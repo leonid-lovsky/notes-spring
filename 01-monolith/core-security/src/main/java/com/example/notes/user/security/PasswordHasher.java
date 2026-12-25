@@ -1,4 +1,4 @@
-package com.example.notes.user.password;
+package com.example.notes.user.security;
 
 import com.example.notes.user.model.Password;
 import com.example.notes.user.model.PasswordHash;

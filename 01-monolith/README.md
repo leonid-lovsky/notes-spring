@@ -107,7 +107,7 @@ Every later stage is measured against a working, tested, conventional Spring app
     | `user.model`, `note.model` of `core-model` | what there is: the user and the note, their values and the rules of these |
     | `user.service`, `note.service` of `core-service` | what can be asked of the application: the interfaces of the services |
     | `user.storage`, `note.storage` of `core-storage` | what the application needs of a storage |
-    | `user.password` of `core-security` | that a password is hashed |
+    | `user.security` of `core-security` | that a password is hashed |
     | `service.user`, `service.note` of `spring-service` | how the actions are carried out |
     | `validation` of `core-validation` | what a rule of a text is, and which rules a text breaks |
     | `security` | how Spring Security finds a user and hashes a password; the module `spring-security` |

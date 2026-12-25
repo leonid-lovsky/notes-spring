@@ -8,7 +8,7 @@ import com.example.notes.user.model.Username;
 import com.example.notes.user.service.CreateUserService;
 import com.example.notes.user.service.UsernameTakenException;
 import com.example.notes.user.storage.CreateUserStorage;
-import com.example.notes.user.password.PasswordHasher;
+import com.example.notes.user.security.PasswordHasher;
 import com.example.notes.user.storage.ReadUserStorage;
 import com.example.notes.user.storage.UserCreation;
 import org.springframework.stereotype.Service;
