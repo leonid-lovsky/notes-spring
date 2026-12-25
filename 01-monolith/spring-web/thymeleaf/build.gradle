@@ -1,5 +1,6 @@
 dependencies {
-    implementation project(':core')
+    implementation project(':core:model')
+    implementation project(':core:port-in')
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     runtimeOnly 'org.springframework.boot:spring-boot-starter-thymeleaf'

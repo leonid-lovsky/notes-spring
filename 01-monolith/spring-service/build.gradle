@@ -1,4 +1,6 @@
 dependencies {
-    implementation project(':core')
+    implementation project(':core:model')
+    implementation project(':core:port-in')
+    implementation project(':core:port-out')
     implementation 'org.springframework:spring-context'
 }

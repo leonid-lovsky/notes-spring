@@ -10,7 +10,7 @@ The application is a monolith with a hexagonal architecture, ports and adapters,
 spring-web/thymeleaf ──> core: port.in <── spring-service ──> core: port.out <── spring-data/jpa | spring-data/jdbc | spring-data/mongodb
 ```
 
-The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and `spring-storage-tests` have left `core`, and there are fourteen. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
+The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and `spring-storage-tests` have left `core`, `core` has been divided into three, and there are sixteen. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
 
 ## Comparison with the approaches
 
@@ -18,7 +18,7 @@ The marks, out of 10, are a judgement from reading the code and not a measuremen
 
 | Approach | Mark | What corresponds | What does not | Needed more fully in 01 |
 |---|---|---|---|---|
-| Hexagonal | 9 | the ports of the storage belong to `core` and have three adapters; the use cases, such as `CreateUserUseCase`, are the entry ports; a service cannot use JPA, because the library is not among the dependencies of `core` | the pages see the ports of the storage and could pass by the services | yes, by the time the services hold rules of access |
+| Hexagonal | 9 | the ports of the storage belong to `core` and have three adapters; the use cases, such as `CreateUserUseCase`, are the entry ports; a service cannot use JPA, because the library is not among the dependencies of `core` | none since 25 December 2026: the pages do not see the ports of the storage | done |
 | Layered | 8 | the layers of a page, a service and a storage, with dependencies in one direction; since 20 December 2026 the names of the classes tell them apart and no longer the packages | the same possible bypass; the storage depends on the core rather than the service on the storage, which is deliberate | yes, for the same reason |
 | Onion | 8 | dependencies point inwards, and the domain knows nothing about the storage | the domain, the services and the ports share one module, so the compiler does not check the boundaries between them | no |
 | Clean | 6 | the rule of dependencies | `core` uses Spring and Spring Security, and the services return the domain objects themselves | none for the hash of the password, which left `User` on 25 December 2026 |
@@ -56,7 +56,7 @@ The overall mark is 8 of 10. It is to be reviewed after the two operations of th
 In the order of importance:
 
 1. **The hash of the password reached the web layer.** Corrected on 25 December 2026: `User` holds no hash. `CreateUserPort.create` takes it beside the user, so that one record is still written at once, and only sign-in reads it, through `ReadPasswordHashPort`, at the price of one more query at sign-in. The data of sign-in are thereby separate from those of the application, as the move to an identity provider needs.
-2. **A controller can pass by a service.** The ports of the storage are public in `core`, so `spring-web/thymeleaf` sees them. No such call exists, but once the services hold the rules of access to a note, a bypass would be a problem of security.
+2. **A controller could pass by a service.** Corrected on 25 December 2026: the ports of the storage stand in the module `core/port-out`, which `spring-web/thymeleaf` does not have among its dependencies, so such a call does not compile (tried). Once the services hold the rules of access to a note, a bypass would have been a problem of security.
 3. **A note is tied to a user in JPA.** `JPANote` has a `@ManyToOne` to `JPAUser`, and `JPANoteStorage` uses `JPAUserRepository`. This follows the decision that each technology keeps a reference in the way natural to it. The link and the foreign key in the schemas will have to be reconsidered when functions become modules in 39 and services in 60; nothing needs to change before.
 4. **The model has almost no behaviour.** Since 24 December 2026 the username, the password, its hash and the content of a note are value objects, so an entity with an invalid value cannot be created. The methods that change an entity come with the functions that need them.
 5. **`core` contained an adapter of sign-in.** `StorageUserDetailsService` implements an interface of Spring Security. Resolved on 25 December 2026: it stands in the module `spring-security`, and `core` keeps only the interface `PasswordHasher`.
@@ -233,6 +233,8 @@ DRY, KISS, object-oriented programming and SOLID, which the author added to the 
 | objects that act and a core that describes | who decides, the object or the service | a rule about the object itself stays with the object, as `Username.RULES`; the order of the steps stays in the service |
 
 Where the principles disagree, the measure of the core decides.
+
+**The application as a construction set.** The view of the author of 25 December 2026: the more the application is divided into atoms, from classes and packages to modules and later microservices, the closer it is to the ideal architecture. The assistant adds a limit that agrees with the rule of atomicity in `CLAUDE.md`: an atom can be named without "and", understood by itself and changed by itself, and a part that is always changed together with another one is a splinter. The price of dividing grows with the level: a class costs a file, a module a build file and dependencies, a microservice the network, its failures and the loss of a common transaction. A service is therefore not a cleaner module but a module that has to live separately, and good atoms make it easy to take out in 56 and 60.
 
 MVC, MVP and MVVM, added to the list as well, are patterns of an interface and not of the core: they say how a screen is divided, and stand in an adapter in front of `port.in`. The pages here follow MVC, the way of Spring MVC with Thymeleaf; a client in React or on a mobile device may follow MVVM later, with a view model of its own. The core does not know which of them is used, and this is one more trial of its measure: a change from one to another changes no file of it.
 

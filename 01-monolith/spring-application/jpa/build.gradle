@@ -4,7 +4,9 @@ plugins {
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter'
-    runtimeOnly project(':core')
+    runtimeOnly project(':core:model')
+    runtimeOnly project(':core:port-in')
+    runtimeOnly project(':core:port-out')
     runtimeOnly project(':spring-service')
     runtimeOnly project(':spring-web:thymeleaf')
     runtimeOnly project(':spring-security')
