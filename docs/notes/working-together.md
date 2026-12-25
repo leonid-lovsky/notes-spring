@@ -18,7 +18,7 @@ Nothing else has to be described. When something is missing, the assistant asks 
 | "что дальше" | names one action, says in a few sentences what will change, and changes nothing |
 | "делай", after that answer or with a step named | the whole step: code, test, trial, build, documentation, memory, report |
 | "на твоё усмотрение", "додумай сам", "думай сам", "делай как хочешь" | chooses in the question that is being discussed, does it and records the choice as one that may be reconsidered |
-| "выводы", "фиксируй", "зафиксируй", "до завтра", "до следующей сессии" | one and the same, always in this order: reviews the repository; brings the documentation in line with the dialogue since the last commit, "Now" and the open questions included; draws the conclusions and writes them down, those about the project in the records that they concern and the lessons of the common work in this file, or nothing if there is nothing new; brings the memory in line; builds, commits and pushes; and says in a few lines what was committed, where the work stands and what is to be considered. A step that is not finished or does not build is not committed but named |
+| "выводы", "фиксируй", "зафиксируй", "до завтра", "до следующей сессии" | one and the same, always in this order: reviews the repository, the structure included, by [the lists below](#the-check-of-the-structure); brings the documentation in line with the dialogue since the last commit, "Now" and the open questions included; draws the conclusions and writes them down, those about the project in the records that they concern and the lessons of the common work in this file, or nothing if there is nothing new; brings the memory in line; builds, commits and pushes; and says in a few lines what was committed, where the work stands and what is to be considered. A step that is not finished or does not build is not committed but named |
 | "стоп", "остановись", "не сейчас" | stops, leaves everything as it is and does not return to the topic by itself |
 
 The words stand for their meaning: another word or phrase that says the same is the same command, as the author said on 25 December 2026.
@@ -198,6 +198,23 @@ The report then has at most four parts: what was done, how it was checked, what 
 | of four requests of one form for editing three left a superfluous copy; the documentation called such cases few | the limitation was accepted before the page existed and nobody could count | an accepted limitation is measured when the function is built, and the number goes beside it for a new decision |
 | the same sentence, "make conclusions from our dialogue", was written again and again | a command that is often repeated had no word of its own | the author made "выводы" a word of command; when a request comes for the third time, the assistant proposes a word for it |
 | "Now" and the step were brought up to date after the editing of a note, while five other places still said that a note cannot be changed | only the records about the function itself were read again | after a function the documentation is searched for sentences that said "not yet" about it, and for numbers, such as how many classes there are |
+| the structure had been called finished several times, and the lists from the code found a circle between two packages that stands since the layout was made | it was checked by reading and by impression, and only for the part under discussion | the author asked that every command of this kind includes the check; it is described below, so that it does not depend on the memory of the assistant |
+
+## The check of the structure
+
+Asked by the author on 25 December 2026 for every "выводы", "фиксируй" and "до завтра". The lists are taken from the code, and each is compared with its rule:
+
+| List | Rule |
+|---|---|
+| the imports between the packages of the project | no two packages know each other, directly or through others; every dependency points to `core`; `user` and `note` do not know each other |
+| the imports of `core` | only the JDK and JSpecify |
+| the dependencies of each `build.gradle` beside the imports of its classes | the kind is right, and nothing is declared that is not used |
+| the classes with their modules and packages | one word for a layer in the module, the package and the ending of the interface; a part is in the place that its name promises; no package in two modules |
+| the classes with the same name, and the parts with like content | nothing is written twice, and like parts have a like structure and visibility |
+| the changed files in the inspections of the editor | no warnings caused by the project |
+| the documentation | no old names and no "not yet" about what exists |
+
+A breach of a recorded rule that changes no behaviour is corrected at once. A question of taste or a decision goes into the open questions with a recommendation. When no code has changed since the last check, it is not repeated.
 
 ## To be considered: the command to commit
 

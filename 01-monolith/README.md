@@ -10,7 +10,7 @@ The state of the work, updated when a step begins and when it is finished. The a
 |---|---|
 | Milestone | 1, the application grows |
 | Function | deleting an own note (step 8). Editing, step 7, is finished |
-| Next action | the decisions of step 8, one at a time |
+| Next action | the first row of the table in [The structure checked by lists](../docs/notes/architectural-approaches.md#the-structure-checked-by-lists), the creator of a note as a plain UUID; then the decisions of step 8 |
 | Whose action | the author decides; the assistant shows the options |
 | Done when | the decisions are recorded, and the page of a note has a button that deletes it |
 | After it | the account. The improvements of the core wait beside them and are taken when a function needs them: the time and the identifiers through interfaces of their own, one form of an outcome in the services, the narrow interfaces of reading, the UUID of the creator in JPA and JDBC, and the constants next to their values; they are in `docs/notes/architectural-approaches.md`, "The measure of the core" and "SOLID on every level" |
@@ -68,7 +68,7 @@ Every later stage is measured against a working, tested, conventional Spring app
     | `core-service/user`, `core-service/note` | what can be done | the model of the function |
     | `core-storage/user`, `core-storage/note` | what the application needs of a storage | the model of the function |
     | `core-security` | that a password is hashed | `core-model/user` |
-    | `spring-service/user`, `spring-service/note` | how the actions are carried out: the order of the steps of each, and the present time | the model and the use cases and the storage of the function; for a user also `core-security` |
+    | `spring-service/user`, `spring-service/note` | how the actions are carried out: the order of the steps of each, and the present time | the model, the service and the storage of the function; for a user also `core-security` |
     | `spring-security` | how Spring Security hashes a password and finds a user | `core-model/user`, `core-storage/user`, `core-security` |
     | `spring-web/thymeleaf` | Spring MVC, the templates of Thymeleaf, the forms, the security of the pages | `core-validation`, `core-model`, `core-service` |
     | `spring-storage/jpa` | the storage with Spring Data JPA | `core-model`, `core-storage` |
@@ -301,7 +301,7 @@ The author asked on 25 December 2026 to record everything that the application d
 
 A question moves into the sections above once it is decided.
 
-- When to return to the architecture and the structure, asked by the author on 25 December 2026. Recommended and not decided: after step 8 and before step 9. Then a note is created, read, changed and deleted through every layer, so the structure is judged by a whole function rather than by a guess, and the account has not repeated its unevennesses yet. The subjects of that review, in this order: one form of an outcome, because the service of a note answers a change with `UpdateNoteOutcome` while the service of a user throws `UsernameTakenException`, and changing a username in step 9 would add one more; the time and the identifiers through interfaces of their own, because `CurrentTime` stands twice; `NoteController`, which holds all the actions of a note, as in the PetClinic, and has four services. A second review comes before the REST API, whose contract makes changes expensive.
+- The structure was checked by lists on 25 December 2026, at the request of the author; what was found is in [Architectural approaches](../docs/notes/architectural-approaches.md#the-structure-checked-by-lists). Two breaches of a rule were corrected at once, and the rest waits for a decision, one at a time. Recommended before step 9, because the account would repeat the unevennesses, and once more before the REST API, whose contract makes changes expensive.
 - What remains of the requirement of identical behaviour with every combination of technologies: the REST API, the check of every row of the table of the features of a store in [docs/notes/one-application-several-stores.md](../docs/notes/one-application-several-stores.md#identical-behaviour-by-architecture), and the operations of the storage that the following steps need, such as deleting.
 - To be decided when this stage is finished and before the next one is copied: the tool for an interface in code, described in [docs/notes/model-driven-ui.md](../docs/notes/model-driven-ui.md). It does not affect this stage, whose pages stay with Thymeleaf.
 - To be considered: which practices of the Spring PetClinic and the Spring PetClinic REST to take over. None is decided; each is weighed by itself, with what it would replace here. Seen in their files on 20 December 2026, and compared in [docs/notes/one-application-several-stores.md](../docs/notes/one-application-several-stores.md#comparison-with-the-spring-petclinic):

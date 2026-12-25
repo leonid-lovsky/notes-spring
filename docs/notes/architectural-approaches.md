@@ -301,6 +301,29 @@ The dependencies go one way, from the modules of Spring to those of `core`. Ther
 
 No function of a note touched a module of the user, and `core` changed only where the application learned something new. The price is seen as well: what the storage has to do is written three times, nearly alike. The first change of a stored record confirmed both: no module of the user and no setting changed, and the method `update` is nearly the same in the three storages.
 
+### The structure checked by lists
+
+The modules, their dependencies, the packages, the names and the visibility of every class were listed from the code on 25 December 2026 and compared with the rules. What holds:
+
+- `core` imports nothing but the JDK and the annotations of JSpecify;
+- every dependency points to `core`, no module knows a function that it does not serve, except the pages, the storages and the tests, which serve both;
+- no package lies in two modules, apart from the root package of the three starting points, of which only one is started;
+- module, package and ending of an interface have one word in every layer, with `PasswordHasher` as the known exception.
+
+Two breaches were corrected on that day: the packages `web.thymeleaf` and `web.thymeleaf.user` knew each other, so `FormRules` moved to a package of its own, `web.thymeleaf.form`; and `spring-storage-tests` declared `spring-tx`, which none of its classes imports.
+
+What is uneven, in the order in which the assistant recommends to take it; none of it is decided:
+
+| Place | What is uneven | Recommended |
+|---|---|---|
+| the creator of a note in JPA and JDBC | `JPANote` refers to `JPAUser` and `JDBCNote` to `JDBCUser`, so a storage of notes needs the one of users, while MongoDB keeps the plain UUID; a separate service of notes could not take its storage whole | the plain UUID in all three, which also removes `JPAUserRepository` from `JPANoteStorage`. It reverses the decision that each technology keeps the reference in the way natural to it; the foreign key of the schemas can stay until the services are divided |
+| refusals of the services | a change of a note answers with a value, `UpdateNoteOutcome`, a taken username with an exception, `UsernameTakenException` | a value in both, before step 9 adds a third refusal |
+| names of the outcomes | `NoteCreation`, `NoteUpdate` and `UserCreation` in the storage, `UpdateNoteOutcome` in the service; the first ones do not say that they are outcomes | one ending, chosen together with the row above |
+| `CurrentTime` | the same class in `spring-service/user` and `spring-service/note` | an interface in `core` with one implementation |
+| visibility | the storages are hidden in their packages, while the controllers, the services and the classes of `spring-security` are `public`, although no other package uses them | hidden as well, as the controllers of the PetClinic are; the form objects stay `public`, because Spring reads them |
+| `StorageTests` | since the change of a note it also tests the rules of the services | the tests of the services in a class of their own |
+| `ReadUserStorage`, `UserConstants` | three methods for three callers; the constants of the name, the password and its hash together | divided when a user is changed, in step 9 |
+
 **The packages `service` and `storage`** were named `port.in` and `port.out` until 25 December 2026, when the author noticed that these names pass the check of this section badly: "in" and "out" do not say of what, the package repeats what `...UseCase` and `...Port` already say, and `port` is a level that holds nothing else. They are in use, but there is no common word. Of the twelve Java repositories with the most stars that GitHub finds for "hexagonal architecture", looked through on that day, two have `port/in` and `port/out`, [buckpal](https://github.com/thombergs/buckpal), the example of a book, and the one of [Woltmann](https://github.com/SvenWoltmann/hexagonal-architecture-java); others say `ports/inbound`, `port/input` or `ports/driving`, and [one](https://github.com/AlicanAkkus/Modular-Architecture-Hexagonal-Demo-Project) has `usecase` and `port` side by side in each function. That pair was tried first, and `port` failed the same check: a developer who does not know the approach thinks of a network port, and the author asked at once how `usecase` differs from `port`. The package is therefore named after what the application needs, as the author proposed: `storage`, and a package of its own for `PasswordHasher`, which stores nothing, now `user.security`. A later need gets a package of its own name, so that the tree lists the needs.
 
 **One rule for the names**, taken on the same day on the questions of the author. A layer has one word, which stands in the module, the package and the ending of the interface, and the implementation puts its technology in front:
