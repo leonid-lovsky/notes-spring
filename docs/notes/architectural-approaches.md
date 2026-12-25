@@ -169,7 +169,7 @@ The author remarked on 25 December 2026 that the length of a password and the ch
 |---|---|---|
 | a password of at most 64 characters | BCrypt takes at most 72 bytes, and 64 characters are 64 bytes only because `Password` accepts nothing but ASCII | with Cyrillic letters allowed, a password of 37 of them fails with an exception while it is hashed, and one of 36 is accepted at sign-in with anything typed after it |
 | a username of at most 32 characters, and the column `normalized_username` of the same length | the lowercase form is as long as the username only because `Username` accepts nothing but Latin letters | `İ` becomes two characters in lowercase, so a valid username may not fit into its column |
-| a hash of at most 500 characters | a column of the relational schemas; the number stands in `core` as `PASSWORD_HASH_MAX_LENGTH`, though only `JPAUser` uses it | another algorithm may need more, and `core` would have to change |
+| a hash of at most 500 characters | a column of the relational schemas; the number stood in `core`, though only `JPAUser` uses it, and is `PASSWORD_HASH_MAX_CHARACTERS` of `JPAConstants` since 25 December 2026 | another algorithm may need more; now only the storage changes, its schemas and `JPAConstants` |
 
 Nothing is broken today, because both rules hold. The cause is the same as with the length of a note: a limit of a technology stands in `core`, or is kept there by luck.
 
@@ -273,8 +273,8 @@ Whether the core has arrived is checked by three questions: does it import nothi
 | Place | What it is | Recommended | Step |
 |---|---|---|---|
 | `UserId.parse`, `UserId.asText`, `NoteCreatorId.parse` | the form of a UUID in a session | move to the one place that finds the signed-in user; they were to disappear with an identifier that holds a text, which was withdrawn | with that place |
-| `USERNAME_TAKEN_MESSAGE`, `USER_NOT_FOUND_MESSAGE` | texts for a reader of a log or an exception | the first leaves with its exception, the second moves to `spring-security`, its only user | 5; the second at any time |
-| `PASSWORD_HASH_MAX_LENGTH` | the length of a column, used by `JPAUser` alone | moves to the storage with JPA | 4 |
+| `USERNAME_TAKEN_MESSAGE`, `USER_NOT_FOUND_MESSAGE` | texts for a reader of a log or an exception | each stands beside its only user: the first in `UserServiceConstants` of `core-service`, until its exception leaves, the second in `SecurityConstants` of `spring-security` | done on 25 December 2026; the exception with 5 |
+| `PASSWORD_HASH_MAX_CHARACTERS` | the length of a column, used by `JPAUser` alone | moved to `JPAConstants` in the storage with JPA | done on 25 December 2026 |
 | the constructors of the values | an exception for an invalid value, so the function has no answer for some arguments | both forms tried on 25 December 2026: the exception is taken, as the one that a beginner reads without an explanation; the form asks `RULES.brokenBy(text)` first, which is pure and answers for every text | 6, done |
 
 The ports and the interfaces of the services stay: a declaration carries nothing out, and what is impure is its implementation outside.
@@ -348,7 +348,9 @@ SonarQube, whose rules were read in its source, reports the interface by [S1214]
 
 The advice against such an interface has two reasons. The first is a class that implements it in order to write the names of the constants without their source: the constants become a part of what the class offers to others, which the documentation of Java calls [the Constant Interface Antipattern](https://docs.oracle.com/javase/8/docs/technotes/guides/language/static-import.html). It does not concern the project, where no class implements such a file. The second is the meaning of the word: an interface says what can be done, and a list of values says nothing of the kind. This one stays true and is the price of the form, because Java has no form for a named place of constants.
 
-Declined: each constant in the type that it describes, tried on a copy for the whole of `core`, because the constants are then searched for in several classes; and a record without components, which can be created and usually holds data.
+**In which file a constant stands.** Decided by the author on 25 December 2026: in the constants file of the module that uses it, and, if several modules use it, of the module to which its meaning belongs. `USERNAME_MAX_CHARACTERS` is a rule of the username and stays in `UserConstants`, from which `JPAUser` takes it, while the length of the column for the hash is a matter of the storage and stands in `JPAConstants`. A file that everyone may read invites what does not belong there: three of the ten constants of `UserConstants` were used by no class of the model. The files of `core-service` and `spring-security` are visible in their package only. The price is two files with one constant each.
+
+Declined: each constant in the type that it describes, tried on a copy for the whole of `core`, because the constants are then searched for in several classes, and one that several classes share, such as `ID_NULL_MESSAGE` with its five, would be repeated or taken from a class that it does not belong to; and a record without components, which can be created and usually holds data.
 
 **A common ancestor, generics and interfaces for the models.** The author wants the entities and the values to have a common ancestor each, so that the declaration says of which kind a type is, and asked on 25 December 2026 whether they should be generic or interfaces, for the sake of moving the core elsewhere. Tried on a copy with all the tests in the five combinations, and done on the same day at the word of the author.
 

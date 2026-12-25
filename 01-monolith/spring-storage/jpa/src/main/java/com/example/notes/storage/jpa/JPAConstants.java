@@ -17,4 +17,5 @@ public interface JPAConstants {
     String CREATOR_UUID = "creator_uuid";
 
     int MILLISECOND_PRECISION = 3;
+    int PASSWORD_HASH_MAX_CHARACTERS = 500;
 }
