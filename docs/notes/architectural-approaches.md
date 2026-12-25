@@ -249,6 +249,16 @@ Where the principles disagree, the measure of the core decides.
 
 The limit is the one of the atoms: a part with one reason to change is not divided further.
 
+**A descriptive structure of the whole application.** Decided by the author on 25 December 2026 as a principle; the names below are candidates of the assistant and not decided.
+
+| Name | What it does not say | Candidate |
+|---|---|---|
+| the module `core` | once `use-case` stands beside it, it holds only what there is, while the author calls `core` everything that knows no technology | `model`, as in the project of Woltmann, so that `model` and `use-case` together are the core |
+| the modules `spring-data/*` | their packages are named `storage.jpa` and their tests `spring-storage-tests`, so one thing has two names; their jars are also named like those of Spring Data | `spring-storage/*` |
+| the package `record` | what a record is here, and it reads like the word of Java | goes with the types of the dates and the version |
+| `PasswordHasher` | that it is a port | `HashPasswordPort` |
+| `UserCreation` | that it is an outcome | goes with the step of the outcome |
+
 **The application as a construction set.** The view of the author of 25 December 2026: the more the application is divided into atoms, from classes and packages to modules and later microservices, the closer it is to the ideal architecture. The assistant adds a limit that agrees with the rule of atomicity in `CLAUDE.md`: an atom can be named without "and", understood by itself and changed by itself, and a part that is always changed together with another one is a splinter. The price of dividing grows with the level: a class costs a file, a module a build file and dependencies, a microservice the network, its failures and the loss of a common transaction. A service is therefore not a cleaner module but a module that has to live separately, and good atoms make it easy to take out in 56 and 60.
 
 MVC, MVP and MVVM, added to the list as well, are patterns of an interface and not of the core: they say how a screen is divided, and stand in an adapter in front of `port.in`. The pages here follow MVC, the way of Spring MVC with Thymeleaf; a client in React or on a mobile device may follow MVVM later, with a view model of its own. The core does not know which of them is used, and this is one more trial of its measure: a change from one to another changes no file of it.
