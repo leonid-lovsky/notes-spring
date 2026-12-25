@@ -58,6 +58,24 @@ Comments are not on the list: the few in the production code say why and not wha
 
 Large Class, Refused Bequest, Parallel Inheritance Hierarchies and Insider Trading, called Inappropriate Intimacy in the catalogue: the classes are short, and the production code inherits only from the types of the frameworks. Loops: there are none. Alternative Classes with Different Interfaces: the services and the storages use the same names for the same operations. Mutable Data is limited to the forms and the classes of JPA, which their frameworks fill. Mysterious Name and Lazy Element were not found by reading, which is a judgement and not a proof, and unused code was not searched for with a tool.
 
+## Smells that seem to forbid every form
+
+Constants alone, data alone, static methods alone and private constructors are all called smells, and taken literally these judgements leave no form at all. The author asked on 25 December 2026 what then remains. The answer is an observation and changes neither a rule nor the code: each judgement concerns a harm, and where the harm is absent, the form is no fault. The harms are worded by the assistant, except where a source is named.
+
+| Form | The harm | Without the harm | Here |
+|---|---|---|---|
+| a file of constants | a class implements the interface and takes the constants into what it offers; or one file gathers constants without a common meaning | a file for each function, which no class implements | `UserConstants`, `NoteConstants`. SonarQube objects to the interface and not to a file of constants: for constants that several classes use equally, [S1214](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1214.html) itself recommends a final class with a private constructor |
+| a class of data, an anaemic model | the data can be changed from anywhere, so every caller has to keep the rules | data that do not change and cannot be created in a wrong state | `Username`, `Note` |
+| a static method | it hides a dependency or a state, such as the present time or a store, and cannot be replaced | a pure function, whose result depends only on its arguments | `Rule.longest`, `UserId.parse`; `CurrentTime.now()` had the harm and was removed |
+| a private constructor | for the author, a line that says nothing, or a hidden second way of creation | a constructor that checks, open to everyone | the constructors of the values; the rule that there are no private constructors stays |
+
+**Constants without duplication.** Two questions are kept apart: how many times a constant is written, and where. It is written once, in the place of its owner, and everyone else refers to it, whether the owner is a type or a file; a constant beside the data is therefore not repeated either. `USERNAME_MAX_CHARACTERS` stands in `UserConstants`, and both `Username` and the mapping of `JPAUser` refer to it. The project keeps the file for each function, because the author wants to find the constants in one place.
+
+- Equal values are not yet a duplication. It is one when both have to change together: the names of the columns in `JPAConstants` and `JDBCConstants` name the same schema and are a duplication, listed above with its reason, while a minimum of a password and a precision of a date that happened to be equal would not be.
+- A constant that is a value of a type stands in this type, as `EntityVersion.INITIAL` and `Username.RULES` do. In `model.constants` it would close a circle, because the constants would refer to the values, which refer to them.
+
+**Object-oriented and functional programming.** They answer different questions, so the project takes both: objects draw the boundaries, the ports and the adapters that can be replaced, and the functional paradigm fills the centre with data that do not change, as [The functional paradigm](architectural-approaches.md#the-functional-paradigm) describes. Errors between threads come from a shared state that changes and not from objects as such: a record can be shared by threads without a lock if its fields do not change either. Hiding is no property of objects alone: a module of Haskell hides a constructor and offers a function that checks, for the same purpose as the constructor of `Username`.
+
 ## Smells and their usual remedies
 
 | Smell | Sign | Usual remedy |
