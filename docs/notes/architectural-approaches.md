@@ -176,6 +176,17 @@ The author asks of the core that it is declarative, independent of technologies 
 
 Whether the core has arrived is checked by three questions: does it import nothing of Spring and Jakarta; does no method of it call a port, the clock or a random generator; and can a developer who does not know Spring explain any of its files? Two limits remain. Java does not check purity: the boundary of the module keeps libraries out, but not `Instant.now()`. And the constructor of a value throws an exception for an invalid value, which is usual in Java, while an expected refusal, such as a taken username, becomes a value.
 
+**Absolutely pure and declarative**, as the author required on 25 December 2026. A review of every file of `core` on that day found, beside the places that the steps of the scheme name already:
+
+| Place | What it is | Recommended | Step |
+|---|---|---|---|
+| `UserId.parse`, `UserId.asText` | the form of a UUID in a session | disappear, because the identifier holds a text itself | 2 |
+| `USERNAME_TAKEN_MESSAGE`, `USER_NOT_FOUND_MESSAGE` | texts for a reader of a log or an exception | the first leaves with its exception, the second moves to `spring-security`, its only user | 5; the second at any time |
+| `PASSWORD_HASH_MAX_LENGTH` | the length of a column, used by `JPAUser` alone | moves to the storage with JPA | 4 |
+| the constructors of the values | an exception for an invalid value, so the function has no answer for some arguments | open: an exception as a mistake of the programmer, or a function that returns the value or the broken rules | 6 |
+
+The ports and the interfaces of the services stay: a declaration carries nothing out, and what is impure is its implementation outside.
+
 JSpecify, `@Nullable` and `@NullMarked`, is a library too, but its names say what they mean, and it has no behaviour. Whether it stays is to be considered.
 
 ### The functional paradigm
