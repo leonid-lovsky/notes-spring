@@ -1,0 +1,191 @@
+package com.example.notes.web;
+
+import org.htmlunit.WebClient;
+import org.htmlunit.html.DomNode;
+import org.htmlunit.html.HtmlElement;
+import org.htmlunit.html.HtmlInput;
+import org.htmlunit.html.HtmlPage;
+import org.htmlunit.html.HtmlTextArea;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.web.server.LocalServerPort;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+// what a user does in a browser: only addresses, fields and buttons are known here, and no class of the application
+public abstract class PageTests {
+
+    private static final String HOST = "http://localhost:";
+    private static final String SIGN_UP_URL = "/signup";
+    private static final String LOGIN_URL = "/login";
+    private static final String NOTES_URL = "/notes";
+    private static final String NEW_NOTE_URL = "/notes/new";
+    private static final String USERNAME_FIELD = "username";
+    private static final String PASSWORD_FIELD = "password";
+    private static final String CONTENT_FIELD = "content";
+    private static final String BUTTON = "button[type=submit]";
+    private static final String SIGNED_IN_USERNAME = ".navbar-text";
+    private static final String FIELD_ERROR = ".invalid-feedback";
+    private static final String FORM_ERROR = ".alert-danger";
+    private static final String NOTE = ".list-group-item";
+    private static final String PASSWORD = "correct horse";
+    private static final String OTHER_PASSWORD = "wrong horse";
+    private static final String CONTENT = "Купить молоко 😀 <b>сегодня</b>";
+    private static final int CONTENT_MAX_LENGTH = 100_000;
+
+    @LocalServerPort
+    private int port;
+
+    private WebClient browser;
+
+    @BeforeEach
+    void openBrowser() {
+        this.browser = new WebClient();
+        this.browser.getOptions().setJavaScriptEnabled(false);
+        this.browser.getOptions().setCssEnabled(false);
+    }
+
+    @AfterEach
+    void closeBrowser() {
+        this.browser.close();
+    }
+
+    @Test
+    void userSignsUpAndSignsIn() throws IOException {
+        String username = uniqueUsername();
+
+        HtmlPage pageAfterSignUp = signUp(username);
+        HtmlPage pageAfterSignIn = signIn(username, PASSWORD);
+
+        assertThat(pathOf(pageAfterSignUp)).isEqualTo(LOGIN_URL);
+        assertThat(textsOf(pageAfterSignIn, SIGNED_IN_USERNAME)).containsExactly(username);
+    }
+
+    @Test
+    void takenUsernameIsRefusedInAnotherCase() throws IOException {
+        String username = uniqueUsername();
+        String sameUsername = username.toUpperCase(Locale.ROOT);
+        signUp(username);
+
+        HtmlPage page = signUp(sameUsername);
+
+        assertThat(pathOf(page)).isEqualTo(SIGN_UP_URL);
+        assertThat(textsOf(page, FIELD_ERROR)).singleElement().asString().contains(sameUsername);
+    }
+
+    @Test
+    void wrongPasswordIsRefused() throws IOException {
+        String username = uniqueUsername();
+        signUp(username);
+
+        HtmlPage page = signIn(username, OTHER_PASSWORD);
+
+        assertThat(pathOf(page)).isEqualTo(LOGIN_URL);
+        assertThat(textsOf(page, FORM_ERROR)).hasSize(1);
+        assertThat(textsOf(page, SIGNED_IN_USERNAME)).isEmpty();
+    }
+
+    @Test
+    void notesAreShownOnlyAfterSignIn() throws IOException {
+        HtmlPage page = open(NOTES_URL);
+
+        assertThat(pathOf(page)).isEqualTo(LOGIN_URL);
+    }
+
+    @Test
+    void createdNoteIsListedAsItWasTyped() throws IOException {
+        signUpAndSignIn();
+
+        HtmlPage page = createNote(CONTENT);
+
+        assertThat(pathOf(page)).isEqualTo(NOTES_URL);
+        assertThat(textsOf(page, NOTE)).containsExactly(CONTENT);
+    }
+
+    @Test
+    void refusedTextIsKeptInTheForm() throws IOException {
+        String tooLongContent = "ж".repeat(CONTENT_MAX_LENGTH + 1);
+        signUpAndSignIn();
+
+        HtmlPage page = createNote(tooLongContent);
+
+        HtmlTextArea contentField = page.getHtmlElementById(CONTENT_FIELD);
+        assertThat(contentField.getText()).isEqualTo(tooLongContent);
+        assertThat(textsOf(page, FIELD_ERROR)).hasSize(1);
+        assertThat(textsOf(open(NOTES_URL), NOTE)).isEmpty();
+    }
+
+    @Test
+    void notesOfAnotherUserAreNotShown() throws IOException {
+        signUpAndSignIn();
+        createNote(CONTENT);
+        this.browser.getCookieManager().clearCookies();
+        signUpAndSignIn();
+
+        HtmlPage page = open(NOTES_URL);
+
+        assertThat(pathOf(page)).isEqualTo(NOTES_URL);
+        assertThat(textsOf(page, NOTE)).isEmpty();
+    }
+
+    private void signUpAndSignIn() throws IOException {
+        String username = uniqueUsername();
+        signUp(username);
+        signIn(username, PASSWORD);
+    }
+
+    private HtmlPage signUp(String username) throws IOException {
+        return sendCredentials(SIGN_UP_URL, username, PASSWORD);
+    }
+
+    private HtmlPage signIn(String username, String password) throws IOException {
+        return sendCredentials(LOGIN_URL, username, password);
+    }
+
+    private HtmlPage sendCredentials(String url, String username, String password) throws IOException {
+        HtmlPage page = open(url);
+        HtmlInput usernameField = page.getHtmlElementById(USERNAME_FIELD);
+        usernameField.setValue(username);
+        HtmlInput passwordField = page.getHtmlElementById(PASSWORD_FIELD);
+        passwordField.setValue(password);
+        return send(passwordField);
+    }
+
+    private HtmlPage createNote(String content) throws IOException {
+        HtmlPage page = open(NEW_NOTE_URL);
+        HtmlTextArea contentField = page.getHtmlElementById(CONTENT_FIELD);
+        contentField.setText(content);
+        return send(contentField);
+    }
+
+    private HtmlPage open(String url) throws IOException {
+        return this.browser.getPage(HOST + this.port + url);
+    }
+
+    // the page has another form with a button, for signing out
+    private static HtmlPage send(HtmlElement field) throws IOException {
+        HtmlElement button = field.getEnclosingForm().querySelector(BUTTON);
+        return button.click();
+    }
+
+    private static String pathOf(HtmlPage page) {
+        return page.getUrl().getPath();
+    }
+
+    private static List<String> textsOf(HtmlPage page, String selector) {
+        return page.querySelectorAll(selector).stream()
+            .map(DomNode::getTextContent)
+            .toList();
+    }
+
+    private static String uniqueUsername() {
+        String uniquePart = UUID.randomUUID().toString().substring(0, 8);
+        return "Bob-" + uniquePart;
+    }
+}

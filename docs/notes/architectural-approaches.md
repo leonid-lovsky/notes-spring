@@ -10,7 +10,7 @@ The application is a monolith with a hexagonal architecture, ports and adapters,
 spring-web/thymeleaf ──> core-use-case: port.in <── spring-service ──> core-use-case: port.out <── spring-storage/jpa | spring-storage/jdbc | spring-storage/mongodb
 ```
 
-The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and `spring-storage-tests` have left `core`, `core` has been divided into five and `spring-service` into two, and there are nineteen. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
+The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and `spring-storage-tests` have left `core`, `core` has been divided into five and `spring-service` into two, and there are twenty. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
 
 ## Comparison with the approaches
 
@@ -278,11 +278,14 @@ spring-storage/         how it is stored
 spring-database/        where it is stored
     postgresql/  mysql/  mongodb/
 spring-storage-tests/   what every storage promises
+spring-web-tests/       what a user does in a browser
 spring-application/     what is started
     jpa/  jdbc/  mongodb/
 ```
 
-The dependencies go one way, from the modules of Spring to `core-use-case`, `core-model` and `core-validation`. There are 19 modules and no more than two levels. `user` and `note` share only the language of the rules. A module `core-model/record` for the dates was rejected, because nothing whole was left for it.
+The dependencies go one way, from the modules of Spring to `core-use-case`, `core-model` and `core-validation`. There are 20 modules and no more than two levels. `user` and `note` share only the language of the rules. A module `core-model/record` for the dates was rejected, because nothing whole was left for it.
+
+**The names `port.in` and `port.out`** pass the check of this section badly, as the author noticed on 25 December 2026: "in" and "out" do not say of what, the package repeats what `...UseCase` and `...Port` already say, and `port` is a level that holds nothing else. They are in use, but there is no common word. Of the twelve Java repositories with the most stars that GitHub finds for "hexagonal architecture", looked through on that day, two have `port/in` and `port/out`, [buckpal](https://github.com/thombergs/buckpal), the example of a book, and the one of [Woltmann](https://github.com/SvenWoltmann/hexagonal-architecture-java); others say `ports/inbound`, `port/input` or `ports/driving`, and [one](https://github.com/AlicanAkkus/Modular-Architecture-Hexagonal-Demo-Project) has `usecase` and `port` side by side in each function. The last pair is recommended here and not decided: `note.usecase` with `CreateNoteUseCase` and `note.port` with `CreateNotePort`. Its price is that hexagonal architecture calls both sides ports, and `port` alone is not clear to everybody either: a developer who does not know the approach thinks of a network port first, and only the names inside, such as `CreateNotePort` and `ReadNotesPort`, show what is meant.
 
 **How a division is decided.** The structure of the modules was changed several times on 25 December 2026, each time because one question had not been asked. The questions, in their order:
 

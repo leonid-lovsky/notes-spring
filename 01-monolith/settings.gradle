@@ -16,6 +16,7 @@ include 'spring-database:postgresql'
 include 'spring-database:mysql'
 include 'spring-database:mongodb'
 include 'spring-storage-tests'
+include 'spring-web-tests'
 
 include 'spring-application:jpa'
 include 'spring-application:jdbc'
