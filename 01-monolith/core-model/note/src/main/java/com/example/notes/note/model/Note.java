@@ -15,8 +15,8 @@ public final class Note {
     private final CreatorId creatorId;
 
     public Note(NoteId id, NoteCreatedAt createdAt, NoteContent content, CreatorId creatorId) {
-        NoteUpdatedAt updatedAt = new NoteUpdatedAt(createdAt.value());
-        this(id, NoteVersion.INITIAL, createdAt, updatedAt, content, creatorId);
+        NoteUpdatedAt initialUpdatedAt = new NoteUpdatedAt(createdAt.value());
+        this(id, NoteVersion.INITIAL, createdAt, initialUpdatedAt, content, creatorId);
     }
 
     public Note(NoteId id, NoteVersion version, NoteCreatedAt createdAt, NoteUpdatedAt updatedAt, NoteContent content, CreatorId creatorId) {

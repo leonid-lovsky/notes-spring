@@ -14,8 +14,8 @@ public final class User {
     private final Username username;
 
     public User(UserId id, UserCreatedAt createdAt, Username username) {
-        UserUpdatedAt updatedAt = new UserUpdatedAt(createdAt.value());
-        this(id, UserVersion.INITIAL, createdAt, updatedAt, username);
+        UserUpdatedAt initialUpdatedAt = new UserUpdatedAt(createdAt.value());
+        this(id, UserVersion.INITIAL, createdAt, initialUpdatedAt, username);
     }
 
     public User(UserId id, UserVersion version, UserCreatedAt createdAt, UserUpdatedAt updatedAt, Username username) {
