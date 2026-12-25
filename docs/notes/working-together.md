@@ -16,7 +16,7 @@ Nothing else has to be described. When something is missing, the assistant asks 
 | Word | What the assistant does |
 |---|---|
 | "что дальше" | names one action, says in a few sentences what will change, and changes nothing |
-| "по порядку", "давай по порядку" | goes through the proposed changes briefly and step by step, one in an answer: the place, the problem in a sentence, two or three options in a line each, the recommendation and one question; the next one comes only after the author has closed the present one; changes nothing |
+| "по порядку", "давай по порядку" | names one concrete task that is being solved and the options for it, with a recommendation, and nothing else: no plan, no list of what comes later, no second task; the next one comes only after the author has closed the present one; changes nothing |
 | "делай", after that answer or with a step named | the whole step: code, test, trial, build, documentation, memory, report |
 | "на твоё усмотрение", "додумай сам", "думай сам", "делай как хочешь" | chooses in the question that is being discussed, does it and records the choice as one that may be reconsidered |
 | "проверь", "проверь проект", "проверь структуру" and the like | the code, the structure, the names, the architecture and the rest of the project by [the lists below](#the-check-of-the-structure), or only the thing that is named; corrects breaches of recorded rules that change no behaviour, asks about the others, and says in a few lines what was found |
