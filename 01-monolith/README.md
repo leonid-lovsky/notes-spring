@@ -10,7 +10,7 @@ The state of the work, updated when a step begins and when it is finished. The a
 |---|---|
 | Milestone | 1, the application grows |
 | Function | deleting an own note (step 8). Editing, step 7, is finished |
-| Next action | the name of the module `core-model/shared`, for which `core-model/building-blocks` is recommended in [A core that is read without knowing a technology](../docs/notes/architectural-approaches.md#a-core-that-is-read-without-knowing-a-technology); then one place for the signed-in user, with a type of its own for the one who asks, for which `RequesterId` is proposed, recommended in [The structure checked by lists](../docs/notes/architectural-approaches.md#the-structure-checked-by-lists); it waits for a command. The decisions of step 8 follow |
+| Next action | one place for the signed-in user, with a type of its own for the one who asks, for which `RequesterId` is proposed, recommended in [The structure checked by lists](../docs/notes/architectural-approaches.md#the-structure-checked-by-lists); it waits for a command. The decisions of step 8 follow |
 | Whose action | the author decides; the assistant shows the options |
 | Done when | the decisions are recorded, and the page of a note has a button that deletes it |
 | After it | the account. The improvements of the core wait beside them and are taken when a function needs them: one form of an outcome in the services, the narrow interfaces of reading, and the constants next to their values; they are in `docs/notes/architectural-approaches.md`, "The measure of the core" and "SOLID on every level" |
@@ -64,8 +64,8 @@ Every later stage is measured against a working, tested, conventional Spring app
     | Module | Content | Depends on |
     |---|---|---|
     | `core-validation` | what a rule of a text is, and which rules a text breaks | – |
-    | `core-model/shared` | what an entity and a value are, `Entity` and `ValueObject`, and the version and the dates that every entity has | – |
-    | `core-model/user`, `core-model/note` | what there is: the user and the note, their values and the rules of these | `core-validation`, `core-model/shared` |
+    | `core-model/common` | what an entity and a value are, `Entity` and `ValueObject`, and the version and the dates that every entity has | – |
+    | `core-model/user`, `core-model/note` | what there is: the user and the note, their values and the rules of these | `core-validation`, `core-model/common` |
     | `core-service/user`, `core-service/note` | what can be done | the model of the function |
     | `core-storage/user`, `core-storage/note` | what the application needs of a storage | the model of the function |
     | `core-security` | that a password is hashed | `core-model/user` |
@@ -103,7 +103,7 @@ Every later stage is measured against a working, tested, conventional Spring app
 
     | Package | Content |
     |---|---|
-    | `shared.model` of `core-model` | what every entity and every value has in common |
+    | `common.model` of `core-model` | what every entity and every value has in common |
     | `user.model`, `note.model` of `core-model` | what there is: the user and the note, their values and the rules of these |
     | `user.service`, `note.service` of `core-service` | what can be asked of the application: the interfaces of the services |
     | `user.storage`, `note.storage` of `core-storage` | what the application needs of a storage |

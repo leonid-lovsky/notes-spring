@@ -23,8 +23,8 @@ import com.example.notes.user.storage.CreateUserStorage;
 import com.example.notes.user.storage.ReadPasswordHashStorage;
 import com.example.notes.user.storage.ReadUserStorage;
 import com.example.notes.user.storage.UserCreation;
-import com.example.notes.shared.model.value.EntityCreatedAt;
-import com.example.notes.shared.model.value.EntityUpdatedAt;
+import com.example.notes.common.model.value.EntityCreatedAt;
+import com.example.notes.common.model.value.EntityUpdatedAt;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 

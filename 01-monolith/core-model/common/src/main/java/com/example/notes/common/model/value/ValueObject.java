@@ -1,4 +1,4 @@
-package com.example.notes.shared.model.value;
+package com.example.notes.common.model.value;
 
 public interface ValueObject<T> {
 

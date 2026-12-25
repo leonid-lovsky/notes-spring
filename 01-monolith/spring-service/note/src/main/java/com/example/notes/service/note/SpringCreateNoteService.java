@@ -8,7 +8,7 @@ import com.example.notes.note.service.CreateNoteService;
 import com.example.notes.note.storage.CreateNoteStorage;
 import com.example.notes.note.storage.NoteCreation;
 import com.example.notes.note.storage.ReadNoteStorage;
-import com.example.notes.shared.model.value.EntityCreatedAt;
+import com.example.notes.common.model.value.EntityCreatedAt;
 import org.springframework.stereotype.Service;
 import org.springframework.util.IdGenerator;
 

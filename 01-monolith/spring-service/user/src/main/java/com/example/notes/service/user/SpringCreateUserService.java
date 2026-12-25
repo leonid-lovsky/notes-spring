@@ -12,7 +12,7 @@ import com.example.notes.user.storage.CreateUserStorage;
 import com.example.notes.user.security.PasswordHasher;
 import com.example.notes.user.storage.ReadUserStorage;
 import com.example.notes.user.storage.UserCreation;
-import com.example.notes.shared.model.value.EntityCreatedAt;
+import com.example.notes.common.model.value.EntityCreatedAt;
 import org.springframework.stereotype.Service;
 import org.springframework.util.IdGenerator;
 

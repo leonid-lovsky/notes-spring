@@ -1,5 +1,5 @@
 dependencies {
-    api project(':core-model:shared')
+    api project(':core-model:common')
     api project(':core-validation')
     api 'org.jspecify:jspecify'
 }

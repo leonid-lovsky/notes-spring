@@ -4,7 +4,7 @@ import com.example.notes.validation.Characters;
 import com.example.notes.validation.Rule;
 import com.example.notes.validation.Rules;
 import com.example.notes.user.model.constant.UserConstants;
-import com.example.notes.shared.model.value.ValueObject;
+import com.example.notes.common.model.value.ValueObject;
 
 public record Password(String value) implements ValueObject<String> {
 

@@ -3,7 +3,7 @@ package com.example.notes.note.service;
 import com.example.notes.note.model.value.NoteCreatorId;
 import com.example.notes.note.model.value.NoteContent;
 import com.example.notes.note.model.value.NoteId;
-import com.example.notes.shared.model.value.EntityVersion;
+import com.example.notes.common.model.value.EntityVersion;
 
 public interface UpdateNoteService {
 

@@ -1,6 +1,6 @@
-package com.example.notes.shared.model.value;
+package com.example.notes.common.model.value;
 
-import com.example.notes.shared.model.constant.SharedConstants;
+import com.example.notes.common.model.constant.CommonConstants;
 
 import java.util.Objects;
 
@@ -9,6 +9,6 @@ public record EntityVersion(Long value) implements ValueObject<Long> {
     public static final EntityVersion INITIAL = new EntityVersion(0L);
 
     public EntityVersion {
-        Objects.requireNonNull(value, SharedConstants.VERSION_NULL_MESSAGE);
+        Objects.requireNonNull(value, CommonConstants.VERSION_NULL_MESSAGE);
     }
 }

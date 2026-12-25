@@ -9,8 +9,8 @@ import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
 import com.example.notes.note.storage.NoteUpdate;
 import com.example.notes.note.storage.UpdateNoteStorage;
-import com.example.notes.shared.model.value.EntityUpdatedAt;
-import com.example.notes.shared.model.value.EntityVersion;
+import com.example.notes.common.model.value.EntityUpdatedAt;
+import com.example.notes.common.model.value.EntityVersion;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;

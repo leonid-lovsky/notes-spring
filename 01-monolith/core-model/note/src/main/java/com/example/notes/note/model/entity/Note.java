@@ -4,11 +4,11 @@ import com.example.notes.note.model.value.NoteCreatorId;
 import com.example.notes.note.model.constant.NoteConstants;
 import com.example.notes.note.model.value.NoteContent;
 import com.example.notes.note.model.value.NoteId;
-import com.example.notes.shared.model.constant.SharedConstants;
-import com.example.notes.shared.model.entity.Entity;
-import com.example.notes.shared.model.value.EntityCreatedAt;
-import com.example.notes.shared.model.value.EntityUpdatedAt;
-import com.example.notes.shared.model.value.EntityVersion;
+import com.example.notes.common.model.constant.CommonConstants;
+import com.example.notes.common.model.entity.Entity;
+import com.example.notes.common.model.value.EntityCreatedAt;
+import com.example.notes.common.model.value.EntityUpdatedAt;
+import com.example.notes.common.model.value.EntityVersion;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
@@ -16,10 +16,10 @@ import java.util.Objects;
 public record Note(NoteId id, EntityVersion version, EntityCreatedAt createdAt, EntityUpdatedAt updatedAt, NoteContent content, NoteCreatorId creatorId) implements Entity<NoteId> {
 
     public Note {
-        Objects.requireNonNull(id, SharedConstants.ID_NULL_MESSAGE);
-        Objects.requireNonNull(version, SharedConstants.VERSION_NULL_MESSAGE);
-        Objects.requireNonNull(createdAt, SharedConstants.CREATED_AT_NULL_MESSAGE);
-        Objects.requireNonNull(updatedAt, SharedConstants.UPDATED_AT_NULL_MESSAGE);
+        Objects.requireNonNull(id, CommonConstants.ID_NULL_MESSAGE);
+        Objects.requireNonNull(version, CommonConstants.VERSION_NULL_MESSAGE);
+        Objects.requireNonNull(createdAt, CommonConstants.CREATED_AT_NULL_MESSAGE);
+        Objects.requireNonNull(updatedAt, CommonConstants.UPDATED_AT_NULL_MESSAGE);
         Objects.requireNonNull(content, NoteConstants.CONTENT_NULL_MESSAGE);
         Objects.requireNonNull(creatorId, NoteConstants.CREATOR_NULL_MESSAGE);
     }

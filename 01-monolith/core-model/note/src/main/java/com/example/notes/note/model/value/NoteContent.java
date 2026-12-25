@@ -3,7 +3,7 @@ package com.example.notes.note.model.value;
 import com.example.notes.validation.Rule;
 import com.example.notes.validation.Rules;
 import com.example.notes.note.model.constant.NoteConstants;
-import com.example.notes.shared.model.value.ValueObject;
+import com.example.notes.common.model.value.ValueObject;
 
 public record NoteContent(String value) implements ValueObject<String> {
 

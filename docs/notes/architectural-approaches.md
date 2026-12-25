@@ -265,9 +265,9 @@ Every field is a value object since 25 December 2026: the version, the date of c
 
 The core does not become easier to move by an ancestor. It is easy to move because no signature names a type of the JDK, and a record is a plain structure in every language; what the ancestor gives is clarity and likeness. It reverses the rule of `CLAUDE.md` that like parts have no common ancestor, which was meant for a universal entity with code of its own: here nothing is inherited but the names of the fields, and the rule now says so.
 
-The version and the dates mean the same in every entity, as the author remarked, so one type of each serves all of them, in place of a pair for each function; the identifier stays separate, because exchanging a note and a user is a real mistake and exchanging their versions is hardly one. The types and the ancestors stand in a module `core-model/shared` with the packages `shared.model.entity`, `shared.model.value` and `shared.model.constant`; dddsample keeps its interface `ValueObject` in a package `shared` as well. With them `core` has a few files more, and every new entity saves three types. The names `Version` and `CreatedAt` were tried first, and `Version` met the annotation `@Version` of Spring Data and Jakarta Persistence in all six mapped classes; `EntityVersion`, `EntityCreatedAt` and `EntityUpdatedAt` have no such trouble. When the functions become services, the module goes with each of them as `core-validation` does.
+The version and the dates mean the same in every entity, as the author remarked, so one type of each serves all of them, in place of a pair for each function; the identifier stays separate, because exchanging a note and a user is a real mistake and exchanging their versions is hardly one. The types and the ancestors stand in a module `core-model/common` with the packages `common.model.entity`, `common.model.value` and `common.model.constant`. With them `core` has a few files more, and every new entity saves three types. The names `Version` and `CreatedAt` were tried first, and `Version` met the annotation `@Version` of Spring Data and Jakarta Persistence in all six mapped classes; `EntityVersion`, `EntityCreatedAt` and `EntityUpdatedAt` have no such trouble. When the functions become services, the module goes with each of them as `core-validation` does.
 
-The name `shared` was chosen by the assistant, and the author does not like it: it says who uses the module and not what it holds, and anything could be put under it. Known projects were compared on 25 December 2026, their directories and some of their files opened:
+The module was first called `shared`, a name that the author did not like, and has been called `common` since 25 December 2026, at the word of the author. Known projects were compared before, their directories and some of their files opened:
 
 | Where the ancestors stand | Project | What the name says |
 |---|---|---|
@@ -278,7 +278,7 @@ The name `shared` was chosen by the assistant, and the author does not like it: 
 | `ddd`, `ddd.types` | [domain-driven-hexagon](https://github.com/Sairyss/domain-driven-hexagon), [jMolecules](https://github.com/xmolecules/jmolecules) | the approach, as an abbreviation |
 | `model`, `domain` | the Spring PetClinic, Spring Data | the layer |
 
-`shared` and `common` are the most frequent, and both have the fault that the author named. `core-model/entity`, recommended first after a look at the Spring PetClinic alone, is used by none of them and misleads, as the author said: the module holds values and constants as well. Recommended and not decided: the module `core-model/building-blocks` with the packages `model.entity`, `model.value` and `model.constant`, and `EntityConstants` in place of `SharedConstants`. The [reference of domain-driven design](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf) by Eric Evans calls entities and value objects the "Building Blocks of a Model-Driven Design", and the words say the same to a reader who does not know the book. Against it: the name has two words, and in the book services and repositories are building blocks too, which stand in other modules here. The packages have no function in front, because they belong to none, as `validation` does.
+`common` is one of the two most frequent names and a plain word that needs no explanation: the module holds what all entities and values have in common. Its known weakness is that anything could be put under it, so the rule of the module is that it holds only what every entity or every value has; a type that two functions happen to use does not belong there. `core-model/entity` was rejected because it misleads, the module holding values and constants as well, and none of the compared projects uses it. `core-model/building-blocks`, after the "Building Blocks of a Model-Driven Design" in the [reference of domain-driven design](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf) by Eric Evans, was recommended by the assistant and not taken: it has two words, and in the book services and repositories are building blocks too, which stand in other modules here.
 
 The names follow one rule: the first word says whose the value is, `Note`, `User` or `Entity` for all, and it is left out only where the word can belong to nothing else, such as `Password`. `CreatorId` broke it, because a group or a comment will have a creator as well, and became `NoteCreatorId`; an owner will be a `NoteOwnerId`.
 
@@ -320,7 +320,7 @@ The structure since 25 December 2026:
 ```
 core-validation/        what a rule is                              no technology
 core-model/             what there is
-    shared/  user/  note/
+    common/  user/  note/
 core-service/          what can be done
     user/  note/
 core-storage/           what is needed of a storage
@@ -341,7 +341,7 @@ spring-application/     what is started
     jpa/  jdbc/  mongodb/
 ```
 
-The dependencies go one way, from the modules of Spring to those of `core`. There are 25 modules and no more than two levels. `user` and `note` share the language of the rules and `core-model/shared`, which says what an entity and a value are and holds the version and the dates that every entity has. A module `core-model/record` for the dates alone had been rejected before, because nothing whole was left for it.
+The dependencies go one way, from the modules of Spring to those of `core`. There are 25 modules and no more than two levels. `user` and `note` share the language of the rules and `core-model/common`, which says what an entity and a value are and holds the version and the dates that every entity has. A module `core-model/record` for the dates alone had been rejected before, because nothing whole was left for it.
 
 **The structure tried by functions.** Six changes were made after the division, on 25 December 2026, and git shows which modules each of them touched, the tests aside:
 

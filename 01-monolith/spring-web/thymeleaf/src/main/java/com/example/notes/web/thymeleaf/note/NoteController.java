@@ -10,7 +10,7 @@ import com.example.notes.note.service.ReadNotesService;
 import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
 import com.example.notes.web.thymeleaf.form.FormRules;
-import com.example.notes.shared.model.value.EntityVersion;
+import com.example.notes.common.model.value.EntityVersion;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

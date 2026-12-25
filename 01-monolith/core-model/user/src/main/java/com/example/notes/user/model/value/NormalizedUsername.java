@@ -1,6 +1,6 @@
 package com.example.notes.user.model.value;
 
-import com.example.notes.shared.model.value.ValueObject;
+import com.example.notes.common.model.value.ValueObject;
 
 import java.util.Locale;
 
