@@ -159,7 +159,7 @@ On that day 8 of the 27 files of `core`, not counting `package-info.java`, impor
 | Spring and Spring Security, until 25 December 2026 | the implementations of the services and the package `security`, now the modules `spring-service` and `spring-security` | done; no file imports a library except JSpecify |
 | Jakarta Validation: a constraint made of constraints, `groups`, `payload`, keys of messages in braces | `ValidUsername`, `ValidPassword`, `ValidNoteContent`, `ValueValidator`, until 25 December 2026 | done, rules in plain Java in the package `validation` |
 | regular expressions, a lookahead among them | the patterns of `UserConstants` and `NoteConstants` | step 6 as well: a rule is named and written in the words of the domain, such as "no two hyphens in a row", so that no expression has to be decoded |
-| the habits of a DBMS | the comment about PostgreSQL in `NoteConstants`; the milliseconds "that every store keeps" in `CurrentTime` | the rule states what a content or a moment is; the reason that lies in a store stands with the storages or in the documentation |
+| the habits of a DBMS | the comment about PostgreSQL in `NoteConstants`; the milliseconds "that every store keeps", now in `TimeConfiguration` | the rule states what a content or a moment is; the reason that lies in a store stands with the storages or in the documentation |
 | the form of a UUID | `UserId`, `NoteId` | step 2 |
 | the hints for an editor | `@SuppressWarnings` for Spring and for records | the first have left with the services; the others are asked about when `User` and `Note` are next changed |
 
@@ -195,8 +195,8 @@ The ports and the interfaces of the services stay: a declaration carries nothing
 | `User` holds the hash of the password (done on 25 December 2026) | an identity provider keeps the password, 42 and 46 | the hash leaves `User` and is passed to the storage beside it, so that one record is still written at once |
 | the outcome of a creation: an enum in the storages, for a note since 25 December 2026, and an exception in the service of a user | the REST API, GraphQL, gRPC, a broker, each with its own form of a refusal | an outcome as a value, of one form for every creation |
 | users and notes in one module, and `UserId` inside a note (done on 25 December 2026) | separate services, 56 and 60 | modules by function, and `CreatorId` in a note |
-| `NoteId.random` and `UserId.random` create the UUID in `core`, and `NoteController` once more by itself | another generator, such as one of version 7 | the methods leave `core`, and the services take the generator from Spring; the identifiers go on holding a UUID, as [record-keys.md](record-keys.md#another-generator-or-a-store-without-uuids) explains |
-| `CurrentTime`, now in `spring-service` and there twice, once for each function | another source of the time | `InstantSource` of the JDK, taken by the services |
+| `NoteId.random` and `UserId.random` created the UUID in `core`, and `NoteController` once more by itself (done on 25 December 2026) | another generator, such as one of version 7 | the methods left `core`, and the services and the pages take `IdGenerator` of Spring; the identifiers go on holding a UUID, as [record-keys.md](record-keys.md#another-generator-or-a-store-without-uuids) explains |
+| `CurrentTime` in `spring-service`, there twice, once for each function (done on 25 December 2026) | another source of the time | `InstantSource` of the JDK, taken by the services |
 
 **Known projects compared** (their repositories read on 25 December 2026):
 
@@ -272,7 +272,7 @@ core-storage/           what is needed of a storage
     user/  note/
 core-security/          that a password is hashed
 spring-service/         how it is carried out                       Spring
-    user/  note/
+    user/  note/  configuration/
 spring-web/             how it is shown
     thymeleaf/
 spring-security/        how a user is recognised
@@ -286,7 +286,7 @@ spring-application/     what is started
     jpa/  jdbc/  mongodb/
 ```
 
-The dependencies go one way, from the modules of Spring to those of `core`. There are 23 modules and no more than two levels. `user` and `note` share only the language of the rules. A module `core-model/record` for the dates was rejected, because nothing whole was left for it.
+The dependencies go one way, from the modules of Spring to those of `core`. There are 24 modules and no more than two levels. `user` and `note` share only the language of the rules. A module `core-model/record` for the dates was rejected, because nothing whole was left for it.
 
 **The structure tried by functions.** Six changes were made after the division, on 25 December 2026, and git shows which modules each of them touched, the tests aside:
 
@@ -313,7 +313,7 @@ No function of a note touched a module of the user, and `core` changed only wher
 
 `PasswordHasher` is the one interface without the word of its layer: the name says exactly what it does, and `Security` at its end would add nothing. In `core` a package begins with the function, in a module of Spring with the subject of the module. The names before were `core-use-case`, `CreateNoteUseCase` and `CreateNotePort`, the usual words of clean and hexagonal architecture: a service of `core` is a use case, or an entry port, and an interface of the storage an exit port. The price is that these words are lost in the code, that "use case" says more exactly what the module holds, and that from 56 on a service is also a separate application.
 
-A list of all the classes with their modules and packages was compared with the rule on 25 December 2026. `PasswordHasher` is the only interface that departs from it. Two unevennesses are left in the content and not in the names: the outcome of a creation in the storage is an enum for both, `UserCreation` and `NoteCreation`, the second since the same day, while a service answers a taken username with `UsernameTakenException`, and a creation of a note cannot be refused; and `CurrentTime` stands twice. Both have a step of their own in the [README of 01](../../01-monolith/README.md#open-questions). A service has a class for each action, while a storage has one class for all the operations of an entity, because they share the mapping of one technology.
+A list of all the classes with their modules and packages was compared with the rule on 25 December 2026. `PasswordHasher` is the only interface that departs from it. Two unevennesses are left in the content and not in the names: the outcome of a creation in the storage is an enum for both, `UserCreation` and `NoteCreation`, the second since the same day, while a service answers a taken username with `UsernameTakenException`, and a creation of a note cannot be refused; and `CurrentTime` stood twice until it was removed on the same day. The first has a step of its own in the [README of 01](../../01-monolith/README.md#open-questions). A service has a class for each action, while a storage has one class for all the operations of an entity, because they share the mapping of one technology.
 
 **Why both `service` and `storage`**, as the author asked on 25 December 2026, although `ReadNotesService` and `ReadNotesStorage` have the same method today. A use case is called by a page and carried out by a service; an interface of the storage is called by the service and carried out by JPA, JDBC or MongoDB. At a creation the difference is seen: the use case takes a text and a creator and makes the note, with its identifier, date and version, while the storage writes a note that is made already; with one interface every storage would have to make it. The two do not weigh the same. Without the interfaces of the storage the service would depend on one technology, so they are needed. The interfaces of the use cases have one implementation each and could be left out, as many applications with Spring do; they stay so that `core` itself says what the application can do.
 
@@ -348,7 +348,7 @@ The modules, their dependencies, the packages, the names and the visibility of e
 - no package lies in two modules, apart from the root package of the three starting points, of which only one is started;
 - module, package and ending of an interface have one word in every layer, with `PasswordHasher` as the known exception.
 
-The first row of the list, the creator of a note as a plain UUID in JPA and JDBC as well, was taken by the author on the same day and is done. Two breaches were corrected on that day: the packages `web.thymeleaf` and `web.thymeleaf.user` knew each other, so `FormRules` moved to a package of its own, `web.thymeleaf.form`; and `spring-storage-tests` declared `spring-tx`, which none of its classes imports.
+The first row of the list, the creator of a note as a plain UUID in JPA and JDBC as well, was taken by the author on the same day and is done, and so are the time and the new identifiers. Two breaches were corrected on that day: the packages `web.thymeleaf` and `web.thymeleaf.user` knew each other, so `FormRules` moved to a package of its own, `web.thymeleaf.form`; and `spring-storage-tests` declared `spring-tx`, which none of its classes imports.
 
 What is uneven, in the order in which the assistant recommends to take it; none of it is decided:
 
@@ -356,7 +356,6 @@ What is uneven, in the order in which the assistant recommends to take it; none 
 |---|---|---|
 | refusals of the services | a change of a note answers with a value, `UpdateNoteOutcome`, a taken username with an exception, `UsernameTakenException` | a value in both, before step 9 adds a third refusal |
 | names of the outcomes | `NoteCreation`, `NoteUpdate` and `UserCreation` in the storage, `UpdateNoteOutcome` in the service; the first ones do not say that they are outcomes | one ending, chosen together with the row above |
-| the time and the new identifiers | `CurrentTime` is the same class in `spring-service/user` and `spring-service/note`; a UUID is created in three places, two of them in `core` | the ready interfaces of the JDK and of Spring, described below |
 | the parameter `creatorId` of the actions | it means the one who asks, and not the creator of the note | a type of its own, together with one place for the signed-in user, described below |
 | visibility | the storages are hidden in their packages, while the controllers, the services and the classes of `spring-security` are `public`, although no other package uses them | hidden as well, as the controllers of the PetClinic are; the form objects stay `public`, because Spring reads them |
 | `StorageTests` | since the change of a note it also tests the rules of the services | the tests of the services in a class of their own |
@@ -386,20 +385,22 @@ The third way is recommended and not decided; the name of the type is open. The 
 
 It belongs to the step that finds the signed-in user in one place: this place then returns the one who asks, and not a `CreatorId` as the recommendation above assumed. With the REST API built before it, the change would concern twice as many callers.
 
-**What comes from outside: who, when and which identifier.** Thought through on 25 December 2026 at the command of the author; a recommendation and not a decision. The questions about another generator, about `CurrentTime` and about `CreatorId` have one cause: a value that the application receives from its surroundings is fetched wherever it is needed, the identifier in three places, the time in two and the signed-in user in six. Each should enter through one place.
+**What comes from outside: who, when and which identifier.** Thought through on 25 December 2026 at the command of the author. The questions about another generator, about the present time and about `CreatorId` had one cause: a value that the application receives from its surroundings was fetched wherever it was needed, the identifier in three places, the time in two and the signed-in user in six. Each should enter through one place. The time and the identifier do so since the same day; the signed-in user is a recommendation and not a decision.
 
 For the time and the identifier no interface of the project is needed, contrary to what was recommended before:
 
 | Need | Ready means | Checked |
 |---|---|---|
-| the present time, in whole milliseconds | `java.time.InstantSource`, which `Clock` implements; `Clock.tickMillis` gives whole milliseconds, so `CurrentTime` disappears, and `InstantSource.fixed` gives a test its time | on Java 25: 200,000 values without a fraction of a millisecond |
+| the present time, in whole milliseconds | `java.time.InstantSource`, which `Clock` implements; `Clock.tickMillis` gives whole milliseconds, so the class `CurrentTime` is gone, and `InstantSource.fixed` gives a test its time | on Java 25: 200,000 values without a fraction of a millisecond |
 | a new identifier | `org.springframework.util.IdGenerator` of Spring, with `JdkIdGenerator`, which gives a UUID of version 4 | in Spring Framework 7.1.0; `AlternativeJdkIdGenerator` is not suitable, because its values carry no right version and variant |
 
-`core` declares neither. Since the steps of an action moved into `spring-service`, nothing in `core` asks for the time or for an identifier, so `random()` simply leaves `NoteId` and `UserId`, and a service in another language takes the means of that language. The price is two beans declared by hand, because Spring Boot offers neither, and a place for them that both functions share: a small module of its own, put in by the starting points, is recommended over a copy in every starting point.
+`core` declares neither. Since the steps of an action moved into `spring-service`, nothing in `core` asks for the time or for an identifier, so `random()` simply left `NoteId` and `UserId`, and a service in another language takes the means of that language. The price is two beans declared by hand, because no factory method for either was found in Spring Boot, and a place for them that both functions share: `spring-service/configuration`, with `TimeConfiguration` and `IdentifierConfiguration`, rather than a copy in every starting point. The name of the module was chosen by the assistant and may be reconsidered; `common` would not say what it holds.
+
+Tried on copies: with a finer time than milliseconds `userOfTheServiceIsReadAsItWasCreated` fails, a test added with this step, because until then `StorageTests` gave every date itself and no test noticed the precision that the services use; and a generator of version 7, put into `IdentifierConfiguration` alone, reached the services, with all the tests of JDBC on MySQL passing. A generator in the class of configuration is therefore the only change for another one.
 
 For the signed-in user the PetClinic shows the way: a method with `@ModelAttribute`, as its `findOwner`, called before every handler of the controller. To be tried on a copy before it is taken: a model attribute can also be filled from the parameters of a request, and a foreign identifier must never enter in this way; an argument resolver of Spring MVC is the alternative without this risk.
 
-Recommended order: the time and the identifier first, then the signed-in user, then one form of a refusal.
+Recommended order: the signed-in user next, then one form of a refusal.
 
 ### The functional paradigm
 
@@ -534,7 +535,7 @@ That the approach is natural answers what is right and not when it pays off; an 
 - The approach is natural, since a need is named before the means also outside programming. What takes effort is to keep to it: writing `UUID` or an annotation of a framework into the core is easier every single day.
 - The move to another language is worth more as a measure than as a plan. It may never happen, but whatever would hinder it, such as a hidden dependency, a rule leaning on a habit of Java or a refusal by an exception, is a weakness of the core today.
 - "Radically declarative", the decision of the author of the same evening, is a sharper measure than the earlier ones, because it can be checked by looking: a list of steps in `core` is a mistake of place. It moved the services out of the core in one thought, where the earlier discussion had weighed annotations. A strict rule that is easy to check serves better here than a mild one that needs a judgement each time.
-- What the core then holds are five kinds of statements: what there is, what holds, what can be done, how it can end and what is needed from outside. A file of `core` that fits none of them does not belong there. `CurrentTime` is an example, because it carries out rather than describes.
+- What the core then holds are five kinds of statements: what there is, what holds, what can be done, how it can end and what is needed from outside. A file of `core` that fits none of them does not belong there. The present time was an example, because it carries out rather than describes; it has left `core`.
 - The rules belong to the core and are composed of small parts, so that they are changed at will by changing a list. To connect them from outside would give more freedom and take away the description, and the description is the purpose.
 - The scenario of signing up stands in two places afterwards, its meaning in the core and its steps in the shell. Whether this reads well is the open risk of the decision, and the first scenario moved will show it.
 - The present code meets the measure in part. The rules of the values are declarative; `SpringCreateUserService` is still a list of steps, the identifiers know of a UUID, and the values check themselves through Jakarta Validation, the simplest form that was found and one that has to change again. The hardest step is therefore the last one: rules in plain Java that are as easy to read as `@Size` and `@Pattern`.

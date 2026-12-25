@@ -12,6 +12,7 @@ import com.example.notes.note.storage.UpdateNoteStorage;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.time.InstantSource;
 import java.util.Optional;
 
 @Service
@@ -19,11 +20,13 @@ public class SpringUpdateNoteService implements UpdateNoteService {
 
     private final ReadNoteService readNoteService;
     private final UpdateNoteStorage updateNoteStorage;
+    private final InstantSource instantSource;
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public SpringUpdateNoteService(ReadNoteService readNoteService, UpdateNoteStorage updateNoteStorage) {
+    public SpringUpdateNoteService(ReadNoteService readNoteService, UpdateNoteStorage updateNoteStorage, InstantSource instantSource) {
         this.readNoteService = readNoteService;
         this.updateNoteStorage = updateNoteStorage;
+        this.instantSource = instantSource;
     }
 
     @Override
@@ -37,7 +40,7 @@ public class SpringUpdateNoteService implements UpdateNoteService {
             boolean sameContent = storedNote.getContent().equals(content);
             return sameContent ? UpdateNoteOutcome.UPDATED : UpdateNoteOutcome.OUTDATED;
         }
-        Instant updatedAt = CurrentTime.now();
+        Instant updatedAt = this.instantSource.instant();
         Note updatedNote = storedNote.withContent(content, updatedAt);
         NoteUpdate update = this.updateNoteStorage.update(updatedNote);
         // the note was changed after it was read above, so the newer one decides

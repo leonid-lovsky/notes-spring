@@ -91,6 +91,17 @@ public abstract class StorageTests {
         assertThat(foundPasswordHash).contains(PASSWORD_HASH);
     }
 
+    // the time that the service takes must be no more precise than the one that every store keeps
+    @Test
+    void userOfTheServiceIsReadAsItWasCreated() {
+        Username username = uniqueUsername();
+        User user = this.createUserService.create(username, PASSWORD);
+
+        Optional<User> found = this.readUserStorage.readById(user.getId());
+
+        assertThat(found).get().usingRecursiveComparison().isEqualTo(user);
+    }
+
     // a date stored in the local time of the JVM is read right in the same time zone, so two others are tried
     @Test
     void datesDoNotDependOnTheTimeZone() {
@@ -151,7 +162,7 @@ public abstract class StorageTests {
         User creator = createUser();
         CreatorId creatorId = creatorId(creator);
         for (int round = 0; round < ROUNDS; round++) {
-            NoteId noteId = NoteId.random();
+            NoteId noteId = randomNoteId();
             Note note = new Note(noteId, CREATED_AT, CONTENT, creatorId);
 
             List<NoteCreation> creations = twiceAtOnce(() -> this.createNoteStorage.create(note));
@@ -219,7 +230,7 @@ public abstract class StorageTests {
     @Test
     void updateNeverCreatesANote() {
         User creator = createUser();
-        NoteId noteId = NoteId.random();
+        NoteId noteId = randomNoteId();
         CreatorId creatorId = creatorId(creator);
         Note missingNote = new Note(noteId, CREATED_AT, CONTENT, creatorId);
 
@@ -309,11 +320,16 @@ public abstract class StorageTests {
     }
 
     private Note createNote(User creator) {
-        NoteId noteId = NoteId.random();
+        NoteId noteId = randomNoteId();
         CreatorId creatorId = creatorId(creator);
         Note note = new Note(noteId, CREATED_AT, CONTENT, creatorId);
         this.createNoteStorage.create(note);
         return note;
+    }
+
+    private static NoteId randomNoteId() {
+        UUID noteUUID = UUID.randomUUID();
+        return new NoteId(noteUUID);
     }
 
     private static CreatorId creatorId(User creator) {
@@ -321,7 +337,8 @@ public abstract class StorageTests {
     }
 
     private static User newUser(Username username) {
-        UserId userId = UserId.random();
+        UUID userUUID = UUID.randomUUID();
+        UserId userId = new UserId(userUUID);
         return new User(userId, CREATED_AT, username);
     }
 

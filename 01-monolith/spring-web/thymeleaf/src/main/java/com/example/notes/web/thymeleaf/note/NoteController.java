@@ -13,6 +13,7 @@ import com.example.notes.web.thymeleaf.form.FormRules;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.util.IdGenerator;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -33,12 +34,14 @@ public class NoteController {
     private final ReadNoteService readNoteService;
     private final ReadNotesService readNotesService;
     private final UpdateNoteService updateNoteService;
+    private final IdGenerator idGenerator;
 
-    public NoteController(CreateNoteService createNoteService, ReadNoteService readNoteService, ReadNotesService readNotesService, UpdateNoteService updateNoteService) {
+    public NoteController(CreateNoteService createNoteService, ReadNoteService readNoteService, ReadNotesService readNotesService, UpdateNoteService updateNoteService, IdGenerator idGenerator) {
         this.createNoteService = createNoteService;
         this.readNoteService = readNoteService;
         this.readNotesService = readNotesService;
         this.updateNoteService = updateNoteService;
+        this.idGenerator = idGenerator;
     }
 
     @GetMapping(NoteWebConstants.NOTES_URL)
@@ -61,9 +64,9 @@ public class NoteController {
 
     @GetMapping(NoteWebConstants.NEW_NOTE_URL)
     public String newNotePage(Model model) {
-        NoteId noteId = NoteId.random();
+        UUID noteUUID = this.idGenerator.generateId();
         NoteForm noteForm = new NoteForm();
-        noteForm.setNoteId(noteId.value());
+        noteForm.setNoteId(noteUUID);
         model.addAttribute(NoteWebConstants.NOTE_FORM_ATTRIBUTE, noteForm);
         return NoteWebConstants.NOTE_FORM_VIEW;
     }
@@ -77,7 +80,7 @@ public class NoteController {
         NoteContent content = noteForm.toNoteContent();
         CreatorId creatorId = CreatorId.parse(principal.getName());
         // a request without an identifier cannot be recognised when it is sent again, so it is always a note of its own
-        UUID noteUUID = Objects.requireNonNullElseGet(noteForm.getNoteId(), UUID::randomUUID);
+        UUID noteUUID = Objects.requireNonNullElseGet(noteForm.getNoteId(), this.idGenerator::generateId);
         NoteId noteId = new NoteId(noteUUID);
         Note note = this.createNoteService.create(noteId, content, creatorId);
         redirectAttributes.addAttribute(NoteWebConstants.NOTE_ID_VARIABLE, note.getId().value());
@@ -115,7 +118,8 @@ public class NoteController {
         }
         if (outcome == UpdateNoteOutcome.OUTDATED) {
             // the newer text stays as it is, and the typed one becomes a note of its own
-            NoteId otherId = NoteId.random();
+            UUID otherUUID = this.idGenerator.generateId();
+            NoteId otherId = new NoteId(otherUUID);
             Note otherNote = this.createNoteService.create(otherId, content, creatorId);
             redirectAttributes.addAttribute(NoteWebConstants.NOTE_ID_VARIABLE, otherNote.getId().value());
             return NoteWebConstants.NOTE_REDIRECT;

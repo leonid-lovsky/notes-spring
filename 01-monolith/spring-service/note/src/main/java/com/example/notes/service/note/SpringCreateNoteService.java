@@ -9,25 +9,32 @@ import com.example.notes.note.storage.CreateNoteStorage;
 import com.example.notes.note.storage.NoteCreation;
 import com.example.notes.note.storage.ReadNoteStorage;
 import org.springframework.stereotype.Service;
+import org.springframework.util.IdGenerator;
 
 import java.time.Instant;
+import java.time.InstantSource;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class SpringCreateNoteService implements CreateNoteService {
 
     private final CreateNoteStorage createNoteStorage;
     private final ReadNoteStorage readNoteStorage;
+    private final IdGenerator idGenerator;
+    private final InstantSource instantSource;
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public SpringCreateNoteService(CreateNoteStorage createNoteStorage, ReadNoteStorage readNoteStorage) {
+    public SpringCreateNoteService(CreateNoteStorage createNoteStorage, ReadNoteStorage readNoteStorage, IdGenerator idGenerator, InstantSource instantSource) {
         this.createNoteStorage = createNoteStorage;
         this.readNoteStorage = readNoteStorage;
+        this.idGenerator = idGenerator;
+        this.instantSource = instantSource;
     }
 
     @Override
     public Note create(NoteId id, NoteContent content, CreatorId creatorId) {
-        Instant createdAt = CurrentTime.now();
+        Instant createdAt = this.instantSource.instant();
         Note note = new Note(id, createdAt, content, creatorId);
         NoteCreation creation = this.createNoteStorage.create(note);
         if (creation == NoteCreation.CREATED) {
@@ -39,7 +46,8 @@ public class SpringCreateNoteService implements CreateNoteService {
         if (sentBefore.isPresent()) {
             return sentBefore.get();
         }
-        NoteId otherId = NoteId.random();
+        UUID otherUUID = this.idGenerator.generateId();
+        NoteId otherId = new NoteId(otherUUID);
         return this.create(otherId, content, creatorId);
     }
 }

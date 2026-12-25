@@ -12,8 +12,11 @@ import com.example.notes.user.security.PasswordHasher;
 import com.example.notes.user.storage.ReadUserStorage;
 import com.example.notes.user.storage.UserCreation;
 import org.springframework.stereotype.Service;
+import org.springframework.util.IdGenerator;
 
 import java.time.Instant;
+import java.time.InstantSource;
+import java.util.UUID;
 
 @Service
 public class SpringCreateUserService implements CreateUserService {
@@ -21,12 +24,16 @@ public class SpringCreateUserService implements CreateUserService {
     private final CreateUserStorage createUserStorage;
     private final ReadUserStorage readUserStorage;
     private final PasswordHasher passwordHasher;
+    private final IdGenerator idGenerator;
+    private final InstantSource instantSource;
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public SpringCreateUserService(CreateUserStorage createUserStorage, ReadUserStorage readUserStorage, PasswordHasher passwordHasher) {
+    public SpringCreateUserService(CreateUserStorage createUserStorage, ReadUserStorage readUserStorage, PasswordHasher passwordHasher, IdGenerator idGenerator, InstantSource instantSource) {
         this.createUserStorage = createUserStorage;
         this.readUserStorage = readUserStorage;
         this.passwordHasher = passwordHasher;
+        this.idGenerator = idGenerator;
+        this.instantSource = instantSource;
     }
 
     @Override
@@ -36,8 +43,9 @@ public class SpringCreateUserService implements CreateUserService {
             throw new UsernameTakenException(username);
         }
         PasswordHash passwordHash = this.passwordHasher.hash(password);
-        UserId userId = UserId.random();
-        Instant createdAt = CurrentTime.now();
+        UUID userUUID = this.idGenerator.generateId();
+        UserId userId = new UserId(userUUID);
+        Instant createdAt = this.instantSource.instant();
         User user = new User(userId, createdAt, username);
         UserCreation creation = this.createUserStorage.create(user, passwordHash);
         return switch (creation) {
