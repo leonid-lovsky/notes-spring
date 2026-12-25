@@ -4,12 +4,12 @@ plugins {
 
 dependencies {
     implementation project(':core')
-    implementation project(':web:thymeleaf')
-    runtimeOnly project(':security')
-    runtimeOnly project(':data:mongodb')
-    runtimeOnly project(':database:mongodb')
+    implementation project(':spring-web:thymeleaf')
+    runtimeOnly project(':spring-security')
+    runtimeOnly project(':spring-data:mongodb')
+    runtimeOnly project(':spring-database:mongodb')
     implementation 'org.springframework.boot:spring-boot-starter'
     testImplementation testFixtures(project(':core'))
-    testImplementation testFixtures(project(':database:mongodb'))
+    testImplementation testFixtures(project(':spring-database:mongodb'))
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

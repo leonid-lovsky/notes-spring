@@ -7,10 +7,10 @@ This note compares the architecture of `01-monolith` with the main architectural
 The application is a monolith with a hexagonal architecture, ports and adapters, on the side of the storage and a classic layered one on the side of the pages:
 
 ```
-web/thymeleaf ──> core: services ──> core: UserStorage, NoteStorage <── data/jpa | data/jdbc | data/mongodb
+spring-web/thymeleaf ──> core: services ──> core: UserStorage, NoteStorage <── spring-data/jpa | spring-data/jdbc | spring-data/mongodb
 ```
 
-The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `security` has left `core`, and there are twelve. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
+The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security` has left `core`, and there are twelve. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
 
 ## Comparison with the approaches
 
@@ -56,10 +56,10 @@ The overall mark is 8 of 10. It is to be reviewed after the two operations of th
 In the order of importance:
 
 1. **The hash of the password reaches the web layer.** `UserService.findById` returns a `User` with `getPasswordHash()`, while the page needs only the username. Nothing leaks now, but with the REST API a mistake could expose it. `User` also joins the data of sign-in with the data of the application, which the move to an identity provider has to separate. Recommended: to decide before the REST API what a service returns about a user.
-2. **A controller can pass by a service.** `UserStorage` and `NoteStorage` are public in `core`, so `web/thymeleaf` sees them. No such call exists, but once the services hold the rules of access to a note, a bypass would be a problem of security.
+2. **A controller can pass by a service.** `UserStorage` and `NoteStorage` are public in `core`, so `spring-web/thymeleaf` sees them. No such call exists, but once the services hold the rules of access to a note, a bypass would be a problem of security.
 3. **A note is tied to a user in JPA.** `JPANote` has a `@ManyToOne` to `JPAUser`, and `JPANoteStorage` uses `JPAUserRepository`. This follows the decision that each technology keeps a reference in the way natural to it. The link and the foreign key in the schemas will have to be reconsidered when functions become modules in 39 and services in 60; nothing needs to change before.
 4. **The model has almost no behaviour.** Since 24 December 2026 the username, the password, its hash and the content of a note are value objects, so an entity with an invalid value cannot be created. The methods that change an entity come with the functions that need them.
-5. **`core` contained an adapter of sign-in.** `StorageUserDetailsService` implements an interface of Spring Security. Resolved on 25 December 2026: it stands in the module `security`, and `core` keeps only the interface `PasswordHasher`.
+5. **`core` contained an adapter of sign-in.** `StorageUserDetailsService` implements an interface of Spring Security. Resolved on 25 December 2026: it stands in the module `spring-security`, and `core` keeps only the interface `PasswordHasher`.
 
 ## The direction of development
 
@@ -101,7 +101,7 @@ Clarity has two sides, and a rich structure helps the first and endangers the se
 
 Also recommended: before a principle is tried, what is expected of it is written down, and afterwards what it gave and what it cost, such as the number of files of `core` that a new storage changed, because an expectation cannot be restored honestly later. The author hopes that some of this may one day be useful to others. The principles themselves are known; what may be of interest is one application carried through many technologies, with the measured price of a principle and with the trials that failed. This is a possible consequence and not a goal, and nothing is built for it in advance.
 
-**A model for other applications.** The author wishes, as said on 25 December 2026, that the application serves as a model for others that developers often write for practice: a blog, a shop, reminders, a list of tasks, a notice board, a chat, a service of short links. Recommended: the model is the structure and not a general code. The user, sign-in, the common fields, the ports of the storage and the check of values pass to another application as they are, while the record, its rules and its pages are its own. A universal record or service is not written, because one application does not show what is common, and `core` would become harder to read. A list of tasks, reminders, a blog and a notice board are near to the notes; a shop, which changes several records at once, and a chat need more than the ports promise now. The test is a copy in which the notes become a list of tasks: `user`, `security` and the modules of the DBMS except their schemas stay unchanged, and a storage that is not needed is removed with its module and its starting point. What has to be changed beyond that shows where parts are still mixed; one such place is known, the classes of the user and of the note in one package of each storage. It makes sense once a note can be created on its page.
+**A model for other applications.** The author wishes, as said on 25 December 2026, that the application serves as a model for others that developers often write for practice: a blog, a shop, reminders, a list of tasks, a notice board, a chat, a service of short links. Recommended: the model is the structure and not a general code. The user, sign-in, the common fields, the ports of the storage and the check of values pass to another application as they are, while the record, its rules and its pages are its own. A universal record or service is not written, because one application does not show what is common, and `core` would become harder to read. A list of tasks, reminders, a blog and a notice board are near to the notes; a shop, which changes several records at once, and a chat need more than the ports promise now. The test is a copy in which the notes become a list of tasks: `user`, `spring-security` and the modules of the DBMS except their schemas stay unchanged, and a storage that is not needed is removed with its module and its starting point. What has to be changed beyond that shows where parts are still mixed; one such place is known, the classes of the user and of the note in one package of each storage. It makes sense once a note can be created on its page.
 
 ### Patterns in place of `switch` and private methods
 
@@ -156,7 +156,7 @@ On that day 8 of the 27 files of `core`, not counting `package-info.java`, impor
 
 | To be known today | Where | Answer |
 |---|---|---|
-| Spring; Spring Security as well until 25 December 2026, when step 1 moved it to the module `security` | the implementations of the services | step 5 of the scheme of the core |
+| Spring; Spring Security as well until 25 December 2026, when step 1 moved it to the module `spring-security` | the implementations of the services | step 5 of the scheme of the core |
 | Jakarta Validation: a constraint made of constraints, `groups`, `payload`, keys of messages in braces | `ValidUsername`, `ValidPassword`, `ValidNoteContent`, `ValueValidator` | step 6, rules in plain Java |
 | regular expressions, a lookahead among them | the patterns of `UserConstants` and `NoteConstants` | step 6 as well: a rule is named and written in the words of the domain, such as "no two hyphens in a row", so that no expression has to be decoded |
 | the habits of a DBMS | the comment about PostgreSQL in `NoteConstants`; the milliseconds "that every store keeps" in `CurrentTime` | the rule states what a content or a moment is; the reason that lies in a store stands with the storages or in the documentation |
@@ -242,7 +242,7 @@ For this application, recommended and not decided:
 - `User` and `Note` stay one class each. With an implementation for each store the rules would stand in each of them, as in Syncope, against the requirement that every store behaves alike.
 - A field has a `record` of its own, which hides its representation.
 - What makes a value is a port of the project in plain Java wherever a second implementation is wanted: the source of identifiers, the source of the time, the hashing of a password. The rules that check a value stand in the core, as a list in plain Java. Ports of Spring, such as its `IdGenerator`, are not used in the core.
-- Spring Security has left `core`: the hashing stands behind the port `PasswordHasher`, and the package `security` is a module, an adapter like the storages. The implementations of the services follow, with `@Service`, into a module of their own, and Jakarta Validation leaves last. The steps are listed in the [README of 01](../../01-monolith/README.md#open-questions).
+- Spring Security has left `core`: the hashing stands behind the port `PasswordHasher`, and the package `security` is a module, `spring-security`, an adapter like the storages. The implementations of the services follow, with `@Service`, into a module of their own, and Jakarta Validation leaves last. The steps are listed in the [README of 01](../../01-monolith/README.md#open-questions).
 
 ### Weighing the approach
 
