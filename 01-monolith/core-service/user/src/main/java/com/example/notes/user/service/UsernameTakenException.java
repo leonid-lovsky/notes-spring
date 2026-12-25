@@ -1,7 +1,7 @@
 package com.example.notes.user.service;
 
 import com.example.notes.user.model.constants.UserConstants;
-import com.example.notes.user.model.value.Username;
+import com.example.notes.user.model.values.Username;
 
 public class UsernameTakenException extends RuntimeException {
 

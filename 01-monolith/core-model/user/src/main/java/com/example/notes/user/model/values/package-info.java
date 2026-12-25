@@ -1,4 +1,4 @@
 @NullMarked
-package com.example.notes.common.model.value;
+package com.example.notes.user.model.values;
 
 import org.jspecify.annotations.NullMarked;

@@ -1,13 +1,13 @@
 package com.example.notes.storage.mongodb.user;
 
-import com.example.notes.user.model.value.PasswordHash;
+import com.example.notes.user.model.values.PasswordHash;
 import com.example.notes.user.model.entity.User;
-import com.example.notes.user.model.value.UserId;
-import com.example.notes.user.model.value.Username;
+import com.example.notes.user.model.values.UserId;
+import com.example.notes.user.model.values.Username;
 import com.example.notes.storage.mongodb.MongoDBConstants;
-import com.example.notes.common.model.value.EntityCreatedAt;
-import com.example.notes.common.model.value.EntityUpdatedAt;
-import com.example.notes.common.model.value.EntityVersion;
+import com.example.notes.common.model.values.EntityCreatedAt;
+import com.example.notes.common.model.values.EntityUpdatedAt;
+import com.example.notes.common.model.values.EntityVersion;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;

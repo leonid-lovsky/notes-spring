@@ -1,9 +1,9 @@
 package com.example.notes.storage;
 
-import com.example.notes.note.model.value.NoteCreatorId;
+import com.example.notes.note.model.values.NoteCreatorId;
 import com.example.notes.note.model.entity.Note;
-import com.example.notes.note.model.value.NoteContent;
-import com.example.notes.note.model.value.NoteId;
+import com.example.notes.note.model.values.NoteContent;
+import com.example.notes.note.model.values.NoteId;
 import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
 import com.example.notes.note.storage.CreateNoteStorage;
@@ -12,19 +12,19 @@ import com.example.notes.note.storage.NoteUpdate;
 import com.example.notes.note.storage.ReadNoteStorage;
 import com.example.notes.note.storage.ReadNotesStorage;
 import com.example.notes.note.storage.UpdateNoteStorage;
-import com.example.notes.user.model.value.Password;
-import com.example.notes.user.model.value.PasswordHash;
+import com.example.notes.user.model.values.Password;
+import com.example.notes.user.model.values.PasswordHash;
 import com.example.notes.user.model.entity.User;
-import com.example.notes.user.model.value.UserId;
-import com.example.notes.user.model.value.Username;
+import com.example.notes.user.model.values.UserId;
+import com.example.notes.user.model.values.Username;
 import com.example.notes.user.service.CreateUserService;
 import com.example.notes.user.service.UsernameTakenException;
 import com.example.notes.user.storage.CreateUserStorage;
 import com.example.notes.user.storage.ReadPasswordHashStorage;
 import com.example.notes.user.storage.ReadUserStorage;
 import com.example.notes.user.storage.UserCreation;
-import com.example.notes.common.model.value.EntityCreatedAt;
-import com.example.notes.common.model.value.EntityUpdatedAt;
+import com.example.notes.common.model.values.EntityCreatedAt;
+import com.example.notes.common.model.values.EntityUpdatedAt;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 

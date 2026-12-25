@@ -1,6 +1,6 @@
 package com.example.notes.service.note;
 
-import com.example.notes.note.model.value.NoteCreatorId;
+import com.example.notes.note.model.values.NoteCreatorId;
 import com.example.notes.note.model.entity.Note;
 import com.example.notes.note.service.ReadNotesService;
 import com.example.notes.note.storage.ReadNotesStorage;

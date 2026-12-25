@@ -1,14 +1,14 @@
 package com.example.notes.user.model.entity;
 
-import com.example.notes.user.model.value.NormalizedUsername;
+import com.example.notes.user.model.values.NormalizedUsername;
 import com.example.notes.user.model.constants.UserConstants;
-import com.example.notes.user.model.value.UserId;
-import com.example.notes.user.model.value.Username;
+import com.example.notes.user.model.values.UserId;
+import com.example.notes.user.model.values.Username;
 import com.example.notes.common.model.constants.CommonConstants;
 import com.example.notes.common.model.entity.Entity;
-import com.example.notes.common.model.value.EntityCreatedAt;
-import com.example.notes.common.model.value.EntityUpdatedAt;
-import com.example.notes.common.model.value.EntityVersion;
+import com.example.notes.common.model.values.EntityCreatedAt;
+import com.example.notes.common.model.values.EntityUpdatedAt;
+import com.example.notes.common.model.values.EntityVersion;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;

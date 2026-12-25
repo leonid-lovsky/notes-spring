@@ -1,8 +1,8 @@
 package com.example.notes.user.storage;
 
-import com.example.notes.user.model.value.NormalizedUsername;
+import com.example.notes.user.model.values.NormalizedUsername;
 import com.example.notes.user.model.entity.User;
-import com.example.notes.user.model.value.UserId;
+import com.example.notes.user.model.values.UserId;
 
 import java.util.Optional;
 

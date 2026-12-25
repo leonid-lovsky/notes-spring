@@ -1,9 +1,9 @@
-package com.example.notes.note.model.value;
+package com.example.notes.note.model.values;
 
 import com.example.notes.validation.Rule;
 import com.example.notes.validation.Rules;
 import com.example.notes.note.model.constants.NoteConstants;
-import com.example.notes.common.model.value.ValueObject;
+import com.example.notes.common.model.values.ValueObject;
 
 public record NoteContent(String value) implements ValueObject<String> {
 

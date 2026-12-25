@@ -1,7 +1,7 @@
 package com.example.notes.security;
 
-import com.example.notes.user.model.value.NormalizedUsername;
-import com.example.notes.user.model.value.PasswordHash;
+import com.example.notes.user.model.values.NormalizedUsername;
+import com.example.notes.user.model.values.PasswordHash;
 import com.example.notes.user.model.entity.User;
 import com.example.notes.user.model.constants.UserConstants;
 import com.example.notes.user.storage.ReadPasswordHashStorage;
