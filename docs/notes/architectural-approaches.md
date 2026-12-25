@@ -141,7 +141,22 @@ The author prefers patterns to a `switch` and to a private method, as said on 24
 | decorator | it adds something before or after the main action |
 | specification | it answers a question of the domain with yes or no |
 
-The tables are candidates and not a plan: a pattern is taken when its place appears. On 24 December 2026 the production code has no private methods except the constructors that forbid an instance, and one `switch`, over `UserCreation` in `SpringCreateUserService.create`; `StorageTests` has four private methods that prepare data, whose place an Object Mother, a factory of test data, could take. Since 25 December 2026 the mapped classes of a note have a private method `from` as well, which `forInsert` and `forUpdate` share, because they differ only in the version.
+The tables are candidates and not a plan: a pattern is taken when its place appears.
+
+**The places that remain.** On 25 December 2026 the author added private constructors to the two and wants to be rid of all three. The remedies below were tried together on a copy, except the last three rows, and all the tests passed in the five combinations:
+
+| Place | Remedy | What has to be given up |
+|---|---|---|
+| private constructors of the ten files of constants, of `Characters` and of `FormRules` | left out | someone can create an empty object, which does no harm |
+| the private constructor of `Rule` that fills in the empty list of limits | the factories pass the constant `NO_LIMITS` | nothing |
+| the private method `from` of `JPANote` | `forUpdate` takes the result of `forInsert` and sets the version | nothing |
+| the private method `from` of `JDBCNote` and `MongoDBNote` | `forInsert` and `forUpdate` each call the constructor of the record | one line is written twice; a new field does not compile until both have it |
+| the `switch` over `UserCreation` in `SpringCreateUserService` | a guard `if`, like the one for a taken name a few lines above | the compiler does not notice a third outcome, which nobody plans; the choice of a form for all outcomes, below, stays open |
+| `th:switch` in `error.html`; not tried | a page for each status, `error/404.html` and `error/500.html`, which Spring Boot finds by itself | three small templates in place of one |
+| eight private methods of `StorageTests`; not tried | an Object Mother, a class that creates the users and notes of the tests | one class more |
+| fifteen private methods of `PageTests`; not tried | page objects, a class for each page with what a user can do on it | a class for each page |
+
+Recommended and not decided: the production code first, in one step, then the page of errors, then each of the two suites of tests in a step of its own.
 
 **The outcome of an operation** is the one place where the choice is open. The names below are only examples:
 
@@ -258,13 +273,14 @@ The packages were `model.value` and `model.constant` at first and became `model.
 
 | Form | What it gives | What has to be given up |
 |---|---|---|
+| a final class without a constructor of its own | nothing superfluous is written, and each constant is public or visible in its package only | someone can write `new NoteConstants()`, which gives an empty object and does no harm |
 | a final class with a private constructor, as `WebAttributes` of Spring Security; the present form | it can be neither created nor extended, and each constant is public or visible in its package only | three lines that say nothing about the constants |
 | an interface with constants, as `AvailableSettings` of Hibernate | the shortest: no constructor and no `public static final` | an interface promises that something implements it, and any class can do so and take the constants in; [Checkstyle](https://checkstyle.sourceforge.io/checks/design/interfaceistype.html) reports it after "Effective Java" by Joshua Bloch. Every constant is public, while the files of the pages and of JDBC keep some to their package |
 | an enum without values, `enum NoteConstants { ; … }` | no constructor, and nothing can be created | a trick that a beginner does not understand without an explanation |
 | an enum whose values hold the constants | a real type | does not compile in an annotation, and an enum of this project has no fields |
 | the constant in the type that it describes, such as `NoteContent.MAX_LENGTH`, as `Integer.MAX_VALUE` of the JDK and `EntityVersion.INITIAL` here | no file and no constructor, and the name says whose the constant is | the rule that constants stand in a file of their own, and the packages `model.constants`; the names of tables, addresses and pages have no such type and keep their files |
 
-Recommended and not decided: the present form stays, because every shorter one misleads or puzzles. Only the last row is better in substance and not merely shorter, and it reverses a rule of the author, so it is taken only if the author wants to give up the files of constants in `core`.
+The author regards a private constructor as a smell. Recommended and not decided: the final class without a constructor of its own. The constructor protected from nothing but a useless object, so by the measure of this project, what happens when a convention is broken, it is not needed. The interface and the enum are as short but mislead or puzzle. The last row is better in substance where a type exists, and it reverses a rule of the author, so it is a question of its own.
 
 **A common ancestor, generics and interfaces for the models.** The author wants the entities and the values to have a common ancestor each, so that the declaration says of which kind a type is, and asked on 25 December 2026 whether they should be generic or interfaces, for the sake of moving the core elsewhere. Tried on a copy with all the tests in the five combinations, and done on the same day at the word of the author.
 
