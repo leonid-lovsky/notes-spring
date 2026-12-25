@@ -187,6 +187,18 @@ Whether the core has arrived is checked by three questions: does it import nothi
 
 The ports and the interfaces of the services stay: a declaration carries nothing out, and what is impure is its implementation outside.
 
+**The measure of the core**, stated by the author on 25 December 2026 as the essence of the whole approach: it is brought to such a state now that a technology added later does not change it. A new function adds to the core; a new technology only adds an adapter. "To be divided when the technology comes" is therefore no answer for a place in the core. Held against the planned stages, these places would still have to change, with the answer that the assistant recommends:
+
+| Place | Technology that would change it | Recommended now |
+|---|---|---|
+| one interface of a storage for all operations | search in Elasticsearch, 40; separate models for reading and writing, 78 | an interface for each operation in `port.out`, as in buckpal; one adapter may implement several |
+| `User` holds the hash of the password | an identity provider keeps the password, 42 and 46 | the hash leaves `User` and is passed to the storage beside it, so that one record is still written at once |
+| the outcome of a creation: an enum, an exception, or nothing for a note | the REST API, GraphQL, gRPC, a broker, each with its own form of a refusal | an outcome as a value, of one form for every creation |
+| `UserId` and `NoteId` hold a UUID | an identifier given by another system | an opaque text, a new one through a port |
+| `CurrentTime` | another source of the time | a port |
+
+One limit is known: Spring WebFlux of 81 needs signatures that do not block, and so ports of its own, unless that stage finds another way.
+
 JSpecify, `@Nullable` and `@NullMarked`, is a library too, but its names say what they mean, and it has no behaviour. Whether it stays is to be considered.
 
 ### The functional paradigm
