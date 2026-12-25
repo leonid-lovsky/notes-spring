@@ -253,11 +253,44 @@ The limit is the one of the atoms: a part with one reason to change is not divid
 
 | Name | What it does not say | Candidate |
 |---|---|---|
-| the module `core` | once `use-case` stands beside it, it holds only what there is, while the author calls `core` everything that knows no technology | `model`, as in the project of Woltmann, so that `model` and `use-case` together are the core |
+| the module `core` | once `use-case` stands beside it, it holds only what there is, while the author calls `core` everything that knows no technology | `model`, as in the project of Woltmann, so that `validation`, `model` and `use-case` together are the core |
+| the module `core/common` | what is common; it holds two things with two reasons to change, and a module of this name gathers whatever comes, which would tie the later services to each other | `validation` for the rules of a text; the rest goes where it belongs, as the next line says |
 | the modules `spring-data/*` | their packages are named `storage.jpa` and their tests `spring-storage-tests`, so one thing has two names; their jars are also named like those of Spring Data | `spring-storage/*` |
-| the package `record` | what a record is here, and it reads like the word of Java | goes with the types of the dates and the version |
+| the package `record` | what a record is here; it reads like the word of Java and belongs to the language of a storage | dissolved: `CurrentTime` goes to `spring-service`, its only caller, until the time becomes a port; the first version and the messages about `null` go to the constants of `User` and `Note`. The dates and the version themselves are fields of the two and stay |
 | `PasswordHasher` | that it is a port | `HashPasswordPort` |
 | `UserCreation` | that it is an outcome | goes with the step of the outcome |
+
+The structure that follows from it, proposed on 25 December 2026 and waiting for the command of the author:
+
+```
+validation/             what a rule is                              no technology
+model/                  what there is
+    user/  note/
+use-case/               what can be done and what it needs
+    user/  note/
+spring-service/         how it is carried out                       Spring
+spring-web/             how it is shown
+    thymeleaf/
+spring-security/        how a user is recognised
+spring-storage/         how it is stored
+    jpa/  jdbc/  mongodb/
+spring-database/        where it is stored
+    postgresql/  mysql/  mongodb/
+spring-storage-tests/   what every storage promises
+spring-application/     what is started
+    jpa/  jdbc/  mongodb/
+```
+
+The dependencies go one way, from the modules of Spring to `use-case`, `model` and `validation`. There are 18 modules in place of 16 and no more than two levels. `user` and `note` share only the language of the rules, so a service of notes takes `model/note`, `use-case/note` and `validation`. The packages keep their names, `note.model`, `note.port.in` and `note.port.out`. A module `model/record` for the dates was rejected, because nothing whole was left for it. Dividing `spring-service` into `user` and `note` is recommended as the step after it.
+
+**How a division is decided.** The structure of the modules was changed several times on 25 December 2026, each time because one question had not been asked. The questions, in their order:
+
+1. What is it? A part that can only be named "common" or "the rest" is divided further by what it holds.
+2. Does it have one reason to change? Two reasons are two parts: what a note is, and what can be done with it.
+3. What does a later microservice take? Its function whole, without a function that it does not serve.
+4. Does a planned technology change it? In the part without technologies the answer has to be no.
+5. Is it readable from the tree alone, with established names and without needless nesting?
+6. Is it an atom or a splinter? What always changes together stays together, such as the ports of one function.
 
 **The application as a construction set.** The view of the author of 25 December 2026: the more the application is divided into atoms, from classes and packages to modules and later microservices, the closer it is to the ideal architecture. The assistant adds a limit that agrees with the rule of atomicity in `CLAUDE.md`: an atom can be named without "and", understood by itself and changed by itself, and a part that is always changed together with another one is a splinter. The price of dividing grows with the level: a class costs a file, a module a build file and dependencies, a microservice the network, its failures and the loss of a common transaction. A service is therefore not a cleaner module but a module that has to live separately, and good atoms make it easy to take out in 56 and 60.
 
