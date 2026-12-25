@@ -31,7 +31,7 @@ record JDBCUser(
 ) {
 
     static JDBCUser from(User user, PasswordHash passwordHash) {
-        return new JDBCUser(user.getId().value(), null, user.getCreatedAt().value(), user.getUpdatedAt().value(), user.getUsername().value(), user.getNormalizedUsername(), passwordHash.value());
+        return new JDBCUser(user.getId().value(), null, user.getCreatedAt().value(), user.getUpdatedAt().value(), user.getUsername().value(), user.getNormalizedUsername().value(), passwordHash.value());
     }
 
     User toUser() {

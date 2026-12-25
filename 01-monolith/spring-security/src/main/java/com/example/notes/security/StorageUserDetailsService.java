@@ -1,9 +1,9 @@
 package com.example.notes.security;
 
+import com.example.notes.user.model.NormalizedUsername;
 import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserConstants;
-import com.example.notes.user.model.Username;
 import com.example.notes.user.storage.ReadPasswordHashStorage;
 import com.example.notes.user.storage.ReadUserStorage;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -25,7 +25,7 @@ public class StorageUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) {
-        String normalizedUsername = Username.normalize(username);
+        NormalizedUsername normalizedUsername = new NormalizedUsername(username);
         User account = this.readUserStorage.readByNormalizedUsername(normalizedUsername)
             .orElseThrow(() -> new UsernameNotFoundException(UserConstants.USER_NOT_FOUND_MESSAGE.formatted(username)));
         PasswordHash passwordHash = this.readPasswordHashStorage.readByUserId(account.getId())

@@ -31,7 +31,7 @@ record MongoDBUser(
 ) {
 
     static MongoDBUser from(User user, PasswordHash passwordHash) {
-        return new MongoDBUser(user.getId().value(), null, user.getCreatedAt().value(), user.getUpdatedAt().value(), user.getUsername().value(), user.getNormalizedUsername(), passwordHash.value());
+        return new MongoDBUser(user.getId().value(), null, user.getCreatedAt().value(), user.getUpdatedAt().value(), user.getUsername().value(), user.getNormalizedUsername().value(), passwordHash.value());
     }
 
     User toUser() {

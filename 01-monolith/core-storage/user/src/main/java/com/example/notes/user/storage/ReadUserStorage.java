@@ -1,5 +1,6 @@
 package com.example.notes.user.storage;
 
+import com.example.notes.user.model.NormalizedUsername;
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
 
@@ -9,7 +10,7 @@ public interface ReadUserStorage {
 
     Optional<User> readById(UserId id);
 
-    Optional<User> readByNormalizedUsername(String normalizedUsername);
+    Optional<User> readByNormalizedUsername(NormalizedUsername normalizedUsername);
 
-    boolean existsByNormalizedUsername(String normalizedUsername);
+    boolean existsByNormalizedUsername(NormalizedUsername normalizedUsername);
 }

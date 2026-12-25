@@ -58,7 +58,7 @@ class JPAUser {
         newUser.createdAt = user.getCreatedAt().value();
         newUser.updatedAt = user.getUpdatedAt().value();
         newUser.username = user.getUsername().value();
-        newUser.normalizedUsername = user.getNormalizedUsername();
+        newUser.normalizedUsername = user.getNormalizedUsername().value();
         newUser.passwordHash = passwordHash.value();
         return newUser;
     }

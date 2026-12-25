@@ -1,5 +1,6 @@
 package com.example.notes.service.user;
 
+import com.example.notes.user.model.NormalizedUsername;
 import com.example.notes.user.model.Password;
 import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;
@@ -39,7 +40,7 @@ public class SpringCreateUserService implements CreateUserService {
 
     @Override
     public User create(Username username, Password password) {
-        String normalizedUsername = username.normalized();
+        NormalizedUsername normalizedUsername = username.normalized();
         if (this.readUserStorage.existsByNormalizedUsername(normalizedUsername)) {
             throw new UsernameTakenException(username);
         }

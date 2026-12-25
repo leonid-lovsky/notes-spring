@@ -4,8 +4,6 @@ import com.example.notes.validation.Characters;
 import com.example.notes.validation.Rule;
 import com.example.notes.validation.Rules;
 
-import java.util.Locale;
-
 public record Username(String value) {
 
     public static final Rules RULES = Rules.of(
@@ -21,11 +19,7 @@ public record Username(String value) {
         RULES.require(value);
     }
 
-    public static String normalize(String username) {
-        return username.toLowerCase(Locale.ROOT);
-    }
-
-    public String normalized() {
-        return normalize(this.value);
+    public NormalizedUsername normalized() {
+        return new NormalizedUsername(this.value);
     }
 }

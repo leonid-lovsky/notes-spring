@@ -1,5 +1,6 @@
 package com.example.notes.storage.jdbc;
 
+import com.example.notes.user.model.NormalizedUsername;
 import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
@@ -42,14 +43,14 @@ class JDBCUserStorage implements CreateUserStorage, ReadUserStorage, ReadPasswor
     }
 
     @Override
-    public Optional<User> readByNormalizedUsername(String normalizedUsername) {
-        return this.userRepository.findByNormalizedUsername(normalizedUsername)
+    public Optional<User> readByNormalizedUsername(NormalizedUsername normalizedUsername) {
+        return this.userRepository.findByNormalizedUsername(normalizedUsername.value())
             .map(JDBCUser::toUser);
     }
 
     @Override
-    public boolean existsByNormalizedUsername(String normalizedUsername) {
-        return this.userRepository.existsByNormalizedUsername(normalizedUsername);
+    public boolean existsByNormalizedUsername(NormalizedUsername normalizedUsername) {
+        return this.userRepository.existsByNormalizedUsername(normalizedUsername.value());
     }
 
     @Override

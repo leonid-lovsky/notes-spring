@@ -46,7 +46,7 @@ public final class User {
         return this.username;
     }
 
-    public String getNormalizedUsername() {
+    public NormalizedUsername getNormalizedUsername() {
         return this.username.normalized();
     }
 

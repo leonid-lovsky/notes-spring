@@ -183,7 +183,7 @@ The structure needs no larger change: more modules or layers would only add code
 
 Recommended first is the rule of the content, before notes are created on a page. The tightest limit of its length is set by MongoDB, whose document may take [16 mebibytes](https://www.mongodb.com/docs/manual/reference/limits/) with all its fields, counted in bytes rather than characters.
 
-Not recommended now are types of their own for the username and the hash, which belong to 75, modules by function, which belong to 39, and a common transaction prepared in advance, whose form only the deletion of an account will show.
+Types of their own for the username and the hash, put off to 75 at that time, and modules by function, put off to 39, were both made in 01 since. Not recommended now is a common transaction prepared in advance, whose form only the deletion of an account will show.
 
 ## Checks on every layer
 
@@ -250,7 +250,7 @@ Most tables have a common set of fields by default: a unique identifier, the dat
 | creator, the UUID of a user | – | yes | never |
 
 - The date of the last change equals the date of creation at first, so it is never empty. A sign-in or a view of a note is not a change, nor is a save of an unchanged text.
-- The UUID, the creator and the dates are given by the shared code, as decided in ADR 0001, and the adapter only stores them; the version is a plain number in the domain that only the store increases, as [versions-and-timestamps.md](versions-and-timestamps.md#without-a-version) explains.
+- The UUID, the creator and the dates are given by the shared code, as decided in ADR 0001, and the adapter only stores them; the version is a value of the domain over a number, which only the store increases, as [versions-and-timestamps.md](versions-and-timestamps.md#without-a-version) explains.
 - The version of a user prevents a loss that nobody would notice: a change of the username that has read the record before a change of the password would otherwise write the old hash back.
 - All fields are added in 01, while the databases hold only test data, because a date of creation cannot be found out later for records that already exist. Without the number `id` an empty version also tells a new record from a stored one, so that Spring Data JPA inserts it without reading it first (tried).
 

@@ -130,7 +130,7 @@ public abstract class StorageTests {
     @Test
     void usernameTakenInAnotherCaseIsRejected() {
         User user = createUser();
-        Username sameUsername = new Username(user.getNormalizedUsername());
+        Username sameUsername = new Username(user.getNormalizedUsername().value());
         User sameUser = newUser(sameUsername);
 
         UserCreation creation = this.createUserStorage.create(sameUser, PASSWORD_HASH);
