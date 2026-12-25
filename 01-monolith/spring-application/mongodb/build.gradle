@@ -10,7 +10,7 @@ dependencies {
     runtimeOnly project(':spring-security')
     runtimeOnly project(':spring-data:mongodb')
     runtimeOnly project(':spring-database:mongodb')
-    testImplementation testFixtures(project(':core'))
+    testImplementation project(':spring-storage-tests')
     testImplementation testFixtures(project(':spring-database:mongodb'))
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

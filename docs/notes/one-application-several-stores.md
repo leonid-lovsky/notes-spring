@@ -458,7 +458,7 @@ The identity of the combinations is guaranteed by the structure, as the [convent
 | Option, declined | Covers | Against it |
 |---|---|---|
 | no classes to forget: `StorageTests` becomes an ordinary class, and Gradle runs it in every starting point once for each `spring-database:*` module among its dependencies, with the profile of that module, which also switches on its container; a starting point without such a module stops the build | both cases, because to add a DBMS is to test it | some build logic of the project's own; in the editor the test takes the default DBMS unless a profile is given; a DBMS without a container must fail rather than reach a local server |
-| a test of completeness in `core`, which Gradle runs in every starting point with the list of its `spring-database:*` modules and which demands a subclass of `StorageTests` for each | both cases | it finds the mistake of copying but leaves the copying; it does not see whether the class imports the right container |
+| a test of completeness next to `StorageTests`, which Gradle runs in every starting point with the list of its `spring-database:*` modules and which demands a subclass of `StorageTests` for each | both cases | it finds the mistake of copying but leaves the copying; it does not see whether the class imports the right container |
 | the same test with the list taken from the files `application-database-*.properties` | not a DBMS that works with the defaults and has no file | a file of settings is no reliable sign of a DBMS |
 | a sentence in the documentation | nothing | a text stops nobody |
 
