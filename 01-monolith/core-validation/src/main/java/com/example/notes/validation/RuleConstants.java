@@ -2,6 +2,7 @@ package com.example.notes.validation;
 
 import java.util.List;
 
+@SuppressWarnings("java:S1214")
 interface RuleConstants {
 
     List<Integer> NO_LIMITS = List.of();

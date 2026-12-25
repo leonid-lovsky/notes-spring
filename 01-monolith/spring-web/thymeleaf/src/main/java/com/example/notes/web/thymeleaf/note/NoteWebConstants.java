@@ -1,5 +1,6 @@
 package com.example.notes.web.thymeleaf.note;
 
+@SuppressWarnings("java:S1214")
 interface NoteWebConstants {
 
     String NOTES_URL = "/notes";

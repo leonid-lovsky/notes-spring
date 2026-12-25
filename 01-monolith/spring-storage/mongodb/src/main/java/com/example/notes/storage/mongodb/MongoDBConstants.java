@@ -1,5 +1,6 @@
 package com.example.notes.storage.mongodb;
 
+@SuppressWarnings("java:S1214")
 public interface MongoDBConstants {
 
     String USER = "user";

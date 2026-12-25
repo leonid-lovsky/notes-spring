@@ -1,5 +1,6 @@
 package com.example.notes.storage.jpa;
 
+@SuppressWarnings("java:S1214")
 public interface JPAConstants {
 
     String USER = "user";

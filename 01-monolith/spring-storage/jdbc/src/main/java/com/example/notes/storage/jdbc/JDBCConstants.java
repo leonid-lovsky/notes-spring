@@ -1,5 +1,6 @@
 package com.example.notes.storage.jdbc;
 
+@SuppressWarnings("java:S1214")
 public interface JDBCConstants {
 
     String MYSQL_PROFILE = "database-mysql";

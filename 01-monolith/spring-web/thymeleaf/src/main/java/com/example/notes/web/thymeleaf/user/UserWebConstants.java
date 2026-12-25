@@ -1,5 +1,6 @@
 package com.example.notes.web.thymeleaf.user;
 
+@SuppressWarnings("java:S1214")
 public interface UserWebConstants {
 
     String SIGN_UP_URL = "/signup";

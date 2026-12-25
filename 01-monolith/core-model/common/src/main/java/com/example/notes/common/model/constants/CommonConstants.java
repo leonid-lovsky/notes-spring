@@ -1,5 +1,6 @@
 package com.example.notes.common.model.constants;
 
+@SuppressWarnings("java:S1214")
 public interface CommonConstants {
 
     String ID_NULL_MESSAGE = "id must not be null";

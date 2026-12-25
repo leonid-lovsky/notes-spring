@@ -1,5 +1,6 @@
 package com.example.notes.web.thymeleaf;
 
+@SuppressWarnings("java:S1214")
 public interface WebConstants {
 
     String WELCOME_URL = "/";

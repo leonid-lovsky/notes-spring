@@ -1,5 +1,6 @@
 package com.example.notes.user.model.constants;
 
+@SuppressWarnings("java:S1214")
 public interface UserConstants {
 
     int USERNAME_MAX_CHARACTERS = 32;
