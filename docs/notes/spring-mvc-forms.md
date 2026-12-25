@@ -31,6 +31,8 @@ An input with `th:field` keeps an explicit `id` as well, such as `<input id="use
 
 A form object rather than an entity of the domain receives the request: it holds what was typed, even a wrong value, only for the answer to one request, while an entity is stored, and binding to an entity would set every property whose name a request sends, such as a key, which is known as mass assignment.
 
+A form can also be checked by a class that implements `Validator` of Spring, which needs no Jakarta Validation. A method with `@InitBinder` and the name of the form in the model gives it to the binder, `dataBinder.setValidator(validator)`, and `@Valid` or `@Validated` on the parameter makes Spring MVC call it after the binding. This is the way of `PetValidator` in the Spring PetClinic, which the documentation of Spring describes in [Validation Using Spring's Validator Interface](https://docs.spring.io/spring-framework/reference/core/validation/validator.html), and the way of 01, where the rules stand in `core` in plain Java: `SignUpFormValidator` and `NoteFormValidator` name the fields with their rules, and `FieldRules` reads the typed text with `errors.getFieldValue`, as `ValidationUtils` of Spring does, and rejects the field once for each broken rule.
+
 ## From the empty form to the submitted one
 
 The handlers of `GET` and `POST` do not call each other and share no object. The browser connects them, and only text travels between them:

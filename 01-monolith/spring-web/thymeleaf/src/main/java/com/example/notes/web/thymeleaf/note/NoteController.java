@@ -9,14 +9,16 @@ import com.example.notes.note.service.ReadNoteService;
 import com.example.notes.note.service.ReadNotesService;
 import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
-import com.example.notes.web.thymeleaf.form.FormRules;
 import com.example.notes.common.model.values.EntityVersion;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.IdGenerator;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -43,6 +45,12 @@ public class NoteController {
         this.readNotesService = readNotesService;
         this.updateNoteService = updateNoteService;
         this.idGenerator = idGenerator;
+    }
+
+    @InitBinder(NoteWebConstants.NOTE_FORM_ATTRIBUTE)
+    public void initNoteFormBinder(WebDataBinder dataBinder) {
+        NoteFormValidator validator = new NoteFormValidator();
+        dataBinder.setValidator(validator);
     }
 
     @GetMapping(NoteWebConstants.NOTES_URL)
@@ -73,8 +81,7 @@ public class NoteController {
     }
 
     @PostMapping(NoteWebConstants.NEW_NOTE_URL)
-    public String createNote(@ModelAttribute(NoteWebConstants.NOTE_FORM_ATTRIBUTE) NoteForm noteForm, BindingResult bindingResult, Principal principal, RedirectAttributes redirectAttributes) {
-        FormRules.check(bindingResult, NoteWebConstants.CONTENT_FIELD, NoteContent.RULES, noteForm.getContent());
+    public String createNote(@Validated @ModelAttribute(NoteWebConstants.NOTE_FORM_ATTRIBUTE) NoteForm noteForm, BindingResult bindingResult, Principal principal, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             return NoteWebConstants.NOTE_FORM_VIEW;
         }
@@ -102,8 +109,7 @@ public class NoteController {
     }
 
     @PostMapping(NoteWebConstants.EDIT_NOTE_URL)
-    public String updateNote(@PathVariable(NoteWebConstants.NOTE_ID_VARIABLE) UUID noteUUID, @ModelAttribute(NoteWebConstants.NOTE_FORM_ATTRIBUTE) NoteForm noteForm, BindingResult bindingResult, Principal principal, RedirectAttributes redirectAttributes) {
-        FormRules.check(bindingResult, NoteWebConstants.CONTENT_FIELD, NoteContent.RULES, noteForm.getContent());
+    public String updateNote(@PathVariable(NoteWebConstants.NOTE_ID_VARIABLE) UUID noteUUID, @Validated @ModelAttribute(NoteWebConstants.NOTE_FORM_ATTRIBUTE) NoteForm noteForm, BindingResult bindingResult, Principal principal, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             return NoteWebConstants.NOTE_FORM_VIEW;
         }

@@ -551,6 +551,7 @@ The author asked on 25 December 2026 to keep to the approach of both projects in
 | Path of a request | the PetClinic: controller, repository; the REST project: controller, `ClinicService`, repository | controller, service, storage, as in the REST project |
 | Ways of storage | one interface of a repository with implementations for JDBC, JPA and Spring Data JPA | the same, with implementations for JPA, JDBC and MongoDB |
 | Form | one template for a new and for an existing record; the errors under the fields | the same, `note-form.html`; the errors under the fields |
+| Check of a form | the PetClinic: a `Validator` for a pet, set in `@InitBinder`, and annotations of Jakarta Validation on an owner; the REST project: annotations on the classes of its data; both ask for the check with `@Valid` | a `Validator` for each form, set in `@InitBinder`, with the rules of `core`; `@Validated` of Spring in place of `@Valid`, which would need a library for one annotation |
 | After a rejected form | the same page with the typed values, through `BindingResult` | the same |
 | After a saved form | a redirect to the page of the record | the same |
 | Button for a change | a link on the page of the record | the same |

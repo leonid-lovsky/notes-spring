@@ -4,11 +4,13 @@ import com.example.notes.user.model.values.Password;
 import com.example.notes.user.model.values.Username;
 import com.example.notes.user.service.CreateUserService;
 import com.example.notes.user.service.UsernameTakenException;
-import com.example.notes.web.thymeleaf.form.FormRules;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 
@@ -23,6 +25,12 @@ public class SignUpController {
         this.createUserService = createUserService;
     }
 
+    @InitBinder(UserWebConstants.SIGN_UP_FORM_ATTRIBUTE)
+    public void initSignUpFormBinder(WebDataBinder dataBinder) {
+        SignUpFormValidator validator = new SignUpFormValidator();
+        dataBinder.setValidator(validator);
+    }
+
     @GetMapping(UserWebConstants.SIGN_UP_URL)
     public String signUpPage(Model model) {
         SignUpForm signUpForm = new SignUpForm();
@@ -31,9 +39,7 @@ public class SignUpController {
     }
 
     @PostMapping(UserWebConstants.SIGN_UP_URL)
-    public String signUp(@ModelAttribute(UserWebConstants.SIGN_UP_FORM_ATTRIBUTE) SignUpForm signUpForm, BindingResult bindingResult) {
-        FormRules.check(bindingResult, UserWebConstants.USERNAME_FIELD, Username.RULES, signUpForm.getUsername());
-        FormRules.check(bindingResult, UserWebConstants.PASSWORD_FIELD, Password.RULES, signUpForm.getPassword());
+    public String signUp(@Validated @ModelAttribute(UserWebConstants.SIGN_UP_FORM_ATTRIBUTE) SignUpForm signUpForm, BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {
             return UserWebConstants.SIGN_UP_VIEW;
         }

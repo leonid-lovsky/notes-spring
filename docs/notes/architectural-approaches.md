@@ -204,8 +204,8 @@ The tables are candidates and not a plan: a pattern is taken when its place appe
 | Place | Remedy | What has to be given up |
 |---|---|---|
 | private constructors of the ten files of constants and of `Characters` | interfaces, as [the form of a file of constants](#a-core-that-is-read-without-knowing-a-technology) describes; done on 25 December 2026 | a warning of SonarQube in each file |
-| the private constructor of `FormRules`; not tried | an object that holds the form and checks its fields, in place of a static method | not weighed yet |
-| the private constructor of `Rule` that fills in the empty list of limits | the factories pass the constant `NO_LIMITS` | nothing |
+| the private constructor of `FormRules`, which only held a static method | a `Validator` for each form, set in `@InitBinder`, as in the Spring PetClinic; `FieldRules` checks one field and is an ordinary object; done on 25 December 2026 | a class for each form |
+| the private constructor of `Rule` that fills in the empty list of limits | the factories pass the constant `RuleConstants.NO_LIMITS`; done on 25 December 2026 | nothing |
 | the private method `from` of `JPANote` | `forUpdate` takes the result of `forInsert` and sets the version | nothing |
 | the private method `from` of `JDBCNote` and `MongoDBNote` | `forInsert` and `forUpdate` each call the constructor of the record | one line is written twice; a new field does not compile until both have it |
 | the `switch` over `UserCreation` in `SpringCreateUserService` | a guard `if`, like the one for a taken name a few lines above | the compiler does not notice a third outcome, which nobody plans; the choice of a form for all outcomes, below, stays open |
@@ -495,7 +495,7 @@ The modules, their dependencies, the packages, the names and the visibility of e
 - no package lies in two modules, apart from the root package of the three starting points, of which only one is started;
 - module, package and ending of an interface have one word in every layer, with `PasswordHasher` as the known exception.
 
-The first row of the list, the creator of a note as a plain UUID in JPA and JDBC as well, was taken by the author on the same day and is done, and so are the time and the new identifiers. Two breaches were corrected on that day: the packages `web.thymeleaf` and `web.thymeleaf.user` knew each other, so `FormRules` moved to a package of its own, `web.thymeleaf.form`; and `spring-storage-tests` declared `spring-tx`, which none of its classes imports.
+The first row of the list, the creator of a note as a plain UUID in JPA and JDBC as well, was taken by the author on the same day and is done, and so are the time and the new identifiers. Two breaches were corrected on that day: the packages `web.thymeleaf` and `web.thymeleaf.user` knew each other, so `FormRules`, which is `FieldRules` now, moved to a package of its own, `web.thymeleaf.form`; and `spring-storage-tests` declared `spring-tx`, which none of its classes imports.
 
 What is uneven, in the order in which the assistant recommends to take it; none of it is decided:
 
