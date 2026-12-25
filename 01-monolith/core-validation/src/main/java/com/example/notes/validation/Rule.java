@@ -14,14 +14,14 @@ public record Rule(String name, List<Integer> limits, Predicate<String> isKeptBy
         return new Rule(name, text -> !text.isBlank());
     }
 
-    public static Rule shortest(String name, int length) {
-        List<Integer> limits = List.of(length);
-        return new Rule(name, limits, text -> text.length() >= length);
+    public static Rule shortest(String name, int characters) {
+        List<Integer> limits = List.of(characters);
+        return new Rule(name, limits, text -> text.codePoints().count() >= characters);
     }
 
-    public static Rule longest(String name, int length) {
-        List<Integer> limits = List.of(length);
-        return new Rule(name, limits, text -> text.length() <= length);
+    public static Rule longest(String name, int characters) {
+        List<Integer> limits = List.of(characters);
+        return new Rule(name, limits, text -> text.codePoints().count() <= characters);
     }
 
     public static Rule onlyCharacters(String name, String allowed) {

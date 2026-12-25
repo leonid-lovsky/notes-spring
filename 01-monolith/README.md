@@ -290,7 +290,7 @@ The author asked on 25 December 2026 to record everything that the application d
 | Question | The variant for now | Others that were weighed |
 |---|---|---|
 | May a note be empty? | yes, and a request without a text is an empty note | a message that a text is needed |
-| How long is a text? | at most 100 000 characters, counted with `String.length()`, that is in units of UTF-16, so an emoji counts as two and the message, which speaks of characters, is wrong for such a text | another limit; recommended and not decided: characters of Unicode, counted with `codePointCount`, as the name `CONTENT_MAX_CHARACTERS` says. The same text then has the same length in every language to which the core may be moved |
+| How long is a text? | at most 100 000 characters of Unicode, as `CONTENT_MAX_CHARACTERS` says; an emoji counts as one, and one that is joined from several, such as a family, as several | another limit |
 | What opens after a creation? | the page of the created note, as in the PetClinic, without its message about a success | the list, the first variant; the created note, open for editing |
 | The same text is sent again from the same form | nothing is created, the page of the note opens | a message; a second note |
 | Another text is sent from a form used before | a new note, without a message | a change of the first note |

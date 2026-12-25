@@ -195,6 +195,17 @@ public abstract class PageTests {
     }
 
     @Test
+    void emojiCountsAsOneCharacter() throws IOException {
+        String longestContent = "😀".repeat(CONTENT_MAX_CHARACTERS);
+        signUpAndSignIn();
+
+        HtmlPage page = createNote(longestContent);
+
+        assertThat(textsOf(page, FIELD_ERROR)).isEmpty();
+        assertThat(textsOf(page, NOTE_CONTENT)).containsExactly(longestContent);
+    }
+
+    @Test
     void refusedTextIsKeptInTheForm() throws IOException {
         String tooLongContent = "ж".repeat(CONTENT_MAX_CHARACTERS + 1);
         signUpAndSignIn();

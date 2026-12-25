@@ -505,7 +505,7 @@ What the move to another language asks of `core`, recommended:
 - an expected refusal is a value and not an exception of Java;
 - a port does not count on a common transaction with the core;
 - Jakarta Validation leaves the core, because another language does not have it;
-- a rule does not lean on a habit of Java: `length()` counts most emoji as two, while Python counts one, so the limit of a note would differ, and the regular expressions with a lookahead do not work in the standard library of Go;
+- a rule does not lean on a habit of Java: `length()` counts most emoji as two, while Python counts one, so the limit of a note would differ, and since 25 December 2026 the rules count the code points of Unicode with `codePoints().count()`; the regular expressions with a lookahead do not work in the standard library of Go;
 - examples of valid and invalid values stand in a plain file that a program in any language can read, so that a moved core proves that it behaves alike.
 
 The other half of the requirement concerns the adapters: the core is poor in means, and an adapter is rich. Inside its boundary it uses everything that its technology offers, such as the check of the version by Hibernate or an index of MongoDB, and neither gives it up for the sake of likeness nor lets it out. A means that ties two functions together is given up all the same, as the `@ManyToOne` from a note to its user was: the boundary between the functions weighs more than the convenience of one technology. Recommended, so that both hold at once:
