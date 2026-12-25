@@ -1,7 +1,7 @@
 package com.example.notes.note.model.entity;
 
 import com.example.notes.note.model.value.CreatorId;
-import com.example.notes.note.model.NoteConstants;
+import com.example.notes.note.model.constant.NoteConstants;
 import com.example.notes.note.model.value.NoteContent;
 import com.example.notes.note.model.value.NoteCreatedAt;
 import com.example.notes.note.model.value.NoteId;

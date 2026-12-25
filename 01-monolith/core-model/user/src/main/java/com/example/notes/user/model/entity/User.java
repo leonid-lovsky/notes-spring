@@ -1,7 +1,7 @@
 package com.example.notes.user.model.entity;
 
 import com.example.notes.user.model.value.NormalizedUsername;
-import com.example.notes.user.model.UserConstants;
+import com.example.notes.user.model.constant.UserConstants;
 import com.example.notes.user.model.value.UserCreatedAt;
 import com.example.notes.user.model.value.UserId;
 import com.example.notes.user.model.value.UserUpdatedAt;

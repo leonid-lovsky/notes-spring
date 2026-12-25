@@ -1,4 +1,4 @@
-package com.example.notes.user.model;
+package com.example.notes.user.model.constant;
 
 public final class UserConstants {
 

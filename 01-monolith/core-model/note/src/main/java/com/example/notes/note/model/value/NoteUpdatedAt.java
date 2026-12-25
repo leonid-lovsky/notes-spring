@@ -1,6 +1,6 @@
 package com.example.notes.note.model.value;
 
-import com.example.notes.note.model.NoteConstants;
+import com.example.notes.note.model.constant.NoteConstants;
 import java.time.Instant;
 import java.util.Objects;
 
