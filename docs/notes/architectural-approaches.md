@@ -361,6 +361,18 @@ What is uneven, in the order in which the assistant recommends to take it; none 
 | `StorageTests` | since the change of a note it also tests the rules of the services | the tests of the services in a class of their own |
 | `ReadUserStorage`, `UserConstants` | three methods for three callers; the constants of the name, the password and its hash together | divided when a user is changed, in step 9 |
 
+**`CreatorId` and `UserId`**, asked by the author on 25 December 2026: are they compatible, and can they come apart? For the compiler they are two types, and neither is accepted in place of the other. They agree only by the value: both hold the UUID of the user. No class of the application turns one into the other; both are read from `Principal.getName()`, `UserId` in `LayoutControllerAdvice` and `CreatorId` in five methods of `NoteController`. What follows:
+
+| What may happen | What the user would see | What guards against it |
+|---|---|---|
+| one type is mistaken for the other in the code | nothing, it does not compile | the types |
+| one of them gets another representation, such as a text | an error of every page of notes | the page tests, which sign in and create a note |
+| the name of the principal becomes the subject of an identity provider, in 42 or 46, and this is a UUID as well | **no error: the text is read as a `CreatorId`, no note has it, and the list is empty** | nothing yet |
+| a user is deleted and the notes stay | notes without a user | the foreign key in PostgreSQL and MySQL, nothing in MongoDB; decided with step 9.4 |
+| a note is handed over, in 13 | the creator is no longer the one who may change it | an owner of its own beside the creator, as planned |
+
+The third row is the only silent one. Its remedy is one place that finds the user of the application from the signed-in principal, in place of the six that read the name now. Recommended and not decided: before the REST API, which would add more such places, and in any case before 42. One common type for both was rejected again: the notes would need the model of the users.
+
 ### The functional paradigm
 
 A part of the direction since 24 December 2026, when the author required that the core is declarative and documents itself, so that it can be moved to another language with ease, and the shell around it is imperative. The extent below is recommended. The paradigm answers a question that the other approaches do not answer directly: how a mistake is made impossible to express. Its place is the centre, the model, while the DBMS, HTTP and Spring stay outside, an arrangement known as a functional core with an imperative shell.
