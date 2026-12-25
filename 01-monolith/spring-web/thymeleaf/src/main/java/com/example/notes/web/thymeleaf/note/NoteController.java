@@ -7,6 +7,8 @@ import com.example.notes.note.model.NoteId;
 import com.example.notes.note.service.CreateNoteService;
 import com.example.notes.note.service.ReadNoteService;
 import com.example.notes.note.service.ReadNotesService;
+import com.example.notes.note.service.UpdateNoteOutcome;
+import com.example.notes.note.service.UpdateNoteService;
 import com.example.notes.web.thymeleaf.FormRules;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -30,11 +32,13 @@ public class NoteController {
     private final CreateNoteService createNoteService;
     private final ReadNoteService readNoteService;
     private final ReadNotesService readNotesService;
+    private final UpdateNoteService updateNoteService;
 
-    public NoteController(CreateNoteService createNoteService, ReadNoteService readNoteService, ReadNotesService readNotesService) {
+    public NoteController(CreateNoteService createNoteService, ReadNoteService readNoteService, ReadNotesService readNotesService, UpdateNoteService updateNoteService) {
         this.createNoteService = createNoteService;
         this.readNoteService = readNoteService;
         this.readNotesService = readNotesService;
+        this.updateNoteService = updateNoteService;
     }
 
     @GetMapping(NoteWebConstants.NOTES_URL)
@@ -70,15 +74,53 @@ public class NoteController {
         if (bindingResult.hasErrors()) {
             return NoteWebConstants.NOTE_FORM_VIEW;
         }
-        // a note may be empty, so a request without the field is an empty note as well
-        String typedContent = Objects.requireNonNullElse(noteForm.getContent(), "");
-        NoteContent content = new NoteContent(typedContent);
+        NoteContent content = noteForm.toNoteContent();
         CreatorId creatorId = CreatorId.parse(principal.getName());
         // a request without an identifier cannot be recognised when it is sent again, so it is always a note of its own
         UUID noteUUID = Objects.requireNonNullElseGet(noteForm.getNoteId(), UUID::randomUUID);
         NoteId noteId = new NoteId(noteUUID);
         Note note = this.createNoteService.create(noteId, content, creatorId);
         redirectAttributes.addAttribute(NoteWebConstants.NOTE_ID_VARIABLE, note.getId().value());
+        return NoteWebConstants.NOTE_REDIRECT;
+    }
+
+    @GetMapping(NoteWebConstants.EDIT_NOTE_URL)
+    public String editNotePage(@PathVariable(NoteWebConstants.NOTE_ID_VARIABLE) UUID noteUUID, Principal principal, Model model) {
+        NoteId noteId = new NoteId(noteUUID);
+        CreatorId creatorId = CreatorId.parse(principal.getName());
+        Note note = this.readNoteService.readById(noteId, creatorId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        NoteForm noteForm = new NoteForm();
+        noteForm.setNoteId(noteUUID);
+        noteForm.setVersion(note.getVersion());
+        noteForm.setContent(note.getContent().value());
+        model.addAttribute(NoteWebConstants.NOTE_FORM_ATTRIBUTE, noteForm);
+        return NoteWebConstants.NOTE_FORM_VIEW;
+    }
+
+    @PostMapping(NoteWebConstants.EDIT_NOTE_URL)
+    public String updateNote(@PathVariable(NoteWebConstants.NOTE_ID_VARIABLE) UUID noteUUID, @ModelAttribute(NoteWebConstants.NOTE_FORM_ATTRIBUTE) NoteForm noteForm, BindingResult bindingResult, Principal principal, RedirectAttributes redirectAttributes) {
+        FormRules.check(bindingResult, NoteWebConstants.CONTENT_FIELD, NoteContent.RULES, noteForm.getContent());
+        if (bindingResult.hasErrors()) {
+            return NoteWebConstants.NOTE_FORM_VIEW;
+        }
+        NoteContent content = noteForm.toNoteContent();
+        CreatorId creatorId = CreatorId.parse(principal.getName());
+        // a request without a version does not say which text was seen, so it is treated as an outdated one
+        long version = Objects.requireNonNullElse(noteForm.getVersion(), NoteWebConstants.UNKNOWN_VERSION);
+        NoteId noteId = new NoteId(noteUUID);
+        UpdateNoteOutcome outcome = this.updateNoteService.update(noteId, version, content, creatorId);
+        if (outcome == UpdateNoteOutcome.NOT_FOUND) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        if (outcome == UpdateNoteOutcome.OUTDATED) {
+            // the newer text stays as it is, and the typed one becomes a note of its own
+            NoteId otherId = NoteId.random();
+            Note otherNote = this.createNoteService.create(otherId, content, creatorId);
+            redirectAttributes.addAttribute(NoteWebConstants.NOTE_ID_VARIABLE, otherNote.getId().value());
+            return NoteWebConstants.NOTE_REDIRECT;
+        }
+        redirectAttributes.addAttribute(NoteWebConstants.NOTE_ID_VARIABLE, noteUUID);
         return NoteWebConstants.NOTE_REDIRECT;
     }
 }

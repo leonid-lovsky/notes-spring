@@ -26,6 +26,7 @@ public abstract class PageTests {
     private static final String LOGIN_URL = "/login";
     private static final String NOTES_URL = "/notes";
     private static final String NEW_NOTE_URL = "/notes/new";
+    private static final String EDIT_PATH = "/edit";
     private static final String USERNAME_FIELD = "username";
     private static final String PASSWORD_FIELD = "password";
     private static final String NOTE_ID_FIELD = "noteId";
@@ -37,11 +38,14 @@ public abstract class PageTests {
     private static final String NOTE = ".list-group-item span";
     private static final String NOTE_LINK = ".list-group-item";
     private static final String NOTE_CONTENT = "#content";
+    private static final String EDIT_LINK = "a[href$='/edit']";
     private static final String PASSWORD = "correct horse";
     private static final String OTHER_PASSWORD = "wrong horse";
     private static final String CONTENT = "Купить молоко 😀 <b>сегодня</b>";
     private static final String OTHER_CONTENT = "Купить хлеб";
+    private static final String THIRD_CONTENT = "Купить сыр";
     private static final String CONTENT_OF_SEVERAL_LINES = "Купить:\n\n  молоко\n  хлеб";
+    private static final String CONTENT_AFTER_AN_EMPTY_LINE = "\n\nКупить молоко";
     private static final int NOT_FOUND = 404;
     private static final int CONTENT_MAX_LENGTH = 100_000;
 
@@ -197,10 +201,91 @@ public abstract class PageTests {
 
         HtmlPage page = createNote(tooLongContent);
 
-        HtmlTextArea contentField = page.getHtmlElementById(CONTENT_FIELD);
-        assertThat(contentField.getText()).isEqualTo(tooLongContent);
+        assertThat(contentOf(page).getText()).isEqualTo(tooLongContent);
         assertThat(textsOf(page, FIELD_ERROR)).hasSize(1);
         assertThat(textsOf(open(NOTES_URL), NOTE)).isEmpty();
+    }
+
+    @Test
+    void noteIsEditedFromItsPage() throws IOException {
+        signUpAndSignIn();
+        HtmlPage notePage = createNote(CONTENT);
+
+        HtmlPage form = openEditForm(notePage);
+        String offeredContent = contentOf(form).getText();
+        HtmlPage page = sendContent(form, OTHER_CONTENT);
+        HtmlPage notesPage = open(NOTES_URL);
+
+        assertThat(offeredContent).isEqualTo(CONTENT);
+        assertThat(pathOf(page)).isEqualTo(pathOf(notePage));
+        assertThat(textsOf(page, NOTE_CONTENT)).containsExactly(OTHER_CONTENT);
+        assertThat(textsOf(notesPage, NOTE)).containsExactly(OTHER_CONTENT);
+    }
+
+    @Test
+    void textIsNotChangedByOpeningAndSavingIt() throws IOException {
+        signUpAndSignIn();
+        HtmlPage notePage = createNote(CONTENT_AFTER_AN_EMPTY_LINE);
+
+        HtmlPage form = openEditForm(notePage);
+        HtmlPage page = send(contentOf(form));
+
+        assertThat(textsOf(page, NOTE_CONTENT)).singleElement().asString().isEqualToNormalizingNewlines(CONTENT_AFTER_AN_EMPTY_LINE);
+    }
+
+    @Test
+    void textTypedOverAnOlderVersionBecomesANewNote() throws IOException {
+        signUpAndSignIn();
+        HtmlPage notePage = createNote(CONTENT);
+        HtmlPage form = openEditForm(notePage);
+        HtmlPage olderForm = openEditForm(notePage);
+
+        sendContent(form, OTHER_CONTENT);
+        HtmlPage page = sendContent(olderForm, THIRD_CONTENT);
+        HtmlPage notesPage = open(NOTES_URL);
+
+        assertThat(pathOf(page)).isNotEqualTo(pathOf(notePage));
+        assertThat(textsOf(page, NOTE_CONTENT)).containsExactly(THIRD_CONTENT);
+        assertThat(textsOf(notesPage, NOTE)).containsExactlyInAnyOrder(OTHER_CONTENT, THIRD_CONTENT);
+    }
+
+    @Test
+    void refusedEditIsCorrectedInTheSameForm() throws IOException {
+        String tooLongContent = "ж".repeat(CONTENT_MAX_LENGTH + 1);
+        signUpAndSignIn();
+        HtmlPage notePage = createNote(CONTENT);
+
+        HtmlPage form = openEditForm(notePage);
+        HtmlPage refusedForm = sendContent(form, tooLongContent);
+        HtmlPage page = sendContent(refusedForm, OTHER_CONTENT);
+        HtmlPage notesPage = open(NOTES_URL);
+
+        assertThat(textsOf(refusedForm, FIELD_ERROR)).hasSize(1);
+        assertThat(pathOf(page)).isEqualTo(pathOf(notePage));
+        assertThat(textsOf(notesPage, NOTE)).containsExactly(OTHER_CONTENT);
+    }
+
+    @Test
+    void noteOfAnotherUserIsNotEdited() throws IOException {
+        String username = signUpAndSignIn();
+        String noteURL = pathOf(createNote(CONTENT));
+        String editURL = noteURL + EDIT_PATH;
+        this.browser.getCookieManager().clearCookies();
+        signUpAndSignIn();
+        HtmlPage ownNotePage = createNote(OTHER_CONTENT);
+        HtmlPage ownForm = openEditForm(ownNotePage);
+        this.browser.getOptions().setThrowExceptionOnFailingStatusCode(false);
+
+        HtmlPage form = open(editURL);
+        contentOf(ownForm).getEnclosingForm().setActionAttribute(editURL);
+        HtmlPage page = sendContent(ownForm, THIRD_CONTENT);
+        this.browser.getCookieManager().clearCookies();
+        signIn(username, PASSWORD);
+        HtmlPage notePage = open(noteURL);
+
+        assertThat(form.getWebResponse().getStatusCode()).isEqualTo(NOT_FOUND);
+        assertThat(page.getWebResponse().getStatusCode()).isEqualTo(NOT_FOUND);
+        assertThat(textsOf(notePage, NOTE_CONTENT)).containsExactly(CONTENT);
     }
 
     @Test
@@ -250,8 +335,17 @@ public abstract class PageTests {
         return link.click();
     }
 
+    private static HtmlPage openEditForm(HtmlPage notePage) throws IOException {
+        HtmlElement link = notePage.querySelector(EDIT_LINK);
+        return link.click();
+    }
+
+    private static HtmlTextArea contentOf(HtmlPage form) {
+        return form.getHtmlElementById(CONTENT_FIELD);
+    }
+
     private static HtmlPage sendContent(HtmlPage form, String content) throws IOException {
-        HtmlTextArea contentField = form.getHtmlElementById(CONTENT_FIELD);
+        HtmlTextArea contentField = contentOf(form);
         contentField.setText(content);
         return send(contentField);
     }

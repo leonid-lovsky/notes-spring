@@ -288,7 +288,7 @@ spring-application/     what is started
 
 The dependencies go one way, from the modules of Spring to those of `core`. There are 23 modules and no more than two levels. `user` and `note` share only the language of the rules. A module `core-model/record` for the dates was rejected, because nothing whole was left for it.
 
-**The structure tried by functions.** Five changes were made after the division, on 25 December 2026, and git shows which modules each of them touched, the tests aside:
+**The structure tried by functions.** Six changes were made after the division, on 25 December 2026, and git shows which modules each of them touched, the tests aside:
 
 | Function | Modules |
 |---|---|
@@ -297,6 +297,7 @@ The dependencies go one way, from the modules of Spring to those of `core`. Ther
 | a note has a page of its own | `core-service/note`, `spring-service/note`, the pages |
 | the page of the note opens after its creation | the pages |
 | a stored note is changed, without a page yet | `core-model/note`, `core-storage/note`, `core-service/note`, `spring-service/note`, the three storages |
+| a note is edited on its page | the pages |
 
 No function of a note touched a module of the user, and `core` changed only where the application learned something new. The price is seen as well: what the storage has to do is written three times, nearly alike. The first change of a stored record confirmed both: no module of the user and no setting changed, and the method `update` is nearly the same in the three storages.
 
