@@ -10,7 +10,7 @@ The application is a monolith with a hexagonal architecture, ports and adapters,
 web/thymeleaf ──> core: services ──> core: UserStorage, NoteStorage <── data/jpa | data/jdbc | data/mongodb
 ```
 
-The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application`, and there are eleven. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
+The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `security` has left `core`, and there are twelve. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
 
 ## Comparison with the approaches
 
@@ -59,7 +59,7 @@ In the order of importance:
 2. **A controller can pass by a service.** `UserStorage` and `NoteStorage` are public in `core`, so `web/thymeleaf` sees them. No such call exists, but once the services hold the rules of access to a note, a bypass would be a problem of security.
 3. **A note is tied to a user in JPA.** `JPANote` has a `@ManyToOne` to `JPAUser`, and `JPANoteStorage` uses `JPAUserRepository`. This follows the decision that each technology keeps a reference in the way natural to it. The link and the foreign key in the schemas will have to be reconsidered when functions become modules in 39 and services in 60; nothing needs to change before.
 4. **The model has almost no behaviour.** Since 24 December 2026 the username, the password, its hash and the content of a note are value objects, so an entity with an invalid value cannot be created. The methods that change an entity come with the functions that need them.
-5. **`core` contains an adapter of sign-in.** `StorageUserDetailsService` implements an interface of Spring Security. It is an accepted compromise until sign-in moves to `auth-server` in 42.
+5. **`core` contained an adapter of sign-in.** `StorageUserDetailsService` implements an interface of Spring Security. Resolved on 25 December 2026: it stands in the module `security`, and `core` keeps only the interface `PasswordHasher`.
 
 ## The direction of development
 
@@ -154,7 +154,7 @@ On that day 8 of the 27 files of `core`, not counting `package-info.java`, impor
 
 | To be known today | Where | Answer |
 |---|---|---|
-| Spring and Spring Security | the implementations of the services, the package `security` | steps 1 and 5 of the scheme of the core |
+| Spring; Spring Security as well until 25 December 2026, when step 1 moved it to the module `security` | the implementations of the services | step 5 of the scheme of the core |
 | Jakarta Validation: a constraint made of constraints, `groups`, `payload`, keys of messages in braces | `ValidUsername`, `ValidPassword`, `ValidNoteContent`, `ValueValidator` | step 6, rules in plain Java |
 | regular expressions, a lookahead among them | the patterns of `UserConstants` and `NoteConstants` | step 6 as well: a rule is named and written in the words of the domain, such as "no two hyphens in a row", so that no expression has to be decoded |
 | the habits of a DBMS | the comment about PostgreSQL in `NoteConstants`; the milliseconds "that every store keeps" in `CurrentTime` | the rule states what a content or a moment is; the reason that lies in a store stands with the storages or in the documentation |
@@ -227,7 +227,7 @@ For this application, recommended and not decided:
 - `User` and `Note` stay one class each. With an implementation for each store the rules would stand in each of them, as in Syncope, against the requirement that every store behaves alike.
 - A field has a `record` of its own, which hides its representation.
 - What makes a value is a port of the project in plain Java wherever a second implementation is wanted: the source of identifiers, the source of the time, the hashing of a password. The rules that check a value stand in the core, as a list in plain Java. Ports of Spring, such as its `IdGenerator`, are not used in the core.
-- Spring Security leaves `core`: the hashing goes behind a port, and the package `security` becomes a module, an adapter like the storages. The implementations of the services follow, with `@Service`, into a module of their own, and Jakarta Validation leaves last. The steps are listed in the [README of 01](../../01-monolith/README.md#open-questions).
+- Spring Security has left `core`: the hashing stands behind the port `PasswordHasher`, and the package `security` is a module, an adapter like the storages. The implementations of the services follow, with `@Service`, into a module of their own, and Jakarta Validation leaves last. The steps are listed in the [README of 01](../../01-monolith/README.md#open-questions).
 
 ### Weighing the approach
 

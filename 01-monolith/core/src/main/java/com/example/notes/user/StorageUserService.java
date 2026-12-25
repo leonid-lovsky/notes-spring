@@ -1,7 +1,6 @@
 package com.example.notes.user;
 
 import com.example.notes.record.CurrentTime;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -11,12 +10,12 @@ import java.util.Optional;
 public class StorageUserService implements UserService {
 
     private final UserStorage userStorage;
-    private final PasswordEncoder passwordEncoder;
+    private final PasswordHasher passwordHasher;
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public StorageUserService(UserStorage userStorage, PasswordEncoder passwordEncoder) {
+    public StorageUserService(UserStorage userStorage, PasswordHasher passwordHasher) {
         this.userStorage = userStorage;
-        this.passwordEncoder = passwordEncoder;
+        this.passwordHasher = passwordHasher;
     }
 
     @Override
@@ -25,8 +24,7 @@ public class StorageUserService implements UserService {
         if (this.userStorage.existsByNormalizedUsername(normalizedUsername)) {
             throw new UsernameTakenException(username);
         }
-        String encodedPassword = this.passwordEncoder.encode(password.value());
-        PasswordHash passwordHash = new PasswordHash(encodedPassword);
+        PasswordHash passwordHash = this.passwordHasher.hash(password);
         UserId userId = UserId.random();
         Instant createdAt = CurrentTime.now();
         User user = new User(userId, createdAt, username, passwordHash);
