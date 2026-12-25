@@ -26,8 +26,17 @@ record MongoDBNote(
     @Indexed @Field(MongoDBConstants.CREATOR_UUID) UUID creatorUUID
 ) {
 
-    static MongoDBNote from(Note note) {
-        return new MongoDBNote(note.getId().value(), null, note.getCreatedAt(), note.getUpdatedAt(), note.getContent().value(), note.getCreatorId().value());
+    static MongoDBNote forInsert(Note note) {
+        return from(note, null);
+    }
+
+    // the version tells the update which stored one it may replace
+    static MongoDBNote forUpdate(Note note) {
+        return from(note, note.getVersion());
+    }
+
+    private static MongoDBNote from(Note note, @Nullable Long version) {
+        return new MongoDBNote(note.getId().value(), version, note.getCreatedAt(), note.getUpdatedAt(), note.getContent().value(), note.getCreatorId().value());
     }
 
     Note toNote() {

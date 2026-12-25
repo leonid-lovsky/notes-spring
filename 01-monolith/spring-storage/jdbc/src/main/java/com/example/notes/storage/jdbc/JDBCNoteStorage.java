@@ -5,10 +5,13 @@ import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteId;
 import com.example.notes.note.storage.CreateNoteStorage;
 import com.example.notes.note.storage.NoteCreation;
+import com.example.notes.note.storage.NoteUpdate;
 import com.example.notes.note.storage.ReadNoteStorage;
 import com.example.notes.note.storage.ReadNotesStorage;
+import com.example.notes.note.storage.UpdateNoteStorage;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -16,7 +19,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-class JDBCNoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNotesStorage {
+class JDBCNoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNotesStorage, UpdateNoteStorage {
 
     private final JDBCNoteRepository noteRepository;
 
@@ -26,7 +29,7 @@ class JDBCNoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNotesSt
 
     @Override
     public NoteCreation create(Note note) {
-        JDBCNote newNote = JDBCNote.from(note);
+        JDBCNote newNote = JDBCNote.forInsert(note);
         try {
             this.noteRepository.save(newNote);
             return NoteCreation.CREATED;
@@ -50,5 +53,16 @@ class JDBCNoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNotesSt
         return this.noteRepository.findByCreator(creator).stream()
             .map(JDBCNote::toNote)
             .toList();
+    }
+
+    @Override
+    public NoteUpdate update(Note note) {
+        JDBCNote updatedNote = JDBCNote.forUpdate(note);
+        try {
+            this.noteRepository.save(updatedNote);
+            return NoteUpdate.UPDATED;
+        } catch (OptimisticLockingFailureException exception) {
+            return NoteUpdate.OUTDATED;
+        }
     }
 }

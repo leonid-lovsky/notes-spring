@@ -86,7 +86,7 @@ The rest of this section is a proposal, of which the trial has tried what concer
 | the domain and the services are a Gradle module without JPA, JDBC and MongoDB among its dependencies | code that goes past the port does not compile |
 | JSpecify with a checker in the build, such as NullAway | `null` is checked by the build and not only by the editor |
 
-The present code of 01 differs from this in several places: the list of notes has no stated order, and the content has no rule of its own, although PostgreSQL cannot store the character with the code zero. The port has no operation for a change yet, because no function changes a record.
+The present code of 01 differs from this in several places: the list of notes has no stated order, and the content has no rule of its own, although PostgreSQL cannot store the character with the code zero.
 
 An outdated save can be refused in the same way in every store, by one update with a condition instead of reading the record and saving it:
 
@@ -96,7 +96,7 @@ update "note" set "content" = ?, "version" = "version" + 1 where "uuid" = ? and 
 
 One changed row means that the note was saved, none that it has been changed or deleted in the meantime. The statement suits JPA and JDBC, and MongoDB has an update with a condition as well. It also avoids a mistake of JPA that causes no error: a version set on an entity that was just read is ignored, and the newer text is overwritten (tried).
 
-It is also proposed that the objects of the domain do not change after they are created: a changed note is a new object that has to be saved explicitly.
+The objects of the domain do not change after they are created: a changed note is a new object that has to be saved explicitly, as `Note.withContent` does since 25 December 2026.
 
 The port needs these operations for what 01 does:
 
@@ -166,7 +166,7 @@ The following still rests on tests or on care:
 
 Two parts of the architecture are untried, and a serious mistake is possible only there:
 
-- **The change of a note with the expected version.** It worked on the copy with JPA and JDBC and has not been tried with MongoDB. A mistake here would silently overwrite a newer text. To be decided before step 7 of 01.
+- **The change of a note with the expected version.** Done on 25 December 2026 with the `@Version` of each library, without a query of the project. In JPA the adapter saves a detached object that carries the version, which Hibernate compares with the stored one when it merges. The same tests pass in all five combinations: an outdated note, a missing one, and two changes at the same moment, of which one is stored in each of 20 attempts. Two differences are left that no caller can meet: Hibernate does not write a note in which nothing has changed, not even its date, and MongoDB replaces the whole document, while JPA and JDBC never write the creator and the date of creation again; `Note` offers no way to change either.
 - **An action on several records**, such as deleting a user with their notes. One operation of the storage changes one record, and nothing joins several of them, so a failure in the middle would leave a part of the data. MongoDB has no foreign keys either, and its documentation says that "standalone deployments do not support transactions", while the server of 01 is a standalone one, in the local container as well as in the command of the `README.md`. A common transaction would therefore need a replica set. To be decided before step 9.4 of 01.
 
 Accepted compromises: a new field changes `core`, three adapters and two schemas, as the dates have shown. `core` depends on no framework since 25 December 2026. The `UserDetailsService`, an adapter of sign-in, left `core` on 25 December 2026 for the module `spring-security`, which the pages and the REST API share until sign-in moves to `auth-server` in 42. The structure is reviewed again with the REST API, the second interface over the same services. Its comparison with the main architectural approaches and its evaluation are in [architectural-approaches.md](architectural-approaches.md).
@@ -322,7 +322,7 @@ No technical obstacle is known, but the parts depend on different decisions, a p
 | the creator of a note, the dates and the version | no | nothing: they are built |
 | the UUID as the only key instead of the number `id` that the DBMS generates | no | nothing: it is built, as [record-keys.md](record-keys.md) describes |
 | the REST API | no, it stands over the same services | nothing new: it starts with HTTP Basic, and each function comes to it together with the page |
-| the storage port, the domain without JPA, the adapters for JDBC and MongoDB | yes | nothing for creating and reading, which are built; the change with an expected version and an action on several records are open |
+| the storage port, the domain without JPA, the adapters for JDBC and MongoDB | yes | nothing for creating, reading and changing, which are built; an action on several records is open |
 
 The first two concern the fields of the model. They were built before the creation of a note, step 5.2 of 01, because the creation is built on them.
 
@@ -560,7 +560,7 @@ The author asked on 25 December 2026 to keep to the approach of both projects in
 | Interfaces in Java | `ClinicService` for all the entities, a repository for each entity | an interface for each action and each operation |
 | Saving | `save` creates or changes, by whether there is a number `id` | `Create` and `Update` apart, because the application gives the UUID, so its presence does not say whether the record is stored |
 
-The interfaces of Java are the one place where the approach of the PetClinic REST contradicts an earlier decision of the author, SOLID on every level. `ClinicService` gives every controller the operations on every entity, and a later microservice would have to divide it. Recommended and not decided: the path of a request and the replaceable storage are taken from the REST project, and the interfaces stay divided by action.
+The interfaces of Java are the one place where the approach of the PetClinic REST contradicts an earlier decision of the author, SOLID on every level. `ClinicService` gives every controller the operations on every entity, and a later microservice would have to divide it. The author took the recommendation on 25 December 2026: the path of a request and the replaceable storage follow the REST project, and the interfaces stay divided by action.
 
 The REST project generates the interfaces of its controllers and the classes of its data from `openapi.yml`, with the OpenAPI Generator, and its mappers with MapStruct. Whether the description or the code comes first is open; it belongs to the REST API and to 21.
 

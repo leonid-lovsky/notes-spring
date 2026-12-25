@@ -27,9 +27,18 @@ record JDBCNote(
     @InsertOnlyProperty @Column(JDBCConstants.CREATOR_UUID) AggregateReference<JDBCUser, UUID> creator
 ) {
 
-    static JDBCNote from(Note note) {
+    static JDBCNote forInsert(Note note) {
+        return from(note, null);
+    }
+
+    // the version tells the update which stored one it may replace
+    static JDBCNote forUpdate(Note note) {
+        return from(note, note.getVersion());
+    }
+
+    private static JDBCNote from(Note note, @Nullable Long version) {
         AggregateReference<JDBCUser, UUID> creator = AggregateReference.to(note.getCreatorId().value());
-        return new JDBCNote(note.getId().value(), null, note.getCreatedAt(), note.getUpdatedAt(), note.getContent().value(), creator);
+        return new JDBCNote(note.getId().value(), version, note.getCreatedAt(), note.getUpdatedAt(), note.getContent().value(), creator);
     }
 
     Note toNote() {

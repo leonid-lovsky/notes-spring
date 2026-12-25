@@ -49,14 +49,24 @@ class JPANote {
 
     }
 
-    static JPANote from(Note note, JPAUser creator) {
-        JPANote newNote = new JPANote();
-        newNote.uuid = note.getId().value();
-        newNote.createdAt = note.getCreatedAt();
-        newNote.updatedAt = note.getUpdatedAt();
-        newNote.content = note.getContent().value();
-        newNote.creator = creator;
-        return newNote;
+    static JPANote forInsert(Note note, JPAUser creator) {
+        return from(note, null, creator);
+    }
+
+    // the version tells the update which stored one it may replace
+    static JPANote forUpdate(Note note, JPAUser creator) {
+        return from(note, note.getVersion(), creator);
+    }
+
+    private static JPANote from(Note note, @Nullable Long version, JPAUser creator) {
+        JPANote mappedNote = new JPANote();
+        mappedNote.uuid = note.getId().value();
+        mappedNote.version = version;
+        mappedNote.createdAt = note.getCreatedAt();
+        mappedNote.updatedAt = note.getUpdatedAt();
+        mappedNote.content = note.getContent().value();
+        mappedNote.creator = creator;
+        return mappedNote;
     }
 
     Note toNote() {

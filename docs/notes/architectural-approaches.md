@@ -125,7 +125,7 @@ The author prefers patterns to a `switch` and to a private method, as said on 24
 | decorator | it adds something before or after the main action |
 | specification | it answers a question of the domain with yes or no |
 
-The tables are candidates and not a plan: a pattern is taken when its place appears. On 24 December 2026 the production code has no private methods except the constructors that forbid an instance, and one `switch`, over `UserCreation` in `SpringCreateUserService.create`; `StorageTests` has four private methods that prepare data, whose place an Object Mother, a factory of test data, could take.
+The tables are candidates and not a plan: a pattern is taken when its place appears. On 24 December 2026 the production code has no private methods except the constructors that forbid an instance, and one `switch`, over `UserCreation` in `SpringCreateUserService.create`; `StorageTests` has four private methods that prepare data, whose place an Object Mother, a factory of test data, could take. Since 25 December 2026 the mapped classes of a note have a private method `from` as well, which `forInsert` and `forUpdate` share, because they differ only in the version.
 
 **The outcome of an operation** is the one place where the choice is open. The names below are only examples:
 
@@ -258,7 +258,7 @@ The limit is the one of the atoms: a part with one reason to change is not divid
 | the modules `spring-data/*` | their packages are named `storage.jpa` and their tests `spring-storage-tests`, so one thing had two names; their jars were also named like those of Spring Data | `spring-storage/*` |
 | the package `record` | what a record is here; it read like the word of Java and belongs to the language of a storage | dissolved into `spring-service` and the constants of `User` and `Note` |
 | `PasswordHasher` | that it is a port | kept is recommended: the name says what it does, and `HashPasswordPort` would bring back a word that is not clear to everybody |
-| `UserCreation`, `NoteCreation` | that it is an outcome | not decided; goes with the step of the outcome |
+| `UserCreation`, `NoteCreation`, `NoteUpdate`, while the service of a change answers `UpdateNoteOutcome` | that it is an outcome | not decided; goes with the step of the outcome |
 
 The structure since 25 December 2026:
 
@@ -288,7 +288,7 @@ spring-application/     what is started
 
 The dependencies go one way, from the modules of Spring to those of `core`. There are 23 modules and no more than two levels. `user` and `note` share only the language of the rules. A module `core-model/record` for the dates was rejected, because nothing whole was left for it.
 
-**The structure tried by functions.** Four changes of behaviour were made after the division, on 25 December 2026, and git shows which modules each of them touched, the tests aside:
+**The structure tried by functions.** Five changes were made after the division, on 25 December 2026, and git shows which modules each of them touched, the tests aside:
 
 | Function | Modules |
 |---|---|
@@ -296,8 +296,9 @@ The dependencies go one way, from the modules of Spring to those of `core`. Ther
 | a form sent twice makes one note | `core-service/note`, `core-storage/note`, `spring-service/note`, the three storages, the pages |
 | a note has a page of its own | `core-service/note`, `spring-service/note`, the pages |
 | the page of the note opens after its creation | the pages |
+| a stored note is changed, without a page yet | `core-model/note`, `core-storage/note`, `core-service/note`, `spring-service/note`, the three storages |
 
-No function of a note touched a module of the user, and `core` changed only where the application learned something new. The price is seen as well: what the storage has to do is written three times, nearly alike. The first change of a stored record, in step 7, is the next trial.
+No function of a note touched a module of the user, and `core` changed only where the application learned something new. The price is seen as well: what the storage has to do is written three times, nearly alike. The first change of a stored record confirmed both: no module of the user and no setting changed, and the method `update` is nearly the same in the three storages.
 
 **The packages `service` and `storage`** were named `port.in` and `port.out` until 25 December 2026, when the author noticed that these names pass the check of this section badly: "in" and "out" do not say of what, the package repeats what `...UseCase` and `...Port` already say, and `port` is a level that holds nothing else. They are in use, but there is no common word. Of the twelve Java repositories with the most stars that GitHub finds for "hexagonal architecture", looked through on that day, two have `port/in` and `port/out`, [buckpal](https://github.com/thombergs/buckpal), the example of a book, and the one of [Woltmann](https://github.com/SvenWoltmann/hexagonal-architecture-java); others say `ports/inbound`, `port/input` or `ports/driving`, and [one](https://github.com/AlicanAkkus/Modular-Architecture-Hexagonal-Demo-Project) has `usecase` and `port` side by side in each function. That pair was tried first, and `port` failed the same check: a developer who does not know the approach thinks of a network port, and the author asked at once how `usecase` differs from `port`. The package is therefore named after what the application needs, as the author proposed: `storage`, and a package of its own for `PasswordHasher`, which stores nothing, now `user.security`. A later need gets a package of its own name, so that the tree lists the needs.
 
