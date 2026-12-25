@@ -9,9 +9,9 @@ public interface UserStorage {
 
     UserCreation create(User user);
 
-    Optional<User> findById(UserId id);
+    Optional<User> readById(UserId id);
 
-    Optional<User> findByNormalizedUsername(String normalizedUsername);
+    Optional<User> readByNormalizedUsername(String normalizedUsername);
 
     boolean existsByNormalizedUsername(String normalizedUsername);
 }

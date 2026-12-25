@@ -9,5 +9,5 @@ public interface NoteStorage {
 
     void create(Note note);
 
-    List<Note> findByCreatorId(UserId creatorId);
+    List<Note> readByCreatorId(UserId creatorId);
 }

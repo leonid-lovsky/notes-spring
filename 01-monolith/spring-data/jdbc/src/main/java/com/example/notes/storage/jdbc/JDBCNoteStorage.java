@@ -25,7 +25,7 @@ class JDBCNoteStorage implements NoteStorage {
     }
 
     @Override
-    public List<Note> findByCreatorId(UserId creatorId) {
+    public List<Note> readByCreatorId(UserId creatorId) {
         AggregateReference<JDBCUser, UUID> creator = AggregateReference.to(creatorId.value());
         return this.noteRepository.findByCreator(creator).stream()
             .map(JDBCNote::toNote)

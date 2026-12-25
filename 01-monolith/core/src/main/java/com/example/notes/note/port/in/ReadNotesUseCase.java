@@ -5,7 +5,7 @@ import com.example.notes.user.model.UserId;
 
 import java.util.List;
 
-public interface FindNotesUseCase {
+public interface ReadNotesUseCase {
 
-    List<Note> findByCreatorId(UserId creatorId);
+    List<Note> readByCreatorId(UserId creatorId);
 }

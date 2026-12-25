@@ -5,7 +5,7 @@ import com.example.notes.user.model.UserId;
 
 import java.util.Optional;
 
-public interface FindUserUseCase {
+public interface ReadUserUseCase {
 
-    Optional<User> findById(UserId id);
+    Optional<User> readById(UserId id);
 }

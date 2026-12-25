@@ -26,7 +26,7 @@ class JPANoteStorage implements NoteStorage {
     }
 
     @Override
-    public List<Note> findByCreatorId(UserId creatorId) {
+    public List<Note> readByCreatorId(UserId creatorId) {
         return this.noteRepository.findByCreatorUuid(creatorId.value()).stream()
             .map(JPANote::toNote)
             .toList();

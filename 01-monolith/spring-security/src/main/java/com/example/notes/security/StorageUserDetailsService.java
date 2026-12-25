@@ -22,7 +22,7 @@ public class StorageUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) {
         String normalizedUsername = Username.normalize(username);
-        User account = this.userStorage.findByNormalizedUsername(normalizedUsername)
+        User account = this.userStorage.readByNormalizedUsername(normalizedUsername)
             .orElseThrow(() -> new UsernameNotFoundException(UserConstants.USER_NOT_FOUND_MESSAGE.formatted(username)));
         String userId = account.getId().asText();
         return org.springframework.security.core.userdetails.User.withUsername(userId)

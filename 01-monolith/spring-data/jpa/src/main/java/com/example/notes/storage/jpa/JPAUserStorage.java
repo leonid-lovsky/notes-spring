@@ -33,13 +33,13 @@ class JPAUserStorage implements UserStorage {
     }
 
     @Override
-    public Optional<User> findById(UserId id) {
+    public Optional<User> readById(UserId id) {
         return this.userRepository.findById(id.value())
             .map(JPAUser::toUser);
     }
 
     @Override
-    public Optional<User> findByNormalizedUsername(String normalizedUsername) {
+    public Optional<User> readByNormalizedUsername(String normalizedUsername) {
         return this.userRepository.findByNormalizedUsername(normalizedUsername)
             .map(JPAUser::toUser);
     }

@@ -53,8 +53,8 @@ public abstract class StorageTests {
     void userIsReadAsItWasCreated() {
         User user = createUser();
 
-        Optional<User> foundById = this.userStorage.findById(user.getId());
-        Optional<User> foundByUsername = this.userStorage.findByNormalizedUsername(user.getNormalizedUsername());
+        Optional<User> foundById = this.userStorage.readById(user.getId());
+        Optional<User> foundByUsername = this.userStorage.readByNormalizedUsername(user.getNormalizedUsername());
 
         assertThat(foundById).get().usingRecursiveComparison().isEqualTo(user);
         assertThat(foundByUsername).get().usingRecursiveComparison().isEqualTo(user);
@@ -70,7 +70,7 @@ public abstract class StorageTests {
                 TimeZone timeZone = TimeZone.getTimeZone(timeZoneId);
                 TimeZone.setDefault(timeZone);
 
-                Optional<User> found = this.userStorage.findById(user.getId());
+                Optional<User> found = this.userStorage.readById(user.getId());
 
                 assertThat(found).get().usingRecursiveComparison().isEqualTo(user);
             }
@@ -118,7 +118,7 @@ public abstract class StorageTests {
         Note note = createNote(creator);
         createNote(otherUser);
 
-        List<Note> notes = this.noteStorage.findByCreatorId(creator.getId());
+        List<Note> notes = this.noteStorage.readByCreatorId(creator.getId());
 
         assertThat(notes).usingRecursiveFieldByFieldElementComparator().containsExactly(note);
     }
@@ -132,7 +132,7 @@ public abstract class StorageTests {
 
         assertThatThrownBy(() -> this.noteStorage.create(sameNote)).isInstanceOf(DataIntegrityViolationException.class);
 
-        List<Note> notes = this.noteStorage.findByCreatorId(creator.getId());
+        List<Note> notes = this.noteStorage.readByCreatorId(creator.getId());
         assertThat(notes).usingRecursiveFieldByFieldElementComparator().containsExactly(note);
     }
 

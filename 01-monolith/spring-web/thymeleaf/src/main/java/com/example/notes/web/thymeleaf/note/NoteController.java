@@ -1,7 +1,7 @@
 package com.example.notes.web.thymeleaf.note;
 
 import com.example.notes.note.model.Note;
-import com.example.notes.note.port.in.FindNotesUseCase;
+import com.example.notes.note.port.in.ReadNotesUseCase;
 import com.example.notes.user.model.UserId;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,16 +13,16 @@ import java.util.List;
 @Controller
 public class NoteController {
 
-    private final FindNotesUseCase findNotesUseCase;
+    private final ReadNotesUseCase readNotesUseCase;
 
-    public NoteController(FindNotesUseCase findNotesUseCase) {
-        this.findNotesUseCase = findNotesUseCase;
+    public NoteController(ReadNotesUseCase readNotesUseCase) {
+        this.readNotesUseCase = readNotesUseCase;
     }
 
     @GetMapping(NoteWebConstants.NOTES_URL)
     public String notesPage(Principal principal, Model model) {
         UserId creatorId = UserId.parse(principal.getName());
-        List<Note> notes = this.findNotesUseCase.findByCreatorId(creatorId);
+        List<Note> notes = this.readNotesUseCase.readByCreatorId(creatorId);
         model.addAttribute(NoteWebConstants.NOTES_ATTRIBUTE, notes);
         return NoteWebConstants.NOTES_VIEW;
     }
