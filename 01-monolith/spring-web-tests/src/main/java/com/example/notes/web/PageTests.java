@@ -47,7 +47,7 @@ public abstract class PageTests {
     private static final String CONTENT_OF_SEVERAL_LINES = "Купить:\n\n  молоко\n  хлеб";
     private static final String CONTENT_AFTER_AN_EMPTY_LINE = "\n\nКупить молоко";
     private static final int NOT_FOUND = 404;
-    private static final int CONTENT_MAX_LENGTH = 100_000;
+    private static final int CONTENT_MAX_CHARACTERS = 100_000;
 
     @LocalServerPort
     private int port;
@@ -196,7 +196,7 @@ public abstract class PageTests {
 
     @Test
     void refusedTextIsKeptInTheForm() throws IOException {
-        String tooLongContent = "ж".repeat(CONTENT_MAX_LENGTH + 1);
+        String tooLongContent = "ж".repeat(CONTENT_MAX_CHARACTERS + 1);
         signUpAndSignIn();
 
         HtmlPage page = createNote(tooLongContent);
@@ -265,7 +265,7 @@ public abstract class PageTests {
 
     @Test
     void refusedEditIsCorrectedInTheSameForm() throws IOException {
-        String tooLongContent = "ж".repeat(CONTENT_MAX_LENGTH + 1);
+        String tooLongContent = "ж".repeat(CONTENT_MAX_CHARACTERS + 1);
         signUpAndSignIn();
         HtmlPage notePage = createNote(CONTENT);
 

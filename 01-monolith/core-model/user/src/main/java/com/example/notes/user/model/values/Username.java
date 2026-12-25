@@ -10,7 +10,7 @@ public record Username(String value) implements ValueObject<String> {
 
     public static final Rules RULES = Rules.of(
         Rule.required("username.required"),
-        Rule.longest("username.too-long", UserConstants.USERNAME_MAX_LENGTH),
+        Rule.longest("username.too-long", UserConstants.USERNAME_MAX_CHARACTERS),
         Rule.onlyCharacters("username.characters", Characters.LATIN_LETTERS + Characters.DIGITS + Characters.HYPHEN),
         Rule.startsWithOneOf("username.first-letter", Characters.LATIN_LETTERS),
         Rule.doesNotContain("username.double-hyphen", Characters.HYPHEN + Characters.HYPHEN),

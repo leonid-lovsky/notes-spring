@@ -39,10 +39,10 @@ class JPAUser {
     @Column(name = JPAConstants.UPDATED_AT, nullable = false, secondPrecision = JPAConstants.MILLISECOND_PRECISION)
     private Instant updatedAt;
 
-    @Column(name = JPAConstants.USERNAME, nullable = false, length = UserConstants.USERNAME_MAX_LENGTH)
+    @Column(name = JPAConstants.USERNAME, nullable = false, length = UserConstants.USERNAME_MAX_CHARACTERS)
     private String username;
 
-    @Column(name = JPAConstants.NORMALIZED_USERNAME, unique = true, nullable = false, length = UserConstants.USERNAME_MAX_LENGTH)
+    @Column(name = JPAConstants.NORMALIZED_USERNAME, unique = true, nullable = false, length = UserConstants.USERNAME_MAX_CHARACTERS)
     private String normalizedUsername;
 
     @Column(name = JPAConstants.PASSWORD_HASH, nullable = false, length = UserConstants.PASSWORD_HASH_MAX_LENGTH)

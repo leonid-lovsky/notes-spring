@@ -10,8 +10,8 @@ public record Password(String value) implements ValueObject<String> {
 
     public static final Rules RULES = Rules.of(
         Rule.required("password.required"),
-        Rule.shortest("password.too-short", UserConstants.PASSWORD_MIN_LENGTH),
-        Rule.longest("password.too-long", UserConstants.PASSWORD_MAX_LENGTH),
+        Rule.shortest("password.too-short", UserConstants.PASSWORD_MIN_CHARACTERS),
+        Rule.longest("password.too-long", UserConstants.PASSWORD_MAX_CHARACTERS),
         Rule.onlyCharacters("password.characters", Characters.LATIN_LETTERS + Characters.DIGITS + Characters.SPACE + Characters.SPECIAL_CHARACTERS)
     );
 
