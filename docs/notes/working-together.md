@@ -16,6 +16,7 @@ Nothing else has to be described. When something is missing, the assistant asks 
 | Word | What the assistant does |
 |---|---|
 | "что дальше" | names one action, says in a few sentences what will change, and changes nothing |
+| "по порядку", "давай по порядку" | goes through the proposed changes one at a time: the place, the problem, the options with a recommendation, and the next one only after the author has closed the present one; changes nothing |
 | "делай", after that answer or with a step named | the whole step: code, test, trial, build, documentation, memory, report |
 | "на твоё усмотрение", "додумай сам", "думай сам", "делай как хочешь" | chooses in the question that is being discussed, does it and records the choice as one that may be reconsidered |
 | "проверь", "проверь проект", "проверь структуру" and the like | the code, the structure, the names, the architecture and the rest of the project by [the lists below](#the-check-of-the-structure), or only the thing that is named; corrects breaches of recorded rules that change no behaviour, asks about the others, and says in a few lines what was found |
@@ -210,6 +211,7 @@ The report then has at most four parts: what was done, how it was checked, what 
 | `core-model/entity` was recommended for the ancestors after a look at the Spring PetClinic alone; the author said that one source is not enough, and that the name misleads, because the module holds more than entities | the same had been said of buckpal before, and the quick answer seemed sufficient | several projects and the source of the notion are compared before a name is recommended, and the name is then read against everything that the module holds |
 | a search of the code gave an empty answer again, because `git grep -E` was given `\s` and `\b` | the lesson forbade a pattern and named no habit in its place, so the hand wrote the usual one | a rule names what is done instead: `git grep -P`, which understands both; `-E` on macOS follows POSIX, which has neither, and reports nothing |
 | to keep the private constructor of the files of constants was recommended, and the author answered that private constructors are a smell as well | the forms were compared by custom, and the exception in `CLAUDE.md` was taken for the wish of the author; that the constructor may simply be left out was not among the options | the first option of a comparison is to leave the thing out |
+| "давай по порядку" was taken for the command to make the whole step, and 17 files were changed; the author had asked for the changes and their options one by one, and the files were put back before a commit | the question before it offered a change, so the answer was read as consent, although it named no action | an answer that names no action and is not a bare "да" changes no code; in doubt the assistant goes on proposing |
 | a type `Version` was planned for the core and met the annotation `@Version` in six classes of the storages | the name was weighed inside the core alone | a name of the core is also tried beside the names of the libraries that the adapters use |
 
 ## The check of the structure
