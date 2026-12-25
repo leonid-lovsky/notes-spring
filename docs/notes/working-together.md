@@ -59,6 +59,7 @@ The author should not have to inspect what the assistant can check itself:
 7. Does the build pass, and does the documentation say what the code does now?
 8. What happens when things do not go as intended: it breaks off in the middle, is repeated, is forgotten, or the author does not do what the proposal expects? This is asked of a proposal in words as well as of code.
 9. Does the change bring a smell of [code-smells.md](code-smells.md) into the code, or remove one that is listed there? The note follows.
+10. Does every dependency of every module still have the right kind, such as `implementation` or `runtimeOnly`, by what the code imports now? A removed import can turn one into the other, and the build does not notice it.
 
 The report then has at most four parts: what was done, how it was checked, what is not certain, what is needed from the author.
 
