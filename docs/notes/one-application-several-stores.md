@@ -159,7 +159,7 @@ The following still rests on tests or on care:
 | the list of notes has no order | the stores may return it differently | an order by the date of creation, possible since the dates exist |
 | `null` is checked only by the editor | a mistake gets into the build | a check in the build, such as NullAway |
 | no `@Transactional` may surround the creation of a user | PostgreSQL would answer a taken username with an error | an adapter that refuses to work inside a foreign transaction |
-| a page could call `UserStorage` past the service, because both are public in `core` | the rules of the service would be passed by; no such call exists | ports of the storage that the module of the pages does not see; how is not worked out |
+| a page could call `CreateUserPort` past the service, because both are public in `core` | the rules of the service would be passed by; no such call exists | ports of the storage that the module of the pages does not see; how is not worked out |
 | a service returns a `User` together with the hash of the password | the REST API could expose the hash by mistake | a decision about what a service returns about a user, before the REST API |
 | the names of columns in JDBC | a wrong one fails only at the query, while JPA checks the names at the start | stays with the tests |
 | the unique index of MongoDB | without its setting equal usernames are stored silently | stays with the tests |
@@ -478,7 +478,7 @@ The parts of 01 are put together by conventions: names of files and profiles, th
 |---|---|---|
 | the file `application-database-*.properties` of the chosen profile | the start stops, by `spring.config.import` | tried |
 | an adapter inside `com.example.notes` | it is not scanned, a bean of the storage is missing, and the start fails | reasoned |
-| a module of storage in a starting point | no bean `NoteStorage`, and the start fails | reasoned |
+| a module of storage in a starting point | no bean `CreateNotePort`, and the start fails | reasoned |
 | the name `schema-{platform}.sql` | an error, at the start or only at the first query | to be tried |
 | the name of a class of tests | nothing: Gradle runs the tests whatever their names | reasoned |
 | a subclass of `StorageTests` for each DBMS | silent, a confirmation is lost | tried, [A storage without its tests](#a-storage-without-its-tests) |

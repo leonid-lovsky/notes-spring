@@ -2,15 +2,16 @@ package com.example.notes.storage.mongodb;
 
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
+import com.example.notes.user.port.out.CreateUserPort;
+import com.example.notes.user.port.out.ReadUserPort;
 import com.example.notes.user.port.out.UserCreation;
-import com.example.notes.user.port.out.UserStorage;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
 @Repository
-class MongoDBUserStorage implements UserStorage {
+class MongoDBUserStorage implements CreateUserPort, ReadUserPort {
 
     private final MongoDBUserRepository userRepository;
 

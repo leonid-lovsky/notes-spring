@@ -1,14 +1,15 @@
 package com.example.notes.storage.mongodb;
 
 import com.example.notes.note.model.Note;
-import com.example.notes.note.port.out.NoteStorage;
+import com.example.notes.note.port.out.CreateNotePort;
+import com.example.notes.note.port.out.ReadNotesPort;
 import com.example.notes.user.model.UserId;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
-class MongoDBNoteStorage implements NoteStorage {
+class MongoDBNoteStorage implements CreateNotePort, ReadNotesPort {
 
     private final MongoDBNoteRepository noteRepository;
 

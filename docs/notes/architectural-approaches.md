@@ -31,7 +31,7 @@ Command query responsibility segregation, an event-driven architecture and micro
 
 The services with the model are the application itself, the controllers are wrappers around it, and the storages are replaceable details that owe it certain guarantees, such as the uniqueness of a username. Both sides depend on `core`, which knows neither:
 
-- A service calls the storage against the direction of the dependency, so the interface in between, such as `NoteStorage`, is indispensable.
+- A service calls the storage against the direction of the dependency, so the interface in between, such as `CreateNotePort`, is indispensable.
 - A controller calls a service in the direction of the dependency, so the interface there is not needed for the boundary; the use cases are interfaces because they describe in `core` what `spring-service` carries out and because the project wants classes to depend on interfaces and every service to be built alike.
 
 The ideal of the author is that the view reports what the user does without knowing who listens, and that the application announces its changes to the views without knowing them. 01 has the first half: a form sends a request, Spring MVC finds the method that is subscribed to its address with a mapping such as `@PostMapping`, and the controller translates the request into the language of the application. It calls the service directly rather than through an event, because a request needs its answer at once, a refusal such as a taken username included, and an event returns none. A callback in place of the returned value was considered for the same call: it would need an object for each request, because one controller serves all of them.
@@ -56,7 +56,7 @@ The overall mark is 8 of 10. It is to be reviewed after the two operations of th
 In the order of importance:
 
 1. **The hash of the password reaches the web layer.** `ReadUserUseCase.readById` returns a `User` with `getPasswordHash()`, while the page needs only the username. Nothing leaks now, but with the REST API a mistake could expose it. `User` also joins the data of sign-in with the data of the application, which the move to an identity provider has to separate. Recommended: to decide before the REST API what a service returns about a user.
-2. **A controller can pass by a service.** `UserStorage` and `NoteStorage` are public in `core`, so `spring-web/thymeleaf` sees them. No such call exists, but once the services hold the rules of access to a note, a bypass would be a problem of security.
+2. **A controller can pass by a service.** The ports of the storage are public in `core`, so `spring-web/thymeleaf` sees them. No such call exists, but once the services hold the rules of access to a note, a bypass would be a problem of security.
 3. **A note is tied to a user in JPA.** `JPANote` has a `@ManyToOne` to `JPAUser`, and `JPANoteStorage` uses `JPAUserRepository`. This follows the decision that each technology keeps a reference in the way natural to it. The link and the foreign key in the schemas will have to be reconsidered when functions become modules in 39 and services in 60; nothing needs to change before.
 4. **The model has almost no behaviour.** Since 24 December 2026 the username, the password, its hash and the content of a note are value objects, so an entity with an invalid value cannot be created. The methods that change an entity come with the functions that need them.
 5. **`core` contained an adapter of sign-in.** `StorageUserDetailsService` implements an interface of Spring Security. Resolved on 25 December 2026: it stands in the module `spring-security`, and `core` keeps only the interface `PasswordHasher`.
@@ -191,11 +191,23 @@ The ports and the interfaces of the services stay: a declaration carries nothing
 
 | Place | Technology that would change it | Recommended now |
 |---|---|---|
-| one interface of a storage for all operations | search in Elasticsearch, 40; separate models for reading and writing, 78 | an interface for each operation in `port.out`, as in buckpal; one adapter may implement several |
+| one interface of a storage for all operations (done on 25 December 2026) | search in Elasticsearch, 40; separate models for reading and writing, 78 | an interface for each operation in `port.out`, as in buckpal; one adapter may implement several |
 | `User` holds the hash of the password | an identity provider keeps the password, 42 and 46 | the hash leaves `User` and is passed to the storage beside it, so that one record is still written at once |
 | the outcome of a creation: an enum, an exception, or nothing for a note | the REST API, GraphQL, gRPC, a broker, each with its own form of a refusal | an outcome as a value, of one form for every creation |
 | `UserId` and `NoteId` hold a UUID | an identifier given by another system | an opaque text, a new one through a port |
 | `CurrentTime` | another source of the time | a port |
+
+**Known projects compared** (their repositories read on 25 December 2026):
+
+| Project | Structure | What is needed from outside |
+|---|---|---|
+| [buckpal](https://github.com/thombergs/buckpal), Hombergs | `domain/model`, `port/in`, `port/out` | an interface for each operation: `LoadAccountPort`, `UpdateAccountStatePort` |
+| [hexagonal-architecture-java](https://github.com/SvenWoltmann/hexagonal-architecture-java), Woltmann | `model/cart`, `port/in/cart`, `port/out/persistence` | an interface for each entity: `CartRepository` |
+| [clean-architecture-example](https://github.com/mattia-battiston/clean-architecture-example), Battiston | `core/entity`, `core/usecase/<entity>/<action>` | an interface for each question, beside the action that asks it: `DoesExchangeExist` |
+| [library](https://github.com/ddd-by-examples/library), DDD by Examples | `book/model`, `book/application`: functions first | an interface for each entity in the model: `BookRepository`; actions named `PlacingOnHold` |
+| [dddsample](https://github.com/citerus/dddsample-core), Citerus | `domain/model/cargo`, `application` | an interface for each entity in the model: `CargoRepository` |
+
+`port/in`, `port/out` and `…UseCase` are shared by the two projects about ports and adapters, and functions first by the library. The projects divide on what is needed from outside: three have one interface for an entity, two one for each operation. The project follows the two, because of its own measure of the core and not because the majority does so.
 
 One limit is known: Spring WebFlux of 81 needs signatures that do not block, and so ports of its own, unless that stage finds another way.
 
@@ -368,7 +380,7 @@ What is worth taking, recommended and not decided:
 | only what is impure or has several implementations needs an abstraction; a single pure function is called directly | Wlaschin | ports for the hash, the identifier and the time; none for the rules, which are pure | 1, 2, 3, 6 |
 | an expected refusal is a value, a mistake of a programmer or a failure of a DBMS stays an exception | Wlaschin | a taken username becomes an outcome in place of `UsernameTakenException`; a broken connection does not | 5 |
 | an outcome is a `sealed` interface with records, and a `switch` over it does not compile while a case is missing | Goetz, Parlog | the outcome of signing up carries the user or the taken username, which the enum `UserCreation` cannot; the `switch` gives way to a pattern with the same check by the compiler, if the option recommended in [Patterns in place of `switch` and private methods](#patterns-in-place-of-switch-and-private-methods) is chosen | 5 |
-| the type of an argument is made stricter rather than the check repeated | King, Wlaschin | `UserStorage` still takes the normalized username as a `String`, so a name that was not normalized can be passed by mistake; a type of its own would refuse it | 2 or 3 |
+| the type of an argument is made stricter rather than the check repeated | King, Wlaschin | `ReadUserPort` still takes the normalized username as a `String`, so a name that was not normalized can be passed by mistake; a type of its own would refuse it | 2 or 3 |
 | a type that only wraps a value is a name; it protects when its constructor is the only way in and checks, or when it keeps two values from being mixed up | King | `Username`, `UserId` and `NoteId` pass this test. For the types of the dates and the version a reason is to be named first, such as "always a moment in UTC" | 3 |
 | a check that returns nothing can be left out unnoticed | King | a record can forget to call `ValueValidator.validate`; the new form of the rules should make the value impossible without the check, if a simple way is found | 6 |
 | the mechanism of the check is written once, and each value passes its limits to it | code of Wlaschin | confirms the list of rules; his check stops at the first broken rule, while the form here shows all of them | 6 |

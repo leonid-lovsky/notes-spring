@@ -3,7 +3,7 @@ package com.example.notes.service;
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
 import com.example.notes.user.port.in.ReadUserUseCase;
-import com.example.notes.user.port.out.UserStorage;
+import com.example.notes.user.port.out.ReadUserPort;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -11,15 +11,15 @@ import java.util.Optional;
 @Service
 public class ReadUserService implements ReadUserUseCase {
 
-    private final UserStorage userStorage;
+    private final ReadUserPort readUserPort;
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public ReadUserService(UserStorage userStorage) {
-        this.userStorage = userStorage;
+    public ReadUserService(ReadUserPort readUserPort) {
+        this.readUserPort = readUserPort;
     }
 
     @Override
     public Optional<User> readById(UserId id) {
-        return this.userStorage.readById(id);
+        return this.readUserPort.readById(id);
     }
 }

@@ -3,7 +3,8 @@ package com.example.notes.storage;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
 import com.example.notes.note.model.NoteId;
-import com.example.notes.note.port.out.NoteStorage;
+import com.example.notes.note.port.out.CreateNotePort;
+import com.example.notes.note.port.out.ReadNotesPort;
 import com.example.notes.user.model.Password;
 import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;
@@ -11,8 +12,9 @@ import com.example.notes.user.model.UserId;
 import com.example.notes.user.model.Username;
 import com.example.notes.user.port.in.CreateUserUseCase;
 import com.example.notes.user.port.in.UsernameTakenException;
+import com.example.notes.user.port.out.CreateUserPort;
+import com.example.notes.user.port.out.ReadUserPort;
 import com.example.notes.user.port.out.UserCreation;
-import com.example.notes.user.port.out.UserStorage;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -44,17 +46,23 @@ public abstract class StorageTests {
     private CreateUserUseCase createUserUseCase;
 
     @Autowired
-    private UserStorage userStorage;
+    private CreateUserPort createUserPort;
 
     @Autowired
-    private NoteStorage noteStorage;
+    private ReadUserPort readUserPort;
+
+    @Autowired
+    private CreateNotePort createNotePort;
+
+    @Autowired
+    private ReadNotesPort readNotesPort;
 
     @Test
     void userIsReadAsItWasCreated() {
         User user = createUser();
 
-        Optional<User> foundById = this.userStorage.readById(user.getId());
-        Optional<User> foundByUsername = this.userStorage.readByNormalizedUsername(user.getNormalizedUsername());
+        Optional<User> foundById = this.readUserPort.readById(user.getId());
+        Optional<User> foundByUsername = this.readUserPort.readByNormalizedUsername(user.getNormalizedUsername());
 
         assertThat(foundById).get().usingRecursiveComparison().isEqualTo(user);
         assertThat(foundByUsername).get().usingRecursiveComparison().isEqualTo(user);
@@ -70,7 +78,7 @@ public abstract class StorageTests {
                 TimeZone timeZone = TimeZone.getTimeZone(timeZoneId);
                 TimeZone.setDefault(timeZone);
 
-                Optional<User> found = this.userStorage.readById(user.getId());
+                Optional<User> found = this.readUserPort.readById(user.getId());
 
                 assertThat(found).get().usingRecursiveComparison().isEqualTo(user);
             }
@@ -85,7 +93,7 @@ public abstract class StorageTests {
         Username sameUsername = new Username(user.getNormalizedUsername());
         User sameUser = newUser(sameUsername);
 
-        UserCreation creation = this.userStorage.create(sameUser);
+        UserCreation creation = this.createUserPort.create(sameUser);
 
         assertThat(creation).isEqualTo(UserCreation.USERNAME_TAKEN);
         assertThatThrownBy(() -> this.createUserUseCase.create(sameUsername, PASSWORD)).isInstanceOf(UsernameTakenException.class);
@@ -99,7 +107,7 @@ public abstract class StorageTests {
             Callable<UserCreation> creation = () -> {
                 User user = newUser(username);
                 barrier.await();
-                return this.userStorage.create(user);
+                return this.createUserPort.create(user);
             };
             try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
                 Future<UserCreation> first = executor.submit(creation);
@@ -118,7 +126,7 @@ public abstract class StorageTests {
         Note note = createNote(creator);
         createNote(otherUser);
 
-        List<Note> notes = this.noteStorage.readByCreatorId(creator.getId());
+        List<Note> notes = this.readNotesPort.readByCreatorId(creator.getId());
 
         assertThat(notes).usingRecursiveFieldByFieldElementComparator().containsExactly(note);
     }
@@ -130,23 +138,23 @@ public abstract class StorageTests {
         NoteContent otherContent = new NoteContent("");
         Note sameNote = new Note(note.getId(), CREATED_AT, otherContent, creator.getId());
 
-        assertThatThrownBy(() -> this.noteStorage.create(sameNote)).isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(() -> this.createNotePort.create(sameNote)).isInstanceOf(DataIntegrityViolationException.class);
 
-        List<Note> notes = this.noteStorage.readByCreatorId(creator.getId());
+        List<Note> notes = this.readNotesPort.readByCreatorId(creator.getId());
         assertThat(notes).usingRecursiveFieldByFieldElementComparator().containsExactly(note);
     }
 
     private User createUser() {
         Username username = uniqueUsername();
         User user = newUser(username);
-        this.userStorage.create(user);
+        this.createUserPort.create(user);
         return user;
     }
 
     private Note createNote(User creator) {
         NoteId noteId = NoteId.random();
         Note note = new Note(noteId, CREATED_AT, CONTENT, creator.getId());
-        this.noteStorage.create(note);
+        this.createNotePort.create(note);
         return note;
     }
 

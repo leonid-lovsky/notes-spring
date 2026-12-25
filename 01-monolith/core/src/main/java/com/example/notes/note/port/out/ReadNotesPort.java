@@ -5,9 +5,7 @@ import com.example.notes.user.model.UserId;
 
 import java.util.List;
 
-public interface NoteStorage {
-
-    void create(Note note);
+public interface ReadNotesPort {
 
     List<Note> readByCreatorId(UserId creatorId);
 }

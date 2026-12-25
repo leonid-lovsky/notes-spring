@@ -1,7 +1,8 @@
 package com.example.notes.storage.jdbc;
 
 import com.example.notes.note.model.Note;
-import com.example.notes.note.port.out.NoteStorage;
+import com.example.notes.note.port.out.CreateNotePort;
+import com.example.notes.note.port.out.ReadNotesPort;
 import com.example.notes.user.model.UserId;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.stereotype.Repository;
@@ -10,7 +11,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Repository
-class JDBCNoteStorage implements NoteStorage {
+class JDBCNoteStorage implements CreateNotePort, ReadNotesPort {
 
     private final JDBCNoteRepository noteRepository;
 

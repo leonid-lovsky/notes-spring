@@ -2,15 +2,16 @@ package com.example.notes.storage.jpa;
 
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
+import com.example.notes.user.port.out.CreateUserPort;
+import com.example.notes.user.port.out.ReadUserPort;
 import com.example.notes.user.port.out.UserCreation;
-import com.example.notes.user.port.out.UserStorage;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
 @Repository
-class JPAUserStorage implements UserStorage {
+class JPAUserStorage implements CreateUserPort, ReadUserPort {
 
     private final JPAUserRepository userRepository;
 

@@ -2,7 +2,7 @@ package com.example.notes.service;
 
 import com.example.notes.note.model.Note;
 import com.example.notes.note.port.in.ReadNotesUseCase;
-import com.example.notes.note.port.out.NoteStorage;
+import com.example.notes.note.port.out.ReadNotesPort;
 import com.example.notes.user.model.UserId;
 import org.springframework.stereotype.Service;
 
@@ -11,15 +11,15 @@ import java.util.List;
 @Service
 public class ReadNotesService implements ReadNotesUseCase {
 
-    private final NoteStorage noteStorage;
+    private final ReadNotesPort readNotesPort;
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public ReadNotesService(NoteStorage noteStorage) {
-        this.noteStorage = noteStorage;
+    public ReadNotesService(ReadNotesPort readNotesPort) {
+        this.readNotesPort = readNotesPort;
     }
 
     @Override
     public List<Note> readByCreatorId(UserId creatorId) {
-        return this.noteStorage.readByCreatorId(creatorId);
+        return this.readNotesPort.readByCreatorId(creatorId);
     }
 }

@@ -5,9 +5,7 @@ import com.example.notes.user.model.UserId;
 
 import java.util.Optional;
 
-public interface UserStorage {
-
-    UserCreation create(User user);
+public interface ReadUserPort {
 
     Optional<User> readById(UserId id);
 
