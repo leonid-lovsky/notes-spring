@@ -196,7 +196,7 @@ The ports and the interfaces of the services stay: a declaration carries nothing
 | the outcome of a creation: an enum in the storages, for a note since 25 December 2026, and an exception in the service of a user | the REST API, GraphQL, gRPC, a broker, each with its own form of a refusal | an outcome as a value, of one form for every creation |
 | users and notes in one module, and `UserId` inside a note (done on 25 December 2026) | separate services, 56 and 60 | modules by function, and `CreatorId` in a note |
 | `NoteId.random` and `UserId.random` create the UUID in `core`, and `NoteController` once more by itself | another generator, such as one of version 7 | the methods leave `core`, and the services take the generator from Spring; the identifiers go on holding a UUID, as [record-keys.md](record-keys.md#another-generator-or-a-store-without-uuids) explains |
-| `CurrentTime`, now in `spring-service` and there twice, once for each function | another source of the time | a port |
+| `CurrentTime`, now in `spring-service` and there twice, once for each function | another source of the time | `InstantSource` of the JDK, taken by the services |
 
 **Known projects compared** (their repositories read on 25 December 2026):
 
@@ -357,6 +357,7 @@ What is uneven, in the order in which the assistant recommends to take it; none 
 | refusals of the services | a change of a note answers with a value, `UpdateNoteOutcome`, a taken username with an exception, `UsernameTakenException` | a value in both, before step 9 adds a third refusal |
 | names of the outcomes | `NoteCreation`, `NoteUpdate` and `UserCreation` in the storage, `UpdateNoteOutcome` in the service; the first ones do not say that they are outcomes | one ending, chosen together with the row above |
 | the time and the new identifiers | `CurrentTime` is the same class in `spring-service/user` and `spring-service/note`; a UUID is created in three places, two of them in `core` | the ready interfaces of the JDK and of Spring, described below |
+| the parameter `creatorId` of the actions | it means the one who asks, and not the creator of the note | a type of its own, together with one place for the signed-in user, described below |
 | visibility | the storages are hidden in their packages, while the controllers, the services and the classes of `spring-security` are `public`, although no other package uses them | hidden as well, as the controllers of the PetClinic are; the form objects stay `public`, because Spring reads them |
 | `StorageTests` | since the change of a note it also tests the rules of the services | the tests of the services in a class of their own |
 | `ReadUserStorage`, `UserConstants` | three methods for three callers; the constants of the name, the password and its hash together | divided when a user is changed, in step 9 |
@@ -369,9 +370,21 @@ What is uneven, in the order in which the assistant recommends to take it; none 
 | one of them gets another representation, such as a text | an error of every page of notes | the page tests, which sign in and create a note |
 | the name of the principal becomes the subject of an identity provider, in 42 or 46, and this is a UUID as well | **no error: the text is read as a `CreatorId`, no note has it, and the list is empty** | nothing yet |
 | a user is deleted and the notes stay | notes without a user | the foreign key in PostgreSQL and MySQL, nothing in MongoDB; decided with step 9.4 |
-| a note is handed over, in 13 | the creator is no longer the one who may change it | an owner of its own beside the creator, as planned |
+| a note is handed over, in 13 | the creator is no longer the one who may change it | an owner of its own beside the creator, as planned; what this asks of the present code is described below |
 
 The third row is the only silent one. Its remedy is one place that finds the user of the application from the signed-in principal, in place of the six that read the name now. Recommended and not decided: before the REST API, which would add more such places, and in any case before 42. One common type for both was rejected again: the notes would need the model of the users.
+
+**The creator, the owner and the one who asks.** The author reminded on 25 December 2026 that an `OwnerId` will be needed as well. Until 13 the note has one field, as decided, and nothing is added in advance. The question showed something else: `CreatorId` stands for two things now. In `Note` it says who created the note. In the parameters of the four actions, `create`, `readById`, `readByCreatorId` and `update`, it says who is asking, and the two are equal only as long as nobody but the creator may do anything with a note. In 06 a user with a role asks, who is neither the creator nor the owner; in 08 somebody without an account does.
+
+| Way | What it gives | What has to be given up |
+|---|---|---|
+| `CreatorId` stays the parameter, and 13 puts `OwnerId` in its place | nothing to do now | the signatures of the actions change in 06 and again in 13, with every page and the REST API that call them |
+| one type for a user of the notes, and the role only in the name of the field | the fewest types, and an equality without a conversion | the creator and the owner can be exchanged in a constructor without an error of the compiler, and the wrong user gets the rights |
+| `CreatorId` and later `OwnerId` for the fields of the note, and a type of its own for the one who asks | every name says what it means; 06 and 13 change the rule of access and the storage, and leave the signatures of the actions | one more small type, and a comparison of two types by their value, kept in the one place that decides about access |
+
+The third way is recommended and not decided; the name of the type is open. The separate types for the roles have an example in the samples of Vaughn Vernon's book on Domain-Driven Design, whose [context of collaboration](https://github.com/VaughnVernon/IDDD_Samples/tree/master/iddd_collaboration/src/main/java/com/saasovation/collaboration/domain/model/collaborator) has `Creator`, `Owner`, `Author`, `Moderator` and `Participant`, none of which equals another one with the same data, and obtains all of them from the user of another context through one interface, `CollaboratorService`. The type for the one who asks is not taken from there.
+
+It belongs to the step that finds the signed-in user in one place: this place then returns the one who asks, and not a `CreatorId` as the recommendation above assumed. With the REST API built before it, the change would concern twice as many callers.
 
 **What comes from outside: who, when and which identifier.** Thought through on 25 December 2026 at the command of the author; a recommendation and not a decision. The questions about another generator, about `CurrentTime` and about `CreatorId` have one cause: a value that the application receives from its surroundings is fetched wherever it is needed, the identifier in three places, the time in two and the signed-in user in six. Each should enter through one place.
 
@@ -448,10 +461,10 @@ The author also states the measure of the core on 24 December 2026: it describes
 
 For this application, recommended and not decided:
 
-- An identifier holds an opaque text, as in the cargo example, and a port gives a new one, so that `core` does not know of a UUID and a library that makes identifiers stays in its adapter. The interface of James suits stores with keys of different kinds, while here every store keeps the same key.
+- An identifier holds a UUID, and the services give a new one, so that a library that makes identifiers stays outside `core`. An opaque text, as in the cargo example, was recommended first and withdrawn on 25 December 2026, as [record-keys.md](record-keys.md#another-generator-or-a-store-without-uuids) explains. The interface of James suits stores with keys of different kinds, while here every store keeps the same key.
 - `User` and `Note` stay one class each. With an implementation for each store the rules would stand in each of them, as in Syncope, against the requirement that every store behaves alike.
 - A field has a `record` of its own, which hides its representation.
-- What makes a value is a port of the project in plain Java wherever a second implementation is wanted: the source of identifiers, the source of the time, the hashing of a password. The rules that check a value stand in the core, as a list in plain Java. Ports of Spring, such as its `IdGenerator`, are not used in the core.
+- What makes a value can have another implementation chosen: the hashing of a password through a port of the project, the time and the identifiers, since 25 December 2026, through `InstantSource` of the JDK and `IdGenerator` of Spring, which the services take and the core does not know. The rules that check a value stand in the core, as a list in plain Java.
 - Spring Security has left `core`: the hashing stands behind the port `PasswordHasher`, and the package `security` is a module, `spring-security`, an adapter like the storages. The implementations of the services, with `@Service`, stand in the module `spring-service`, and Jakarta Validation has left as well. The steps are listed in the [README of 01](../../01-monolith/README.md#open-questions).
 
 ### Weighing the approach

@@ -267,7 +267,7 @@ A note has one field, the creator, who is its owner as well: only the creator re
 | Appears | from the start | later, with the handover |
 | Gives the rights to the note | until there is an owner | from then on |
 
-Both fields from the start were rejected, because they would be equal until the first handover. The owner is then filled with the creator in every existing note, which is exact because no note has been handed over yet. The question who controls a note is best answered in one place of the shared code, so that the owner changes this rule and the query for the notes of a user, but neither the pages nor the API.
+Both fields from the start were rejected, because they would be equal until the first handover. The owner is then filled with the creator in every existing note, which is exact because no note has been handed over yet. The question who controls a note is best answered in one place of the shared code, so that the owner changes this rule and the query for the notes of a user, but neither the pages nor the API. For this the actions have to take the one who asks and not a `CreatorId`, as they do now; the options are in [architectural-approaches.md](architectural-approaches.md#the-structure-checked-by-lists).
 
 That the creator never changes is best ensured by the structure: the domain offers no way to change it, the adapter does not write it when a note is changed, and the column of JPA is mapped with `updatable = false`, as it is now.
 
