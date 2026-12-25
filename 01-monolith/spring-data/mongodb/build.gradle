@@ -1,7 +1,5 @@
 dependencies {
-    implementation project(':core:user:model')
-    implementation project(':core:user:port-out')
-    implementation project(':core:note:model')
-    implementation project(':core:note:port-out')
+    implementation project(':core:user')
+    implementation project(':core:note')
     implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
 }

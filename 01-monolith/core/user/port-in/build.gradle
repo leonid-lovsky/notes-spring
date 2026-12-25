@@ -1,4 +1,0 @@
-dependencies {
-    api project(':core:user:model')
-    api 'org.jspecify:jspecify'
-}
