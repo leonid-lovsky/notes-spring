@@ -6,5 +6,4 @@ dependencies {
     implementation project(':core-service:note')
     implementation project(':core-storage:user')
     implementation project(':core-storage:note')
-    implementation 'org.springframework:spring-tx'
 }

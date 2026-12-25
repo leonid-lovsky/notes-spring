@@ -1,4 +1,4 @@
-package com.example.notes.web.thymeleaf;
+package com.example.notes.web.thymeleaf.form;
 
 import com.example.notes.validation.Rule;
 import com.example.notes.validation.Rules;

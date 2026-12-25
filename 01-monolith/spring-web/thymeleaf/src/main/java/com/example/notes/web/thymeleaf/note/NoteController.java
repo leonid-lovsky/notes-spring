@@ -9,7 +9,7 @@ import com.example.notes.note.service.ReadNoteService;
 import com.example.notes.note.service.ReadNotesService;
 import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
-import com.example.notes.web.thymeleaf.FormRules;
+import com.example.notes.web.thymeleaf.form.FormRules;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

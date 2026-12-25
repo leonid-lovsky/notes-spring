@@ -4,7 +4,7 @@ import com.example.notes.user.model.Password;
 import com.example.notes.user.model.Username;
 import com.example.notes.user.service.CreateUserService;
 import com.example.notes.user.service.UsernameTakenException;
-import com.example.notes.web.thymeleaf.FormRules;
+import com.example.notes.web.thymeleaf.form.FormRules;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
