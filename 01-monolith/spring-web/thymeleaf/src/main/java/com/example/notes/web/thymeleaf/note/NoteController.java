@@ -1,8 +1,8 @@
 package com.example.notes.web.thymeleaf.note;
 
+import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.port.in.ReadNotesUseCase;
-import com.example.notes.user.model.UserId;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,7 +21,7 @@ public class NoteController {
 
     @GetMapping(NoteWebConstants.NOTES_URL)
     public String notesPage(Principal principal, Model model) {
-        UserId creatorId = UserId.parse(principal.getName());
+        CreatorId creatorId = CreatorId.parse(principal.getName());
         List<Note> notes = this.readNotesUseCase.readByCreatorId(creatorId);
         model.addAttribute(NoteWebConstants.NOTES_ATTRIBUTE, notes);
         return NoteWebConstants.NOTES_VIEW;

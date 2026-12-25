@@ -168,6 +168,7 @@ The report then has at most four parts: what was done, how it was checked, what 
 | `Find` was defended as the more exact word, and the author chose the words of CRUD | exactness of one word was weighed, and not that a reader learns one closed list | one vocabulary that everybody knows is preferred to the best word for each case |
 | "do you use only buckpal?" showed that the names rested on one project, and the comparison made then described the library of DDD by Examples wrongly | one source seemed enough, and then the list of its files was read and not the files | several known projects are compared, and a statement about a project rests on its opened files |
 | the author sent the list of approaches three times, each time a little longer | the first answers weighed the approaches one by one, and did not say what is still missing for all of them together | a repeated list is answered with one picture: where each item belongs, what is not met yet and which step meets it |
+| `core` was divided by layer, and the author had to remind that the application becomes microservices, which take a function whole | only the present defect, a page that can reach a storage, was weighed, and not the stages 56 and 60 | a structure is held against the whole plan before it is proposed, and first against the stages that divide the application |
 
 ## To be considered: the command to commit
 

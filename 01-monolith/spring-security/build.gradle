@@ -1,5 +1,5 @@
 dependencies {
-    implementation project(':core:model')
-    implementation project(':core:port-out')
+    implementation project(':core:user:model')
+    implementation project(':core:user:port-out')
     implementation 'org.springframework.security:spring-security-core'
 }

@@ -1,9 +1,9 @@
 package com.example.notes.storage.jdbc;
 
+import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
 import com.example.notes.note.model.NoteId;
-import com.example.notes.user.model.UserId;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
@@ -35,7 +35,7 @@ record JDBCNote(
     Note toNote() {
         long storedVersion = Objects.requireNonNull(this.version);
         UUID creatorUUID = Objects.requireNonNull(this.creator.getId());
-        UserId creatorId = new UserId(creatorUUID);
+        CreatorId creatorId = new CreatorId(creatorUUID);
         NoteContent storedContent = new NoteContent(this.content);
         NoteId storedId = new NoteId(this.uuid);
         return new Note(storedId, storedVersion, this.createdAt, this.updatedAt, storedContent, creatorId);

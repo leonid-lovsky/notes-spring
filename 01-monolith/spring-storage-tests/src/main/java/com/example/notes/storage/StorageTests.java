@@ -1,5 +1,6 @@
 package com.example.notes.storage;
 
+import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
 import com.example.notes.note.model.NoteId;
@@ -132,7 +133,8 @@ public abstract class StorageTests {
         Note note = createNote(creator);
         createNote(otherUser);
 
-        List<Note> notes = this.readNotesPort.readByCreatorId(creator.getId());
+        CreatorId creatorId = creatorId(creator);
+        List<Note> notes = this.readNotesPort.readByCreatorId(creatorId);
 
         assertThat(notes).usingRecursiveFieldByFieldElementComparator().containsExactly(note);
     }
@@ -142,11 +144,12 @@ public abstract class StorageTests {
         User creator = createUser();
         Note note = createNote(creator);
         NoteContent otherContent = new NoteContent("");
-        Note sameNote = new Note(note.getId(), CREATED_AT, otherContent, creator.getId());
+        CreatorId creatorId = creatorId(creator);
+        Note sameNote = new Note(note.getId(), CREATED_AT, otherContent, creatorId);
 
         assertThatThrownBy(() -> this.createNotePort.create(sameNote)).isInstanceOf(DataIntegrityViolationException.class);
 
-        List<Note> notes = this.readNotesPort.readByCreatorId(creator.getId());
+        List<Note> notes = this.readNotesPort.readByCreatorId(creatorId);
         assertThat(notes).usingRecursiveFieldByFieldElementComparator().containsExactly(note);
     }
 
@@ -159,9 +162,14 @@ public abstract class StorageTests {
 
     private Note createNote(User creator) {
         NoteId noteId = NoteId.random();
-        Note note = new Note(noteId, CREATED_AT, CONTENT, creator.getId());
+        CreatorId creatorId = creatorId(creator);
+        Note note = new Note(noteId, CREATED_AT, CONTENT, creatorId);
         this.createNotePort.create(note);
         return note;
+    }
+
+    private static CreatorId creatorId(User creator) {
+        return new CreatorId(creator.getId().value());
     }
 
     private static User newUser(Username username) {

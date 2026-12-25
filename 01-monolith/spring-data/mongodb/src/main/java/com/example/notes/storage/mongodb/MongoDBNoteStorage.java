@@ -1,9 +1,9 @@
 package com.example.notes.storage.mongodb;
 
+import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.port.out.CreateNotePort;
 import com.example.notes.note.port.out.ReadNotesPort;
-import com.example.notes.user.model.UserId;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -24,7 +24,7 @@ class MongoDBNoteStorage implements CreateNotePort, ReadNotesPort {
     }
 
     @Override
-    public List<Note> readByCreatorId(UserId creatorId) {
+    public List<Note> readByCreatorId(CreatorId creatorId) {
         return this.noteRepository.findByCreatorUUID(creatorId.value()).stream()
             .map(MongoDBNote::toNote)
             .toList();

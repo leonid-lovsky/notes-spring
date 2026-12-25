@@ -1,9 +1,9 @@
 package com.example.notes.storage.jpa;
 
+import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
 import com.example.notes.note.model.NoteId;
-import com.example.notes.user.model.UserId;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -61,7 +61,7 @@ class JPANote {
 
     Note toNote() {
         long storedVersion = Objects.requireNonNull(this.version);
-        UserId creatorId = new UserId(this.creator.getUuid());
+        CreatorId creatorId = new CreatorId(this.creator.getUuid());
         NoteContent storedContent = new NoteContent(this.content);
         NoteId storedId = new NoteId(this.uuid);
         return new Note(storedId, storedVersion, this.createdAt, this.updatedAt, storedContent, creatorId);

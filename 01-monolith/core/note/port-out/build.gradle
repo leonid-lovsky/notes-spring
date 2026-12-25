@@ -1,0 +1,4 @@
+dependencies {
+    api project(':core:note:model')
+    api 'org.jspecify:jspecify'
+}

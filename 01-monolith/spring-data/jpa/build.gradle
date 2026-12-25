@@ -1,5 +1,7 @@
 dependencies {
-    implementation project(':core:model')
-    implementation project(':core:port-out')
+    implementation project(':core:user:model')
+    implementation project(':core:user:port-out')
+    implementation project(':core:note:model')
+    implementation project(':core:note:port-out')
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 }

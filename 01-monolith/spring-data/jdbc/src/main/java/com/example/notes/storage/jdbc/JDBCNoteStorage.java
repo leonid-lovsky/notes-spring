@@ -1,9 +1,9 @@
 package com.example.notes.storage.jdbc;
 
+import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.port.out.CreateNotePort;
 import com.example.notes.note.port.out.ReadNotesPort;
-import com.example.notes.user.model.UserId;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.stereotype.Repository;
 
@@ -26,7 +26,7 @@ class JDBCNoteStorage implements CreateNotePort, ReadNotesPort {
     }
 
     @Override
-    public List<Note> readByCreatorId(UserId creatorId) {
+    public List<Note> readByCreatorId(CreatorId creatorId) {
         AggregateReference<JDBCUser, UUID> creator = AggregateReference.to(creatorId.value());
         return this.noteRepository.findByCreator(creator).stream()
             .map(JDBCNote::toNote)

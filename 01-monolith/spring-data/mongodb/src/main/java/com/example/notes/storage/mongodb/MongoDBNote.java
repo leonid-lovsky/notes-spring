@@ -1,9 +1,9 @@
 package com.example.notes.storage.mongodb;
 
+import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
 import com.example.notes.note.model.NoteId;
-import com.example.notes.user.model.UserId;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
@@ -33,7 +33,7 @@ record MongoDBNote(
     Note toNote() {
         long storedVersion = Objects.requireNonNull(this.version);
         NoteContent storedContent = new NoteContent(this.content);
-        UserId creatorId = new UserId(this.creatorUUID);
+        CreatorId creatorId = new CreatorId(this.creatorUUID);
         NoteId storedId = new NoteId(this.uuid);
         return new Note(storedId, storedVersion, this.createdAt, this.updatedAt, storedContent, creatorId);
     }

@@ -1,9 +1,9 @@
 package com.example.notes.service;
 
+import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.port.in.ReadNotesUseCase;
 import com.example.notes.note.port.out.ReadNotesPort;
-import com.example.notes.user.model.UserId;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,7 +19,7 @@ public class ReadNotesService implements ReadNotesUseCase {
     }
 
     @Override
-    public List<Note> readByCreatorId(UserId creatorId) {
+    public List<Note> readByCreatorId(CreatorId creatorId) {
         return this.readNotesPort.readByCreatorId(creatorId);
     }
 }
