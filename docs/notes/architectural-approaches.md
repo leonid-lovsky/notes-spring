@@ -203,7 +203,8 @@ The tables are candidates and not a plan: a pattern is taken when its place appe
 
 | Place | Remedy | What has to be given up |
 |---|---|---|
-| private constructors of the ten files of constants, of `Characters` and of `FormRules` | left out on the copy, and withdrawn since, because SonarQube warns of it; the constants of `core` in the types that they describe are recommended instead | the files of constants in `core` |
+| private constructors of the ten files of constants and of `Characters` | a record without components, as [the form of a file of constants](#a-core-that-is-read-without-knowing-a-technology) describes | someone can create an empty object, which does no harm |
+| the private constructor of `FormRules`; not tried | an object that holds the form and checks its fields, in place of a static method | not weighed yet |
 | the private constructor of `Rule` that fills in the empty list of limits | the factories pass the constant `NO_LIMITS` | nothing |
 | the private method `from` of `JPANote` | `forUpdate` takes the result of `forInsert` and sets the version | nothing |
 | the private method `from` of `JDBCNote` and `MongoDBNote` | `forInsert` and `forUpdate` each call the constructor of the record | one line is written twice; a new field does not compile until both have it |
@@ -334,18 +335,16 @@ The packages were `model.value` and `model.constant` at first and became `model.
 | an interface with constants, as `AvailableSettings` of Hibernate | the shortest: no constructor and no `public static final` | an interface promises that something implements it, and any class can do so and take the constants in; [Checkstyle](https://checkstyle.sourceforge.io/checks/design/interfaceistype.html) reports it after "Effective Java" by Joshua Bloch. Every constant is public, while the files of the pages and of JDBC keep some to their package |
 | an enum without values, `enum NoteConstants { ; … }` | no constructor, and nothing can be created | a trick that a beginner does not understand without an explanation |
 | an enum whose values hold the constants | a real type | does not compile in an annotation, and an enum of this project has no fields |
+| a record without components, `record NoteConstants() { … }` | no constructor is written, nothing extends it, and SonarQube is silent; recommended | an empty object can be created, and a record usually holds data |
 | the constant in the type that it describes, such as `NoteContent.MAX_LENGTH`, as `Integer.MAX_VALUE` of the JDK and `EntityVersion.INITIAL` here | no file and no constructor, and the name says whose the constant is | the rule that constants stand in a file of their own, and the packages `model.constants`; the names of tables, addresses and pages have no such type and keep their files |
 
 The author regards a private constructor as a smell, and the final class without a constructor, recommended for a few hours, was withdrawn on the same day: rule [S1118](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1118.html) of SonarQube, which the editor of the author shows, answers it with "Add a private constructor to hide the implicit public one". Rule [S1214](https://github.com/SonarSource/sonar-java/blob/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S1214.html) forbids the interface and names the way out: the constants move to the class that is their main user. The warnings and the private constructor have one cause, a class that is no type and only holds a list.
 
-Recommended and not decided: in `core` each constant stands in the type that it describes. Tried on a copy, where all the tests passed in the five combinations and `core` has no private constructor left:
+To move each constant into the type that it describes, such as `NoteContent.MAX_CHARACTERS`, was recommended, tried on a copy and declined by the author on the same day: the constants of a function are read in one file and not searched for in several classes. The files stay, and only their form is open.
 
-- a value holds its own limits and texts, such as `Password.MAX_CHARACTERS` and `NoteContent.HIDDEN_TEXT`, and every value that is checked for `null` has a `NULL_MESSAGE`, which the entity uses as well;
-- `Characters` becomes a type, a set of characters such as `Characters.DIGITS`, instead of a list of texts, and `Rule` passes `NO_LIMITS`;
-- the message of an exception stands in the class that throws it, and the length of the hash of a password in the module of JPA, which alone needs it;
-- `CommonConstants`, `NoteConstants`, `UserConstants`, `RuleConstants` and the packages `model.constants` leave the project.
+The rules of SonarQube were read in its source for each form of such a file: a class without a constructor is reported by S1118, an abstract class by S1118 and S1694, which asks for a private constructor again, and an interface by S1214; a record and an enum are reported by none of them.
 
-It reverses the rule of the author about files of constants. Seven private constructors remain outside `core`, in the files of constants of the storages and of the pages and in `FormRules`; the names of tables, addresses and pages are a question of their own.
+Recommended and not decided: a record without components, `public record NoteConstants() { … }`. It needs no private constructor, cannot be extended, keeps the constants public or visible in the package as they are, and is a form that the reader knows from every model of the project. Its price is that `new NoteConstants()` can be written, which gives an empty object and does no harm, and that a record usually holds data. Tried on a copy for the ten files of constants and `Characters`, where all the tests passed in the five combinations.
 
 **A common ancestor, generics and interfaces for the models.** The author wants the entities and the values to have a common ancestor each, so that the declaration says of which kind a type is, and asked on 25 December 2026 whether they should be generic or interfaces, for the sake of moving the core elsewhere. Tried on a copy with all the tests in the five combinations, and done on the same day at the word of the author.
 
