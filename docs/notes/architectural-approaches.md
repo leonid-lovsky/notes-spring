@@ -101,7 +101,7 @@ Clarity has two sides, and a rich structure helps the first and endangers the se
 
 Also recommended: before a principle is tried, what is expected of it is written down, and afterwards what it gave and what it cost, such as the number of files of `core` that a new storage changed, because an expectation cannot be restored honestly later. The author hopes that some of this may one day be useful to others. The principles themselves are known; what may be of interest is one application carried through many technologies, with the measured price of a principle and with the trials that failed. This is a possible consequence and not a goal, and nothing is built for it in advance.
 
-**A model for other applications.** The author wishes, as said on 25 December 2026, that the application serves as a model for others that developers often write for practice: a blog, a shop, reminders, a list of tasks, a notice board, a chat, a service of short links. Recommended: the model is the structure and not a general code. The user, sign-in, the common fields, the ports of the storage and the check of values pass to another application as they are, while the record, its rules and its pages are its own. A universal record or service is not written, because one application does not show what is common, and `core` would become harder to read. A list of tasks, reminders, a blog and a notice board are near to the notes; a shop, which changes several records at once, and a chat need more than the ports promise now. The test is a copy in which the notes become a list of tasks: `user`, `security` and the modules of the DBMS except their schemas stay unchanged, and a storage that is not needed is removed with its module and its starting point. It makes sense once a note can be created on its page.
+**A model for other applications.** The author wishes, as said on 25 December 2026, that the application serves as a model for others that developers often write for practice: a blog, a shop, reminders, a list of tasks, a notice board, a chat, a service of short links. Recommended: the model is the structure and not a general code. The user, sign-in, the common fields, the ports of the storage and the check of values pass to another application as they are, while the record, its rules and its pages are its own. A universal record or service is not written, because one application does not show what is common, and `core` would become harder to read. A list of tasks, reminders, a blog and a notice board are near to the notes; a shop, which changes several records at once, and a chat need more than the ports promise now. The test is a copy in which the notes become a list of tasks: `user`, `security` and the modules of the DBMS except their schemas stay unchanged, and a storage that is not needed is removed with its module and its starting point. What has to be changed beyond that shows where parts are still mixed; one such place is known, the classes of the user and of the note in one package of each storage. It makes sense once a note can be created on its page.
 
 ### Patterns in place of `switch` and private methods
 
@@ -162,6 +162,19 @@ On that day 8 of the 27 files of `core`, not counting `package-info.java`, impor
 | the habits of a DBMS | the comment about PostgreSQL in `NoteConstants`; the milliseconds "that every store keeps" in `CurrentTime` | the rule states what a content or a moment is; the reason that lies in a store stands with the storages or in the documentation |
 | the form of a UUID | `UserId`, `NoteId` | step 2 |
 | the hints for an editor | `@SuppressWarnings` for Spring and for records | the first leave with the services; the others are asked about when `User` and `Note` are next changed |
+
+The author asks of the core that it is declarative, independent of technologies and pure at once. The steps of the scheme do not give the three in equal measure:
+
+| Step | Independent of technologies | Declarative | Pure |
+|---|---|---|---|
+| 1, Spring Security, done | yes | hardly | the hashing, a new result at each call, stands behind a port |
+| 2, the identifiers | yes | no | the random value stands behind a port |
+| 3, the dates and the version | yes | a little | the clock stands behind a port |
+| 4, the conversions of the storages | no | no | no |
+| 5, the steps leave `core` | yes, the last of Spring | yes, the main step | yes: a method that calls a port is itself not pure, so only here do the values come from outside ready |
+| 6, the rules in plain Java | yes, the last library | yes, the rules are read in words | no |
+
+Whether the core has arrived is checked by three questions: does it import nothing of Spring and Jakarta; does no method of it call a port, the clock or a random generator; and can a developer who does not know Spring explain any of its files? Two limits remain. Java does not check purity: the boundary of the module keeps libraries out, but not `Instant.now()`. And the constructor of a value throws an exception for an invalid value, which is usual in Java, while an expected refusal, such as a taken username, becomes a value.
 
 JSpecify, `@Nullable` and `@NullMarked`, is a library too, but its names say what they mean, and it has no behaviour. Whether it stays is to be considered.
 

@@ -18,7 +18,7 @@ Nothing else has to be described. When something is missing, the assistant asks 
 | "что дальше" | names one action, says in a few sentences what will change, and changes nothing |
 | "делай", after that answer or with a step named | the whole step: code, test, trial, build, documentation, memory, report |
 | "на твоё усмотрение", "додумай сам" | chooses, does it and records the choice as one that may be reconsidered |
-| "фиксируй", "зафиксируй", "до завтра", "до следующей сессии" | one and the same: reviews the repository; checks that "Now", the open questions, the documentation and the memory are up to date; writes down the notes on the dialogue since the last commit, the conclusions about the project in the records that they concern and the lessons of the common work in this file and the memory, or nothing if there is nothing new; builds, commits and pushes; and says in a few lines what was committed, where the work stands and what is to be considered. A step that is not finished or does not build is not committed but named |
+| "фиксируй", "зафиксируй", "до завтра", "до следующей сессии" | one and the same, always in this order: reviews the repository; brings the documentation in line with the dialogue since the last commit, "Now" and the open questions included; draws the conclusions and writes them down, those about the project in the records that they concern and the lessons of the common work in this file, or nothing if there is nothing new; brings the memory in line; builds, commits and pushes; and says in a few lines what was committed, where the work stands and what is to be considered. A step that is not finished or does not build is not committed but named |
 | "стоп", "не сейчас" | stops, leaves everything as it is and does not return to the topic by itself |
 
 A bare "да" answers a question about one named action. A thought, a doubt or a question is answered, and no file of the project is changed because of it.
@@ -150,9 +150,17 @@ The report then has at most four parts: what was done, how it was checked, what 
 | the author gave up the "pragmatic" structure on the evening on which its contradiction with the theme had been noted as an open question | a decision was still used as an argument after its reasons had fallen away | when a new decision takes the reason from an older one, all records are searched for the older one at once, and those that still rest on it are named |
 | the requirement that `core` is understood without knowing a technology showed traces that the scheme had missed: regular expressions, a comment about PostgreSQL, hints for the editor | the core had been checked by its dependencies, and not by what its reader has to know | a requirement of the author is turned into one question and asked of every file; after a stricter requirement the milder wordings of it are corrected as well |
 
+## Lessons of 25 December 2026
+
+| What happened | Why | What follows |
+|---|---|---|
+| the author asked whether the scheme gives a declarative and agnostic core, then a pure one, then what is proposed, and ended with "if you have understood my direction, do what you propose" | each answer explained one more property and its limits, and did not say that all of them are one direction | when a question comes back with one more word, the whole direction is first given back in one sentence, and then the step that starts it |
+| all the tests passed after the hashing of a password had moved, and none of them reaches the hashing | "the build passes" was close to being taken for "the behaviour is the same" | after a change it is asked whether a test runs through the changed line; if none does, it is tried on the running application, and the report says so |
+| tests were recommended a day after the author had put them off, and the author answered with a request to be reminded at the right time | the recommendation named a moment that suited the assistant, "now", and not the condition that the author cares about, that nothing is written twice | what is put off is recorded with a condition that can be checked, and the assistant watches for it and reminds once |
+
 ## To be considered: the command to commit
 
-Proposed by the assistant on 20 December 2026 and not decided:
+The order and the content of the command were confirmed by the author on 25 December 2026 and stand in the table of the words above. Proposed by the assistant on 20 December 2026 and not decided:
 
 1. the steps of the command as a skill of Claude Code, a short list that is loaded whole when the command is given; `.claude/` is ignored by git, so the skill would need an exception there;
 2. what happens when things do not go as intended: the build fails, the branch on GitHub has commits of others, there is no connection, a question is still being discussed, the working copy holds changes that the assistant did not make, there is nothing to commit;
