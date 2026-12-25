@@ -1,10 +1,6 @@
 package com.example.notes.validation;
 
-final class RuleConstants {
+interface RuleConstants {
 
-    static final String BROKEN_RULES_MESSAGE = "Broken rules: %s";
-
-    private RuleConstants() {
-
-    }
+    String BROKEN_RULES_MESSAGE = "Broken rules: %s";
 }
