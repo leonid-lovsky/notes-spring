@@ -3,7 +3,7 @@ package com.example.notes.user.model.value;
 import com.example.notes.validation.Characters;
 import com.example.notes.validation.Rule;
 import com.example.notes.validation.Rules;
-import com.example.notes.user.model.constant.UserConstants;
+import com.example.notes.user.model.constants.UserConstants;
 import com.example.notes.common.model.value.ValueObject;
 
 public record Username(String value) implements ValueObject<String> {

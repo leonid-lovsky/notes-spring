@@ -1,4 +1,4 @@
-package com.example.notes.note.model.constant;
+package com.example.notes.note.model.constants;
 
 public final class NoteConstants {
 

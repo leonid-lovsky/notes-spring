@@ -1,6 +1,6 @@
 package com.example.notes.common.model.value;
 
-import com.example.notes.common.model.constant.CommonConstants;
+import com.example.notes.common.model.constants.CommonConstants;
 
 import java.util.Objects;
 

@@ -1,10 +1,10 @@
 package com.example.notes.note.model.entity;
 
 import com.example.notes.note.model.value.NoteCreatorId;
-import com.example.notes.note.model.constant.NoteConstants;
+import com.example.notes.note.model.constants.NoteConstants;
 import com.example.notes.note.model.value.NoteContent;
 import com.example.notes.note.model.value.NoteId;
-import com.example.notes.common.model.constant.CommonConstants;
+import com.example.notes.common.model.constants.CommonConstants;
 import com.example.notes.common.model.entity.Entity;
 import com.example.notes.common.model.value.EntityCreatedAt;
 import com.example.notes.common.model.value.EntityUpdatedAt;

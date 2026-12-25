@@ -2,7 +2,7 @@ package com.example.notes.storage.jpa.user;
 
 import com.example.notes.user.model.value.PasswordHash;
 import com.example.notes.user.model.entity.User;
-import com.example.notes.user.model.constant.UserConstants;
+import com.example.notes.user.model.constants.UserConstants;
 import com.example.notes.user.model.value.UserId;
 import com.example.notes.user.model.value.Username;
 import com.example.notes.storage.jpa.JPAConstants;

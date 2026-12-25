@@ -1,10 +1,10 @@
 package com.example.notes.user.model.entity;
 
 import com.example.notes.user.model.value.NormalizedUsername;
-import com.example.notes.user.model.constant.UserConstants;
+import com.example.notes.user.model.constants.UserConstants;
 import com.example.notes.user.model.value.UserId;
 import com.example.notes.user.model.value.Username;
-import com.example.notes.common.model.constant.CommonConstants;
+import com.example.notes.common.model.constants.CommonConstants;
 import com.example.notes.common.model.entity.Entity;
 import com.example.notes.common.model.value.EntityCreatedAt;
 import com.example.notes.common.model.value.EntityUpdatedAt;

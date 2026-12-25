@@ -1,4 +1,4 @@
-package com.example.notes.common.model.constant;
+package com.example.notes.common.model.constants;
 
 public final class CommonConstants {
 
