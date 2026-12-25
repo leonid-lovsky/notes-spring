@@ -9,7 +9,8 @@
     <h2>[[#{note.new.title}]]</h2>
     <div class="mb-3">
         <label for="content" class="form-label">[[#{note.content}]]</label>
-        <textarea id="content" class="form-control" rows="10" th:field="*{content}" autofocus></textarea>
+        <textarea id="content" class="form-control" rows="10" th:errorclass="is-invalid" th:field="*{content}" autofocus></textarea>
+        <div class="invalid-feedback" th:errors="*{content}"></div>
     </div>
     <button type="submit" class="btn btn-primary">[[#{note.new.submit}]]</button>
 </form>
