@@ -34,11 +34,15 @@ public abstract class PageTests {
     private static final String SIGNED_IN_USERNAME = ".navbar-text";
     private static final String FIELD_ERROR = ".invalid-feedback";
     private static final String FORM_ERROR = ".alert-danger";
-    private static final String NOTE = ".list-group-item";
+    private static final String NOTE = ".list-group-item span";
+    private static final String NOTE_LINK = ".list-group-item";
+    private static final String NOTE_CONTENT = "#content";
     private static final String PASSWORD = "correct horse";
     private static final String OTHER_PASSWORD = "wrong horse";
     private static final String CONTENT = "Купить молоко 😀 <b>сегодня</b>";
     private static final String OTHER_CONTENT = "Купить хлеб";
+    private static final String CONTENT_OF_SEVERAL_LINES = "Купить:\n\n  молоко\n  хлеб";
+    private static final int NOT_FOUND = 404;
     private static final int CONTENT_MAX_LENGTH = 100_000;
 
     @LocalServerPort
@@ -108,6 +112,34 @@ public abstract class PageTests {
 
         assertThat(pathOf(page)).isEqualTo(NOTES_URL);
         assertThat(textsOf(page, NOTE)).containsExactly(CONTENT);
+    }
+
+    @Test
+    void noteIsOpenedFromTheListWithItsLines() throws IOException {
+        signUpAndSignIn();
+        HtmlPage notesPage = createNote(CONTENT_OF_SEVERAL_LINES);
+
+        HtmlPage page = openNote(notesPage);
+
+        assertThat(textsOf(page, NOTE_CONTENT)).singleElement().asString().isEqualToNormalizingNewlines(CONTENT_OF_SEVERAL_LINES);
+    }
+
+    @Test
+    void noteOfAnotherUserLooksLikeAMissingOne() throws IOException {
+        signUpAndSignIn();
+        HtmlPage notesPage = createNote(CONTENT);
+        String noteURL = pathOf(openNote(notesPage));
+        String missingNoteURL = NOTES_URL + "/" + UUID.randomUUID();
+        this.browser.getCookieManager().clearCookies();
+        signUpAndSignIn();
+        this.browser.getOptions().setThrowExceptionOnFailingStatusCode(false);
+
+        HtmlPage page = open(noteURL);
+        HtmlPage missingPage = open(missingNoteURL);
+
+        assertThat(page.getWebResponse().getStatusCode()).isEqualTo(NOT_FOUND);
+        assertThat(missingPage.getWebResponse().getStatusCode()).isEqualTo(NOT_FOUND);
+        assertThat(page.getBody().getTextContent()).isEqualTo(missingPage.getBody().getTextContent());
     }
 
     @Test
@@ -206,6 +238,11 @@ public abstract class PageTests {
     private HtmlPage createNote(String content) throws IOException {
         HtmlPage form = open(NEW_NOTE_URL);
         return sendContent(form, content);
+    }
+
+    private static HtmlPage openNote(HtmlPage notesPage) throws IOException {
+        HtmlElement link = notesPage.querySelector(NOTE_LINK);
+        return link.click();
     }
 
     private static HtmlPage sendContent(HtmlPage form, String content) throws IOException {

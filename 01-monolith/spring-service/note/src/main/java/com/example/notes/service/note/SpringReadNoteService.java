@@ -1,0 +1,27 @@
+package com.example.notes.service.note;
+
+import com.example.notes.note.model.CreatorId;
+import com.example.notes.note.model.Note;
+import com.example.notes.note.model.NoteId;
+import com.example.notes.note.service.ReadNoteService;
+import com.example.notes.note.storage.ReadNoteStorage;
+import org.springframework.stereotype.Service;
+
+import java.util.Optional;
+
+@Service
+public class SpringReadNoteService implements ReadNoteService {
+
+    private final ReadNoteStorage readNoteStorage;
+
+    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
+    public SpringReadNoteService(ReadNoteStorage readNoteStorage) {
+        this.readNoteStorage = readNoteStorage;
+    }
+
+    @Override
+    public Optional<Note> readById(NoteId id, CreatorId creatorId) {
+        return this.readNoteStorage.readById(id)
+            .filter(note -> note.getCreatorId().equals(creatorId));
+    }
+}

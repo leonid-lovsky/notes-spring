@@ -7,6 +7,10 @@ final class NoteWebConstants {
     static final String NOTES_ATTRIBUTE = "notes";
     static final String NOTES_REDIRECT = "redirect:" + NOTES_URL;
 
+    static final String NOTE_ID_VARIABLE = "noteId";
+    static final String NOTE_URL = NOTES_URL + "/{" + NOTE_ID_VARIABLE + "}";
+    static final String NOTE_VIEW = "note";
+    static final String NOTE_ATTRIBUTE = "note";
     static final String NEW_NOTE_URL = NOTES_URL + "/new";
     static final String NOTE_FORM_VIEW = "note-form";
     static final String NOTE_FORM_ATTRIBUTE = "noteForm";

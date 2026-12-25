@@ -7,10 +7,13 @@
 <!--/*@thymesVar id="notes" type="java.util.List<com.example.notes.note.model.Note>"*/-->
 <h2>[[#{notes.title}]]</h2>
 <p th:if="${notes.isEmpty()}">[[#{notes.empty}]]</p>
-<ul class="list-group mb-3" th:unless="${notes.isEmpty()}">
+<div class="list-group mb-3" th:unless="${notes.isEmpty()}">
     <!--/*@thymesVar id="note" type="com.example.notes.note.model.Note"*/-->
-    <li class="list-group-item text-break" th:each="note : ${notes}">[[${note.content.value}]]</li>
-</ul>
+    <a class="list-group-item list-group-item-action text-truncate" th:each="note : ${notes}" th:href="@{/notes/{noteId}(noteId=${note.id.value})}">
+        <span th:unless="${note.content.value.isBlank()}">[[${note.content.value}]]</span>
+        <span class="text-secondary" th:if="${note.content.value.isBlank()}">[[#{note.empty}]]</span>
+    </a>
+</div>
 <a class="btn btn-primary" th:href="@{/notes/new}">[[#{notes.new}]]</a>
 </body>
 </html>

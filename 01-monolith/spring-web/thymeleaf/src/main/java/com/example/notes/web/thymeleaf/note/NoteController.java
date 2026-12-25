@@ -5,14 +5,18 @@ import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
 import com.example.notes.note.model.NoteId;
 import com.example.notes.note.service.CreateNoteService;
+import com.example.notes.note.service.ReadNoteService;
 import com.example.notes.note.service.ReadNotesService;
 import com.example.notes.web.thymeleaf.FormRules;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
 import java.util.List;
@@ -23,10 +27,12 @@ import java.util.UUID;
 public class NoteController {
 
     private final CreateNoteService createNoteService;
+    private final ReadNoteService readNoteService;
     private final ReadNotesService readNotesService;
 
-    public NoteController(CreateNoteService createNoteService, ReadNotesService readNotesService) {
+    public NoteController(CreateNoteService createNoteService, ReadNoteService readNoteService, ReadNotesService readNotesService) {
         this.createNoteService = createNoteService;
+        this.readNoteService = readNoteService;
         this.readNotesService = readNotesService;
     }
 
@@ -36,6 +42,16 @@ public class NoteController {
         List<Note> notes = this.readNotesService.readByCreatorId(creatorId);
         model.addAttribute(NoteWebConstants.NOTES_ATTRIBUTE, notes);
         return NoteWebConstants.NOTES_VIEW;
+    }
+
+    @GetMapping(NoteWebConstants.NOTE_URL)
+    public String notePage(@PathVariable(NoteWebConstants.NOTE_ID_VARIABLE) UUID noteUUID, Principal principal, Model model) {
+        NoteId noteId = new NoteId(noteUUID);
+        CreatorId creatorId = CreatorId.parse(principal.getName());
+        Note note = this.readNoteService.readById(noteId, creatorId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        model.addAttribute(NoteWebConstants.NOTE_ATTRIBUTE, note);
+        return NoteWebConstants.NOTE_VIEW;
     }
 
     @GetMapping(NoteWebConstants.NEW_NOTE_URL)
