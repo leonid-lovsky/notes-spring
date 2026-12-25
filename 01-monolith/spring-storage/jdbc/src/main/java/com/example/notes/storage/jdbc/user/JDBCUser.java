@@ -19,7 +19,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-// the version is null until the insert, which tells Spring Data that the record is new
 @Table(JDBCConstants.USER)
 record JDBCUser(
     @Id @Column(JDBCConstants.UUID) UUID uuid,

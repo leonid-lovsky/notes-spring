@@ -80,7 +80,6 @@ public class NoteController {
         }
         NoteContent content = noteForm.toNoteContent();
         CreatorId creatorId = CreatorId.parse(principal.getName());
-        // a request without an identifier cannot be recognised when it is sent again, so it is always a note of its own
         UUID noteUUID = Objects.requireNonNullElseGet(noteForm.getNoteId(), this.idGenerator::generateId);
         NoteId noteId = new NoteId(noteUUID);
         Note note = this.createNoteService.create(noteId, content, creatorId);
@@ -110,20 +109,18 @@ public class NoteController {
         }
         NoteContent content = noteForm.toNoteContent();
         CreatorId creatorId = CreatorId.parse(principal.getName());
-        // a request without a version does not say which text was seen, so it is treated as an outdated one
-        long seenVersion = Objects.requireNonNullElse(noteForm.getVersion(), NoteWebConstants.UNKNOWN_VERSION);
-        NoteVersion version = new NoteVersion(seenVersion);
+        long seenVersionNumber = Objects.requireNonNullElse(noteForm.getVersion(), NoteWebConstants.UNKNOWN_VERSION);
+        NoteVersion seenVersion = new NoteVersion(seenVersionNumber);
         NoteId noteId = new NoteId(noteUUID);
-        UpdateNoteOutcome outcome = this.updateNoteService.update(noteId, version, content, creatorId);
+        UpdateNoteOutcome outcome = this.updateNoteService.update(noteId, seenVersion, content, creatorId);
         if (outcome == UpdateNoteOutcome.NOT_FOUND) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         if (outcome == UpdateNoteOutcome.OUTDATED) {
-            // the newer text stays as it is, and the typed one becomes a note of its own
-            UUID otherUUID = this.idGenerator.generateId();
-            NoteId otherId = new NoteId(otherUUID);
-            Note otherNote = this.createNoteService.create(otherId, content, creatorId);
-            redirectAttributes.addAttribute(NoteWebConstants.NOTE_ID_VARIABLE, otherNote.id().value());
+            UUID separateNoteUUID = this.idGenerator.generateId();
+            NoteId separateNoteId = new NoteId(separateNoteUUID);
+            Note separateNote = this.createNoteService.create(separateNoteId, content, creatorId);
+            redirectAttributes.addAttribute(NoteWebConstants.NOTE_ID_VARIABLE, separateNote.id().value());
             return NoteWebConstants.NOTE_REDIRECT;
         }
         redirectAttributes.addAttribute(NoteWebConstants.NOTE_ID_VARIABLE, noteUUID);

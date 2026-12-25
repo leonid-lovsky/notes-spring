@@ -15,8 +15,7 @@ public final class JPAConstants {
     public static final String CONTENT = "content";
     public static final String CREATOR_UUID = "creator_uuid";
 
-    // milliseconds, as in the schemas
-    public static final int DATE_PRECISION = 3;
+    public static final int MILLISECOND_PRECISION = 3;
 
     private JPAConstants() {
 

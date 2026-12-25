@@ -1,6 +1,7 @@
 package com.example.notes.validation;
 
 import java.util.List;
+import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 
 public record Rule(String name, List<Integer> limits, Predicate<String> isKeptBy) {
@@ -27,9 +28,11 @@ public record Rule(String name, List<Integer> limits, Predicate<String> isKeptBy
         return new Rule(name, text -> text.chars().allMatch(character -> allowed.indexOf(character) >= 0));
     }
 
-    // a character with the code zero and half of a character made of two parts are no text
     public static Rule onlyText(String name) {
-        return new Rule(name, text -> text.codePoints().allMatch(character -> character != 0 && Character.getType(character) != Character.SURROGATE));
+        IntPredicate hasCodeZero = character -> character == 0;
+        IntPredicate isHalfOfCharacter = character -> Character.getType(character) == Character.SURROGATE;
+        IntPredicate isNoText = hasCodeZero.or(isHalfOfCharacter);
+        return new Rule(name, text -> text.codePoints().noneMatch(isNoText));
     }
 
     public static Rule startsWithOneOf(String name, String allowed) {

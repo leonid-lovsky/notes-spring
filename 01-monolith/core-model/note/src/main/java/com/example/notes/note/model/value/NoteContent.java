@@ -14,9 +14,8 @@ public record NoteContent(String value) {
         RULES.require(value);
     }
 
-    // the text that a record makes of its fields would put the note into a log
     @Override
     public String toString() {
-        return NoteConstants.CONTENT_TEXT;
+        return NoteConstants.HIDDEN_CONTENT;
     }
 }

@@ -14,13 +14,13 @@ public final class FormRules {
 
     }
 
-    // the name of a rule is the key of its message
     public static void check(BindingResult bindingResult, String field, Rules rules, @Nullable String typedText) {
         String text = Objects.requireNonNullElse(typedText, "");
         List<Rule> brokenRules = rules.brokenBy(text);
         for (Rule rule : brokenRules) {
             Object[] messageArguments = rule.limits().toArray();
-            bindingResult.rejectValue(field, rule.name(), messageArguments, rule.name());
+            String messageKey = rule.name();
+            bindingResult.rejectValue(field, messageKey, messageArguments, messageKey);
         }
     }
 }

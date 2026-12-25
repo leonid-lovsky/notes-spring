@@ -8,6 +8,5 @@ import java.util.Optional;
 
 public interface ReadNoteService {
 
-    // a note of another user is answered like one that does not exist, so that nothing is told about it
     Optional<Note> readById(NoteId id, CreatorId creatorId);
 }

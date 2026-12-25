@@ -11,9 +11,9 @@ subprojects {
 
     version = '0.0.1-SNAPSHOT'
 
-    // the whole path, because spring-storage:mongodb, spring-database:mongodb and spring-application:mongodb share a name
+    def uniqueModuleName = path.substring(1).replace(':', '-')
     base {
-        archivesName = path.substring(1).replace(':', '-')
+        archivesName = uniqueModuleName
     }
 
     java {
@@ -36,8 +36,8 @@ subprojects {
         useJUnitPlatform()
     }
 
-    // the names of the parameters, which Spring reads, as the plugin of Spring Boot sets it in the application
+    def keepParameterNames = '-parameters'
     tasks.withType(JavaCompile).configureEach {
-        options.compilerArgs.add('-parameters')
+        options.compilerArgs.add(keepParameterNames)
     }
 }

@@ -3,6 +3,7 @@ package com.example.notes.web;
 import org.htmlunit.WebClient;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.HtmlElement;
+import org.htmlunit.html.HtmlForm;
 import org.htmlunit.html.HtmlInput;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.HtmlTextArea;
@@ -18,7 +19,6 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-// what a user does in a browser: only addresses, fields and buttons are known here, and no class of the application
 public abstract class PageTests {
 
     private static final String HOST = "http://localhost:";
@@ -372,9 +372,9 @@ public abstract class PageTests {
         return this.browser.getPage(HOST + this.port + url);
     }
 
-    // the page has another form with a button, for signing out
     private static HtmlPage send(HtmlElement field) throws IOException {
-        HtmlElement button = field.getEnclosingForm().querySelector(BUTTON);
+        HtmlForm formOfTheField = field.getEnclosingForm();
+        HtmlElement button = formOfTheField.querySelector(BUTTON);
         return button.click();
     }
 

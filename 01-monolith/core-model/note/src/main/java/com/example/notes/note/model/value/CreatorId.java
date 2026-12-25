@@ -3,7 +3,6 @@ package com.example.notes.note.model.value;
 import java.util.Objects;
 import java.util.UUID;
 
-// the identifier of the user who created the note, so that a note needs to know nothing else about users
 public record CreatorId(UUID value) {
 
     public CreatorId {

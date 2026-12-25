@@ -16,8 +16,6 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 
-// MySQL has no type for a UUID, and its datetime has no time zone: Hibernate handles both by itself,
-// while Spring Data JDBC writes a UUID as text and reads a datetime in the time zone of the JVM
 @Profile(JDBCConstants.MYSQL_PROFILE)
 @Configuration(proxyBeanMethods = false)
 class MySQLJDBCConfiguration {

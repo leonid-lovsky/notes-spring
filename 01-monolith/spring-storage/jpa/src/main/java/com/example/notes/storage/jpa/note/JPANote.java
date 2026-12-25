@@ -27,16 +27,15 @@ class JPANote {
     @Column(name = JPAConstants.UUID, nullable = false, updatable = false)
     private UUID uuid;
 
-    // null until the insert, which tells Spring Data that the record is new
     @Nullable
     @Version
     @Column(name = JPAConstants.VERSION, nullable = false)
     private Long version;
 
-    @Column(name = JPAConstants.CREATED_AT, nullable = false, updatable = false, secondPrecision = JPAConstants.DATE_PRECISION)
+    @Column(name = JPAConstants.CREATED_AT, nullable = false, updatable = false, secondPrecision = JPAConstants.MILLISECOND_PRECISION)
     private Instant createdAt;
 
-    @Column(name = JPAConstants.UPDATED_AT, nullable = false, secondPrecision = JPAConstants.DATE_PRECISION)
+    @Column(name = JPAConstants.UPDATED_AT, nullable = false, secondPrecision = JPAConstants.MILLISECOND_PRECISION)
     private Instant updatedAt;
 
     @Column(name = JPAConstants.CONTENT, nullable = false, length = Integer.MAX_VALUE)
@@ -53,9 +52,9 @@ class JPANote {
         return from(note, null);
     }
 
-    // the version tells the update which stored one it may replace
     static JPANote forUpdate(Note note) {
-        return from(note, note.version().value());
+        long replacedVersion = note.version().value();
+        return from(note, replacedVersion);
     }
 
     private static JPANote from(Note note, @Nullable Long version) {

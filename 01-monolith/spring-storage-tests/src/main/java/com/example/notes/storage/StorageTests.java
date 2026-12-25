@@ -97,9 +97,8 @@ public abstract class StorageTests {
         assertThat(foundPasswordHash).contains(PASSWORD_HASH);
     }
 
-    // the time that the service takes must be no more precise than the one that every store keeps
     @Test
-    void userOfTheServiceIsReadAsItWasCreated() {
+    void timeOfTheServiceIsStoredWithoutLossOfPrecision() {
         Username username = uniqueUsername();
         User user = this.createUserService.create(username, PASSWORD);
 
@@ -108,7 +107,6 @@ public abstract class StorageTests {
         assertThat(found).get().usingRecursiveComparison().isEqualTo(user);
     }
 
-    // a date stored in the local time of the JVM is read right in the same time zone, so two others are tried
     @Test
     void datesDoNotDependOnTheTimeZone() {
         User user = createUser();

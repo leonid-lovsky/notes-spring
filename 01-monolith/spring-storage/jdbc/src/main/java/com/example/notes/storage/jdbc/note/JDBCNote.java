@@ -19,7 +19,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-// the version is null until the insert, which tells Spring Data that the record is new
 @Table(JDBCConstants.NOTE)
 record JDBCNote(
     @Id @Column(JDBCConstants.UUID) UUID uuid,
@@ -34,9 +33,9 @@ record JDBCNote(
         return from(note, null);
     }
 
-    // the version tells the update which stored one it may replace
     static JDBCNote forUpdate(Note note) {
-        return from(note, note.version().value());
+        long replacedVersion = note.version().value();
+        return from(note, replacedVersion);
     }
 
     private static JDBCNote from(Note note, @Nullable Long version) {

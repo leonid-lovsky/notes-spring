@@ -28,16 +28,15 @@ class JPAUser {
     @Column(name = JPAConstants.UUID, nullable = false, updatable = false)
     private UUID uuid;
 
-    // null until the insert, which tells Spring Data that the record is new
     @Nullable
     @Version
     @Column(name = JPAConstants.VERSION, nullable = false)
     private Long version;
 
-    @Column(name = JPAConstants.CREATED_AT, nullable = false, updatable = false, secondPrecision = JPAConstants.DATE_PRECISION)
+    @Column(name = JPAConstants.CREATED_AT, nullable = false, updatable = false, secondPrecision = JPAConstants.MILLISECOND_PRECISION)
     private Instant createdAt;
 
-    @Column(name = JPAConstants.UPDATED_AT, nullable = false, secondPrecision = JPAConstants.DATE_PRECISION)
+    @Column(name = JPAConstants.UPDATED_AT, nullable = false, secondPrecision = JPAConstants.MILLISECOND_PRECISION)
     private Instant updatedAt;
 
     @Column(name = JPAConstants.USERNAME, nullable = false, length = UserConstants.USERNAME_MAX_LENGTH)

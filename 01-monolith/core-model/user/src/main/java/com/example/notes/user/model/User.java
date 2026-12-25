@@ -30,7 +30,6 @@ public record User(UserId id, UserVersion version, UserCreatedAt createdAt, User
         return this.username.normalized();
     }
 
-    // an entity is the same one while its identifier is the same, whatever its other data
     @Override
     public boolean equals(@Nullable Object other) {
         return other instanceof User otherUser && this.id.equals(otherUser.id);

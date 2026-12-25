@@ -27,12 +27,10 @@ public record Note(NoteId id, NoteVersion version, NoteCreatedAt createdAt, Note
         this(id, NoteVersion.INITIAL, createdAt, initialUpdatedAt, content, creatorId);
     }
 
-    // the version stays the one that was read, because only the storage increases it
     public Note withContent(NoteContent newContent, NoteUpdatedAt changedAt) {
         return new Note(this.id, this.version, this.createdAt, changedAt, newContent, this.creatorId);
     }
 
-    // an entity is the same one while its identifier is the same, whatever its other data
     @Override
     public boolean equals(@Nullable Object other) {
         return other instanceof Note otherNote && this.id.equals(otherNote.id);

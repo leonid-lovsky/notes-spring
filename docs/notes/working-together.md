@@ -19,6 +19,7 @@ Nothing else has to be described. When something is missing, the assistant asks 
 | "делай", after that answer or with a step named | the whole step: code, test, trial, build, documentation, memory, report |
 | "на твоё усмотрение", "додумай сам", "думай сам", "делай как хочешь" | chooses in the question that is being discussed, does it and records the choice as one that may be reconsidered |
 | "подумай", "подумай над этими вопросами" | thinks the questions under discussion through to the end: the sources and the code, one common cause, what is ready in the JDK, in Spring and in the project before anything of its own, a trial where there is a doubt, the options with one recommendation; withdraws an earlier advice that does not stand; records it as a recommendation, and changes no code |
+| "проверь" | the code, the structure, the names, the architecture and the rest of the project by [the lists below](#the-check-of-the-structure), or only the thing that is named; corrects breaches of recorded rules that change no behaviour, asks about the others, and says in a few lines what was found |
 | "выводы", "фиксируй", "зафиксируй", "обнови документацию", "обнови память", "обнови заметки", "до завтра", "до следующей сессии" | one and the same, and any one of them means the whole, always in this order: reviews the repository, the structure included, by [the lists below](#the-check-of-the-structure); brings the documentation in line with the dialogue since the last commit, "Now" and the open questions included; draws the conclusions and writes them down, those about the project in the records that they concern and the lessons of the common work in this file, or nothing if there is nothing new; brings the memory in line; builds, commits and pushes; and says in a few lines what was committed, where the work stands and what is to be considered. A step that is not finished or does not build is not committed but named |
 | "стоп", "остановись", "не сейчас" | stops, leaves everything as it is and does not return to the topic by itself |
 
@@ -219,6 +220,8 @@ Asked by the author on 25 December 2026 for every "выводы", "фиксир�
 | the classes with the same name, and the parts with like content | nothing is written twice, and like parts have a like structure and visibility |
 | the changed files in the inspections of the editor | no warnings caused by the project |
 | the local variables beside the fields of their class | none has the name of a field; the inspections that the assistant can start do not report it |
+| the constants | each is used, stands in the file of its function, and is public only if another package needs it |
+| the comments | none, apart from the hints for a tool |
 | the documentation | no old names and no "not yet" about what exists; every link between the documents leads to a file and a heading that exist, also when no code has changed |
 
 A breach of a recorded rule that changes no behaviour is corrected at once. A question of taste or a decision goes into the open questions with a recommendation. When no code has changed since the last check, it is not repeated.

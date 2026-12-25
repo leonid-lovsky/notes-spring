@@ -17,9 +17,8 @@ public record Password(String value) {
         RULES.require(value);
     }
 
-    // the text that a record makes of its fields would put the password into a log
     @Override
     public String toString() {
-        return UserConstants.PASSWORD_TEXT;
+        return UserConstants.HIDDEN_PASSWORD;
     }
 }

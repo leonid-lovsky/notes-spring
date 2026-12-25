@@ -14,8 +14,8 @@ public final class UserConstants {
     public static final int PASSWORD_MIN_LENGTH = 8;
     public static final int PASSWORD_MAX_LENGTH = 64;
     public static final int PASSWORD_HASH_MAX_LENGTH = 500;
-    static final String PASSWORD_TEXT = "Password[hidden]";
-    static final String PASSWORD_HASH_TEXT = "PasswordHash[hidden]";
+    static final String HIDDEN_PASSWORD = "Password[hidden]";
+    static final String HIDDEN_PASSWORD_HASH = "PasswordHash[hidden]";
     static final String PASSWORD_HASH_NULL_MESSAGE = "passwordHash must not be null";
 
     public static final String USER_NOT_FOUND_MESSAGE = "User %s not found";

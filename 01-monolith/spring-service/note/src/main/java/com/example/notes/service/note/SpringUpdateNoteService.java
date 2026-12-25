@@ -32,13 +32,13 @@ public class SpringUpdateNoteService implements UpdateNoteService {
     }
 
     @Override
-    public UpdateNoteOutcome update(NoteId id, NoteVersion version, NoteContent content, CreatorId creatorId) {
+    public UpdateNoteOutcome update(NoteId id, NoteVersion seenVersion, NoteContent content, CreatorId creatorId) {
         Optional<Note> found = this.readNoteService.readById(id, creatorId);
         if (found.isEmpty()) {
             return UpdateNoteOutcome.NOT_FOUND;
         }
         Note storedNote = found.get();
-        if (!storedNote.version().equals(version)) {
+        if (!storedNote.version().equals(seenVersion)) {
             boolean sameContent = storedNote.content().equals(content);
             return sameContent ? UpdateNoteOutcome.UPDATED : UpdateNoteOutcome.OUTDATED;
         }
@@ -46,9 +46,9 @@ public class SpringUpdateNoteService implements UpdateNoteService {
         NoteUpdatedAt updatedAt = new NoteUpdatedAt(now);
         Note updatedNote = storedNote.withContent(content, updatedAt);
         NoteUpdate update = this.updateNoteStorage.update(updatedNote);
-        // the note was changed after it was read above, so the newer one decides
-        if (update == NoteUpdate.OUTDATED) {
-            return this.update(id, version, content, creatorId);
+        boolean changedMeanwhile = update == NoteUpdate.OUTDATED;
+        if (changedMeanwhile) {
+            return this.update(id, seenVersion, content, creatorId);
         }
         return UpdateNoteOutcome.UPDATED;
     }

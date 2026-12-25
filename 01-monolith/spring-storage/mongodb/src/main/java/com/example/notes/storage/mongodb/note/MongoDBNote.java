@@ -19,7 +19,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-// the version is null until the insert, which tells Spring Data that the record is new
 @Document(MongoDBConstants.NOTE)
 record MongoDBNote(
     @Id UUID uuid,
@@ -34,9 +33,9 @@ record MongoDBNote(
         return from(note, null);
     }
 
-    // the version tells the update which stored one it may replace
     static MongoDBNote forUpdate(Note note) {
-        return from(note, note.version().value());
+        long replacedVersion = note.version().value();
+        return from(note, replacedVersion);
     }
 
     private static MongoDBNote from(Note note, @Nullable Long version) {

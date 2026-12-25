@@ -11,7 +11,6 @@ public class NoteForm {
     @Nullable
     private UUID noteId;
 
-    // the version of the note when the page was opened; a note that is not created yet has none
     @Nullable
     private Long version;
 
@@ -45,9 +44,8 @@ public class NoteForm {
         this.content = content;
     }
 
-    // a note may be empty, so a request without the field is an empty note as well
     NoteContent toNoteContent() {
-        String typedContent = Objects.requireNonNullElse(this.content, "");
-        return new NoteContent(typedContent);
+        String contentOrEmpty = Objects.requireNonNullElse(this.content, "");
+        return new NoteContent(contentOrEmpty);
     }
 }
