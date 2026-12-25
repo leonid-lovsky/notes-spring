@@ -3,6 +3,6 @@ dependencies {
     implementation project(':core-model:user')
     implementation project(':core-model:note')
     implementation project(':core-use-case:user')
-    implementation project(':core-use-case:note')
+    implementation project(':core-storage')
     implementation 'org.springframework:spring-tx'
 }

@@ -7,10 +7,10 @@ This note compares the architecture of `01-monolith` with the main architectural
 The application is a monolith with a hexagonal architecture, ports and adapters, on the side of the storage and a classic layered one on the side of the pages:
 
 ```
-spring-web/thymeleaf ──> core-use-case: usecase <── spring-service ──> core-use-case: storage <── spring-storage/jpa | spring-storage/jdbc | spring-storage/mongodb
+spring-web/thymeleaf ──> core-use-case <── spring-service ──> core-storage <── spring-storage/jpa | spring-storage/jdbc | spring-storage/mongodb
 ```
 
-The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and `spring-storage-tests` have left `core`, `core` has been divided into five and `spring-service` into two, and there are twenty. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
+The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and `spring-storage-tests` have left `core`, `core` has been divided into seven and `spring-service` into two, and there are twenty-two. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
 
 ## Comparison with the approaches
 
@@ -56,7 +56,7 @@ The overall mark is 8 of 10. It is to be reviewed after the two operations of th
 In the order of importance:
 
 1. **The hash of the password reached the web layer.** Corrected on 25 December 2026: `User` holds no hash. `CreateUserPort.create` takes it beside the user, so that one record is still written at once, and only sign-in reads it, through `ReadPasswordHashPort`, at the price of one more query at sign-in. The data of sign-in are thereby separate from those of the application, as the move to an identity provider needs.
-2. **A controller can pass by a service.** The ports of the storage stand in the same modules as the actions, so `spring-web/thymeleaf` sees them. No such call exists, but once the services hold the rules of access to a note, a bypass would be a problem of security. Modules for the ports made such a call impossible to compile for a few hours of 25 December 2026 and were given up, because they cut a function into parts that nobody takes separately; the question has to be weighed again before 06.
+2. **A controller could pass by a service**, until 25 December 2026. The interfaces of the storage stood in the same modules as the actions, so `spring-web/thymeleaf` saw them, and once the services hold the rules of access to a note, a bypass would be a problem of security. They are now in `core-storage`, which the pages do not depend on, so such a call does not compile. A first form of this protection, modules for the ports inside each function, had been given up a few hours earlier because of its nesting; one flat module keeps the protection without it.
 3. **A note is tied to a user in JPA.** `JPANote` has a `@ManyToOne` to `JPAUser`, and `JPANoteStorage` uses `JPAUserRepository`. This follows the decision that each technology keeps a reference in the way natural to it. The link and the foreign key in the schemas will have to be reconsidered when functions become modules in 39 and services in 60; nothing needs to change before.
 4. **The model has almost no behaviour.** Since 24 December 2026 the username, the password, its hash and the content of a note are value objects, so an entity with an invalid value cannot be created. The methods that change an entity come with the functions that need them.
 5. **`core` contained an adapter of sign-in.** `StorageUserDetailsService` implements an interface of Spring Security. Resolved on 25 December 2026: it stands in the module `spring-security`, and `core` keeps only the interface `PasswordHasher`.
@@ -266,8 +266,10 @@ The structure since 25 December 2026:
 core-validation/        what a rule is                              no technology
 core-model/             what there is
     user/  note/
-core-use-case/          what can be done and what it needs
+core-use-case/          what can be done
     user/  note/
+core-storage/           what is needed of a storage
+core-security/          that a password is hashed
 spring-service/         how it is carried out                       Spring
     user/  note/
 spring-web/             how it is shown
@@ -283,7 +285,7 @@ spring-application/     what is started
     jpa/  jdbc/  mongodb/
 ```
 
-The dependencies go one way, from the modules of Spring to `core-use-case`, `core-model` and `core-validation`. There are 20 modules and no more than two levels. `user` and `note` share only the language of the rules. A module `core-model/record` for the dates was rejected, because nothing whole was left for it.
+The dependencies go one way, from the modules of Spring to those of `core`. There are 22 modules and no more than two levels. `user` and `note` share only the language of the rules. A module `core-model/record` for the dates was rejected, because nothing whole was left for it.
 
 **The packages `usecase` and `storage`** were named `port.in` and `port.out` until 25 December 2026, when the author noticed that these names pass the check of this section badly: "in" and "out" do not say of what, the package repeats what `...UseCase` and `...Port` already say, and `port` is a level that holds nothing else. They are in use, but there is no common word. Of the twelve Java repositories with the most stars that GitHub finds for "hexagonal architecture", looked through on that day, two have `port/in` and `port/out`, [buckpal](https://github.com/thombergs/buckpal), the example of a book, and the one of [Woltmann](https://github.com/SvenWoltmann/hexagonal-architecture-java); others say `ports/inbound`, `port/input` or `ports/driving`, and [one](https://github.com/AlicanAkkus/Modular-Architecture-Hexagonal-Demo-Project) has `usecase` and `port` side by side in each function. That pair was tried first, and `port` failed the same check: a developer who does not know the approach thinks of a network port, and the author asked at once how `usecase` differs from `port`. The package is therefore named after what the application needs, as the author proposed: `storage`, with `CreateNotePort` and `ReadNotesPort`, and `user.password` for `PasswordHasher`, which stores nothing. A later need gets a package of its own name, so that the tree lists the needs. The word port stays in the names of the interfaces.
 
@@ -299,9 +301,9 @@ The dependencies go one way, from the modules of Spring to `core-use-case`, `cor
 6. Is it an atom or a splinter? What always changes together stays together.
 7. Who uses it? If one part of a module is used by some and the other part by others, the boundary exists already, and the build can guard it. The list of the imports shows this without an opinion.
 
-The seventh question was added on 25 December 2026 by the case of `usecase` and `storage`. By the sixth one they had been left in one module, because a new action mostly changes both. The imports say otherwise: the pages use only `usecase`, JPA, JDBC and MongoDB only `storage`, and the services both. A module for each is therefore recommended, not decided; the proposal of the author is in the [open questions of 01](../../01-monolith/README.md#open-questions).
+The seventh question was added on 25 December 2026 by the case of `usecase` and `storage`. By the sixth one they had been left in one module, because a new action mostly changes both. The imports say otherwise: the pages use only `usecase`, JPA, JDBC and MongoDB only `storage`, and the services both. `core-storage` became a module on the same day, on the proposal of the author.
 
-**What is needed beside how it is done.** With that division the modules would stand in pairs, `core-storage` and `spring-storage`, `core-security` and `spring-security`, `core-use-case` and `spring-service`: the first says what is promised, the second carries it out. An observation that follows from it: a new technology adds a module on the right side only, and a new function adds to both.
+**What is needed beside how it is done.** With that division the modules stand in pairs, `core-storage` and `spring-storage`, `core-security` and `spring-security`, `core-use-case` and `spring-service`: the first says what is promised, the second carries it out. An observation that follows from it: a new technology adds a module on the right side only, and a new function adds to both.
 
 **The application as a construction set.** The view of the author of 25 December 2026: the more the application is divided into atoms, from classes and packages to modules and later microservices, the closer it is to the ideal architecture. The assistant adds a limit that agrees with the rule of atomicity in `CLAUDE.md`: an atom can be named without "and", understood by itself and changed by itself, and a part that is always changed together with another one is a splinter. The price of dividing grows with the level: a class costs a file, a module a build file and dependencies, a microservice the network, its failures and the loss of a common transaction. A service is therefore not a cleaner module but a module that has to live separately, and good atoms make it easy to take out in 56 and 60.
 

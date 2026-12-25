@@ -9,6 +9,8 @@ dependencies {
     runtimeOnly project(':core-model:note')
     runtimeOnly project(':core-use-case:user')
     runtimeOnly project(':core-use-case:note')
+    runtimeOnly project(':core-storage')
+    runtimeOnly project(':core-security')
     runtimeOnly project(':spring-service:user')
     runtimeOnly project(':spring-service:note')
     runtimeOnly project(':spring-web:thymeleaf')
