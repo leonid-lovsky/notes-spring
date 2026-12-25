@@ -296,7 +296,12 @@ The dependencies go one way, from the modules of Spring to `core-use-case`, `cor
 3. What does a later microservice take? Its function whole, without a function that it does not serve.
 4. Does a planned technology change it? In the part without technologies the answer has to be no.
 5. Is it readable from the tree alone, with established names and without needless nesting?
-6. Is it an atom or a splinter? What always changes together stays together, such as the ports of one function.
+6. Is it an atom or a splinter? What always changes together stays together.
+7. Who uses it? If one part of a module is used by some and the other part by others, the boundary exists already, and the build can guard it. The list of the imports shows this without an opinion.
+
+The seventh question was added on 25 December 2026 by the case of `usecase` and `storage`. By the sixth one they had been left in one module, because a new action mostly changes both. The imports say otherwise: the pages use only `usecase`, JPA, JDBC and MongoDB only `storage`, and the services both. A module for each is therefore recommended, not decided; the proposal of the author is in the [open questions of 01](../../01-monolith/README.md#open-questions).
+
+**What is needed beside how it is done.** With that division the modules would stand in pairs, `core-storage` and `spring-storage`, `core-security` and `spring-security`, `core-use-case` and `spring-service`: the first says what is promised, the second carries it out. An observation that follows from it: a new technology adds a module on the right side only, and a new function adds to both.
 
 **The application as a construction set.** The view of the author of 25 December 2026: the more the application is divided into atoms, from classes and packages to modules and later microservices, the closer it is to the ideal architecture. The assistant adds a limit that agrees with the rule of atomicity in `CLAUDE.md`: an atom can be named without "and", understood by itself and changed by itself, and a part that is always changed together with another one is a splinter. The price of dividing grows with the level: a class costs a file, a module a build file and dependencies, a microservice the network, its failures and the loss of a common transaction. A service is therefore not a cleaner module but a module that has to live separately, and good atoms make it easy to take out in 56 and 60.
 

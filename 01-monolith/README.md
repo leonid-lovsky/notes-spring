@@ -9,10 +9,10 @@ The state of the work, updated when a step begins and when it is finished. The a
 | | |
 |---|---|
 | Milestone | 1, the application grows |
-| Function | creating a note (step 5.2). The core, whose modules now show its layers and functions, is left as it is until a real function shows what hinders; the improvements that wait are in `docs/notes/architectural-approaches.md`, "The measure of the core" and "SOLID on every level" |
-| Next action | the button saves the note since 25 December 2026. Next is the second part, a form that is sent again; it brings the outcome of a creation, because the storage has then to answer that the note exists already |
-| Whose action | the author decides how a form sent again is answered; the assistant shows the options |
-| Done when | a double click on the button leaves one note, in all five combinations |
+| Function | creating a note (step 5.2). Beside it the names and the boundaries of the core are being cleared, by the questions of the author; the other improvements wait in `docs/notes/architectural-approaches.md`, "The measure of the core" and "SOLID on every level" |
+| Next action | the decision about the modules `core-storage` and `core-security`, in [Open questions](#open-questions). After it the second part of creating a note, a form that is sent again; it brings the outcome of a creation, because the storage has then to answer that the note exists already |
+| Whose action | the author decides about the modules, and then how a form sent again is answered; the assistant shows the options |
+| Done when | for the modules, a page that uses a storage does not compile; for the form, a double click on the button leaves one note, both in all five combinations |
 | After it | the time and the identifiers through ports, the narrow ports of reading, the UUID of the creator in JPA and JDBC, and the constants next to their values; viewing and editing a note. The scenarios of the pages are tested since 25 December 2026 by `PageTests`, and a new function of the pages adds its own |
 | Decision needed before the function | the answer to a form that is sent again and the border between steps 5.2 and 7, both in [Open questions](#open-questions) |
 
