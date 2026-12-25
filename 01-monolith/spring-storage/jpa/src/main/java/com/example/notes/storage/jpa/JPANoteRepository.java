@@ -7,5 +7,5 @@ import java.util.UUID;
 
 interface JPANoteRepository extends JpaRepository<JPANote, UUID> {
 
-    List<JPANote> findByCreatorUuid(UUID creatorUUID);
+    List<JPANote> findByCreatorUUID(UUID creatorUUID);
 }

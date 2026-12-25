@@ -57,7 +57,7 @@ In the order of importance:
 
 1. **The hash of the password reached the web layer.** Corrected on 25 December 2026: `User` holds no hash. `CreateUserStorage.create` takes it beside the user, so that one record is still written at once, and only sign-in reads it, through `ReadPasswordHashStorage`, at the price of one more query at sign-in. The data of sign-in are thereby separate from those of the application, as the move to an identity provider needs.
 2. **A controller could pass by a service**, until 25 December 2026. The interfaces of the storage stood in the same modules as the actions, so `spring-web/thymeleaf` saw them, and once the services hold the rules of access to a note, a bypass would be a problem of security. They are now in `core-storage`, which the pages do not depend on, so such a call does not compile. A first form of this protection, modules for the ports inside each function, had been given up a few hours earlier because of its nesting; as a layer of its own, beside the use cases, it needs no deeper nesting than they do.
-3. **A note is tied to a user in JPA.** `JPANote` has a `@ManyToOne` to `JPAUser`, and `JPANoteStorage` uses `JPAUserRepository`. This follows the decision that each technology keeps a reference in the way natural to it. The link and the foreign key in the schemas will have to be reconsidered when functions become modules in 39 and services in 60; nothing needs to change before.
+3. **A note was tied to a user in JPA and JDBC**, by a `@ManyToOne` and an `AggregateReference`. Since 25 December 2026 all three storages keep the plain UUID. What is left is the foreign key in the schemas, to be reconsidered when functions become services in 60.
 4. **The model has almost no behaviour.** Since 24 December 2026 the username, the password, its hash and the content of a note are value objects, so an entity with an invalid value cannot be created. The methods that change an entity come with the functions that need them.
 5. **`core` contained an adapter of sign-in.** `StorageUserDetailsService` implements an interface of Spring Security. Resolved on 25 December 2026: it stands in the module `spring-security`, and `core` keeps only the interface `PasswordHasher`.
 
@@ -348,13 +348,12 @@ The modules, their dependencies, the packages, the names and the visibility of e
 - no package lies in two modules, apart from the root package of the three starting points, of which only one is started;
 - module, package and ending of an interface have one word in every layer, with `PasswordHasher` as the known exception.
 
-Two breaches were corrected on that day: the packages `web.thymeleaf` and `web.thymeleaf.user` knew each other, so `FormRules` moved to a package of its own, `web.thymeleaf.form`; and `spring-storage-tests` declared `spring-tx`, which none of its classes imports.
+The first row of the list, the creator of a note as a plain UUID in JPA and JDBC as well, was taken by the author on the same day and is done. Two breaches were corrected on that day: the packages `web.thymeleaf` and `web.thymeleaf.user` knew each other, so `FormRules` moved to a package of its own, `web.thymeleaf.form`; and `spring-storage-tests` declared `spring-tx`, which none of its classes imports.
 
 What is uneven, in the order in which the assistant recommends to take it; none of it is decided:
 
 | Place | What is uneven | Recommended |
 |---|---|---|
-| the creator of a note in JPA and JDBC | `JPANote` refers to `JPAUser` and `JDBCNote` to `JDBCUser`, so a storage of notes needs the one of users, while MongoDB keeps the plain UUID; a separate service of notes could not take its storage whole | the plain UUID in all three, which also removes `JPAUserRepository` from `JPANoteStorage`. It reverses the decision that each technology keeps the reference in the way natural to it; the foreign key of the schemas can stay until the services are divided |
 | refusals of the services | a change of a note answers with a value, `UpdateNoteOutcome`, a taken username with an exception, `UsernameTakenException` | a value in both, before step 9 adds a third refusal |
 | names of the outcomes | `NoteCreation`, `NoteUpdate` and `UserCreation` in the storage, `UpdateNoteOutcome` in the service; the first ones do not say that they are outcomes | one ending, chosen together with the row above |
 | `CurrentTime` | the same class in `spring-service/user` and `spring-service/note` | an interface in `core` with one implementation |
@@ -381,7 +380,7 @@ What the move to another language asks of `core`, recommended:
 - a rule does not lean on a habit of Java: `length()` counts most emoji as two, while Python counts one, so the limit of a note would differ, and the regular expressions with a lookahead do not work in the standard library of Go;
 - examples of valid and invalid values stand in a plain file that a program in any language can read, so that a moved core proves that it behaves alike.
 
-The other half of the requirement concerns the adapters: the core is poor in means, and an adapter is rich. Inside its boundary it uses everything that its technology offers, such as a `@ManyToOne` of JPA or an index of MongoDB, and neither gives it up for the sake of likeness nor lets it out. Recommended, so that both hold at once:
+The other half of the requirement concerns the adapters: the core is poor in means, and an adapter is rich. Inside its boundary it uses everything that its technology offers, such as the check of the version by Hibernate or an index of MongoDB, and neither gives it up for the sake of likeness nor lets it out. A means that ties two functions together is given up all the same, as the `@ManyToOne` from a note to its user was: the boundary between the functions weighs more than the convenience of one technology. Recommended, so that both hold at once:
 
 - a port is worded by the need of the application and not by the means of a technology: "find the notes that contain these words" lets Elasticsearch use its full-text index and PostgreSQL its own, while "run this query" would tie the core to one of them, and "return all the notes" would waste the power of both;
 - what every implementation must guarantee is stated at the port and confirmed by common tests, as `StorageTests` does for the storages; an adapter in another language passes the same tests through the module that connects it;

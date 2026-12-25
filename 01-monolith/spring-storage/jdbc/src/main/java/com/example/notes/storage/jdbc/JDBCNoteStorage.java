@@ -9,14 +9,12 @@ import com.example.notes.note.storage.NoteUpdate;
 import com.example.notes.note.storage.ReadNoteStorage;
 import com.example.notes.note.storage.ReadNotesStorage;
 import com.example.notes.note.storage.UpdateNoteStorage;
-import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Repository
 class JDBCNoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNotesStorage, UpdateNoteStorage {
@@ -49,8 +47,7 @@ class JDBCNoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNotesSt
 
     @Override
     public List<Note> readByCreatorId(CreatorId creatorId) {
-        AggregateReference<JDBCUser, UUID> creator = AggregateReference.to(creatorId.value());
-        return this.noteRepository.findByCreator(creator).stream()
+        return this.noteRepository.findByCreatorUUID(creatorId.value()).stream()
             .map(JDBCNote::toNote)
             .toList();
     }

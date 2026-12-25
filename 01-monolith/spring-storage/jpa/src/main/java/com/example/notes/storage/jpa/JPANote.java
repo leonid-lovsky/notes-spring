@@ -6,10 +6,7 @@ import com.example.notes.note.model.NoteContent;
 import com.example.notes.note.model.NoteId;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import org.jspecify.annotations.Nullable;
@@ -41,37 +38,36 @@ class JPANote {
     @Column(name = JPAConstants.CONTENT, nullable = false, length = Integer.MAX_VALUE)
     private String content;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = JPAConstants.CREATOR_UUID, nullable = false, updatable = false)
-    private JPAUser creator;
+    @Column(name = JPAConstants.CREATOR_UUID, nullable = false, updatable = false)
+    private UUID creatorUUID;
 
     protected JPANote() {
 
     }
 
-    static JPANote forInsert(Note note, JPAUser creator) {
-        return from(note, null, creator);
+    static JPANote forInsert(Note note) {
+        return from(note, null);
     }
 
     // the version tells the update which stored one it may replace
-    static JPANote forUpdate(Note note, JPAUser creator) {
-        return from(note, note.getVersion(), creator);
+    static JPANote forUpdate(Note note) {
+        return from(note, note.getVersion());
     }
 
-    private static JPANote from(Note note, @Nullable Long version, JPAUser creator) {
+    private static JPANote from(Note note, @Nullable Long version) {
         JPANote mappedNote = new JPANote();
         mappedNote.uuid = note.getId().value();
         mappedNote.version = version;
         mappedNote.createdAt = note.getCreatedAt();
         mappedNote.updatedAt = note.getUpdatedAt();
         mappedNote.content = note.getContent().value();
-        mappedNote.creator = creator;
+        mappedNote.creatorUUID = note.getCreatorId().value();
         return mappedNote;
     }
 
     Note toNote() {
         long storedVersion = Objects.requireNonNull(this.version);
-        CreatorId creatorId = new CreatorId(this.creator.getUuid());
+        CreatorId creatorId = new CreatorId(this.creatorUUID);
         NoteContent storedContent = new NoteContent(this.content);
         NoteId storedId = new NoteId(this.uuid);
         return new Note(storedId, storedVersion, this.createdAt, this.updatedAt, storedContent, creatorId);

@@ -70,9 +70,4 @@ class JPAUser {
     PasswordHash toPasswordHash() {
         return new PasswordHash(this.passwordHash);
     }
-
-    // Hibernate reads the key of a reference without loading the user only through a public getter named after the field
-    public UUID getUuid() {
-        return this.uuid;
-    }
 }

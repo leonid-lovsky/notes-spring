@@ -20,17 +20,14 @@ import java.util.Optional;
 class JPANoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNotesStorage, UpdateNoteStorage {
 
     private final JPANoteRepository noteRepository;
-    private final JPAUserRepository userRepository;
 
-    JPANoteStorage(JPANoteRepository noteRepository, JPAUserRepository userRepository) {
+    JPANoteStorage(JPANoteRepository noteRepository) {
         this.noteRepository = noteRepository;
-        this.userRepository = userRepository;
     }
 
     @Override
     public NoteCreation create(Note note) {
-        JPAUser creator = this.userRepository.getReferenceById(note.getCreatorId().value());
-        JPANote newNote = JPANote.forInsert(note, creator);
+        JPANote newNote = JPANote.forInsert(note);
         try {
             this.noteRepository.saveAndFlush(newNote);
             return NoteCreation.CREATED;
@@ -50,15 +47,14 @@ class JPANoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNotesSto
 
     @Override
     public List<Note> readByCreatorId(CreatorId creatorId) {
-        return this.noteRepository.findByCreatorUuid(creatorId.value()).stream()
+        return this.noteRepository.findByCreatorUUID(creatorId.value()).stream()
             .map(JPANote::toNote)
             .toList();
     }
 
     @Override
     public NoteUpdate update(Note note) {
-        JPAUser creator = this.userRepository.getReferenceById(note.getCreatorId().value());
-        JPANote updatedNote = JPANote.forUpdate(note, creator);
+        JPANote updatedNote = JPANote.forUpdate(note);
         try {
             this.noteRepository.saveAndFlush(updatedNote);
             return NoteUpdate.UPDATED;

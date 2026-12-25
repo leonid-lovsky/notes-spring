@@ -7,7 +7,6 @@ import com.example.notes.note.model.NoteId;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
-import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.InsertOnlyProperty;
 import org.springframework.data.relational.core.mapping.Table;
@@ -24,7 +23,7 @@ record JDBCNote(
     @InsertOnlyProperty @Column(JDBCConstants.CREATED_AT) Instant createdAt,
     @Column(JDBCConstants.UPDATED_AT) Instant updatedAt,
     @Column(JDBCConstants.CONTENT) String content,
-    @InsertOnlyProperty @Column(JDBCConstants.CREATOR_UUID) AggregateReference<JDBCUser, UUID> creator
+    @InsertOnlyProperty @Column(JDBCConstants.CREATOR_UUID) UUID creatorUUID
 ) {
 
     static JDBCNote forInsert(Note note) {
@@ -37,14 +36,12 @@ record JDBCNote(
     }
 
     private static JDBCNote from(Note note, @Nullable Long version) {
-        AggregateReference<JDBCUser, UUID> creator = AggregateReference.to(note.getCreatorId().value());
-        return new JDBCNote(note.getId().value(), version, note.getCreatedAt(), note.getUpdatedAt(), note.getContent().value(), creator);
+        return new JDBCNote(note.getId().value(), version, note.getCreatedAt(), note.getUpdatedAt(), note.getContent().value(), note.getCreatorId().value());
     }
 
     Note toNote() {
         long storedVersion = Objects.requireNonNull(this.version);
-        UUID creatorUUID = Objects.requireNonNull(this.creator.getId());
-        CreatorId creatorId = new CreatorId(creatorUUID);
+        CreatorId creatorId = new CreatorId(this.creatorUUID);
         NoteContent storedContent = new NoteContent(this.content);
         NoteId storedId = new NoteId(this.uuid);
         return new Note(storedId, storedVersion, this.createdAt, this.updatedAt, storedContent, creatorId);

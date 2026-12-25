@@ -14,15 +14,15 @@ Everything here was observed on 18 December 2026 with Spring Boot 4.2.0, Hiberna
 
 ## The reference from a note to its creator
 
-| Technology | How the reference is kept | What to watch |
-|---|---|---|
-| JPA | `@ManyToOne`, lazy | the key is read without a query only through a public getter named after the field |
-| JDBC | `AggregateReference` | the parameter of a query method is an `AggregateReference` too |
-| MongoDB | the plain UUID | no check that the user exists |
+All three storages keep the plain UUID of the creator, in the column or the field `creator_uuid`. JPA and JDBC had the means of their technology until 25 December 2026, and these were left for one reason: they make the storage of the notes depend on the one of the users, although only the UUID was ever read through them.
 
-- **JPA.** The getter of the key was first visible only in its package, and reading the key of the reference ended in a `LazyInitializationException`; with `public` the same code needs no query. The getter is `getUuid()` for the field `uuid`, an exception from the rule that abbreviations are written in capitals.
-- **JDBC.** `findByCreator(UUID)` worked as well, but IntelliJ IDEA reports it, because the property is an `AggregateReference`.
-- **MongoDB.** `@DocumentReference(lazy = true)` stores only the UUID, but reading this UUID back loads the user, one query for every note of a list. It brings the hash of the password into memory as well.
+| Technology | Its own means | What was seen with it |
+|---|---|---|
+| JPA | `@ManyToOne`, lazy, filled by `getReferenceById` without a query | the key is read without loading the user only through a public getter named after the field, `getUuid()`; with a getter visible in its package it ended in a `LazyInitializationException` (tried) |
+| JDBC | `AggregateReference` | the parameter of a query method is an `AggregateReference` too; IntelliJ IDEA reports a plain UUID there |
+| MongoDB | `@DocumentReference(lazy = true)` | reading the UUID back loads the user, one query for every note of a list, with the hash of the password (tried) |
+
+What is given up is a query that joins a note with its user, such as a list of notes with the names of their creators. No function needs it now; one that does, such as sharing in 06, reads the names through the service of the users, as it would have to after the division into services. The foreign key stays in the schemas, so PostgreSQL and MySQL still refuse a note of a user who does not exist, and MongoDB does not.
 
 ## Keys and uniqueness
 

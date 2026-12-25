@@ -271,7 +271,7 @@ Both fields from the start were rejected, because they would be equal until the 
 
 That the creator never changes is best ensured by the structure: the domain offers no way to change it, the adapter does not write it when a note is changed, and the column of JPA is mapped with `updatable = false`, as it is now.
 
-The domain holds the UUID of the creator, while each technology of storage keeps the reference in the way that is natural for it, inside its adapter: a `@ManyToOne` to its mapped class of a user in JPA, which `getReferenceById` fills from a UUID without a query and whose key is read without loading the user, provided that its getter is public and named after the field, `getUuid()` for `uuid`: a getter visible only in its package ended in a `LazyInitializationException` (tried); an `AggregateReference` in Spring Data JDBC, which refers to another aggregate only by its identifier; and the plain UUID in MongoDB. `@DocumentReference` of Spring Data MongoDB stores the identifier as well, but reading that identifier loads the user with a query of its own for every note, even with `lazy = true` (tried with Spring Data MongoDB 5.2.0 on 18 December 2026). A lazy association does no harm there, because it never leaves the adapter.
+The domain holds the UUID of the creator, and since 25 December 2026 each storage keeps the same plain UUID. Before, each technology kept the reference in the way natural to it, as [spring-data-storages.md](spring-data-storages.md#the-reference-from-a-note-to-its-creator) describes.
 
 Open is what a note keeps when its creator deletes the account after the note was handed over: no creator, or the UUID of a user who no longer exists.
 
