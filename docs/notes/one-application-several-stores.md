@@ -561,7 +561,7 @@ The author asked on 25 December 2026 to keep to the approach of both projects in
 | Interfaces in Java | `ClinicService` for all the entities, a repository for each entity | an interface for each action and each operation |
 | Saving | `save` creates or changes, by whether there is a number `id` | `Create` and `Update` apart, because the application gives the UUID, so its presence does not say whether the record is stored |
 
-The author extended this on 25 December 2026 to the whole of `spring-web` and its content, so every file of the module was compared with the PetClinic. Taken over on that day: a `Validator` for each form, the templates in directories by function with the names of the PetClinic, the texts in `th:text` with an example in the element, controllers that only their package sees, and `@Configuration(proxyBeanMethods = false)`. What still differs in the pages:
+The author extended this on 25 December 2026 to the whole of `spring-web` and its content, so every file of the module was compared with the PetClinic. Taken over on that day: a `Validator` for each form, the templates in directories by function with the names of the PetClinic, the texts in `th:text` with an example in the element, controllers that only their package sees, the names of their methods, such as `showNote`, `initCreationForm` and `processCreationForm`, and `@Configuration(proxyBeanMethods = false)`. What still differs in the pages:
 
 | PetClinic | `01-monolith` | Reason |
 |---|---|---|
@@ -571,6 +571,11 @@ The author extended this on 25 December 2026 to the whole of `spring-web` and it
 | addresses and names of views as strings in place | constants | the rule of the project about magic strings |
 | the language in the session, changed with `?lang=` | the language of the browser | the default of Spring Boot, without a class of its own |
 | the message of the exception on the page of errors | left out | it is meant for developers |
+| the form of a record has no `action` and returns to its own address | the address stands in `th:action` | Thymeleaf adds the token against CSRF only to a form with `th:action`, and the PetClinic has no Spring Security |
+| the classes of the whole application in the package `system` | in the package of the module, above `note` and `user` | `LayoutControllerAdvice` serves the controllers of its own package and those below it |
+| the texts in the directory `messages` | `messages.properties` at the root of the resources | the default of Spring Boot |
+| a list is a table, and its rows are read in pages | a list of links, without pages | a note has one field to show; pages come in 03 |
+| no sign-in | pages of sign-up, sign-in and sign-out | they follow the documentation of Spring Security |
 
 The PetClinic REST has changed as well: its controllers stand in packages by version, `controller.v1` and `controller.v2`, both under `/api`, and only the list with pages has an address of the second version, `/api/v2/owners`. Whether the API of 01 names a version is to be considered when it is built.
 

@@ -25,7 +25,7 @@ Each layer of the application has one task. The example is the sign-up of the us
 
 At startup Spring creates one object of each controller, passes the services to its constructor, and records which method handles which HTTP method and path. Every request then goes through `DispatcherServlet`:
 
-1. `RequestMappingHandlerMapping` finds the method for the request: `POST /signup` belongs to `SignUpController.signUp`.
+1. `RequestMappingHandlerMapping` finds the method for the request: `POST /signup` belongs to `SignUpController.processCreationForm`.
 2. For each parameter of the method, Spring MVC looks for a `HandlerMethodArgumentResolver` that supports it and takes the value from that resolver.
 3. The method is called through reflection with the array of these values.
 4. A `HandlerMethodReturnValueHandler` interprets the result, such as the name of a view.
@@ -130,7 +130,7 @@ At startup it lists the methods of every controller with their paths. For the re
 
 ```
 POST "/signup", parameters={masked}, headers={masked} in DispatcherServlet 'dispatcherServlet'
-Mapped to com.example.notes.web.thymeleaf.user.SignUpController#signUp(SignUpForm, BindingResult, RedirectAttributes)
+Mapped to com.example.notes.web.thymeleaf.user.SignUpController#processCreationForm(SignUpForm, BindingResult, RedirectAttributes)
 Arguments: [com.example.notes.web.thymeleaf.user.SignUpForm@12a9a468, org.springframework.validation.BeanPropertyBindingResult: 1 errors ...
 Rendering view [org.thymeleaf.spring6.view.ThymeleafView@5b9c88a9]
 Completed 200 OK, headers={masked}

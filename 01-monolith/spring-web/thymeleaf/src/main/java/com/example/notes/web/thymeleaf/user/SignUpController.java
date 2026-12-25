@@ -32,14 +32,14 @@ class SignUpController {
     }
 
     @GetMapping(UserWebConstants.SIGN_UP_URL)
-    public String signUpPage(Model model) {
+    public String initCreationForm(Model model) {
         SignUpForm signUpForm = new SignUpForm();
         model.addAttribute(UserWebConstants.SIGN_UP_FORM_ATTRIBUTE, signUpForm);
         return UserWebConstants.SIGN_UP_VIEW;
     }
 
     @PostMapping(UserWebConstants.SIGN_UP_URL)
-    public String signUp(@Validated @ModelAttribute(UserWebConstants.SIGN_UP_FORM_ATTRIBUTE) SignUpForm signUpForm, BindingResult bindingResult) {
+    public String processCreationForm(@Validated @ModelAttribute(UserWebConstants.SIGN_UP_FORM_ATTRIBUTE) SignUpForm signUpForm, BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {
             return UserWebConstants.SIGN_UP_VIEW;
         }

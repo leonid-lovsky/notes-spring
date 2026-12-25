@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 class WelcomeController {
 
     @GetMapping(WebConstants.WELCOME_URL)
-    public String welcomePage() {
+    public String welcome() {
         return WebConstants.WELCOME_VIEW;
     }
 }

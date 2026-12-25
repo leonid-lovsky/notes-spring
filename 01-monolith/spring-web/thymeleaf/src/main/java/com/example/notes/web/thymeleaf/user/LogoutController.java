@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 class LogoutController {
 
     @GetMapping(UserWebConstants.LOGOUT_URL)
-    public String logoutPage() {
+    public String initLogoutForm() {
         return UserWebConstants.LOGOUT_VIEW;
     }
 }

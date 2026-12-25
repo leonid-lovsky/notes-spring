@@ -54,7 +54,7 @@ class NoteController {
     }
 
     @GetMapping(NoteWebConstants.NOTES_URL)
-    public String notesPage(Principal principal, Model model) {
+    public String showNotesList(Principal principal, Model model) {
         NoteCreatorId creatorId = NoteCreatorId.parse(principal.getName());
         List<Note> notes = this.readNotesService.readByCreatorId(creatorId);
         model.addAttribute(NoteWebConstants.NOTES_ATTRIBUTE, notes);
@@ -62,7 +62,7 @@ class NoteController {
     }
 
     @GetMapping(NoteWebConstants.NOTE_URL)
-    public String notePage(@PathVariable(NoteWebConstants.NOTE_ID_VARIABLE) UUID noteUUID, Principal principal, Model model) {
+    public String showNote(@PathVariable(NoteWebConstants.NOTE_ID_VARIABLE) UUID noteUUID, Principal principal, Model model) {
         NoteId noteId = new NoteId(noteUUID);
         NoteCreatorId creatorId = NoteCreatorId.parse(principal.getName());
         Note note = this.readNoteService.readById(noteId, creatorId)
@@ -72,7 +72,7 @@ class NoteController {
     }
 
     @GetMapping(NoteWebConstants.NEW_NOTE_URL)
-    public String newNotePage(Model model) {
+    public String initCreationForm(Model model) {
         UUID noteUUID = this.idGenerator.generateId();
         NoteForm noteForm = new NoteForm();
         noteForm.setNoteId(noteUUID);
@@ -81,7 +81,7 @@ class NoteController {
     }
 
     @PostMapping(NoteWebConstants.NEW_NOTE_URL)
-    public String createNote(@Validated @ModelAttribute(NoteWebConstants.NOTE_FORM_ATTRIBUTE) NoteForm noteForm, BindingResult bindingResult, Principal principal, RedirectAttributes redirectAttributes) {
+    public String processCreationForm(@Validated @ModelAttribute(NoteWebConstants.NOTE_FORM_ATTRIBUTE) NoteForm noteForm, BindingResult bindingResult, Principal principal, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             return NoteWebConstants.NOTE_FORM_VIEW;
         }
@@ -95,7 +95,7 @@ class NoteController {
     }
 
     @GetMapping(NoteWebConstants.EDIT_NOTE_URL)
-    public String editNotePage(@PathVariable(NoteWebConstants.NOTE_ID_VARIABLE) UUID noteUUID, Principal principal, Model model) {
+    public String initUpdateForm(@PathVariable(NoteWebConstants.NOTE_ID_VARIABLE) UUID noteUUID, Principal principal, Model model) {
         NoteId noteId = new NoteId(noteUUID);
         NoteCreatorId creatorId = NoteCreatorId.parse(principal.getName());
         Note note = this.readNoteService.readById(noteId, creatorId)
@@ -109,7 +109,7 @@ class NoteController {
     }
 
     @PostMapping(NoteWebConstants.EDIT_NOTE_URL)
-    public String updateNote(@PathVariable(NoteWebConstants.NOTE_ID_VARIABLE) UUID noteUUID, @Validated @ModelAttribute(NoteWebConstants.NOTE_FORM_ATTRIBUTE) NoteForm noteForm, BindingResult bindingResult, Principal principal, RedirectAttributes redirectAttributes) {
+    public String processUpdateForm(@PathVariable(NoteWebConstants.NOTE_ID_VARIABLE) UUID noteUUID, @Validated @ModelAttribute(NoteWebConstants.NOTE_FORM_ATTRIBUTE) NoteForm noteForm, BindingResult bindingResult, Principal principal, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             return NoteWebConstants.NOTE_FORM_VIEW;
         }
