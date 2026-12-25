@@ -688,7 +688,7 @@ Three kinds of objects are easily confused, because each of them may be a `recor
 
 The value object follows a principle known from functional programming as "parse, don't validate": a text is not checked again in every layer but turned once, at the boundary, into a type whose existence proves that it was checked. What protects there is not the functional style by itself but strict types, objects that do not change and functions without hidden state, all of which Java offers: `User` and `Note` do not change, and the `switch` over `UserCreation` does not compile while an outcome is unanswered. Types do not replace tests altogether: they prove that a value was checked, not that the rule is the right one or how a DBMS stores the value.
 
-The departures 1, 2 and 4 above are the present distance from the target. The rules of a value stand in the annotation on the field of its value object, as the [README of 01](../../01-monolith/README.md#tools) describes.
+The departures 1, 2 and 4 above are the present distance from the target. The rules of a value stand as a list in its value object, such as `Username.RULES`, as the [README of 01](../../01-monolith/README.md#tools) describes.
 
 **Why `User` and `Note` are classes and every value is a `record`.** The editor proposes a `record` for both, and `@SuppressWarnings("ClassCanBeRecord")` declines it; without the annotation the weak warning comes back (tried on 25 December 2026).
 
