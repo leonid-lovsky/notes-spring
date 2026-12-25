@@ -3,7 +3,7 @@ package com.example.notes.note.service;
 import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.usecase.ReadNotesUseCase;
-import com.example.notes.note.port.ReadNotesPort;
+import com.example.notes.note.storage.ReadNotesPort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

@@ -2,8 +2,8 @@ package com.example.notes.storage.jdbc;
 
 import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
-import com.example.notes.note.port.CreateNotePort;
-import com.example.notes.note.port.ReadNotesPort;
+import com.example.notes.note.storage.CreateNotePort;
+import com.example.notes.note.storage.ReadNotesPort;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.stereotype.Repository;
 

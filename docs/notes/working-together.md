@@ -176,6 +176,7 @@ The report then has at most four parts: what was done, how it was checked, what 
 | a search of GitHub for `port/in` found nothing, although buckpal has this directory | the search did not understand the query, and an empty result looks like an answer | a search is first tried on a case that is known to exist; only then does an empty result mean something |
 | `port.in` and `port.out` were taken because a known project has them, and the author, who had never met them, found them not obvious | "established" was weighed, and not whether a reader who does not know the project understands the name | a name passes two checks: known projects use it, and it is clear without knowing them; the second one decides |
 | the first function after the rearrangement of the modules needed three files of the pages and none of the core | the structure had been judged by reasoning alone until then | the number of modules that a function touches is the measure of the structure, and it is named in the report |
+| `port` was recommended with the remark that it is not clear to everybody, and the next question of the author was how it differs from `usecase` | the word of the pattern was kept although the check had just been written down | a name that needs a remark has failed the check; the thing is named after what it is for, as `storage` |
 
 ## To be considered: the command to commit
 

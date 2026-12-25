@@ -7,10 +7,10 @@ import com.example.notes.user.model.UserId;
 import com.example.notes.user.model.Username;
 import com.example.notes.user.usecase.CreateUserUseCase;
 import com.example.notes.user.usecase.UsernameTakenException;
-import com.example.notes.user.port.CreateUserPort;
-import com.example.notes.user.port.PasswordHasher;
-import com.example.notes.user.port.ReadUserPort;
-import com.example.notes.user.port.UserCreation;
+import com.example.notes.user.storage.CreateUserPort;
+import com.example.notes.user.password.PasswordHasher;
+import com.example.notes.user.storage.ReadUserPort;
+import com.example.notes.user.storage.UserCreation;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;

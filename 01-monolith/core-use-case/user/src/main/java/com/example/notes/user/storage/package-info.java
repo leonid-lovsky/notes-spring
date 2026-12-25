@@ -1,4 +1,4 @@
 @NullMarked
-package com.example.notes.note.port;
+package com.example.notes.user.storage;
 
 import org.jspecify.annotations.NullMarked;

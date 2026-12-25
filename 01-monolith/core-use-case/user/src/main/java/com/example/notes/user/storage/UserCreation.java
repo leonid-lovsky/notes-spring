@@ -1,4 +1,4 @@
-package com.example.notes.user.port;
+package com.example.notes.user.storage;
 
 public enum UserCreation {
 
