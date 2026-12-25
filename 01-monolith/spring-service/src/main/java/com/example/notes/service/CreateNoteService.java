@@ -6,7 +6,6 @@ import com.example.notes.note.model.NoteContent;
 import com.example.notes.note.model.NoteId;
 import com.example.notes.note.port.in.CreateNoteUseCase;
 import com.example.notes.note.port.out.CreateNotePort;
-import com.example.notes.record.CurrentTime;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;

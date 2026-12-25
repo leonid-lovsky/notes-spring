@@ -1,4 +1,5 @@
 dependencies {
-    implementation project(':core:user')
+    implementation project(':core-model:user')
+    implementation project(':core-use-case:user')
     implementation 'org.springframework.security:spring-security-core'
 }

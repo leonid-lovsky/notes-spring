@@ -1,7 +1,7 @@
 package com.example.notes.web.thymeleaf;
 
-import com.example.notes.common.validation.Rule;
-import com.example.notes.common.validation.Rules;
+import com.example.notes.validation.Rule;
+import com.example.notes.validation.Rules;
 import org.jspecify.annotations.Nullable;
 import org.springframework.validation.BindingResult;
 

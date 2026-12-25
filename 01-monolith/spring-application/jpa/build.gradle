@@ -4,13 +4,15 @@ plugins {
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter'
-    runtimeOnly project(':core:common')
-    runtimeOnly project(':core:user')
-    runtimeOnly project(':core:note')
+    runtimeOnly project(':core-validation')
+    runtimeOnly project(':core-model:user')
+    runtimeOnly project(':core-model:note')
+    runtimeOnly project(':core-use-case:user')
+    runtimeOnly project(':core-use-case:note')
     runtimeOnly project(':spring-service')
     runtimeOnly project(':spring-web:thymeleaf')
     runtimeOnly project(':spring-security')
-    runtimeOnly project(':spring-data:jpa')
+    runtimeOnly project(':spring-storage:jpa')
     runtimeOnly project(':spring-database:postgresql')
     runtimeOnly project(':spring-database:mysql')
     testImplementation project(':spring-storage-tests')

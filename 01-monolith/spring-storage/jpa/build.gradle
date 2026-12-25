@@ -1,0 +1,7 @@
+dependencies {
+    implementation project(':core-model:user')
+    implementation project(':core-model:note')
+    implementation project(':core-use-case:user')
+    implementation project(':core-use-case:note')
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+}

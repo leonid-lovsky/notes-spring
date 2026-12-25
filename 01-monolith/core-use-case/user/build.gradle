@@ -1,0 +1,4 @@
+dependencies {
+    api project(':core-model:user')
+    api 'org.jspecify:jspecify'
+}

@@ -11,7 +11,7 @@ subprojects {
 
     version = '0.0.1-SNAPSHOT'
 
-    // the whole path, because spring-data:mongodb, spring-database:mongodb and spring-application:mongodb share a name
+    // the whole path, because spring-storage:mongodb, spring-database:mongodb and spring-application:mongodb share a name
     base {
         archivesName = path.substring(1).replace(':', '-')
     }

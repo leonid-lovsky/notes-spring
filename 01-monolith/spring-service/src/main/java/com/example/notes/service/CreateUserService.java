@@ -1,6 +1,5 @@
 package com.example.notes.service;
 
-import com.example.notes.record.CurrentTime;
 import com.example.notes.user.model.Password;
 import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;

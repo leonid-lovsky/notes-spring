@@ -7,10 +7,10 @@ This note compares the architecture of `01-monolith` with the main architectural
 The application is a monolith with a hexagonal architecture, ports and adapters, on the side of the storage and a classic layered one on the side of the pages:
 
 ```
-spring-web/thymeleaf ──> core: port.in <── spring-service ──> core: port.out <── spring-data/jpa | spring-data/jdbc | spring-data/mongodb
+spring-web/thymeleaf ──> core-use-case: port.in <── spring-service ──> core-use-case: port.out <── spring-storage/jpa | spring-storage/jdbc | spring-storage/mongodb
 ```
 
-The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and `spring-storage-tests` have left `core`, `core` has been divided into three, and there are sixteen. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
+The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and `spring-storage-tests` have left `core`, `core` has been divided into five, and there are eighteen. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
 
 ## Comparison with the approaches
 
@@ -157,7 +157,7 @@ On that day 8 of the 27 files of `core`, not counting `package-info.java`, impor
 | To be known today | Where | Answer |
 |---|---|---|
 | Spring and Spring Security, until 25 December 2026 | the implementations of the services and the package `security`, now the modules `spring-service` and `spring-security` | done; no file imports a library except JSpecify |
-| Jakarta Validation: a constraint made of constraints, `groups`, `payload`, keys of messages in braces | `ValidUsername`, `ValidPassword`, `ValidNoteContent`, `ValueValidator`, until 25 December 2026 | done, rules in plain Java in the package `common.validation` |
+| Jakarta Validation: a constraint made of constraints, `groups`, `payload`, keys of messages in braces | `ValidUsername`, `ValidPassword`, `ValidNoteContent`, `ValueValidator`, until 25 December 2026 | done, rules in plain Java in the package `validation` |
 | regular expressions, a lookahead among them | the patterns of `UserConstants` and `NoteConstants` | step 6 as well: a rule is named and written in the words of the domain, such as "no two hyphens in a row", so that no expression has to be decoded |
 | the habits of a DBMS | the comment about PostgreSQL in `NoteConstants`; the milliseconds "that every store keeps" in `CurrentTime` | the rule states what a content or a moment is; the reason that lies in a store stands with the storages or in the documentation |
 | the form of a UUID | `UserId`, `NoteId` | step 2 |
@@ -241,7 +241,7 @@ Where the principles disagree, the measure of the core decides.
 
 | Principle | What it means here | Where it is not met yet |
 |---|---|---|
-| single responsibility | a rule, a class, an interface and a module each have one reason to change | entities and use cases in one module; `spring-service` serves both functions; `UserConstants` holds the name, the password and its hash |
+| single responsibility | a rule, a class, an interface and a module each have one reason to change | `spring-service` serves both functions; `UserConstants` holds the name, the password and its hash |
 | open for extension, closed for change | a new storage is a new module and changes no other part | – |
 | substitution | every storage keeps the same promises, stated once in `StorageTests` | a note that exists already is refused with an exception of Spring, which the port does not name |
 | interface segregation | one action for an interface, and a caller receives only what it uses | `ReadUserPort` has three methods for three callers: the page, sign-in and signing up |
@@ -249,24 +249,24 @@ Where the principles disagree, the measure of the core decides.
 
 The limit is the one of the atoms: a part with one reason to change is not divided further.
 
-**A descriptive structure of the whole application.** Decided by the author on 25 December 2026 as a principle; the names below are candidates of the assistant and not decided.
+**A descriptive structure of the whole application.** Decided by the author on 25 December 2026 as a principle; the names follow from it.
 
-| Name | What it does not say | Candidate |
+| Name | What it did not say | Now |
 |---|---|---|
-| the module `core` | once `use-case` stands beside it, it holds only what there is, while the author calls `core` everything that knows no technology | `model`, as in the project of Woltmann, so that `validation`, `model` and `use-case` together are the core |
-| the module `core/common` | what is common; it holds two things with two reasons to change, and a module of this name gathers whatever comes, which would tie the later services to each other | `validation` for the rules of a text; the rest goes where it belongs, as the next line says |
-| the modules `spring-data/*` | their packages are named `storage.jpa` and their tests `spring-storage-tests`, so one thing has two names; their jars are also named like those of Spring Data | `spring-storage/*` |
-| the package `record` | what a record is here; it reads like the word of Java and belongs to the language of a storage | dissolved: `CurrentTime` goes to `spring-service`, its only caller, until the time becomes a port; the first version and the messages about `null` go to the constants of `User` and `Note`. The dates and the version themselves are fields of the two and stay |
-| `PasswordHasher` | that it is a port | `HashPasswordPort` |
-| `UserCreation` | that it is an outcome | goes with the step of the outcome |
+| the module `core` | that entities and use cases are two layers | `core-model` and `core-use-case`; `core` is the common name of all that knows no technology |
+| the module `core/common` | what is common; it held two things with two reasons to change, and a module of this name gathers whatever comes, which would tie the later services to each other | `core-validation`; the rest went where it belongs |
+| the modules `spring-data/*` | their packages are named `storage.jpa` and their tests `spring-storage-tests`, so one thing had two names; their jars were also named like those of Spring Data | `spring-storage/*` |
+| the package `record` | what a record is here; it read like the word of Java and belongs to the language of a storage | dissolved into `spring-service` and the constants of `User` and `Note` |
+| `PasswordHasher` | that it is a port | not decided; candidate `HashPasswordPort` |
+| `UserCreation` | that it is an outcome | not decided; goes with the step of the outcome |
 
-The structure that follows from it, proposed on 25 December 2026 and waiting for the command of the author:
+The structure since 25 December 2026:
 
 ```
-validation/             what a rule is                              no technology
-model/                  what there is
+core-validation/        what a rule is                              no technology
+core-model/             what there is
     user/  note/
-use-case/               what can be done and what it needs
+core-use-case/          what can be done and what it needs
     user/  note/
 spring-service/         how it is carried out                       Spring
 spring-web/             how it is shown
@@ -281,7 +281,7 @@ spring-application/     what is started
     jpa/  jdbc/  mongodb/
 ```
 
-The dependencies go one way, from the modules of Spring to `use-case`, `model` and `validation`. There are 18 modules in place of 16 and no more than two levels. `user` and `note` share only the language of the rules, so a service of notes takes `model/note`, `use-case/note` and `validation`. The packages keep their names, `note.model`, `note.port.in` and `note.port.out`. A module `model/record` for the dates was rejected, because nothing whole was left for it. Dividing `spring-service` into `user` and `note` is recommended as the step after it.
+The dependencies go one way, from the modules of Spring to `core-use-case`, `core-model` and `core-validation`. There are 18 modules and no more than two levels. `user` and `note` share only the language of the rules. A module `core-model/record` for the dates was rejected, because nothing whole was left for it. Dividing `spring-service` into `user` and `note` is recommended as the step after it.
 
 **How a division is decided.** The structure of the modules was changed several times on 25 December 2026, each time because one question had not been asked. The questions, in their order:
 
