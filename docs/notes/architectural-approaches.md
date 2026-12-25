@@ -690,16 +690,16 @@ The value object follows a principle known from functional programming as "parse
 
 The departures 1, 2 and 4 above are the present distance from the target. The rules of a value stand as a list in its value object, such as `Username.RULES`, as the [README of 01](../../01-monolith/README.md#tools) describes.
 
-**Why `User` and `Note` are classes and every value is a `record`.** The editor proposes a `record` for both, and `@SuppressWarnings("ClassCanBeRecord")` declines it; without the annotation the weak warning comes back (tried on 25 December 2026).
+**`User` and `Note` are records too**, by the decision of the author of 25 December 2026; until then they were classes, and the annotation `@SuppressWarnings("ClassCanBeRecord")` declined the proposal of the editor.
 
-| | A class, as now | A `record` with `equals` and `hashCode` of its own |
+| | A class, as before | A `record`, as now |
 |---|---|---|
-| What the form says | a `record` is a value, a class is an entity, so the difference is seen before the file is read | both look alike, and only `equals` tells them apart |
-| Equality | by the identifier, as an entity needs | from all the fields unless both methods are written; by the identifier is allowed by the contract of `java.lang.Record`, and a forgotten method compares wrongly in silence |
-| Text of the object | none of the data | all the fields, so the text of a note enters a log with the first message that names the note, unless `toString` is written as well |
-| Length | six getters and the assignments of the fields | about half, without the annotation |
+| Length | a getter and an assignment for each field | about half, and no annotation |
+| Equality | written, by the identifier | written as well, by the identifier, which the contract of `java.lang.Record` allows; without the two methods a record compares all its fields |
+| Text of the object | none of the data | all the fields; `NoteContent` therefore hides its text, as `Password` does, so that no message of a log shows a note |
+| An entity beside a value | seen from the form | seen from the package and from the written `equals` |
 
-The class is recommended. A `record` is no mistake, and the choice may be reconsidered. To be considered: the annotation stands without its reason, so a reader stumbles over it; a comment of one line above it, that this is an entity and not a value, would say it.
+The assistant had recommended the class because of the last row.
 
 ## Consequences
 

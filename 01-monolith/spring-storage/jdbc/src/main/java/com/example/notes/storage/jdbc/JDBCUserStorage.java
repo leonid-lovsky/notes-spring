@@ -29,7 +29,7 @@ class JDBCUserStorage implements CreateUserStorage, ReadUserStorage, ReadPasswor
             this.userRepository.save(newUser);
             return UserCreation.CREATED;
         } catch (DataIntegrityViolationException exception) {
-            if (this.existsByNormalizedUsername(user.getNormalizedUsername())) {
+            if (this.existsByNormalizedUsername(user.normalizedUsername())) {
                 return UserCreation.USERNAME_TAKEN;
             }
             throw exception;

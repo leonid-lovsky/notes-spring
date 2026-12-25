@@ -84,7 +84,7 @@ public class NoteController {
         UUID noteUUID = Objects.requireNonNullElseGet(noteForm.getNoteId(), this.idGenerator::generateId);
         NoteId noteId = new NoteId(noteUUID);
         Note note = this.createNoteService.create(noteId, content, creatorId);
-        redirectAttributes.addAttribute(NoteWebConstants.NOTE_ID_VARIABLE, note.getId().value());
+        redirectAttributes.addAttribute(NoteWebConstants.NOTE_ID_VARIABLE, note.id().value());
         return NoteWebConstants.NOTE_REDIRECT;
     }
 
@@ -96,8 +96,8 @@ public class NoteController {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         NoteForm noteForm = new NoteForm();
         noteForm.setNoteId(noteUUID);
-        noteForm.setVersion(note.getVersion().value());
-        noteForm.setContent(note.getContent().value());
+        noteForm.setVersion(note.version().value());
+        noteForm.setContent(note.content().value());
         model.addAttribute(NoteWebConstants.NOTE_FORM_ATTRIBUTE, noteForm);
         return NoteWebConstants.NOTE_FORM_VIEW;
     }
@@ -123,7 +123,7 @@ public class NoteController {
             UUID otherUUID = this.idGenerator.generateId();
             NoteId otherId = new NoteId(otherUUID);
             Note otherNote = this.createNoteService.create(otherId, content, creatorId);
-            redirectAttributes.addAttribute(NoteWebConstants.NOTE_ID_VARIABLE, otherNote.getId().value());
+            redirectAttributes.addAttribute(NoteWebConstants.NOTE_ID_VARIABLE, otherNote.id().value());
             return NoteWebConstants.NOTE_REDIRECT;
         }
         redirectAttributes.addAttribute(NoteWebConstants.NOTE_ID_VARIABLE, noteUUID);

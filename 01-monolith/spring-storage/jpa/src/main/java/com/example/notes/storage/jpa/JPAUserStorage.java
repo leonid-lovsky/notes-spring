@@ -29,7 +29,7 @@ class JPAUserStorage implements CreateUserStorage, ReadUserStorage, ReadPassword
             this.userRepository.saveAndFlush(newUser);
             return UserCreation.CREATED;
         } catch (DataIntegrityViolationException exception) {
-            if (this.existsByNormalizedUsername(user.getNormalizedUsername())) {
+            if (this.existsByNormalizedUsername(user.normalizedUsername())) {
                 return UserCreation.USERNAME_TAKEN;
             }
             throw exception;

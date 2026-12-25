@@ -88,9 +88,9 @@ public abstract class StorageTests {
     void userIsReadAsItWasCreated() {
         User user = createUser();
 
-        Optional<User> foundById = this.readUserStorage.readById(user.getId());
-        Optional<User> foundByUsername = this.readUserStorage.readByNormalizedUsername(user.getNormalizedUsername());
-        Optional<PasswordHash> foundPasswordHash = this.readPasswordHashStorage.readByUserId(user.getId());
+        Optional<User> foundById = this.readUserStorage.readById(user.id());
+        Optional<User> foundByUsername = this.readUserStorage.readByNormalizedUsername(user.normalizedUsername());
+        Optional<PasswordHash> foundPasswordHash = this.readPasswordHashStorage.readByUserId(user.id());
 
         assertThat(foundById).get().usingRecursiveComparison().isEqualTo(user);
         assertThat(foundByUsername).get().usingRecursiveComparison().isEqualTo(user);
@@ -103,7 +103,7 @@ public abstract class StorageTests {
         Username username = uniqueUsername();
         User user = this.createUserService.create(username, PASSWORD);
 
-        Optional<User> found = this.readUserStorage.readById(user.getId());
+        Optional<User> found = this.readUserStorage.readById(user.id());
 
         assertThat(found).get().usingRecursiveComparison().isEqualTo(user);
     }
@@ -118,7 +118,7 @@ public abstract class StorageTests {
                 TimeZone timeZone = TimeZone.getTimeZone(timeZoneId);
                 TimeZone.setDefault(timeZone);
 
-                Optional<User> found = this.readUserStorage.readById(user.getId());
+                Optional<User> found = this.readUserStorage.readById(user.id());
 
                 assertThat(found).get().usingRecursiveComparison().isEqualTo(user);
             }
@@ -130,7 +130,7 @@ public abstract class StorageTests {
     @Test
     void usernameTakenInAnotherCaseIsRejected() {
         User user = createUser();
-        Username sameUsername = new Username(user.getNormalizedUsername().value());
+        Username sameUsername = new Username(user.normalizedUsername().value());
         User sameUser = newUser(sameUsername);
 
         UserCreation creation = this.createUserStorage.create(sameUser, PASSWORD_HASH);
@@ -158,7 +158,7 @@ public abstract class StorageTests {
         User creator = createUser();
         Note note = createNote(creator);
 
-        Optional<Note> found = this.readNoteStorage.readById(note.getId());
+        Optional<Note> found = this.readNoteStorage.readById(note.id());
 
         assertThat(found).get().usingRecursiveComparison().isEqualTo(note);
     }
@@ -195,7 +195,7 @@ public abstract class StorageTests {
         User creator = createUser();
         Note note = createNote(creator);
         CreatorId creatorId = creatorId(creator);
-        Note sameNote = new Note(note.getId(), NOTE_CREATED_AT, OTHER_CONTENT, creatorId);
+        Note sameNote = new Note(note.id(), NOTE_CREATED_AT, OTHER_CONTENT, creatorId);
 
         NoteCreation creation = this.createNoteStorage.create(sameNote);
 
@@ -215,7 +215,7 @@ public abstract class StorageTests {
         Note storedNote = storedNote(note);
         assertThat(update).isEqualTo(NoteUpdate.UPDATED);
         assertThat(storedNote).usingRecursiveComparison().ignoringFields("version").isEqualTo(updatedNote);
-        assertThat(storedNote.getVersion().value()).isGreaterThan(note.getVersion().value());
+        assertThat(storedNote.version().value()).isGreaterThan(note.version().value());
     }
 
     @Test
@@ -265,12 +265,12 @@ public abstract class StorageTests {
         Note note = createNote(creator);
         CreatorId creatorId = creatorId(creator);
 
-        UpdateNoteOutcome first = this.updateNoteService.update(note.getId(), note.getVersion(), OTHER_CONTENT, creatorId);
-        UpdateNoteOutcome second = this.updateNoteService.update(note.getId(), note.getVersion(), CONTENT, creatorId);
+        UpdateNoteOutcome first = this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, creatorId);
+        UpdateNoteOutcome second = this.updateNoteService.update(note.id(), note.version(), CONTENT, creatorId);
 
         assertThat(first).isEqualTo(UpdateNoteOutcome.UPDATED);
         assertThat(second).isEqualTo(UpdateNoteOutcome.OUTDATED);
-        assertThat(storedNote(note).getContent()).isEqualTo(OTHER_CONTENT);
+        assertThat(storedNote(note).content()).isEqualTo(OTHER_CONTENT);
     }
 
     @Test
@@ -280,10 +280,10 @@ public abstract class StorageTests {
         for (int round = 0; round < ROUNDS; round++) {
             Note note = createNote(creator);
 
-            List<UpdateNoteOutcome> outcomes = twiceAtOnce(() -> this.updateNoteService.update(note.getId(), note.getVersion(), OTHER_CONTENT, creatorId));
+            List<UpdateNoteOutcome> outcomes = twiceAtOnce(() -> this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, creatorId));
 
             assertThat(outcomes).containsExactly(UpdateNoteOutcome.UPDATED, UpdateNoteOutcome.UPDATED);
-            assertThat(storedNote(note).getContent()).isEqualTo(OTHER_CONTENT);
+            assertThat(storedNote(note).content()).isEqualTo(OTHER_CONTENT);
         }
     }
 
@@ -294,7 +294,7 @@ public abstract class StorageTests {
         Note note = createNote(creator);
         CreatorId otherCreatorId = creatorId(otherUser);
 
-        UpdateNoteOutcome outcome = this.updateNoteService.update(note.getId(), note.getVersion(), OTHER_CONTENT, otherCreatorId);
+        UpdateNoteOutcome outcome = this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, otherCreatorId);
 
         Note sameNote = storedNote(note);
         assertThat(outcome).isEqualTo(UpdateNoteOutcome.NOT_FOUND);
@@ -302,7 +302,7 @@ public abstract class StorageTests {
     }
 
     private Note storedNote(Note note) {
-        return this.readNoteStorage.readById(note.getId()).orElseThrow();
+        return this.readNoteStorage.readById(note.id()).orElseThrow();
     }
 
     private static <T> List<T> twiceAtOnce(Callable<T> action) throws Exception {
@@ -339,7 +339,7 @@ public abstract class StorageTests {
     }
 
     private static CreatorId creatorId(User creator) {
-        return new CreatorId(creator.getId().value());
+        return new CreatorId(creator.id().value());
     }
 
     private static User newUser(Username username) {

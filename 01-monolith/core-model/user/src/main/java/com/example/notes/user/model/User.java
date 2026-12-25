@@ -4,49 +4,22 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 
-@SuppressWarnings("ClassCanBeRecord")
-public final class User {
+public record User(UserId id, UserVersion version, UserCreatedAt createdAt, UserUpdatedAt updatedAt, Username username) {
 
-    private final UserId id;
-    private final UserVersion version;
-    private final UserCreatedAt createdAt;
-    private final UserUpdatedAt updatedAt;
-    private final Username username;
+    public User {
+        Objects.requireNonNull(id, UserConstants.ID_NULL_MESSAGE);
+        Objects.requireNonNull(version, UserConstants.VERSION_NULL_MESSAGE);
+        Objects.requireNonNull(createdAt, UserConstants.CREATED_AT_NULL_MESSAGE);
+        Objects.requireNonNull(updatedAt, UserConstants.UPDATED_AT_NULL_MESSAGE);
+        Objects.requireNonNull(username, UserConstants.USERNAME_NULL_MESSAGE);
+    }
 
     public User(UserId id, UserCreatedAt createdAt, Username username) {
         UserUpdatedAt initialUpdatedAt = new UserUpdatedAt(createdAt.value());
         this(id, UserVersion.INITIAL, createdAt, initialUpdatedAt, username);
     }
 
-    public User(UserId id, UserVersion version, UserCreatedAt createdAt, UserUpdatedAt updatedAt, Username username) {
-        this.id = Objects.requireNonNull(id, UserConstants.ID_NULL_MESSAGE);
-        this.version = Objects.requireNonNull(version, UserConstants.VERSION_NULL_MESSAGE);
-        this.createdAt = Objects.requireNonNull(createdAt, UserConstants.CREATED_AT_NULL_MESSAGE);
-        this.updatedAt = Objects.requireNonNull(updatedAt, UserConstants.UPDATED_AT_NULL_MESSAGE);
-        this.username = Objects.requireNonNull(username, UserConstants.USERNAME_NULL_MESSAGE);
-    }
-
-    public UserId getId() {
-        return this.id;
-    }
-
-    public UserVersion getVersion() {
-        return this.version;
-    }
-
-    public UserCreatedAt getCreatedAt() {
-        return this.createdAt;
-    }
-
-    public UserUpdatedAt getUpdatedAt() {
-        return this.updatedAt;
-    }
-
-    public Username getUsername() {
-        return this.username;
-    }
-
-    public NormalizedUsername getNormalizedUsername() {
+    public NormalizedUsername normalizedUsername() {
         return this.username.normalized();
     }
 

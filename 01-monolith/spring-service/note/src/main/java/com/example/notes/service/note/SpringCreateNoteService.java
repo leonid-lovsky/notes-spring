@@ -43,8 +43,8 @@ public class SpringCreateNoteService implements CreateNoteService {
             return note;
         }
         Optional<Note> sentBefore = this.readNoteStorage.readById(id)
-            .filter(storedNote -> storedNote.getCreatorId().equals(creatorId))
-            .filter(storedNote -> storedNote.getContent().equals(content));
+            .filter(storedNote -> storedNote.creatorId().equals(creatorId))
+            .filter(storedNote -> storedNote.content().equals(content));
         if (sentBefore.isPresent()) {
             return sentBefore.get();
         }

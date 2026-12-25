@@ -32,7 +32,7 @@ class MongoDBNoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNote
             this.noteRepository.insert(newNote);
             return NoteCreation.CREATED;
         } catch (DataIntegrityViolationException exception) {
-            if (this.noteRepository.existsById(note.getId().value())) {
+            if (this.noteRepository.existsById(note.id().value())) {
                 return NoteCreation.ID_TAKEN;
             }
             throw exception;

@@ -22,6 +22,6 @@ public class SpringReadNoteService implements ReadNoteService {
     @Override
     public Optional<Note> readById(NoteId id, CreatorId creatorId) {
         return this.readNoteStorage.readById(id)
-            .filter(note -> note.getCreatorId().equals(creatorId));
+            .filter(note -> note.creatorId().equals(creatorId));
     }
 }

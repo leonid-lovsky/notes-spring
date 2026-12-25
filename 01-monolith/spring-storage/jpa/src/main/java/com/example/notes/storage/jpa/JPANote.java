@@ -54,17 +54,17 @@ class JPANote {
 
     // the version tells the update which stored one it may replace
     static JPANote forUpdate(Note note) {
-        return from(note, note.getVersion().value());
+        return from(note, note.version().value());
     }
 
     private static JPANote from(Note note, @Nullable Long version) {
         JPANote mappedNote = new JPANote();
-        mappedNote.uuid = note.getId().value();
+        mappedNote.uuid = note.id().value();
         mappedNote.version = version;
-        mappedNote.createdAt = note.getCreatedAt().value();
-        mappedNote.updatedAt = note.getUpdatedAt().value();
-        mappedNote.content = note.getContent().value();
-        mappedNote.creatorUUID = note.getCreatorId().value();
+        mappedNote.createdAt = note.createdAt().value();
+        mappedNote.updatedAt = note.updatedAt().value();
+        mappedNote.content = note.content().value();
+        mappedNote.creatorUUID = note.creatorId().value();
         return mappedNote;
     }
 

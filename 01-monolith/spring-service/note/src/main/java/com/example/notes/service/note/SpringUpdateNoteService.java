@@ -38,8 +38,8 @@ public class SpringUpdateNoteService implements UpdateNoteService {
             return UpdateNoteOutcome.NOT_FOUND;
         }
         Note storedNote = found.get();
-        if (!storedNote.getVersion().equals(version)) {
-            boolean sameContent = storedNote.getContent().equals(content);
+        if (!storedNote.version().equals(version)) {
+            boolean sameContent = storedNote.content().equals(content);
             return sameContent ? UpdateNoteOutcome.UPDATED : UpdateNoteOutcome.OUTDATED;
         }
         Instant now = this.instantSource.instant();

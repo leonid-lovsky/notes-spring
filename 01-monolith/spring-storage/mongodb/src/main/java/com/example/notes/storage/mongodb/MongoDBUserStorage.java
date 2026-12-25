@@ -29,7 +29,7 @@ class MongoDBUserStorage implements CreateUserStorage, ReadUserStorage, ReadPass
             this.userRepository.insert(newUser);
             return UserCreation.CREATED;
         } catch (DataIntegrityViolationException exception) {
-            if (this.existsByNormalizedUsername(user.getNormalizedUsername())) {
+            if (this.existsByNormalizedUsername(user.normalizedUsername())) {
                 return UserCreation.USERNAME_TAKEN;
             }
             throw exception;

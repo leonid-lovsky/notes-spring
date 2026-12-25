@@ -29,7 +29,7 @@ public class LayoutControllerAdvice {
         }
         UserId userId = UserId.parse(principal.getName());
         return this.readUserService.readById(userId)
-            .map(User::getUsername)
+            .map(User::username)
             .map(Username::value)
             .orElse(null);
     }

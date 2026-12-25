@@ -54,11 +54,11 @@ class JPAUser {
 
     static JPAUser from(User user, PasswordHash passwordHash) {
         JPAUser newUser = new JPAUser();
-        newUser.uuid = user.getId().value();
-        newUser.createdAt = user.getCreatedAt().value();
-        newUser.updatedAt = user.getUpdatedAt().value();
-        newUser.username = user.getUsername().value();
-        newUser.normalizedUsername = user.getNormalizedUsername().value();
+        newUser.uuid = user.id().value();
+        newUser.createdAt = user.createdAt().value();
+        newUser.updatedAt = user.updatedAt().value();
+        newUser.username = user.username().value();
+        newUser.normalizedUsername = user.normalizedUsername().value();
         newUser.passwordHash = passwordHash.value();
         return newUser;
     }

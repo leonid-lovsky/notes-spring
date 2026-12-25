@@ -35,11 +35,11 @@ record JDBCNote(
 
     // the version tells the update which stored one it may replace
     static JDBCNote forUpdate(Note note) {
-        return from(note, note.getVersion().value());
+        return from(note, note.version().value());
     }
 
     private static JDBCNote from(Note note, @Nullable Long version) {
-        return new JDBCNote(note.getId().value(), version, note.getCreatedAt().value(), note.getUpdatedAt().value(), note.getContent().value(), note.getCreatorId().value());
+        return new JDBCNote(note.id().value(), version, note.createdAt().value(), note.updatedAt().value(), note.content().value(), note.creatorId().value());
     }
 
     Note toNote() {
