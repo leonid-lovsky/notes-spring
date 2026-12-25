@@ -542,6 +542,28 @@ What is not taken over, with the reason:
 - the message about a success, such as "New Owner Created", because the page shows the note itself and the interface stays quiet;
 - the entity as the object of a form, because a request could then set a field that the form does not show.
 
+### Implementation and interfaces as in the Spring PetClinic
+
+The author asked on 25 December 2026 to keep to the approach of both projects in the implementation and in the interfaces as well. The code of 01 was compared with their files on that day.
+
+| | PetClinic and PetClinic REST | `01-monolith` |
+|---|---|---|
+| Path of a request | the PetClinic: controller, repository; the REST project: controller, `ClinicService`, repository | controller, service, storage, as in the REST project |
+| Ways of storage | one interface of a repository with implementations for JDBC, JPA and Spring Data JPA | the same, with implementations for JPA, JDBC and MongoDB |
+| Form | one template for a new and for an existing record; the errors under the fields | the same template is meant for step 7; the errors under the fields |
+| After a rejected form | the same page with the typed values, through `BindingResult` | the same |
+| After a saved form | a redirect to the page of the record | the same |
+| Button for a change | a link on the page of the record | the same is meant for step 7 |
+| Data of the REST API | classes of their own, `OwnerDto` to answer and `OwnerFieldsDto` to receive, converted by a mapper | the same is meant for the REST API; an entity never goes into an answer |
+| Errors of the REST API | one `@ControllerAdvice` with `ProblemDetail` | `ProblemDetail` is planned for 18 |
+| A missing record | the PetClinic throws `IllegalArgumentException`, which it does not turn into `404` | `404` |
+| Interfaces in Java | `ClinicService` for all the entities, a repository for each entity | an interface for each action and each operation |
+| Saving | `save` creates or changes, by whether there is a number `id` | `Create` and `Update` apart, because the application gives the UUID, so its presence does not say whether the record is stored |
+
+The interfaces of Java are the one place where the approach of the PetClinic REST contradicts an earlier decision of the author, SOLID on every level. `ClinicService` gives every controller the operations on every entity, and a later microservice would have to divide it. Recommended and not decided: the path of a request and the replaceable storage are taken from the REST project, and the interfaces stay divided by action.
+
+The REST project generates the interfaces of its controllers and the classes of its data from `openapi.yml`, with the OpenAPI Generator, and its mappers with MapStruct. Whether the description or the code comes first is open; it belongs to the REST API and to 21.
+
 ## Sources
 
 - [Production Considerations](https://www.mongodb.com/docs/manual/core/transactions-production-consideration/) of transactions and [MongoDB Limits and Thresholds](https://www.mongodb.com/docs/manual/reference/limits/), MongoDB
