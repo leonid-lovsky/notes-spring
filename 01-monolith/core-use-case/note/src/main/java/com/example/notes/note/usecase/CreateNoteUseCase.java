@@ -1,4 +1,4 @@
-package com.example.notes.note.port.in;
+package com.example.notes.note.usecase;
 
 import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;

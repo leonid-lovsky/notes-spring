@@ -1,4 +1,4 @@
-package com.example.notes.note.port.out;
+package com.example.notes.note.port;
 
 import com.example.notes.note.model.Note;
 

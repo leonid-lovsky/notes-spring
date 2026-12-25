@@ -3,10 +3,10 @@ package com.example.notes.storage.mongodb;
 import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
-import com.example.notes.user.port.out.CreateUserPort;
-import com.example.notes.user.port.out.ReadPasswordHashPort;
-import com.example.notes.user.port.out.ReadUserPort;
-import com.example.notes.user.port.out.UserCreation;
+import com.example.notes.user.port.CreateUserPort;
+import com.example.notes.user.port.ReadPasswordHashPort;
+import com.example.notes.user.port.ReadUserPort;
+import com.example.notes.user.port.UserCreation;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 

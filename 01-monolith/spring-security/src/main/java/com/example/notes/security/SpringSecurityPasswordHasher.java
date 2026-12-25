@@ -2,7 +2,7 @@ package com.example.notes.security;
 
 import com.example.notes.user.model.Password;
 import com.example.notes.user.model.PasswordHash;
-import com.example.notes.user.port.out.PasswordHasher;
+import com.example.notes.user.port.PasswordHasher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 

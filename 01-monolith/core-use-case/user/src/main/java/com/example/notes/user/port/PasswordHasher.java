@@ -1,4 +1,4 @@
-package com.example.notes.user.port.out;
+package com.example.notes.user.port;
 
 import com.example.notes.user.model.Password;
 import com.example.notes.user.model.PasswordHash;

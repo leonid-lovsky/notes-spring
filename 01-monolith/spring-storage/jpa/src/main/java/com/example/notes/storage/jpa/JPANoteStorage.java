@@ -2,8 +2,8 @@ package com.example.notes.storage.jpa;
 
 import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
-import com.example.notes.note.port.out.CreateNotePort;
-import com.example.notes.note.port.out.ReadNotesPort;
+import com.example.notes.note.port.CreateNotePort;
+import com.example.notes.note.port.ReadNotesPort;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;

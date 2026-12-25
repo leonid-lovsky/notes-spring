@@ -1,4 +1,4 @@
 @NullMarked
-package com.example.notes.user.port.out;
+package com.example.notes.note.usecase;
 
 import org.jspecify.annotations.NullMarked;

@@ -1,11 +1,11 @@
-package com.example.notes.note.port.in;
+package com.example.notes.note.port;
 
 import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
 
 import java.util.List;
 
-public interface ReadNotesUseCase {
+public interface ReadNotesPort {
 
     List<Note> readByCreatorId(CreatorId creatorId);
 }

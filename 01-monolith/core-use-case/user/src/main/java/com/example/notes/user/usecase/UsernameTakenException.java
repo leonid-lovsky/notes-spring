@@ -1,4 +1,4 @@
-package com.example.notes.user.port.in;
+package com.example.notes.user.usecase;
 
 import com.example.notes.user.model.UserConstants;
 import com.example.notes.user.model.Username;

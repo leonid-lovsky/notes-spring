@@ -3,7 +3,7 @@ package com.example.notes.web.thymeleaf;
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
 import com.example.notes.user.model.Username;
-import com.example.notes.user.port.in.ReadUserUseCase;
+import com.example.notes.user.usecase.ReadUserUseCase;
 import com.example.notes.web.thymeleaf.user.LogoutForm;
 import com.example.notes.web.thymeleaf.user.UserWebConstants;
 import org.jspecify.annotations.Nullable;

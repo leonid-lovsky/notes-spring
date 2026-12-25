@@ -5,12 +5,12 @@ import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
 import com.example.notes.user.model.Username;
-import com.example.notes.user.port.in.CreateUserUseCase;
-import com.example.notes.user.port.in.UsernameTakenException;
-import com.example.notes.user.port.out.CreateUserPort;
-import com.example.notes.user.port.out.PasswordHasher;
-import com.example.notes.user.port.out.ReadUserPort;
-import com.example.notes.user.port.out.UserCreation;
+import com.example.notes.user.usecase.CreateUserUseCase;
+import com.example.notes.user.usecase.UsernameTakenException;
+import com.example.notes.user.port.CreateUserPort;
+import com.example.notes.user.port.PasswordHasher;
+import com.example.notes.user.port.ReadUserPort;
+import com.example.notes.user.port.UserCreation;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;

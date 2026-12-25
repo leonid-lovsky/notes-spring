@@ -159,7 +159,7 @@ The following still rests on tests or on care:
 | the list of notes has no order | the stores may return it differently | an order by the date of creation, possible since the dates exist |
 | `null` is checked only by the editor | a mistake gets into the build | a check in the build, such as NullAway |
 | no `@Transactional` may surround the creation of a user | PostgreSQL would answer a taken username with an error | an adapter that refuses to work inside a foreign transaction |
-| a page could call `CreateUserPort` past the service, because both are public in `core` | the rules of the service would be passed by; no such call exists | only the convention that a page uses `port.in`; to be weighed again before 06 |
+| a page could call `CreateUserPort` past the service, because both are public in `core` | the rules of the service would be passed by; no such call exists | only the convention that a page uses `usecase`; to be weighed again before 06 |
 | a service returned a `User` together with the hash of the password | the REST API could have exposed the hash by mistake | corrected on 25 December 2026: `User` holds no hash |
 | the names of columns in JDBC | a wrong one fails only at the query, while JPA checks the names at the start | stays with the tests |
 | the unique index of MongoDB | without its setting equal usernames are stored silently | stays with the tests |

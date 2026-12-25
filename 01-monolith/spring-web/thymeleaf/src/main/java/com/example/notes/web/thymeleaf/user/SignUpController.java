@@ -2,8 +2,8 @@ package com.example.notes.web.thymeleaf.user;
 
 import com.example.notes.user.model.Password;
 import com.example.notes.user.model.Username;
-import com.example.notes.user.port.in.CreateUserUseCase;
-import com.example.notes.user.port.in.UsernameTakenException;
+import com.example.notes.user.usecase.CreateUserUseCase;
+import com.example.notes.user.usecase.UsernameTakenException;
 import com.example.notes.web.thymeleaf.FormRules;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
