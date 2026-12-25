@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!--suppress HtmlFormInputWithoutLabel -->
+<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<form>
+    <th:block th:fragment="input (label, name, type)">
+        <!--/*@thymesVar id="label" type="java.lang.String"*/-->
+        <!--/*@thymesVar id="name" type="java.lang.String"*/-->
+        <!--/*@thymesVar id="type" type="java.lang.String"*/-->
+        <div class="mb-3">
+            <label class="form-label" th:for="${name}" th:text="${label}">Label</label>
+            <th:block th:switch="${type}">
+                <input th:case="'text'" type="text" class="form-control" th:errorclass="is-invalid" th:field="*{__${name}__}">
+                <input th:case="'password'" type="password" class="form-control" th:errorclass="is-invalid" th:field="*{__${name}__}">
+                <textarea th:case="'textarea'" class="form-control" rows="10" th:errorclass="is-invalid" th:field="*{__${name}__}"></textarea>
+            </th:block>
+            <div class="invalid-feedback" th:errors="*{__${name}__}">Error</div>
+        </div>
+    </th:block>
+</form>
+</body>
+</html>

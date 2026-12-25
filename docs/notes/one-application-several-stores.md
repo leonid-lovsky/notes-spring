@@ -539,7 +539,6 @@ What is not taken over, with the reason:
 - `404` for an empty list in the first version of the REST API: a user without notes has an empty list, which is a right answer and no missing address;
 - `404` for a `DataIntegrityViolationException`, because the cause of such an error is not known, and `204` together with a body, which HTTP does not allow;
 - `@CrossOrigin` without a limit, which lets a page of any origin call the API;
-- the message about a success, such as "New Owner Created", because the page shows the note itself and the interface stays quiet;
 - the entity as the object of a form, because a request could then set a field that the form does not show.
 
 ### Implementation and interfaces as in the Spring PetClinic
@@ -561,14 +560,19 @@ The author asked on 25 December 2026 to keep to the approach of both projects in
 | Interfaces in Java | `ClinicService` for all the entities, a repository for each entity | an interface for each action and each operation |
 | Saving | `save` creates or changes, by whether there is a number `id` | `Create` and `Update` apart, because the application gives the UUID, so its presence does not say whether the record is stored |
 
-The author extended this on 25 December 2026 to the whole of `spring-web` and its content, so every file of the module was compared with the PetClinic. Taken over on that day: a `Validator` for each form, the templates in directories by function with the names of the PetClinic, the texts in `th:text` with an example in the element, controllers that only their package sees, the names of their methods, such as `showNote`, `initCreationForm` and `processCreationForm`, the addresses and names as strings in place, the package `system`, the directory `messages`, `redirect:/notes/{noteId}` without `RedirectAttributes`, and `@Configuration(proxyBeanMethods = false)`. What still differs in the pages:
+The author extended this on 25 December 2026 to the whole of `spring-web` and its content, so every file of the module was compared with the PetClinic. Taken over on that day: a `Validator` for each form, the templates in directories by function with the names of the PetClinic, the texts in `th:text` with an example in the element, controllers that only their package sees, the names of their methods, such as `showNote`, `initCreationForm` and `processCreationForm`, the addresses and names as strings in place, the package `system`, the directory `messages`, `redirect:/notes/{noteId}`, the language in the session with `WebConfiguration`, the fragment `inputField`, the messages about a success, and `@Configuration(proxyBeanMethods = false)`. What still differs in the pages:
 
 | PetClinic | `01-monolith` | Reason |
 |---|---|---|
 | the entity is the object of the form, limited with `setAllowedFields` | an object for each form, without `setAllowedFields` | the documentation of Spring, [Model Design](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-data-binding.html), calls dedicated objects safe and asks for `setAllowedFields` with domain objects |
 | a method with `@ModelAttribute` reads the record before every handler, and the request then changes it | the handler reads the record | the version has to come from the page: if the request left it out, the form would keep the current one, and a newer text would be replaced silently |
-| a fragment for the field of a form | the markup in each form | a decision of the author about this place: later forms need fields with a different markup |
-| the language in the session, changed with `?lang=` | the language of the browser | a decision of the author about this place: the settings of Spring Boot alone, without a class |
+| the fragment `inputField` has the kinds `text` and `date` | `text`, `password` and `textarea`, with the classes of Bootstrap 5 | the fields of this application, and no style sheet of its own |
+| the message about a success is an English text in the controller | the controller passes the key of the text | the pages have two languages |
+| a rejected form sets a flash attribute `error` | left out | it is lost, because the answer is no redirect; the errors stand under the fields |
+| an identifier in the form that differs from the address is refused with a redirect | the address alone decides | the redirect would lose the typed text |
+| no protection against a newer change | the typed text becomes a new note, without a message | a decision of the author: no text is lost and no question is asked; the message is an open question |
+| one title for all pages, no `lang` | a title for each page and the `lang` of its texts | a browser shows the title in its tabs and history and offers a translation by `lang`; to be considered |
+| icons, a logo and `petclinic.css` | Bootstrap alone | a decision of the author: no style sheet of the project |
 | the message of the exception on the page of errors | left out | it shows a stranger the inside of the application |
 | the form of a record has no `action` and returns to its own address | the address stands in `th:action` | Thymeleaf adds the token against CSRF only to a form with `th:action`, and the PetClinic has no Spring Security |
 | a list is a table, and its rows are read in pages | a list of links, without pages | a note has one field to show; pages come in 03 |

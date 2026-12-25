@@ -5,9 +5,20 @@
 </head>
 <body>
 <!--/*@thymesVar id="note" type="com.example.notes.note.model.entity.Note"*/-->
+<!--/*@thymesVar id="message" type="java.lang.String"*/-->
 <h2 th:text="#{note.title}">Note</h2>
+<div class="alert alert-success" role="alert" id="success-message" th:if="${message}" th:text="#{${message}}">New note created</div>
 <p class="text-secondary" th:if="${note.content.value.isBlank()}" th:text="#{note.empty}">Empty note</p>
 <p id="content" class="text-break" style="white-space: pre-wrap" th:unless="${note.content.value.isBlank()}" th:text="${note.content.value}">Text of the note</p>
 <a class="btn btn-primary" th:href="@{/notes/{noteId}/edit(noteId=${note.id.value})}" th:text="#{note.edit}">Edit</a>
+<script>
+    function hideMessages() {
+        setTimeout(function () {
+            document.getElementById("success-message")?.style.setProperty("display", "none");
+        }, 3000);
+    }
+
+    hideMessages();
+</script>
 </body>
 </html>

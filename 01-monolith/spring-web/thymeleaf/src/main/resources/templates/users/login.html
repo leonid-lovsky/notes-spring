@@ -4,9 +4,10 @@
     <title th:text="#{login.title}">Please sign in</title>
 </head>
 <body>
+<!--/*@thymesVar id="message" type="java.lang.String"*/-->
 <form class="col-md-6" method="post" th:action="@{/login}" th:object="${loginForm}">
     <h2 th:text="#{login.title}">Please sign in</h2>
-    <div class="alert alert-success" role="alert" th:if="${param.registered}" th:text="#{login.registered}">Registration successful. Please sign in.</div>
+    <div class="alert alert-success" role="alert" id="success-message" th:if="${message}" th:text="#{${message}}">Registration successful. Please sign in.</div>
     <div class="alert alert-success" role="alert" th:if="${param.logout}" th:text="#{login.logout}">You have been signed out</div>
     <div class="alert alert-danger" role="alert" th:if="${param.error}" th:text="#{login.error}">Could not sign in. Check the username and the password.</div>
     <div class="mb-3">

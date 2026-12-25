@@ -10,11 +10,7 @@
     <h2 th:text="${noteForm.version == null} ? #{note.new.title} : #{note.edit.title}">New note</h2>
     <input type="hidden" th:field="*{noteId}">
     <input type="hidden" th:field="*{version}">
-    <div class="mb-3">
-        <label for="content" class="form-label" th:text="#{note.content}">Text</label>
-        <textarea id="content" class="form-control" rows="10" th:errorclass="is-invalid" th:field="*{content}" autofocus></textarea>
-        <div class="invalid-feedback" th:errors="*{content}"></div>
-    </div>
+    <div th:replace="~{fragments/inputField :: input (#{note.content}, 'content', 'textarea')}"></div>
     <button type="submit" class="btn btn-primary" th:text="${noteForm.version == null} ? #{note.new.submit} : #{note.edit.submit}">Create</button>
 </form>
 </body>

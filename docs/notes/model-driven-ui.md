@@ -28,7 +28,7 @@ Each page holds the whole markup of its form, the fields included:
 </div>
 ```
 
-The classes are those of Bootstrap. The PetClinic shares the markup of a field through the fragment `inputField`; the project does not, because later forms, such as the form of a note, need fields with a different markup, and a shared fragment would either gain conditions or hold them back. The price is the repeated markup of two fields in sign-up and sign-in. The same holds for other elements, such as a list or a header: each gets markup of its own.
+The classes are those of Bootstrap. The markup of a field is shared through the fragment `inputField`, as in the PetClinic. It was left out at first, because later forms may need fields with a different markup, and taken back on 25 December 2026, when the author decided that the whole of `spring-web` follows the PetClinic. Its price is a condition for each kind of field; an element that it does not cover, such as a list or a header, gets markup of its own.
 
 A value of a type other than a string needs care: a date was shown again in the format of the language, `1/2/00`, which an input of the type `date` does not accept.
 
@@ -50,7 +50,7 @@ The parts can be put together in three ways:
 2. The parts are HTML and are composed in Java. The forms that described their fields in Java worked like this and were given up, because every part lived in two places, a class and a template, whose connection the editor did not see. Spring ViewComponent is a library for this way; with the version 0.9.1 and 233 stars it is little known.
 3. The parts and their composition are code: a part is one function or class, as in React, Compose HTML or Vaadin. An interface in code is natural only here.
 
-A molecule can leave its input open: a fragment for a field would take the input as a parameter and hold only the label, the spacing and the error, so fields with a different markup would not hold it back, which was the reason to remove `inputField`. This is an idea that was neither tried nor decided; the form of a note will show whether the repetition is worth it.
+A molecule can leave its input open: a fragment for a field would take the input as a parameter and hold only the label, the spacing and the error. This was neither tried nor decided; `inputField` of the PetClinic chooses the input by its kind instead.
 
 ## Pages now, data for clients later
 
@@ -309,7 +309,7 @@ Not tried: MySQL, the sign-out and error pages, the tests of the pages and the s
 14. The user required that the markup of Spring Security stays and that later forms and other elements may differ from those of the pages of an account in look and content.
 15. The model-driven pages were built in the project. The user found that the solution is not natural for Thymeleaf and was ready to replace the tool; j2html, JTE and Vaadin were tried on copies.
 16. The user limited the choice to the most popular tools. Among them only Thymeleaf sends finished HTML without an API, so not the tool but the approach changed: the user chose the way of the Spring PetClinic. The separate representations for other clients remain.
-17. The fragment `inputField`, taken over from the PetClinic, was removed at the request of the user, because later forms need fields with a different markup.
+17. The fragment `inputField`, taken over from the PetClinic, was removed at the request of the user, because later forms need fields with a different markup, and came back on 25 December 2026 with the rule that `spring-web` follows the PetClinic.
 18. The header, the home page and Bootstrap were taken over from the PetClinic, so the markup of Spring Security was given up.
 19. The question returned whether an interface in code with finished HTML and ready support of Spring Boot and Spring Security exists. Groovy Markup Templates were added to the comparison, and no tool was found that has everything. The assistant had measured the popularity of Vaadin against React; the user objected that React serves any backend, and the popularity is now compared within the same environment. Thymeleaf stays, for other reasons than popularity.
 20. The user confirmed the wish for an interface in code. The assistant first advised j2html, then withdrew the advice, because its latest release is of June 2022. Groovy Markup Templates, rejected before without a trial, were tried and met every condition but popularity. The choice between them and Thymeleaf is open.

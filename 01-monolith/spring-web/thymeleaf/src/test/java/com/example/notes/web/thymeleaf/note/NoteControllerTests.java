@@ -38,6 +38,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -133,7 +134,8 @@ class NoteControllerTests {
         given(this.createNoteService.create(NOTE_ID, CONTENT, CREATOR_ID)).willReturn(milk(NOTE_ID));
 
         this.mockMvc.perform(post("/notes/new").with(csrf()).param("noteId", TEST_NOTE_ID.toString()).param("content", "Buy milk"))
-            .andExpect(redirectedUrl("/notes/" + TEST_NOTE_ID));
+            .andExpect(redirectedUrl("/notes/" + TEST_NOTE_ID))
+            .andExpect(flash().attribute("message", "note.created"));
     }
 
     @Test
@@ -166,7 +168,8 @@ class NoteControllerTests {
         given(this.updateNoteService.update(NOTE_ID, EntityVersion.INITIAL, CONTENT, CREATOR_ID)).willReturn(UpdateNoteOutcome.UPDATED);
 
         this.mockMvc.perform(post("/notes/{noteId}/edit", TEST_NOTE_ID).with(csrf()).param("version", "0").param("content", "Buy milk"))
-            .andExpect(redirectedUrl("/notes/" + TEST_NOTE_ID));
+            .andExpect(redirectedUrl("/notes/" + TEST_NOTE_ID))
+            .andExpect(flash().attribute("message", "note.updated"));
 
         verifyNoInteractions(this.createNoteService);
     }
@@ -188,7 +191,8 @@ class NoteControllerTests {
         given(this.createNoteService.create(otherNoteId, CONTENT, CREATOR_ID)).willReturn(milk(otherNoteId));
 
         this.mockMvc.perform(post("/notes/{noteId}/edit", TEST_NOTE_ID).with(csrf()).param("version", "0").param("content", "Buy milk"))
-            .andExpect(redirectedUrl("/notes/" + OTHER_NOTE_ID));
+            .andExpect(redirectedUrl("/notes/" + OTHER_NOTE_ID))
+            .andExpect(flash().attributeCount(0));
     }
 
     @Test

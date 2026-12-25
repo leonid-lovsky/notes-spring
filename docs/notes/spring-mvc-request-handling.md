@@ -108,7 +108,7 @@ The page can be chosen in several ways:
 
 ## The language of the texts
 
-The language of a request comes from its `Accept-Language` header, for a page as well as for a REST API. The texts of the application and the texts of the libraries follow it differently:
+By default the language of a request comes from its `Accept-Language` header, through `AcceptHeaderLocaleResolver`. The pages of 01 replace it, as the Spring PetClinic does: `SessionLocaleResolver` keeps the language in the session, and `LocaleChangeInterceptor` changes it with the parameter `lang`. The texts of the application and the texts of the libraries follow it differently:
 
 | Text | Source of the translation |
 |---|---|

@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 import java.util.List;
@@ -81,7 +82,7 @@ class NoteController {
     }
 
     @PostMapping("/notes/new")
-    public String processCreationForm(@Validated NoteForm noteForm, BindingResult bindingResult, Principal principal) {
+    public String processCreationForm(@Validated NoteForm noteForm, BindingResult bindingResult, Principal principal, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             return VIEWS_NOTE_CREATE_OR_UPDATE_FORM;
         }
@@ -90,6 +91,7 @@ class NoteController {
         UUID noteUUID = Objects.requireNonNullElseGet(noteForm.getNoteId(), this.idGenerator::generateId);
         NoteId noteId = new NoteId(noteUUID);
         Note note = this.createNoteService.create(noteId, content, creatorId);
+        redirectAttributes.addFlashAttribute("message", "note.created");
         return "redirect:/notes/" + note.id().value();
     }
 
@@ -108,7 +110,7 @@ class NoteController {
     }
 
     @PostMapping("/notes/{noteId}/edit")
-    public String processUpdateForm(@PathVariable("noteId") UUID noteUUID, @Validated NoteForm noteForm, BindingResult bindingResult, Principal principal) {
+    public String processUpdateForm(@PathVariable("noteId") UUID noteUUID, @Validated NoteForm noteForm, BindingResult bindingResult, Principal principal, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             return VIEWS_NOTE_CREATE_OR_UPDATE_FORM;
         }
@@ -127,6 +129,7 @@ class NoteController {
             Note separateNote = this.createNoteService.create(separateNoteId, content, creatorId);
             return "redirect:/notes/" + separateNote.id().value();
         }
+        redirectAttributes.addFlashAttribute("message", "note.updated");
         return "redirect:/notes/{noteId}";
     }
 }

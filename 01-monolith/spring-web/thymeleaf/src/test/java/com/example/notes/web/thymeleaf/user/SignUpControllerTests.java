@@ -19,6 +19,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -51,7 +52,8 @@ class SignUpControllerTests {
     @Test
     void processCreationFormSuccess() throws Exception {
         this.mockMvc.perform(post("/signup").with(csrf()).param("username", "Bob").param("password", "correct horse"))
-            .andExpect(redirectedUrl("/login?registered"));
+            .andExpect(redirectedUrl("/login"))
+            .andExpect(flash().attribute("message", "signup.success"));
 
         verify(this.createUserService).create(USERNAME, PASSWORD);
     }

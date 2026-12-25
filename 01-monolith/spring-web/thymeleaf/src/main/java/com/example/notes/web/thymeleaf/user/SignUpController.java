@@ -12,6 +12,7 @@ import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Objects;
 
@@ -39,7 +40,7 @@ class SignUpController {
     }
 
     @PostMapping("/signup")
-    public String processCreationForm(@Validated SignUpForm signUpForm, BindingResult bindingResult) {
+    public String processCreationForm(@Validated SignUpForm signUpForm, BindingResult bindingResult, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             return VIEWS_SIGN_UP_FORM;
         }
@@ -49,7 +50,8 @@ class SignUpController {
         Password password = new Password(typedPassword);
         try {
             this.createUserService.create(username, password);
-            return "redirect:/login?registered";
+            redirectAttributes.addFlashAttribute("message", "signup.success");
+            return "redirect:/login";
         } catch (UsernameTakenException exception) {
             Object[] messageArguments = {typedUsername};
             bindingResult.rejectValue("username", "signup.username.taken", messageArguments, exception.getMessage());
