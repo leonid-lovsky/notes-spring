@@ -690,6 +690,17 @@ The value object follows a principle known from functional programming as "parse
 
 The departures 1, 2 and 4 above are the present distance from the target. The rules of a value stand in the annotation on the field of its value object, as the [README of 01](../../01-monolith/README.md#tools) describes.
 
+**Why `User` and `Note` are classes and every value is a `record`.** The editor proposes a `record` for both, and `@SuppressWarnings("ClassCanBeRecord")` declines it; without the annotation the weak warning comes back (tried on 25 December 2026).
+
+| | A class, as now | A `record` with `equals` and `hashCode` of its own |
+|---|---|---|
+| What the form says | a `record` is a value, a class is an entity, so the difference is seen before the file is read | both look alike, and only `equals` tells them apart |
+| Equality | by the identifier, as an entity needs | from all the fields unless both methods are written; by the identifier is allowed by the contract of `java.lang.Record`, and a forgotten method compares wrongly in silence |
+| Text of the object | none of the data | all the fields, so the text of a note enters a log with the first message that names the note, unless `toString` is written as well |
+| Length | six getters and the assignments of the fields | about half, without the annotation |
+
+The class is recommended. A `record` is no mistake, and the choice may be reconsidered. To be considered: the annotation stands without its reason, so a reader stumbles over it; a comment of one line above it, that this is an entity and not a value, would say it.
+
 ## Consequences
 
 - **The core changes, and the modules around it stay.** The evaluation of 19 December 2026 recommended no change of the structure. The author decided otherwise for `core` on 24 December 2026: it becomes radically declarative and free of frameworks, step by step. The marks above describe the state before it and are reviewed after the steps. A model of its own for the input and the output of every use case was not recommended, because of the size of the application; that reason no longer holds, and the question is open again.
