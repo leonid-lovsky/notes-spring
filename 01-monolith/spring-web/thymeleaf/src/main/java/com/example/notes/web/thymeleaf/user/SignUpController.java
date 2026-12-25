@@ -4,7 +4,7 @@ import com.example.notes.user.Password;
 import com.example.notes.user.UserService;
 import com.example.notes.user.Username;
 import com.example.notes.user.UsernameTakenException;
-import jakarta.validation.Valid;
+import com.example.notes.web.thymeleaf.FormRules;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -31,7 +31,9 @@ public class SignUpController {
     }
 
     @PostMapping(UserWebConstants.SIGN_UP_URL)
-    public String signUp(@Valid @ModelAttribute(UserWebConstants.SIGN_UP_FORM_ATTRIBUTE) SignUpForm signUpForm, BindingResult bindingResult) {
+    public String signUp(@ModelAttribute(UserWebConstants.SIGN_UP_FORM_ATTRIBUTE) SignUpForm signUpForm, BindingResult bindingResult) {
+        FormRules.check(bindingResult, UserWebConstants.USERNAME_FIELD, Username.RULES, signUpForm.getUsername());
+        FormRules.check(bindingResult, UserWebConstants.PASSWORD_FIELD, Password.RULES, signUpForm.getPassword());
         if (bindingResult.hasErrors()) {
             return UserWebConstants.SIGN_UP_VIEW;
         }

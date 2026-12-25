@@ -1,11 +1,20 @@
 package com.example.notes.user;
 
-import com.example.notes.value.ValueValidator;
+import com.example.notes.rule.Characters;
+import com.example.notes.rule.Rule;
+import com.example.notes.rule.Rules;
 
-public record Password(@ValidPassword String value) {
+public record Password(String value) {
+
+    public static final Rules RULES = Rules.of(
+        Rule.required("password.required"),
+        Rule.shortest("password.too-short", UserConstants.PASSWORD_MIN_LENGTH),
+        Rule.longest("password.too-long", UserConstants.PASSWORD_MAX_LENGTH),
+        Rule.onlyCharacters("password.characters", Characters.LATIN_LETTERS + Characters.DIGITS + Characters.SPACE + Characters.SPECIAL_CHARACTERS)
+    );
 
     public Password {
-        ValueValidator.validate(Password.class, value);
+        RULES.require(value);
     }
 
     // the text that a record makes of its fields would put the password into a log

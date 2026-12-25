@@ -1,13 +1,24 @@
 package com.example.notes.user;
 
-import com.example.notes.value.ValueValidator;
+import com.example.notes.rule.Characters;
+import com.example.notes.rule.Rule;
+import com.example.notes.rule.Rules;
 
 import java.util.Locale;
 
-public record Username(@ValidUsername String value) {
+public record Username(String value) {
+
+    public static final Rules RULES = Rules.of(
+        Rule.required("username.required"),
+        Rule.longest("username.too-long", UserConstants.USERNAME_MAX_LENGTH),
+        Rule.onlyCharacters("username.characters", Characters.LATIN_LETTERS + Characters.DIGITS + Characters.HYPHEN),
+        Rule.startsWithOneOf("username.first-letter", Characters.LATIN_LETTERS),
+        Rule.doesNotContain("username.double-hyphen", Characters.HYPHEN + Characters.HYPHEN),
+        Rule.doesNotEndWith("username.last-hyphen", Characters.HYPHEN)
+    );
 
     public Username {
-        ValueValidator.validate(Username.class, value);
+        RULES.require(value);
     }
 
     public static String normalize(String username) {

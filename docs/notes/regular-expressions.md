@@ -2,6 +2,8 @@
 
 Validation rules such as those of a username are regular expressions in the `@Pattern` constraint of Jakarta Validation. This note explains how to read the expressions of the project, which standards exist and where Java differs from them. The decisions stay in `CLAUDE.md` and the stage `README.md` files.
 
+Since 25 December 2026 the rules are written in plain Java and no rule of the project is a regular expression; the note stays as a reference.
+
 ## Reading an expression
 
 `@Pattern` compares the whole value with the expression, so an expression describes the value from its first character to its last one.

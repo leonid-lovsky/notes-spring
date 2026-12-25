@@ -2,6 +2,8 @@
 
 An application checks the same value in several layers: the form of a page, the methods of a service, the entity before it is stored. Jakarta Validation lets each rule be declared once, as an annotation, and checked wherever the value appears. This note describes the purpose of the specification, the three kinds of annotations that take part in a check, the composition of constraints and the way Spring and Hibernate start a check, as the background of the decisions in the `README.md` of the stages. The facts are taken from the Jakarta Validation 3.1 specification, the reference documentation and the source of Spring Framework, and the classes of Spring Boot 4.2.0.
 
+The project used it for the rules of its values until 25 December 2026, when they became lists in plain Java in `core`, as the [README of 01](../../01-monolith/README.md#tools) explains. The note stays as a reference; its examples show the code before that day.
+
 ## Validation in every layer
 
 The specification states its goal in section 1.2: "Validating data is a common task that occurs throughout an application, from the presentation layer to the persistence layer. Often the same validation logic is implemented in each layer, proving to be time consuming and error-prone." Its answer is not to check in one layer only but to declare the rules once as metadata of the class: the validation API "is not intended for use in any one tier or programming model". The same annotation is therefore put on the field of a form, on the parameter of a service method and on the field of an entity; only the place of the annotation repeats, never the rule.

@@ -169,7 +169,7 @@ Two parts of the architecture are untried, and a serious mistake is possible onl
 - **The change of a note with the expected version.** It worked on the copy with JPA and JDBC and has not been tried with MongoDB. A mistake here would silently overwrite a newer text. To be decided before step 7 of 01.
 - **An action on several records**, such as deleting a user with their notes. One operation of the storage changes one record, and nothing joins several of them, so a failure in the middle would leave a part of the data. MongoDB has no foreign keys either, and its documentation says that "standalone deployments do not support transactions", while the server of 01 is a standalone one, in the local container as well as in the command of the `README.md`. A common transaction would therefore need a replica set. To be decided before step 9.4 of 01.
 
-Accepted compromises: a new field changes `core`, three adapters and two schemas, as the dates have shown; and `core` contains the annotations of Jakarta Validation. The `UserDetailsService`, an adapter of sign-in, left `core` on 25 December 2026 for the module `spring-security`, which the pages and the REST API share until sign-in moves to `auth-server` in 42. The structure is reviewed again with the REST API, the second interface over the same services. Its comparison with the main architectural approaches and its evaluation are in [architectural-approaches.md](architectural-approaches.md).
+Accepted compromises: a new field changes `core`, three adapters and two schemas, as the dates have shown. `core` depends on no framework since 25 December 2026. The `UserDetailsService`, an adapter of sign-in, left `core` on 25 December 2026 for the module `spring-security`, which the pages and the REST API share until sign-in moves to `auth-server` in 42. The structure is reviewed again with the REST API, the second interface over the same services. Its comparison with the main architectural approaches and its evaluation are in [architectural-approaches.md](architectural-approaches.md).
 
 ### Proposed improvements
 
@@ -187,7 +187,7 @@ Not recommended now are types of their own for the username and the hash, which 
 
 ## Checks on every layer
 
-It is decided that every layer checks the data for its own purpose and does not rely on the one before it. Each rule is written once, in an annotation such as `@ValidUsername` on the field of a value object, and the layers only use the object, because copies of a rule would diverge in time.
+It is decided that every layer checks the data for its own purpose and does not rely on the one before it. Each rule is written once, in the list of rules of a value object, such as `Username.RULES`, and the layers only use the object, because copies of a rule would diverge in time.
 
 | Layer | What it checks | Purpose |
 |---|---|---|

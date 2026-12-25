@@ -6,6 +6,7 @@ public final class UserWebConstants {
     static final String SIGN_UP_VIEW = "signup";
     static final String SIGN_UP_FORM_ATTRIBUTE = "signUpForm";
     static final String USERNAME_FIELD = "username";
+    static final String PASSWORD_FIELD = "password";
     static final String USERNAME_TAKEN_CODE = "signup.username.taken";
 
     public static final String LOGIN_URL = "/login";

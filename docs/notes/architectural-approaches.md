@@ -156,8 +156,8 @@ On that day 8 of the 27 files of `core`, not counting `package-info.java`, impor
 
 | To be known today | Where | Answer |
 |---|---|---|
-| Spring and Spring Security, until 25 December 2026 | the implementations of the services and the package `security`, now the modules `spring-service` and `spring-security` | done; since then 4 of the 24 files import a library, Jakarta Validation |
-| Jakarta Validation: a constraint made of constraints, `groups`, `payload`, keys of messages in braces | `ValidUsername`, `ValidPassword`, `ValidNoteContent`, `ValueValidator` | step 6, rules in plain Java |
+| Spring and Spring Security, until 25 December 2026 | the implementations of the services and the package `security`, now the modules `spring-service` and `spring-security` | done; no file imports a library except JSpecify |
+| Jakarta Validation: a constraint made of constraints, `groups`, `payload`, keys of messages in braces | `ValidUsername`, `ValidPassword`, `ValidNoteContent`, `ValueValidator`, until 25 December 2026 | done, rules in plain Java in the package `rule` |
 | regular expressions, a lookahead among them | the patterns of `UserConstants` and `NoteConstants` | step 6 as well: a rule is named and written in the words of the domain, such as "no two hyphens in a row", so that no expression has to be decoded |
 | the habits of a DBMS | the comment about PostgreSQL in `NoteConstants`; the milliseconds "that every store keeps" in `CurrentTime` | the rule states what a content or a moment is; the reason that lies in a store stands with the storages or in the documentation |
 | the form of a UUID | `UserId`, `NoteId` | step 2 |
@@ -183,7 +183,7 @@ Whether the core has arrived is checked by three questions: does it import nothi
 | `UserId.parse`, `UserId.asText` | the form of a UUID in a session | disappear, because the identifier holds a text itself | 2 |
 | `USERNAME_TAKEN_MESSAGE`, `USER_NOT_FOUND_MESSAGE` | texts for a reader of a log or an exception | the first leaves with its exception, the second moves to `spring-security`, its only user | 5; the second at any time |
 | `PASSWORD_HASH_MAX_LENGTH` | the length of a column, used by `JPAUser` alone | moves to the storage with JPA | 4 |
-| the constructors of the values | an exception for an invalid value, so the function has no answer for some arguments | open: an exception as a mistake of the programmer, or a function that returns the value or the broken rules | 6 |
+| the constructors of the values | an exception for an invalid value, so the function has no answer for some arguments | both forms tried on 25 December 2026: the exception is taken, as the one that a beginner reads without an explanation; the form asks `RULES.brokenBy(text)` first, which is pure and answers for every text | 6, done |
 
 The ports and the interfaces of the services stay: a declaration carries nothing out, and what is impure is its implementation outside.
 
@@ -253,7 +253,7 @@ For this application, recommended and not decided:
 - `User` and `Note` stay one class each. With an implementation for each store the rules would stand in each of them, as in Syncope, against the requirement that every store behaves alike.
 - A field has a `record` of its own, which hides its representation.
 - What makes a value is a port of the project in plain Java wherever a second implementation is wanted: the source of identifiers, the source of the time, the hashing of a password. The rules that check a value stand in the core, as a list in plain Java. Ports of Spring, such as its `IdGenerator`, are not used in the core.
-- Spring Security has left `core`: the hashing stands behind the port `PasswordHasher`, and the package `security` is a module, `spring-security`, an adapter like the storages. The implementations of the services, with `@Service`, stand in the module `spring-service`, and Jakarta Validation leaves last. The steps are listed in the [README of 01](../../01-monolith/README.md#open-questions).
+- Spring Security has left `core`: the hashing stands behind the port `PasswordHasher`, and the package `security` is a module, `spring-security`, an adapter like the storages. The implementations of the services, with `@Service`, stand in the module `spring-service`, and Jakarta Validation has left as well. The steps are listed in the [README of 01](../../01-monolith/README.md#open-questions).
 
 ### Weighing the approach
 
@@ -384,7 +384,7 @@ What is not taken:
 
 - instructions as data with an interpreter, the most declarative form of all: Wlaschin needed about 100 additional lines for five instructions and calls it too much effort for most situations;
 - a general type for every result: Wlaschin himself warns against its use everywhere;
-- `LocalDateTime.now()` inside the domain and `@Component` and `@Transactional` in the core, as in the code of Hombergs. The present `ValueValidator`, on the other hand, is built as his `Validation` is, so the present state is a usual one in Java.
+- `LocalDateTime.now()` inside the domain and `@Component` and `@Transactional` in the core, as in the code of Hombergs. The former `ValueValidator` was built as his `Validation` is.
 
 **Reflections of the assistant.** The reading confirms the direction and changes details of the steps, not their order.
 
