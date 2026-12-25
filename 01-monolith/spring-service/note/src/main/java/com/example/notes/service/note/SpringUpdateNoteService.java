@@ -34,14 +34,15 @@ public class SpringUpdateNoteService implements UpdateNoteService {
         }
         Note storedNote = found.get();
         if (storedNote.getVersion() != version) {
-            return UpdateNoteOutcome.OUTDATED;
+            boolean sameContent = storedNote.getContent().equals(content);
+            return sameContent ? UpdateNoteOutcome.UPDATED : UpdateNoteOutcome.OUTDATED;
         }
         Instant updatedAt = CurrentTime.now();
         Note updatedNote = storedNote.withContent(content, updatedAt);
         NoteUpdate update = this.updateNoteStorage.update(updatedNote);
-        // the note may have been changed since it was read above
+        // the note was changed after it was read above, so the newer one decides
         if (update == NoteUpdate.OUTDATED) {
-            return UpdateNoteOutcome.OUTDATED;
+            return this.update(id, version, content, creatorId);
         }
         return UpdateNoteOutcome.UPDATED;
     }

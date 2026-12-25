@@ -257,6 +257,20 @@ public abstract class StorageTests {
     }
 
     @Test
+    void sameTextSentTwiceAtOnceIsSavedOnce() throws Exception {
+        User creator = createUser();
+        CreatorId creatorId = creatorId(creator);
+        for (int round = 0; round < ROUNDS; round++) {
+            Note note = createNote(creator);
+
+            List<UpdateNoteOutcome> outcomes = twiceAtOnce(() -> this.updateNoteService.update(note.getId(), note.getVersion(), OTHER_CONTENT, creatorId));
+
+            assertThat(outcomes).containsExactly(UpdateNoteOutcome.UPDATED, UpdateNoteOutcome.UPDATED);
+            assertThat(storedNote(note).getContent()).isEqualTo(OTHER_CONTENT);
+        }
+    }
+
+    @Test
     void noteOfAnotherUserIsNotUpdated() {
         User creator = createUser();
         User otherUser = createUser();

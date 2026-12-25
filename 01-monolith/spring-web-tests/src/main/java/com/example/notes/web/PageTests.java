@@ -234,6 +234,20 @@ public abstract class PageTests {
     }
 
     @Test
+    void editSentTwiceLeavesOneNote() throws IOException {
+        signUpAndSignIn();
+        HtmlPage notePage = createNote(CONTENT);
+        HtmlPage form = openEditForm(notePage);
+
+        sendContent(form, OTHER_CONTENT);
+        HtmlPage page = sendContent(form, OTHER_CONTENT);
+        HtmlPage notesPage = open(NOTES_URL);
+
+        assertThat(pathOf(page)).isEqualTo(pathOf(notePage));
+        assertThat(textsOf(notesPage, NOTE)).containsExactly(OTHER_CONTENT);
+    }
+
+    @Test
     void textTypedOverAnOlderVersionBecomesANewNote() throws IOException {
         signUpAndSignIn();
         HtmlPage notePage = createNote(CONTENT);
