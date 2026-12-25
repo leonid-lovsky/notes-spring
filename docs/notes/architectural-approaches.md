@@ -767,6 +767,64 @@ What is not taken:
 
 **Conclusion.** The first step stays as recommended: hashing is impure, since every call gives another hash, and has to be a port. For the third step a reason is named for each type; for the fifth, the form "read, calculate, write" and an outcome that carries its data are tried on signing up, with the options of [Patterns in place of `switch` and private methods](#patterns-in-place-of-switch-and-private-methods).
 
+### All the approaches in one picture
+
+The author asked on 25 December 2026 what else can be said of anti-patterns, smells, patterns, object-oriented programming, SOLID, DRY, KISS, GRASP, the declarative and the functional way, clean, onion, layered and hexagonal architecture with its ports and adapters, and how it applies here. An observation of the assistant; what is recommended is named so, and no code was changed.
+
+**The words are of different kinds**, so most of them do not compete:
+
+| Kind | What it gives | Examples |
+|---|---|---|
+| paradigm | the material of which a program is made | object-oriented, functional, declarative |
+| principle | a reason to prefer one division to another | SOLID, GRASP, DRY, KISS |
+| pattern | a known solution of a known problem | strategy, visitor, port and adapter |
+| architecture | the same principles between modules | layered, onion, clean, hexagonal |
+| smell | a sign that a principle may be broken | [code-smells.md](code-smells.md) |
+| anti-pattern | what "looks superficially like a solution but isn't one", in the words of Andrew Koenig, [quoted by Fowler](https://martinfowler.com/bliki/AntiPattern.html) | the anaemic model |
+
+**One question stands behind them:** what is likely to change, and who has to know of it? David Parnas asked it in [1972](https://wstomv.win.tue.nl/edu/2ip30/references/criteria_for_modularization.pdf): a module hides a design decision that is difficult or likely to change. Craig Larman, the author of GRASP, [shows](https://martinfowler.com/ieeeSoftware/protectedVariation.pdf) that this hiding of information, the open-closed principle and his Protected Variations are one principle. The ports, the types of the values and the direction of the dependencies here are three answers to it.
+
+**GRASP** says which class gets a task. It was not weighed before; the nine names are taken from [Wikipedia](https://en.wikipedia.org/wiki/GRASP_(object-oriented_design)), because the book is sold:
+
+| Principle | Here |
+|---|---|
+| Information Expert: who has the data does the work | `Username` checks and normalizes itself; **not met** by the right to a note, below |
+| Creator: who has the data creates the object | the services create `Note` and `User` |
+| Controller: the first object behind the interface that takes a request | `CreateNoteService` and the other actions, and not `NoteController`, which belongs to the interface; the word means two things |
+| Low Coupling, High Cohesion | measured by the lists of imports |
+| Polymorphism | the three storages |
+| Pure Fabrication: a class that the domain does not know | the services and the storages |
+| Indirection | the interfaces of `core-storage` |
+| Protected Variations | `core-storage`, `core-security`, `InstantSource`, `IdGenerator` |
+
+**What the comparison has shown in the code:**
+
+1. **The only rule of access stands outside `core`.** That a note is read and changed by its creator alone is the line `note.creatorId().equals(creatorId)` in `SpringReadNoteService`, a class of Spring. Information Expert, the anaemic model of Fowler and the measure of the core all object: the rule is a fact of the domain, and another implementation of the service could forget it. Recommended: a method of `Note` that answers whether somebody may read it, made together with the type `RequesterId`, and before 06, which changes this rule.
+2. **Equal lines are not always a repetition.** The same comparison stands in `SpringCreateNoteService`, where it asks whether this user has sent this form before. In 06 the first one changes and the second does not, so the two are not to be joined. The authors of DRY call such a case ["a coincidence, not a duplication"](https://media.pragprog.com/titles/tpp20/dry.pdf); what may stand only once is knowledge.
+3. **What two parts have to agree on** is a measure that was missing. [Connascence](https://connascence.io/) weighs an agreement by its strength, by the number of its parties and by the distance between them. The compiler guards names and types; dangerous is what is agreed on far away and unseen:
+
+    | Agreement | Between | Who notices a breach |
+    |---|---|---|
+    | the names of the columns | the schemas and the mapped classes | Hibernate at the start, `ddl-auto=validate`; for JDBC the tests |
+    | the name of the profile `database-mysql` | `spring-storage/jdbc` and `spring-database/mysql` | the tests of JDBC with MySQL; a remedy is recommended in [one-application-several-stores.md](one-application-several-stores.md) |
+    | the name of a rule, such as `password.too-short`, and the key of its text | `core-model/user` and the messages of `spring-web/thymeleaf` | nobody: with the key renamed on a copy in both languages the 38 tests of `spring-web/thymeleaf` pass, and `PageTests` only counts the errors of a refused form; the user would see the key in place of the text |
+
+    Recommended as an eighth question to [a division](#a-core-that-is-read-without-knowing-a-technology): what do the two parts have to agree on, and who notices when one of them changes?
+4. **Objects or functions** is decided by what will be added. Philip Wadler named it the [expression problem](https://homepages.inf.ed.ac.uk/wadler/papers/expression/expression.txt): objects make a new kind easy and a new operation hard, functions over a closed set of kinds the reverse. New storages are new kinds, so a port is right for them. The outcomes of an action are few, while the interfaces that answer them grow, so a closed set is right there: a visitor and a `sealed` type with a `switch` both give it, and with both nothing compiles while an answer is missing. They differ in what a reader has to know, and not in what they guarantee; the visitor follows the rule of the author against `switch` and costs one more notion.
+5. **Seven of the fourteen interfaces of `core` have three implementations**, those of the storage, and seven have one, the six actions and `PasswordHasher`. Larman separates a variation that exists from one that is only expected, and warns that protection against the second can cost more than a later change. The seven with one implementation are kept as a description of the application, by the decision recorded above, and not as a protection.
+
+**The strongest objections**, which an employer may raise:
+
+| Objection | How far it holds here |
+|---|---|
+| too many small parts: John Ousterhout, in his [discussion with Robert C. Martin](https://github.com/johnousterhout/aposd-vs-clean-code), read in part, calls a part shallow if its interface is hardly simpler than its content | holds for `ReadNotesService`, which only passes a call on, and is a danger for `core` with its 8 lines for a file; both agree that one can divide too far |
+| [YAGNI](https://martinfowler.com/bliki/Yagni.html): nothing is built for an expected need | Fowler excepts the "effort to make the software easier to modify", which covers the boundaries; but he also calls an abstraction that makes the present code harder to understand "presumed guilty" |
+| [vertical slices](https://www.jimmybogard.com/vertical-slice-architecture/): Jimmy Bogard gave up the onion, because a function touches every layer | holds, a function of a note touched up to seven modules; the three storages need the boundary, and the modules for each function keep the slice visible |
+| simple is not easy: Rich Hickey, ["Simple Made Easy"](https://github.com/matthiasn/talk-transcripts/blob/master/Hickey_Rich/SimpleMadeEasy.md), read in part, calls simple what is not intertwined, which can be checked, and easy what is familiar, which depends on the reader | explains the open risk of the project: the parts are simple, and whether the whole is easy for a beginner only a reader can show |
+| a private method, a private constructor and a `switch` are called anti-patterns here | none of the sources read for this section says so: Martin even divides a class into private methods in that discussion. The rule is a choice of the author, and is to be named so |
+
+**Opinion of the assistant.** Object-oriented and functional programming do not exclude each other: Martin calls them [orthogonal](https://blog.cleancoder.com/uncle-bob/2018/04/13/FPvsOO.html), the first giving calls that do not depend on what is called, the second functions that always give the same answer, and the project uses the first at its boundaries and the second in its centre. The strongest part of the project is what the compiler guards, the types and the direction of the dependencies; the weakest is the number of parts and of documents beside few functions. A further principle would add little now. The rules of access in 06 will be the first real load for all of them, so the best trial of the architecture is the next function, and not the next principle.
+
 ### What the core gives to later technologies
 
 Weighed on 24 December 2026 by the assistant against the technologies of the plan; recommendations, not tried in code. The common gain is one: a new interface translates the same operations and the same outcomes and brings no rules of its own. With an outcome that the compiler requires to be answered, whether by a method for each case or by a `switch` without a `default` branch, a new outcome stops the compilation of every interface that does not answer it yet, so no interface forgets it.
