@@ -3,6 +3,7 @@ package com.example.notes.user.model.value;
 import com.example.notes.validation.Characters;
 import com.example.notes.validation.Rule;
 import com.example.notes.validation.Rules;
+import com.example.notes.user.model.UserConstants;
 
 public record Password(String value) {
 

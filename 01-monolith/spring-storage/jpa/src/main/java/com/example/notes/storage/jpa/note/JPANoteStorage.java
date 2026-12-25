@@ -1,7 +1,7 @@
 package com.example.notes.storage.jpa.note;
 
 import com.example.notes.note.model.value.CreatorId;
-import com.example.notes.note.model.Note;
+import com.example.notes.note.model.entity.Note;
 import com.example.notes.note.model.value.NoteId;
 import com.example.notes.note.storage.CreateNoteStorage;
 import com.example.notes.note.storage.NoteCreation;

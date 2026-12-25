@@ -1,5 +1,6 @@
 package com.example.notes.user.model.value;
 
+import com.example.notes.user.model.UserConstants;
 import java.time.Instant;
 import java.util.Objects;
 

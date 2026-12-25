@@ -1,6 +1,6 @@
 package com.example.notes.web.thymeleaf;
 
-import com.example.notes.user.model.User;
+import com.example.notes.user.model.entity.User;
 import com.example.notes.user.model.value.UserId;
 import com.example.notes.user.model.value.Username;
 import com.example.notes.user.service.ReadUserService;

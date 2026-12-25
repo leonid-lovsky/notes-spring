@@ -4,7 +4,7 @@
     <title>[[#{note.title}]]</title>
 </head>
 <body>
-<!--/*@thymesVar id="note" type="com.example.notes.note.model.Note"*/-->
+<!--/*@thymesVar id="note" type="com.example.notes.note.model.entity.Note"*/-->
 <h2>[[#{note.title}]]</h2>
 <p class="text-secondary" th:if="${note.content.value.isBlank()}">[[#{note.empty}]]</p>
 <p id="content" class="text-break" style="white-space: pre-wrap" th:unless="${note.content.value.isBlank()}">[[${note.content.value}]]</p>

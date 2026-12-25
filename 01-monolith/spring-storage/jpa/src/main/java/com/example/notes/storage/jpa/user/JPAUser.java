@@ -1,8 +1,8 @@
 package com.example.notes.storage.jpa.user;
 
 import com.example.notes.user.model.value.PasswordHash;
-import com.example.notes.user.model.User;
-import com.example.notes.user.model.value.UserConstants;
+import com.example.notes.user.model.entity.User;
+import com.example.notes.user.model.UserConstants;
 import com.example.notes.user.model.value.UserCreatedAt;
 import com.example.notes.user.model.value.UserId;
 import com.example.notes.user.model.value.UserUpdatedAt;

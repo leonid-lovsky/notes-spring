@@ -3,7 +3,7 @@ package com.example.notes.service.user;
 import com.example.notes.user.model.value.NormalizedUsername;
 import com.example.notes.user.model.value.Password;
 import com.example.notes.user.model.value.PasswordHash;
-import com.example.notes.user.model.User;
+import com.example.notes.user.model.entity.User;
 import com.example.notes.user.model.value.UserCreatedAt;
 import com.example.notes.user.model.value.UserId;
 import com.example.notes.user.model.value.Username;

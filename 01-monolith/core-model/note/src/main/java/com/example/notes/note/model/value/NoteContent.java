@@ -2,6 +2,7 @@ package com.example.notes.note.model.value;
 
 import com.example.notes.validation.Rule;
 import com.example.notes.validation.Rules;
+import com.example.notes.note.model.NoteConstants;
 
 public record NoteContent(String value) {
 

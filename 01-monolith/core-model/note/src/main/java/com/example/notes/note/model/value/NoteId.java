@@ -1,5 +1,6 @@
 package com.example.notes.note.model.value;
 
+import com.example.notes.note.model.NoteConstants;
 import java.util.Objects;
 import java.util.UUID;
 

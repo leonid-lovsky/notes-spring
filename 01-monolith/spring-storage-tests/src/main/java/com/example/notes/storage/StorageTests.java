@@ -1,7 +1,7 @@
 package com.example.notes.storage;
 
 import com.example.notes.note.model.value.CreatorId;
-import com.example.notes.note.model.Note;
+import com.example.notes.note.model.entity.Note;
 import com.example.notes.note.model.value.NoteContent;
 import com.example.notes.note.model.value.NoteCreatedAt;
 import com.example.notes.note.model.value.NoteId;
@@ -16,7 +16,7 @@ import com.example.notes.note.storage.ReadNotesStorage;
 import com.example.notes.note.storage.UpdateNoteStorage;
 import com.example.notes.user.model.value.Password;
 import com.example.notes.user.model.value.PasswordHash;
-import com.example.notes.user.model.User;
+import com.example.notes.user.model.entity.User;
 import com.example.notes.user.model.value.UserCreatedAt;
 import com.example.notes.user.model.value.UserId;
 import com.example.notes.user.model.value.Username;
