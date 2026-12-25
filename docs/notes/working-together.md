@@ -17,9 +17,11 @@ Nothing else has to be described. When something is missing, the assistant asks 
 |---|---|
 | "что дальше" | names one action, says in a few sentences what will change, and changes nothing |
 | "делай", after that answer or with a step named | the whole step: code, test, trial, build, documentation, memory, report |
-| "на твоё усмотрение", "додумай сам" | chooses, does it and records the choice as one that may be reconsidered |
+| "на твоё усмотрение", "додумай сам", "думай сам", "делай как хочешь" | chooses in the question that is being discussed, does it and records the choice as one that may be reconsidered |
 | "выводы", "фиксируй", "зафиксируй", "до завтра", "до следующей сессии" | one and the same, always in this order: reviews the repository; brings the documentation in line with the dialogue since the last commit, "Now" and the open questions included; draws the conclusions and writes them down, those about the project in the records that they concern and the lessons of the common work in this file, or nothing if there is nothing new; brings the memory in line; builds, commits and pushes; and says in a few lines what was committed, where the work stands and what is to be considered. A step that is not finished or does not build is not committed but named |
-| "стоп", "не сейчас" | stops, leaves everything as it is and does not return to the topic by itself |
+| "стоп", "остановись", "не сейчас" | stops, leaves everything as it is and does not return to the topic by itself |
+
+The words stand for their meaning: another word or phrase that says the same is the same command, as the author said on 25 December 2026.
 
 A bare "да" answers a question about one named action. A thought, a doubt or a question is answered, and no file of the project is changed because of it.
 
