@@ -1,8 +1,5 @@
 <!DOCTYPE html>
-<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title}, 'signup')}">
-<head>
-    <title th:text="#{signup.title}">Sign up</title>
-</head>
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, 'signup')}">
 <body>
 <form class="col-md-6" method="post" th:action="@{/signup}" th:object="${signUpForm}">
     <h2 th:text="#{signup.title}">Sign up</h2>

@@ -1,9 +1,5 @@
 <!DOCTYPE html>
-<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title}, 'notes')}">
-<head>
-    <!--/*@thymesVar id="noteForm" type="com.example.notes.web.thymeleaf.note.NoteForm"*/-->
-    <title th:text="${noteForm.version == null} ? #{note.new.title} : #{note.edit.title}">New note</title>
-</head>
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, 'notes')}">
 <body>
 <!--/*@thymesVar id="noteForm" type="com.example.notes.web.thymeleaf.note.NoteForm"*/-->
 <form method="post" th:action="${noteForm.version == null} ? @{/notes/new} : @{/notes/{noteId}/edit(noteId=${noteForm.noteId})}" th:object="${noteForm}">
@@ -11,7 +7,7 @@
     <input type="hidden" th:field="*{noteId}">
     <input type="hidden" th:field="*{version}">
     <div th:replace="~{fragments/inputField :: input (#{note.content}, 'content', 'textarea')}"></div>
-    <button type="submit" class="btn btn-primary" th:text="${noteForm.version == null} ? #{note.new.submit} : #{note.edit.submit}">Create</button>
+    <button th:with="text=${noteForm.version == null} ? #{note.new.submit} : #{note.edit.submit}" type="submit" class="btn btn-primary" th:text="${text}">Create</button>
 </form>
 </body>
 </html>

@@ -4,10 +4,10 @@ import com.example.notes.user.model.values.Password;
 import com.example.notes.user.model.values.Username;
 import com.example.notes.user.service.CreateUserService;
 import com.example.notes.user.service.UsernameTakenException;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.InitBinder;
@@ -30,6 +30,7 @@ class SignUpController {
     @InitBinder("signUpForm")
     public void initSignUpFormBinder(WebDataBinder dataBinder) {
         dataBinder.setValidator(new SignUpFormValidator());
+        dataBinder.setAllowedFields("username", "password");
     }
 
     @GetMapping("/signup")
@@ -40,7 +41,7 @@ class SignUpController {
     }
 
     @PostMapping("/signup")
-    public String processCreationForm(@Validated SignUpForm signUpForm, BindingResult bindingResult, RedirectAttributes redirectAttributes) {
+    public String processCreationForm(@Valid SignUpForm signUpForm, BindingResult bindingResult, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             return VIEWS_SIGN_UP_FORM;
         }

@@ -1,8 +1,5 @@
 <!DOCTYPE html>
-<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title}, 'notes')}">
-<head>
-    <title th:text="#{notes.title}">My notes</title>
-</head>
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, 'notes')}">
 <body>
 <!--/*@thymesVar id="notes" type="java.util.List<com.example.notes.note.model.entity.Note>"*/-->
 <h2 th:text="#{notes.title}">My notes</h2>

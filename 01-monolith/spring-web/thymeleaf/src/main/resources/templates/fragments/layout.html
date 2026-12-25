@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html th:fragment="layout (template, title, menu)" th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
+<!--suppress HtmlRequiredLangAttribute -->
+<html th:fragment="layout (template, menu)" xmlns:th="https://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:replace="${title}"></title>
+    <title th:text="#{layout.title}">Notes</title>
+    <link th:href="@{/webjars/font-awesome/css/font-awesome.min.css}" rel="stylesheet">
     <link th:href="@{/webjars/bootstrap/dist/css/bootstrap.min.css}" rel="stylesheet">
 </head>
 <body>
@@ -17,21 +19,26 @@
         </button>
         <div class="collapse navbar-collapse" id="main-navbar">
             <ul class="navbar-nav" th:remove="all">
-                <li class="nav-item" th:fragment="menuItem (link, active, text)">
+                <li class="nav-item" th:fragment="menuItem (link, active, title, glyph, text)">
                     <!--/*@thymesVar id="menu" type="java.lang.String"*/-->
+                    <!--/*@thymesVar id="title" type="java.lang.String"*/-->
+                    <!--/*@thymesVar id="glyph" type="java.lang.String"*/-->
                     <!--/*@thymesVar id="text" type="java.lang.String"*/-->
-                    <a class="nav-link" th:classappend="${active == menu} ? 'active'" th:href="@{${link}}" th:text="${text}">Menu item</a>
+                    <a th:class="${active == menu ? 'nav-link active' : 'nav-link'}" th:href="@{__${link}__}" th:title="${title}">
+                        <span th:class="'fa fa-' + ${glyph}" class="fa fa-home"></span>
+                        <span th:text="${text}">Menu item</span>
+                    </a>
                 </li>
             </ul>
             <ul class="navbar-nav me-auto">
-                <li th:replace="~{::menuItem ('/', 'welcome', #{menu.home})}"></li>
+                <li th:replace="~{::menuItem ('/', 'welcome', #{menu.home.title}, 'home', #{menu.home})}"></li>
                 <th:block th:if="${signedInUsername != null}">
-                    <li th:replace="~{::menuItem ('/notes', 'notes', #{menu.notes})}"></li>
+                    <li th:replace="~{::menuItem ('/notes', 'notes', #{menu.notes.title}, 'th-list', #{menu.notes})}"></li>
                 </th:block>
             </ul>
             <ul class="navbar-nav" th:if="${signedInUsername == null and menu != 'error'}">
-                <li th:replace="~{::menuItem ('/signup', 'signup', #{menu.signup})}"></li>
-                <li th:replace="~{::menuItem ('/login', 'login', #{menu.login})}"></li>
+                <li th:replace="~{::menuItem ('/signup', 'signup', #{menu.signup.title}, 'user-plus', #{menu.signup})}"></li>
+                <li th:replace="~{::menuItem ('/login', 'login', #{menu.login.title}, 'sign-in', #{menu.login})}"></li>
             </ul>
             <form class="d-flex align-items-center" method="post" th:if="${signedInUsername != null}" th:action="@{/logout}" th:object="${logoutForm}">
                 <span class="navbar-text me-3" th:text="${signedInUsername}">Bob</span>

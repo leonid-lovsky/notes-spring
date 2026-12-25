@@ -1,8 +1,5 @@
 <!DOCTYPE html>
-<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title}, 'logout')}">
-<head>
-    <title th:text="#{logout.title}">Are you sure you want to sign out?</title>
-</head>
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, 'logout')}">
 <body>
 <!--/*@thymesVar id="logoutForm" type="com.example.notes.web.thymeleaf.user.LogoutForm"*/-->
 <form class="col-md-6" method="post" th:action="@{/logout}" th:object="${logoutForm}">

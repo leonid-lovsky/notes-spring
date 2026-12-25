@@ -192,7 +192,7 @@ class NoteControllerTests {
 
         this.mockMvc.perform(post("/notes/{noteId}/edit", TEST_NOTE_ID).with(csrf()).param("version", "0").param("content", "Buy milk"))
             .andExpect(redirectedUrl("/notes/" + OTHER_NOTE_ID))
-            .andExpect(flash().attributeCount(0));
+            .andExpect(flash().attribute("message", "note.created"));
     }
 
     @Test

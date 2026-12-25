@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!--suppress HtmlFormInputWithoutLabel -->
-<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org">
+<!--suppress HtmlFormInputWithoutLabel, HtmlRequiredLangAttribute -->
+<html xmlns:th="https://www.thymeleaf.org">
 <body>
 <form>
     <th:block th:fragment="input (label, name, type)">
@@ -14,7 +14,7 @@
                 <input th:case="'password'" type="password" class="form-control" th:errorclass="is-invalid" th:field="*{__${name}__}">
                 <textarea th:case="'textarea'" class="form-control" rows="10" th:errorclass="is-invalid" th:field="*{__${name}__}"></textarea>
             </th:block>
-            <div class="invalid-feedback" th:errors="*{__${name}__}">Error</div>
+            <div class="invalid-feedback" th:errors="*{__${name}__}"></div>
         </div>
     </th:block>
 </form>

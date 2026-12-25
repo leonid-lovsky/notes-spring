@@ -1,8 +1,5 @@
 <!DOCTYPE html>
-<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title}, 'login')}">
-<head>
-    <title th:text="#{login.title}">Please sign in</title>
-</head>
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, 'login')}">
 <body>
 <!--/*@thymesVar id="message" type="java.lang.String"*/-->
 <form class="col-md-6" method="post" th:action="@{/login}" th:object="${loginForm}">

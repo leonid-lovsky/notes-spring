@@ -1,9 +1,5 @@
 <!DOCTYPE html>
-<html th:lang="#{page.language}" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, ~{::title}, 'error')}">
-<head>
-    <!--/*@thymesVar id="status" type="java.lang.Integer"*/-->
-    <title th:text="#{error.title(${status})}">Error</title>
-</head>
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, 'error')}">
 <body>
 <!--/*@thymesVar id="status" type="java.lang.Integer"*/-->
 <h2 th:text="#{error.title(${status})}">Error</h2>

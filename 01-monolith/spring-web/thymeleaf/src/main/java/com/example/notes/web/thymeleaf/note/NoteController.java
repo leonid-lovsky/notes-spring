@@ -11,17 +11,18 @@ import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
 import com.example.notes.common.model.values.EntityVersion;
 import org.springframework.http.HttpStatus;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.IdGenerator;
 import org.springframework.validation.BindingResult;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
@@ -52,6 +53,7 @@ class NoteController {
     @InitBinder("noteForm")
     public void initNoteFormBinder(WebDataBinder dataBinder) {
         dataBinder.setValidator(new NoteFormValidator());
+        dataBinder.setAllowedFields("noteId", "version", "content");
     }
 
     @GetMapping("/notes")
@@ -63,13 +65,14 @@ class NoteController {
     }
 
     @GetMapping("/notes/{noteId}")
-    public String showNote(@PathVariable("noteId") UUID noteUUID, Principal principal, Model model) {
+    public ModelAndView showNote(@PathVariable("noteId") UUID noteUUID, Principal principal) {
+        ModelAndView modelAndView = new ModelAndView("notes/noteDetails");
         NoteId noteId = new NoteId(noteUUID);
         NoteCreatorId creatorId = NoteCreatorId.parse(principal.getName());
         Note note = this.readNoteService.readById(noteId, creatorId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        model.addAttribute("note", note);
-        return "notes/noteDetails";
+        modelAndView.addObject(note);
+        return modelAndView;
     }
 
     @GetMapping("/notes/new")
@@ -82,7 +85,7 @@ class NoteController {
     }
 
     @PostMapping("/notes/new")
-    public String processCreationForm(@Validated NoteForm noteForm, BindingResult bindingResult, Principal principal, RedirectAttributes redirectAttributes) {
+    public String processCreationForm(@Valid NoteForm noteForm, BindingResult bindingResult, Principal principal, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             return VIEWS_NOTE_CREATE_OR_UPDATE_FORM;
         }
@@ -110,7 +113,7 @@ class NoteController {
     }
 
     @PostMapping("/notes/{noteId}/edit")
-    public String processUpdateForm(@PathVariable("noteId") UUID noteUUID, @Validated NoteForm noteForm, BindingResult bindingResult, Principal principal, RedirectAttributes redirectAttributes) {
+    public String processUpdateForm(@PathVariable("noteId") UUID noteUUID, @Valid NoteForm noteForm, BindingResult bindingResult, Principal principal, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             return VIEWS_NOTE_CREATE_OR_UPDATE_FORM;
         }
@@ -127,6 +130,7 @@ class NoteController {
             UUID separateNoteUUID = this.idGenerator.generateId();
             NoteId separateNoteId = new NoteId(separateNoteUUID);
             Note separateNote = this.createNoteService.create(separateNoteId, content, creatorId);
+            redirectAttributes.addFlashAttribute("message", "note.created");
             return "redirect:/notes/" + separateNote.id().value();
         }
         redirectAttributes.addFlashAttribute("message", "note.updated");
