@@ -133,7 +133,18 @@ Tried on a copy without the rule and with a form of up to 128 MB, in the five co
 | a limit in bytes in `core` | measures the size | `core` depends on an encoding, and a user cannot understand the message |
 | a note of parts, each saved by itself, as in Notion, whose [API](https://developers.notion.com/reference/request-limits) takes 2 000 characters for a text and 500 KB for a request | a document of any length, and a change sends one part only | a different model of a note, and a function of its own; to be considered with the editing by several users |
 
-How the errors that remain are found and answered, so that the typed text is not lost, is open: the form of more than 2 MB, and the document that MongoDB refuses. The limits of a username and of a password stay, because they are rules about these values. The list of notes, which reads every text whole, is to be considered as well.
+**Where an error of processing belongs.** The author asked on the same day at which level the troubles of a large note are handled and what is done then. Each is handled where it arises, and `core` knows none of them:
+
+| Level | What happens | What is done; recommended and not decided |
+|---|---|---|
+| the server, before a controller | the form is larger than Tomcat accepts, "Error 413"; the text has not been read and is only in the browser | the setting is raised far above what a person writes, and the page of the error says that the text was not saved and that the way back leads to it |
+| a store | it refuses the note or fails, such as MongoDB with more than 16 MB; the text is in the memory of the server | the adapter lets the error pass, the service does nothing with it, and the page shows the form again with the whole text and the message that the note was not saved, without a guessed cause; the error goes into the log |
+| the pages | the list reads and shows every text whole | the list shows the beginning of a text, and the storage reads no more |
+| `core` | nothing | a technical failure is no outcome of an action, so no type of `core` names it |
+
+The answer to a refusing store was tried on a copy with MongoDB: 9 million letters came back in the form complete, and a shortened text was saved from it. It serves every failure of saving and not only a large note. Two alternatives: an outcome "too large" in `core`, which names the cause and brings a limit of the technology back into the model; and a document divided into parts by the adapter of MongoDB, which removes this one refusal only. What stays open: if the DBMS does not answer at all, no page can be built, because `LayoutControllerAdvice` reads the name of the signed-in user for each of them.
+
+The limits of a username and of a password stay, because they are rules about these values. The list of notes, which reads every text whole, is to be considered as well.
 
 ### Patterns in place of `switch` and private methods
 
