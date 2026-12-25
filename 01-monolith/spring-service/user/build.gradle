@@ -1,7 +1,7 @@
 dependencies {
     implementation project(':core-model:user')
     implementation project(':core-use-case:user')
-    implementation project(':core-storage')
+    implementation project(':core-storage:user')
     implementation project(':core-security')
     implementation 'org.springframework:spring-context'
 }

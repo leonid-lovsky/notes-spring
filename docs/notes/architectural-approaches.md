@@ -10,7 +10,7 @@ The application is a monolith with a hexagonal architecture, ports and adapters,
 spring-web/thymeleaf ──> core-use-case <── spring-service ──> core-storage <── spring-storage/jpa | spring-storage/jdbc | spring-storage/mongodb
 ```
 
-The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and `spring-storage-tests` have left `core`, `core` has been divided into seven and `spring-service` into two, and there are twenty-two. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
+The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and `spring-storage-tests` have left `core`, `core` has been divided into eight and `spring-service` into two, and there are twenty-three. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
 
 ## Comparison with the approaches
 
@@ -56,7 +56,7 @@ The overall mark is 8 of 10. It is to be reviewed after the two operations of th
 In the order of importance:
 
 1. **The hash of the password reached the web layer.** Corrected on 25 December 2026: `User` holds no hash. `CreateUserPort.create` takes it beside the user, so that one record is still written at once, and only sign-in reads it, through `ReadPasswordHashPort`, at the price of one more query at sign-in. The data of sign-in are thereby separate from those of the application, as the move to an identity provider needs.
-2. **A controller could pass by a service**, until 25 December 2026. The interfaces of the storage stood in the same modules as the actions, so `spring-web/thymeleaf` saw them, and once the services hold the rules of access to a note, a bypass would be a problem of security. They are now in `core-storage`, which the pages do not depend on, so such a call does not compile. A first form of this protection, modules for the ports inside each function, had been given up a few hours earlier because of its nesting; one flat module keeps the protection without it.
+2. **A controller could pass by a service**, until 25 December 2026. The interfaces of the storage stood in the same modules as the actions, so `spring-web/thymeleaf` saw them, and once the services hold the rules of access to a note, a bypass would be a problem of security. They are now in `core-storage`, which the pages do not depend on, so such a call does not compile. A first form of this protection, modules for the ports inside each function, had been given up a few hours earlier because of its nesting; as a layer of its own, beside the use cases, it needs no deeper nesting than they do.
 3. **A note is tied to a user in JPA.** `JPANote` has a `@ManyToOne` to `JPAUser`, and `JPANoteStorage` uses `JPAUserRepository`. This follows the decision that each technology keeps a reference in the way natural to it. The link and the foreign key in the schemas will have to be reconsidered when functions become modules in 39 and services in 60; nothing needs to change before.
 4. **The model has almost no behaviour.** Since 24 December 2026 the username, the password, its hash and the content of a note are value objects, so an entity with an invalid value cannot be created. The methods that change an entity come with the functions that need them.
 5. **`core` contained an adapter of sign-in.** `StorageUserDetailsService` implements an interface of Spring Security. Resolved on 25 December 2026: it stands in the module `spring-security`, and `core` keeps only the interface `PasswordHasher`.
@@ -269,6 +269,7 @@ core-model/             what there is
 core-use-case/          what can be done
     user/  note/
 core-storage/           what is needed of a storage
+    user/  note/
 core-security/          that a password is hashed
 spring-service/         how it is carried out                       Spring
     user/  note/
@@ -285,7 +286,7 @@ spring-application/     what is started
     jpa/  jdbc/  mongodb/
 ```
 
-The dependencies go one way, from the modules of Spring to those of `core`. There are 22 modules and no more than two levels. `user` and `note` share only the language of the rules. A module `core-model/record` for the dates was rejected, because nothing whole was left for it.
+The dependencies go one way, from the modules of Spring to those of `core`. There are 23 modules and no more than two levels. `user` and `note` share only the language of the rules. A module `core-model/record` for the dates was rejected, because nothing whole was left for it.
 
 **The packages `usecase` and `storage`** were named `port.in` and `port.out` until 25 December 2026, when the author noticed that these names pass the check of this section badly: "in" and "out" do not say of what, the package repeats what `...UseCase` and `...Port` already say, and `port` is a level that holds nothing else. They are in use, but there is no common word. Of the twelve Java repositories with the most stars that GitHub finds for "hexagonal architecture", looked through on that day, two have `port/in` and `port/out`, [buckpal](https://github.com/thombergs/buckpal), the example of a book, and the one of [Woltmann](https://github.com/SvenWoltmann/hexagonal-architecture-java); others say `ports/inbound`, `port/input` or `ports/driving`, and [one](https://github.com/AlicanAkkus/Modular-Architecture-Hexagonal-Demo-Project) has `usecase` and `port` side by side in each function. That pair was tried first, and `port` failed the same check: a developer who does not know the approach thinks of a network port, and the author asked at once how `usecase` differs from `port`. The package is therefore named after what the application needs, as the author proposed: `storage`, with `CreateNotePort` and `ReadNotesPort`, and `user.password` for `PasswordHasher`, which stores nothing. A later need gets a package of its own name, so that the tree lists the needs. The word port stays in the names of the interfaces.
 
