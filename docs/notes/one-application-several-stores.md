@@ -550,10 +550,10 @@ The author asked on 25 December 2026 to keep to the approach of both projects in
 |---|---|---|
 | Path of a request | the PetClinic: controller, repository; the REST project: controller, `ClinicService`, repository | controller, service, storage, as in the REST project |
 | Ways of storage | one interface of a repository with implementations for JDBC, JPA and Spring Data JPA | the same, with implementations for JPA, JDBC and MongoDB |
-| Form | one template for a new and for an existing record; the errors under the fields | the same template is meant for step 7; the errors under the fields |
+| Form | one template for a new and for an existing record; the errors under the fields | the same, `note-form.html`; the errors under the fields |
 | After a rejected form | the same page with the typed values, through `BindingResult` | the same |
 | After a saved form | a redirect to the page of the record | the same |
-| Button for a change | a link on the page of the record | the same is meant for step 7 |
+| Button for a change | a link on the page of the record | the same |
 | Data of the REST API | classes of their own, `OwnerDto` to answer and `OwnerFieldsDto` to receive, converted by a mapper | the same is meant for the REST API; an entity never goes into an answer |
 | Errors of the REST API | one `@ControllerAdvice` with `ProblemDetail` | `ProblemDetail` is planned for 18 |
 | A missing record | the PetClinic throws `IllegalArgumentException`, which it does not turn into `404` | `404` |

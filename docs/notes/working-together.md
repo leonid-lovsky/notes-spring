@@ -197,6 +197,7 @@ The report then has at most four parts: what was done, how it was checked, what 
 | the update of the storages was tried first on a copy without the check of the version, and the tests failed there | a test that has never failed proves little | what protects from a loss of data is removed once on a copy, to see that a test notices it |
 | of four requests of one form for editing three left a superfluous copy; the documentation called such cases few | the limitation was accepted before the page existed and nobody could count | an accepted limitation is measured when the function is built, and the number goes beside it for a new decision |
 | the same sentence, "make conclusions from our dialogue", was written again and again | a command that is often repeated had no word of its own | the author made "выводы" a word of command; when a request comes for the third time, the assistant proposes a word for it |
+| "Now" and the step were brought up to date after the editing of a note, while five other places still said that a note cannot be changed | only the records about the function itself were read again | after a function the documentation is searched for sentences that said "not yet" about it, and for numbers, such as how many classes there are |
 
 ## To be considered: the command to commit
 
