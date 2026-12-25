@@ -2,28 +2,30 @@ package com.example.notes.user.model.entity;
 
 import com.example.notes.user.model.value.NormalizedUsername;
 import com.example.notes.user.model.constant.UserConstants;
-import com.example.notes.user.model.value.UserCreatedAt;
 import com.example.notes.user.model.value.UserId;
-import com.example.notes.user.model.value.UserUpdatedAt;
-import com.example.notes.user.model.value.UserVersion;
 import com.example.notes.user.model.value.Username;
+import com.example.notes.shared.model.constant.SharedConstants;
+import com.example.notes.shared.model.entity.Entity;
+import com.example.notes.shared.model.value.EntityCreatedAt;
+import com.example.notes.shared.model.value.EntityUpdatedAt;
+import com.example.notes.shared.model.value.EntityVersion;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 
-public record User(UserId id, UserVersion version, UserCreatedAt createdAt, UserUpdatedAt updatedAt, Username username) {
+public record User(UserId id, EntityVersion version, EntityCreatedAt createdAt, EntityUpdatedAt updatedAt, Username username) implements Entity<UserId> {
 
     public User {
-        Objects.requireNonNull(id, UserConstants.ID_NULL_MESSAGE);
-        Objects.requireNonNull(version, UserConstants.VERSION_NULL_MESSAGE);
-        Objects.requireNonNull(createdAt, UserConstants.CREATED_AT_NULL_MESSAGE);
-        Objects.requireNonNull(updatedAt, UserConstants.UPDATED_AT_NULL_MESSAGE);
+        Objects.requireNonNull(id, SharedConstants.ID_NULL_MESSAGE);
+        Objects.requireNonNull(version, SharedConstants.VERSION_NULL_MESSAGE);
+        Objects.requireNonNull(createdAt, SharedConstants.CREATED_AT_NULL_MESSAGE);
+        Objects.requireNonNull(updatedAt, SharedConstants.UPDATED_AT_NULL_MESSAGE);
         Objects.requireNonNull(username, UserConstants.USERNAME_NULL_MESSAGE);
     }
 
-    public User(UserId id, UserCreatedAt createdAt, Username username) {
-        UserUpdatedAt initialUpdatedAt = new UserUpdatedAt(createdAt.value());
-        this(id, UserVersion.INITIAL, createdAt, initialUpdatedAt, username);
+    public User(UserId id, EntityCreatedAt createdAt, Username username) {
+        EntityUpdatedAt initialUpdatedAt = new EntityUpdatedAt(createdAt.value());
+        this(id, EntityVersion.INITIAL, createdAt, initialUpdatedAt, username);
     }
 
     public NormalizedUsername normalizedUsername() {

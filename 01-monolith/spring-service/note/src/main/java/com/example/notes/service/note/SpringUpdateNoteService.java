@@ -1,16 +1,16 @@
 package com.example.notes.service.note;
 
-import com.example.notes.note.model.value.CreatorId;
+import com.example.notes.note.model.value.NoteCreatorId;
 import com.example.notes.note.model.entity.Note;
 import com.example.notes.note.model.value.NoteContent;
 import com.example.notes.note.model.value.NoteId;
-import com.example.notes.note.model.value.NoteUpdatedAt;
-import com.example.notes.note.model.value.NoteVersion;
 import com.example.notes.note.service.ReadNoteService;
 import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
 import com.example.notes.note.storage.NoteUpdate;
 import com.example.notes.note.storage.UpdateNoteStorage;
+import com.example.notes.shared.model.value.EntityUpdatedAt;
+import com.example.notes.shared.model.value.EntityVersion;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -32,7 +32,7 @@ public class SpringUpdateNoteService implements UpdateNoteService {
     }
 
     @Override
-    public UpdateNoteOutcome update(NoteId id, NoteVersion seenVersion, NoteContent content, CreatorId creatorId) {
+    public UpdateNoteOutcome update(NoteId id, EntityVersion seenVersion, NoteContent content, NoteCreatorId creatorId) {
         Optional<Note> found = this.readNoteService.readById(id, creatorId);
         if (found.isEmpty()) {
             return UpdateNoteOutcome.NOT_FOUND;
@@ -43,7 +43,7 @@ public class SpringUpdateNoteService implements UpdateNoteService {
             return sameContent ? UpdateNoteOutcome.UPDATED : UpdateNoteOutcome.OUTDATED;
         }
         Instant now = this.instantSource.instant();
-        NoteUpdatedAt updatedAt = new NoteUpdatedAt(now);
+        EntityUpdatedAt updatedAt = new EntityUpdatedAt(now);
         Note updatedNote = storedNote.withContent(content, updatedAt);
         NoteUpdate update = this.updateNoteStorage.update(updatedNote);
         boolean changedMeanwhile = update == NoteUpdate.OUTDATED;

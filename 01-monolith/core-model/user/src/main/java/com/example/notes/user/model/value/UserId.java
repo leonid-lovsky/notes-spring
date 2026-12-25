@@ -1,13 +1,15 @@
 package com.example.notes.user.model.value;
 
-import com.example.notes.user.model.constant.UserConstants;
+import com.example.notes.shared.model.constant.SharedConstants;
+import com.example.notes.shared.model.value.ValueObject;
+
 import java.util.Objects;
 import java.util.UUID;
 
-public record UserId(UUID value) {
+public record UserId(UUID value) implements ValueObject<UUID> {
 
     public UserId {
-        Objects.requireNonNull(value, UserConstants.ID_NULL_MESSAGE);
+        Objects.requireNonNull(value, SharedConstants.ID_NULL_MESSAGE);
     }
 
     public static UserId parse(String text) {

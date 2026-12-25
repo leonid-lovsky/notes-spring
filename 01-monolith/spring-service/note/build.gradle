@@ -1,4 +1,5 @@
 dependencies {
+    implementation project(':core-model:shared')
     implementation project(':core-model:note')
     implementation project(':core-service:note')
     implementation project(':core-storage:note')

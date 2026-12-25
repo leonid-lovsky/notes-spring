@@ -1,13 +1,13 @@
 package com.example.notes.storage.mongodb.note;
 
-import com.example.notes.note.model.value.CreatorId;
+import com.example.notes.note.model.value.NoteCreatorId;
 import com.example.notes.note.model.entity.Note;
 import com.example.notes.note.model.value.NoteContent;
-import com.example.notes.note.model.value.NoteCreatedAt;
 import com.example.notes.note.model.value.NoteId;
-import com.example.notes.note.model.value.NoteUpdatedAt;
-import com.example.notes.note.model.value.NoteVersion;
 import com.example.notes.storage.mongodb.MongoDBConstants;
+import com.example.notes.shared.model.value.EntityCreatedAt;
+import com.example.notes.shared.model.value.EntityUpdatedAt;
+import com.example.notes.shared.model.value.EntityVersion;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
@@ -34,7 +34,7 @@ record MongoDBNote(
     }
 
     static MongoDBNote forUpdate(Note note) {
-        long replacedVersion = note.version().value();
+        Long replacedVersion = note.version().value();
         return from(note, replacedVersion);
     }
 
@@ -43,12 +43,12 @@ record MongoDBNote(
     }
 
     Note toNote() {
-        long versionNumber = Objects.requireNonNull(this.version);
-        NoteVersion storedVersion = new NoteVersion(versionNumber);
-        NoteCreatedAt storedCreatedAt = new NoteCreatedAt(this.createdAt);
-        NoteUpdatedAt storedUpdatedAt = new NoteUpdatedAt(this.updatedAt);
+        Long versionNumber = Objects.requireNonNull(this.version);
+        EntityVersion storedVersion = new EntityVersion(versionNumber);
+        EntityCreatedAt storedCreatedAt = new EntityCreatedAt(this.createdAt);
+        EntityUpdatedAt storedUpdatedAt = new EntityUpdatedAt(this.updatedAt);
         NoteContent storedContent = new NoteContent(this.content);
-        CreatorId creatorId = new CreatorId(this.creatorUUID);
+        NoteCreatorId creatorId = new NoteCreatorId(this.creatorUUID);
         NoteId storedId = new NoteId(this.uuid);
         return new Note(storedId, storedVersion, storedCreatedAt, storedUpdatedAt, storedContent, creatorId);
     }

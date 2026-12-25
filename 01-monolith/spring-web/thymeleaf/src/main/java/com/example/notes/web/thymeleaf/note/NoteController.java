@@ -1,16 +1,16 @@
 package com.example.notes.web.thymeleaf.note;
 
-import com.example.notes.note.model.value.CreatorId;
+import com.example.notes.note.model.value.NoteCreatorId;
 import com.example.notes.note.model.entity.Note;
 import com.example.notes.note.model.value.NoteContent;
 import com.example.notes.note.model.value.NoteId;
-import com.example.notes.note.model.value.NoteVersion;
 import com.example.notes.note.service.CreateNoteService;
 import com.example.notes.note.service.ReadNoteService;
 import com.example.notes.note.service.ReadNotesService;
 import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
 import com.example.notes.web.thymeleaf.form.FormRules;
+import com.example.notes.shared.model.value.EntityVersion;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -47,7 +47,7 @@ public class NoteController {
 
     @GetMapping(NoteWebConstants.NOTES_URL)
     public String notesPage(Principal principal, Model model) {
-        CreatorId creatorId = CreatorId.parse(principal.getName());
+        NoteCreatorId creatorId = NoteCreatorId.parse(principal.getName());
         List<Note> notes = this.readNotesService.readByCreatorId(creatorId);
         model.addAttribute(NoteWebConstants.NOTES_ATTRIBUTE, notes);
         return NoteWebConstants.NOTES_VIEW;
@@ -56,7 +56,7 @@ public class NoteController {
     @GetMapping(NoteWebConstants.NOTE_URL)
     public String notePage(@PathVariable(NoteWebConstants.NOTE_ID_VARIABLE) UUID noteUUID, Principal principal, Model model) {
         NoteId noteId = new NoteId(noteUUID);
-        CreatorId creatorId = CreatorId.parse(principal.getName());
+        NoteCreatorId creatorId = NoteCreatorId.parse(principal.getName());
         Note note = this.readNoteService.readById(noteId, creatorId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute(NoteWebConstants.NOTE_ATTRIBUTE, note);
@@ -79,7 +79,7 @@ public class NoteController {
             return NoteWebConstants.NOTE_FORM_VIEW;
         }
         NoteContent content = noteForm.toNoteContent();
-        CreatorId creatorId = CreatorId.parse(principal.getName());
+        NoteCreatorId creatorId = NoteCreatorId.parse(principal.getName());
         UUID noteUUID = Objects.requireNonNullElseGet(noteForm.getNoteId(), this.idGenerator::generateId);
         NoteId noteId = new NoteId(noteUUID);
         Note note = this.createNoteService.create(noteId, content, creatorId);
@@ -90,7 +90,7 @@ public class NoteController {
     @GetMapping(NoteWebConstants.EDIT_NOTE_URL)
     public String editNotePage(@PathVariable(NoteWebConstants.NOTE_ID_VARIABLE) UUID noteUUID, Principal principal, Model model) {
         NoteId noteId = new NoteId(noteUUID);
-        CreatorId creatorId = CreatorId.parse(principal.getName());
+        NoteCreatorId creatorId = NoteCreatorId.parse(principal.getName());
         Note note = this.readNoteService.readById(noteId, creatorId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         NoteForm noteForm = new NoteForm();
@@ -108,9 +108,9 @@ public class NoteController {
             return NoteWebConstants.NOTE_FORM_VIEW;
         }
         NoteContent content = noteForm.toNoteContent();
-        CreatorId creatorId = CreatorId.parse(principal.getName());
-        long seenVersionNumber = Objects.requireNonNullElse(noteForm.getVersion(), NoteWebConstants.UNKNOWN_VERSION);
-        NoteVersion seenVersion = new NoteVersion(seenVersionNumber);
+        NoteCreatorId creatorId = NoteCreatorId.parse(principal.getName());
+        Long seenVersionNumber = Objects.requireNonNullElse(noteForm.getVersion(), NoteWebConstants.UNKNOWN_VERSION);
+        EntityVersion seenVersion = new EntityVersion(seenVersionNumber);
         NoteId noteId = new NoteId(noteUUID);
         UpdateNoteOutcome outcome = this.updateNoteService.update(noteId, seenVersion, content, creatorId);
         if (outcome == UpdateNoteOutcome.NOT_FOUND) {

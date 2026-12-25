@@ -4,7 +4,6 @@ import com.example.notes.user.model.value.NormalizedUsername;
 import com.example.notes.user.model.value.Password;
 import com.example.notes.user.model.value.PasswordHash;
 import com.example.notes.user.model.entity.User;
-import com.example.notes.user.model.value.UserCreatedAt;
 import com.example.notes.user.model.value.UserId;
 import com.example.notes.user.model.value.Username;
 import com.example.notes.user.service.CreateUserService;
@@ -13,6 +12,7 @@ import com.example.notes.user.storage.CreateUserStorage;
 import com.example.notes.user.security.PasswordHasher;
 import com.example.notes.user.storage.ReadUserStorage;
 import com.example.notes.user.storage.UserCreation;
+import com.example.notes.shared.model.value.EntityCreatedAt;
 import org.springframework.stereotype.Service;
 import org.springframework.util.IdGenerator;
 
@@ -48,7 +48,7 @@ public class SpringCreateUserService implements CreateUserService {
         UUID userUUID = this.idGenerator.generateId();
         UserId userId = new UserId(userUUID);
         Instant now = this.instantSource.instant();
-        UserCreatedAt createdAt = new UserCreatedAt(now);
+        EntityCreatedAt createdAt = new EntityCreatedAt(now);
         User user = new User(userId, createdAt, username);
         UserCreation creation = this.createUserStorage.create(user, passwordHash);
         return switch (creation) {

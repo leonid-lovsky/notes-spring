@@ -1,33 +1,35 @@
 package com.example.notes.note.model.entity;
 
-import com.example.notes.note.model.value.CreatorId;
+import com.example.notes.note.model.value.NoteCreatorId;
 import com.example.notes.note.model.constant.NoteConstants;
 import com.example.notes.note.model.value.NoteContent;
-import com.example.notes.note.model.value.NoteCreatedAt;
 import com.example.notes.note.model.value.NoteId;
-import com.example.notes.note.model.value.NoteUpdatedAt;
-import com.example.notes.note.model.value.NoteVersion;
+import com.example.notes.shared.model.constant.SharedConstants;
+import com.example.notes.shared.model.entity.Entity;
+import com.example.notes.shared.model.value.EntityCreatedAt;
+import com.example.notes.shared.model.value.EntityUpdatedAt;
+import com.example.notes.shared.model.value.EntityVersion;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 
-public record Note(NoteId id, NoteVersion version, NoteCreatedAt createdAt, NoteUpdatedAt updatedAt, NoteContent content, CreatorId creatorId) {
+public record Note(NoteId id, EntityVersion version, EntityCreatedAt createdAt, EntityUpdatedAt updatedAt, NoteContent content, NoteCreatorId creatorId) implements Entity<NoteId> {
 
     public Note {
-        Objects.requireNonNull(id, NoteConstants.ID_NULL_MESSAGE);
-        Objects.requireNonNull(version, NoteConstants.VERSION_NULL_MESSAGE);
-        Objects.requireNonNull(createdAt, NoteConstants.CREATED_AT_NULL_MESSAGE);
-        Objects.requireNonNull(updatedAt, NoteConstants.UPDATED_AT_NULL_MESSAGE);
+        Objects.requireNonNull(id, SharedConstants.ID_NULL_MESSAGE);
+        Objects.requireNonNull(version, SharedConstants.VERSION_NULL_MESSAGE);
+        Objects.requireNonNull(createdAt, SharedConstants.CREATED_AT_NULL_MESSAGE);
+        Objects.requireNonNull(updatedAt, SharedConstants.UPDATED_AT_NULL_MESSAGE);
         Objects.requireNonNull(content, NoteConstants.CONTENT_NULL_MESSAGE);
         Objects.requireNonNull(creatorId, NoteConstants.CREATOR_NULL_MESSAGE);
     }
 
-    public Note(NoteId id, NoteCreatedAt createdAt, NoteContent content, CreatorId creatorId) {
-        NoteUpdatedAt initialUpdatedAt = new NoteUpdatedAt(createdAt.value());
-        this(id, NoteVersion.INITIAL, createdAt, initialUpdatedAt, content, creatorId);
+    public Note(NoteId id, EntityCreatedAt createdAt, NoteContent content, NoteCreatorId creatorId) {
+        EntityUpdatedAt initialUpdatedAt = new EntityUpdatedAt(createdAt.value());
+        this(id, EntityVersion.INITIAL, createdAt, initialUpdatedAt, content, creatorId);
     }
 
-    public Note withContent(NoteContent newContent, NoteUpdatedAt changedAt) {
+    public Note withContent(NoteContent newContent, EntityUpdatedAt changedAt) {
         return new Note(this.id, this.version, this.createdAt, changedAt, newContent, this.creatorId);
     }
 

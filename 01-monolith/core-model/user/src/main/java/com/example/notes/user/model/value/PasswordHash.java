@@ -1,9 +1,10 @@
 package com.example.notes.user.model.value;
 
 import com.example.notes.user.model.constant.UserConstants;
+import com.example.notes.shared.model.value.ValueObject;
 import java.util.Objects;
 
-public record PasswordHash(String value) {
+public record PasswordHash(String value) implements ValueObject<String> {
 
     public PasswordHash {
         Objects.requireNonNull(value, UserConstants.PASSWORD_HASH_NULL_MESSAGE);

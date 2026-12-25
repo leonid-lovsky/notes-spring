@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter'
+    runtimeOnly project(':core-model:shared')
     runtimeOnly project(':core-validation')
     runtimeOnly project(':core-model:user')
     runtimeOnly project(':core-model:note')

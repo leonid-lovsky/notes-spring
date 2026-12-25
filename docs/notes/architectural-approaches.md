@@ -115,7 +115,7 @@ What has proved itself: a function of a note touches no module of the user, a pa
 
 What is not proved: that the whole is clear to a beginner, which is the measure of the success. Nobody but the author and the assistant has read it, and each part being clear says nothing about the way through 24 modules. The movability to another language is not tried either. The documents grow faster than the code, and several outdated records were found on this day alone.
 
-Recommended and not decided: the trial with a reader described above as soon as a note can be deleted; the type for the one who asks before the deletion, because the deletion would repeat the misleading `CreatorId`; and after it a change of the structure only where a function has met an obstacle.
+Recommended and not decided: the trial with a reader described above as soon as a note can be deleted; the type for the one who asks before the deletion, because the deletion would repeat the misleading `NoteCreatorId`; and after it a change of the structure only where a function has met an obstacle.
 
 **A model for other applications.** The author wishes, as said on 25 December 2026, that the application serves as a model for others that developers often write for practice: a blog, a shop, reminders, a list of tasks, a notice board, a chat, a service of short links. Recommended: the model is the structure and not a general code. The user, sign-in, the common fields, the ports of the storage and the check of values pass to another application as they are, while the record, its rules and its pages are its own. A universal record or service is not written, because one application does not show what is common, and `core` would become harder to read. A list of tasks, reminders, a blog and a notice board are near to the notes; a shop, which changes several records at once, and a chat need more than the ports promise now. The test is a copy in which the notes become a list of tasks: `user`, `spring-security` and the modules of the DBMS except their schemas stay unchanged, and a storage that is not needed is removed with its module and its starting point. What has to be changed beyond that shows where parts are still mixed; one such place was known, the classes of the user and of the note in one package of each storage, which were divided on 25 December 2026. It makes sense once a note can be created on its page.
 
@@ -196,7 +196,7 @@ Whether the core has arrived is checked by three questions: does it import nothi
 
 | Place | What it is | Recommended | Step |
 |---|---|---|---|
-| `UserId.parse`, `UserId.asText`, `CreatorId.parse` | the form of a UUID in a session | move to the one place that finds the signed-in user; they were to disappear with an identifier that holds a text, which was withdrawn | with that place |
+| `UserId.parse`, `UserId.asText`, `NoteCreatorId.parse` | the form of a UUID in a session | move to the one place that finds the signed-in user; they were to disappear with an identifier that holds a text, which was withdrawn | with that place |
 | `USERNAME_TAKEN_MESSAGE`, `USER_NOT_FOUND_MESSAGE` | texts for a reader of a log or an exception | the first leaves with its exception, the second moves to `spring-security`, its only user | 5; the second at any time |
 | `PASSWORD_HASH_MAX_LENGTH` | the length of a column, used by `JPAUser` alone | moves to the storage with JPA | 4 |
 | the constructors of the values | an exception for an invalid value, so the function has no answer for some arguments | both forms tried on 25 December 2026: the exception is taken, as the one that a beginner reads without an explanation; the form asks `RULES.brokenBy(text)` first, which is pure and answers for every text | 6, done |
@@ -210,7 +210,7 @@ The ports and the interfaces of the services stay: a declaration carries nothing
 | one interface of a storage for all operations (done on 25 December 2026) | search in Elasticsearch, 40; separate models for reading and writing, 78 | an interface for each operation, as in buckpal; one adapter may implement several |
 | `User` holds the hash of the password (done on 25 December 2026) | an identity provider keeps the password, 42 and 46 | the hash leaves `User` and is passed to the storage beside it, so that one record is still written at once |
 | the outcome of a creation: an enum in the storages, for a note since 25 December 2026, and an exception in the service of a user | the REST API, GraphQL, gRPC, a broker, each with its own form of a refusal | an outcome as a value, of one form for every creation |
-| users and notes in one module, and `UserId` inside a note (done on 25 December 2026) | separate services, 56 and 60 | modules by function, and `CreatorId` in a note |
+| users and notes in one module, and `UserId` inside a note (done on 25 December 2026) | separate services, 56 and 60 | modules by function, and `NoteCreatorId` in a note |
 | `NoteId.random` and `UserId.random` created the UUID in `core`, and `NoteController` once more by itself (done on 25 December 2026) | another generator, such as one of version 7 | the methods left `core`, and the services and the pages take `IdGenerator` of Spring; the identifiers go on holding a UUID, as [record-keys.md](record-keys.md#another-generator-or-a-store-without-uuids) explains |
 | `CurrentTime` in `spring-service`, there twice, once for each function (done on 25 December 2026) | another source of the time | `InstantSource` of the JDK, taken by the services |
 
@@ -241,7 +241,7 @@ The ports and the interfaces of the services stay: a declaration carries nothing
 | declarative | rules as lists | none |
 | layered | – | in its classic form the domain depends on the storage below it, which is the opposite of the common rule; only its order of the layers is kept |
 
-Every field is a value object since 25 December 2026: `NoteVersion`, `NoteCreatedAt` and `NoteUpdatedAt`, the same three for a user, and `NormalizedUsername` joined the others. No field of a model, no action of `core-service` and no operation of `core-storage` names a type of the JDK any more; `UUID`, `Instant`, `long` and `String` stand only inside a value, so a move to another language replaces them there. What still takes a text are `UserId.parse`, `UserId.asText` and `CreatorId.parse`, the form of an identifier in a session, and the rules, which are about texts. A note and a user have types of their own, as `NoteId` and `UserId` do, because the two functions do not know each other; the price is three pairs of like records. An interface for each field is not: a field has one meaning and one implementation, its type already hides the representation, and a reader would open two files in place of one.
+Every field is a value object since 25 December 2026: the version, the date of creation, the date of the last change and `NormalizedUsername` joined the others. No field of a model, no action of `core-service` and no operation of `core-storage` names a type of the JDK any more; `UUID`, `Instant`, `Long` and `String` stand only inside a value, so a move to another language replaces them there. What still takes a text are `UserId.parse`, `UserId.asText` and `NoteCreatorId.parse`, the form of an identifier in a session, and the rules, which are about texts. A note and a user have an identifier of their own, `NoteId` and `UserId`, and share the types of the version and the dates, as described below. An interface for each field is not: a field has one meaning and one implementation, its type already hides the representation, and a reader would open two files in place of one.
 
 **Where the constants of a model stand.** The author asked on 25 December 2026 why `Note` went down into `model.entity` while `NoteConstants` stood above it in `model`. The cause was technical: the values use the constants and the entity uses the values, so with the entity and the constants together in `model` the packages would refer to each other in a circle. The result was the wrong way round for a reader, who opened the package of a note and found messages and lengths first and the note one level deeper.
 
@@ -252,22 +252,30 @@ Every field is a value object since 25 December 2026: `NoteVersion`, `NoteCreate
 | three packages side by side, `model.entity`, `model.value` and `model.constant`; chosen by the author on the same day | every package is named after what it holds, nothing stands outside of a kind, and the references go one way: the entity to the values, both to the constants | one more package with one file for each function |
 | each constant in the class that it belongs to, such as `NoteContent.MAX_LENGTH` | no file of constants, and a reason to change stands in one place | the rule of `CLAUDE.md` that constants stand in a file of their own |
 
-**A common ancestor, generics and interfaces for the models.** The author wants the entities and the values to have a common ancestor each, so that the declaration says of which kind a type is, and asked on 25 December 2026 whether they should be generic or interfaces, for the sake of moving the core elsewhere. Tried on a copy with all the tests in the five combinations; the project is not changed yet.
+**A common ancestor, generics and interfaces for the models.** The author wants the entities and the values to have a common ancestor each, so that the declaration says of which kind a type is, and asked on 25 December 2026 whether they should be generic or interfaces, for the sake of moving the core elsewhere. Tried on a copy with all the tests in the five combinations, and done on the same day at the word of the author.
 
 | Way | What the trial showed | Judgement |
 |---|---|---|
-| an interface as the ancestor, `ValueObject<T>` with `value()` and `Entity<I>` with `id()`, the version and the dates, which the records implement | works; `NoteId(UUID value) implements ValueObject<UUID>` says its kind at once, and a value whose field has another name does not compile. No code calls the ancestors so far, and the version has to hold a `Long` in place of a `long` | recommended |
+| an interface as the ancestor, `ValueObject<T>` with `value()` and `Entity<I>` with `id()`, the version and the dates, which the records implement | works; `NoteId(UUID value) implements ValueObject<UUID>` says its kind at once, and a value whose field has another name does not compile. No code calls the ancestors so far, and the version has to hold a `Long` in place of a `long` | done |
 | a base class as the ancestor | does not compile: a record extends no class | not possible with records |
 | equality or the hidden text written once in the ancestor | does not compile: an interface may not define `equals`, `hashCode` or `toString` | they stay in each record |
 | each value an interface, such as `Username` | `Username name = () -> "not a username !!"` compiles, so the rules can be passed by, and two names with the same text are not equal | rejected: the constructor of the record is what guarantees the rules |
 | one generic value in place of several, such as `Id<Note>` | the identifier of a note equals the one of a user with the same UUID, because Java forgets the parameter when the program runs, and a log shows `Id` for both | rejected |
 | each model an interface, such as `Note` | not tried, the reasons are those of a value: a class of JPA could stand in for the note, which may change and has not passed the checks of the constructor | rejected |
 
-The core does not become easier to move by an ancestor. It is easy to move because no signature names a type of the JDK, and a record is a plain structure in every language; what the ancestor gives is clarity and likeness. It reverses the rule of `CLAUDE.md` that like parts have no common ancestor, which was meant for a universal entity with code of its own: here nothing is inherited but the names of the fields, and the rule is to be corrected with the step.
+The core does not become easier to move by an ancestor. It is easy to move because no signature names a type of the JDK, and a record is a plain structure in every language; what the ancestor gives is clarity and likeness. It reverses the rule of `CLAUDE.md` that like parts have no common ancestor, which was meant for a universal entity with code of its own: here nothing is inherited but the names of the fields, and the rule now says so.
 
-The version and the dates mean the same in every entity, as the author remarked, so one type of each serves all of them, in place of a pair for each function; the identifier stays separate, because exchanging a note and a user is a real mistake and exchanging their versions is hardly one. The types and the ancestors would stand in a module `core-model/shared` with the packages `shared.model.entity` and `shared.model.value`; dddsample keeps its interface `ValueObject` in a package `shared` as well. With them `core` has 56 files in place of 53 and 392 lines in place of 387, and every new entity saves three types. The names `Version` and `CreatedAt` were tried first, and `Version` met the annotation `@Version` of Spring Data and Jakarta Persistence in all six mapped classes; `EntityVersion`, `EntityCreatedAt` and `EntityUpdatedAt` have no such trouble. When the functions become services, the module goes with each of them as `core-validation` does.
+The version and the dates mean the same in every entity, as the author remarked, so one type of each serves all of them, in place of a pair for each function; the identifier stays separate, because exchanging a note and a user is a real mistake and exchanging their versions is hardly one. The types and the ancestors stand in a module `core-model/shared` with the packages `shared.model.entity`, `shared.model.value` and `shared.model.constant`; dddsample keeps its interface `ValueObject` in a package `shared` as well. With them `core` has a few files more, and every new entity saves three types. The names `Version` and `CreatedAt` were tried first, and `Version` met the annotation `@Version` of Spring Data and Jakarta Persistence in all six mapped classes; `EntityVersion`, `EntityCreatedAt` and `EntityUpdatedAt` have no such trouble. When the functions become services, the module goes with each of them as `core-validation` does.
 
-The names follow one rule then: the first word says whose the value is, `Note`, `User` or `Entity` for all, and it is left out only where the word can belong to nothing else, such as `Password`. `CreatorId` breaks it, because a group or a comment will have a creator as well; `NoteCreatorId` is recommended, and `NoteOwnerId` later.
+The name `shared` was chosen by the assistant, and the author does not like it: it says who uses the module and not what it holds, and anything could be put under it. Not decided:
+
+| Name | For | Against |
+|---|---|---|
+| module `core-model/entity`, packages `model.entity`, `model.value` and `model.constant`, and `EntityConstants`; recommended | the module is named after what it describes, as `note` and `user` are, and the first word of `EntityVersion` is its module, as with `NoteContent`; a package without a function in front belongs to none, as `validation` does, and the Spring PetClinic keeps its `BaseEntity` in a package `model` too | `ValueObject` stands in a module named after the entity |
+| `core-model/base` | short, known from `BaseEntity` | reads as base classes, which hold code |
+| `core-model/common` | the most usual word | says as little as `shared` |
+
+The names follow one rule: the first word says whose the value is, `Note`, `User` or `Entity` for all, and it is left out only where the word can belong to nothing else, such as `Password`. `CreatorId` broke it, because a group or a comment will have a creator as well, and became `NoteCreatorId`; an owner will be a `NoteOwnerId`.
 
 DRY, KISS, object-oriented programming and SOLID, which the author added to the list, can be followed as well, but not each to its limit at once. SOLID contradicts nothing here: one action for an interface, narrow ports and dependencies inwards are its principles. The others pull in different directions in three places:
 
@@ -307,7 +315,7 @@ The structure since 25 December 2026:
 ```
 core-validation/        what a rule is                              no technology
 core-model/             what there is
-    user/  note/
+    shared/  user/  note/
 core-service/          what can be done
     user/  note/
 core-storage/           what is needed of a storage
@@ -328,7 +336,7 @@ spring-application/     what is started
     jpa/  jdbc/  mongodb/
 ```
 
-The dependencies go one way, from the modules of Spring to those of `core`. There are 24 modules and no more than two levels. `user` and `note` share only the language of the rules. A module `core-model/record` for the dates was rejected, because nothing whole was left for it.
+The dependencies go one way, from the modules of Spring to those of `core`. There are 25 modules and no more than two levels. `user` and `note` share the language of the rules and `core-model/shared`, which says what an entity and a value are and holds the version and the dates that every entity has. A module `core-model/record` for the dates alone had been rejected before, because nothing whole was left for it.
 
 **The structure tried by functions.** Six changes were made after the division, on 25 December 2026, and git shows which modules each of them touched, the tests aside:
 
@@ -403,31 +411,31 @@ What is uneven, in the order in which the assistant recommends to take it; none 
 | `StorageTests` | since the change of a note it also tests the rules of the services | the tests of the services in a class of their own |
 | `ReadUserStorage`, `UserConstants` | three methods for three callers; the constants of the name, the password and its hash together | divided when a user is changed, in step 9 |
 
-**`CreatorId` and `UserId`**, asked by the author on 25 December 2026: are they compatible, and can they come apart? For the compiler they are two types, and neither is accepted in place of the other. They agree only by the value: both hold the UUID of the user. No class of the application turns one into the other; both are read from `Principal.getName()`, `UserId` in `LayoutControllerAdvice` and `CreatorId` in five methods of `NoteController`. What follows:
+**`NoteCreatorId` and `UserId`**, asked by the author on 25 December 2026: are they compatible, and can they come apart? For the compiler they are two types, and neither is accepted in place of the other. They agree only by the value: both hold the UUID of the user. No class of the application turns one into the other; both are read from `Principal.getName()`, `UserId` in `LayoutControllerAdvice` and `NoteCreatorId` in five methods of `NoteController`. What follows:
 
 | What may happen | What the user would see | What guards against it |
 |---|---|---|
 | one type is mistaken for the other in the code | nothing, it does not compile | the types |
 | one of them gets another representation, such as a text | an error of every page of notes | the page tests, which sign in and create a note |
-| the name of the principal becomes the subject of an identity provider, in 42 or 46, and this is a UUID as well | **no error: the text is read as a `CreatorId`, no note has it, and the list is empty** | nothing yet |
+| the name of the principal becomes the subject of an identity provider, in 42 or 46, and this is a UUID as well | **no error: the text is read as a `NoteCreatorId`, no note has it, and the list is empty** | nothing yet |
 | a user is deleted and the notes stay | notes without a user | the foreign key in PostgreSQL and MySQL, nothing in MongoDB; decided with step 9.4 |
 | a note is handed over, in 13 | the creator is no longer the one who may change it | an owner of its own beside the creator, as planned; what this asks of the present code is described below |
 
 The third row is the only silent one. Its remedy is one place that finds the user of the application from the signed-in principal, in place of the six that read the name now. Recommended and not decided: before the REST API, which would add more such places, and in any case before 42. One common type for both was rejected again: the notes would need the model of the users.
 
-**The creator, the owner and the one who asks.** The author reminded on 25 December 2026 that an `OwnerId` will be needed as well. Until 13 the note has one field, as decided, and nothing is added in advance. The question showed something else: `CreatorId` stands for two things now. In `Note` it says who created the note. In the parameters of the four actions, `create`, `readById`, `readByCreatorId` and `update`, it says who is asking, and the two are equal only as long as nobody but the creator may do anything with a note. In 06 a user with a role asks, who is neither the creator nor the owner; in 08 somebody without an account does.
+**The creator, the owner and the one who asks.** The author reminded on 25 December 2026 that an `NoteOwnerId` will be needed as well. Until 13 the note has one field, as decided, and nothing is added in advance. The question showed something else: `NoteCreatorId` stands for two things now. In `Note` it says who created the note. In the parameters of the four actions, `create`, `readById`, `readByCreatorId` and `update`, it says who is asking, and the two are equal only as long as nobody but the creator may do anything with a note. In 06 a user with a role asks, who is neither the creator nor the owner; in 08 somebody without an account does.
 
 | Way | What it gives | What has to be given up |
 |---|---|---|
-| `CreatorId` stays the parameter, and 13 puts `OwnerId` in its place | nothing to do now | the signatures of the actions change in 06 and again in 13, with every page and the REST API that call them |
+| `NoteCreatorId` stays the parameter, and 13 puts `NoteOwnerId` in its place | nothing to do now | the signatures of the actions change in 06 and again in 13, with every page and the REST API that call them |
 | one type for a user of the notes, and the role only in the name of the field | the fewest types, and an equality without a conversion | the creator and the owner can be exchanged in a constructor without an error of the compiler, and the wrong user gets the rights |
-| `CreatorId` and later `OwnerId` for the fields of the note, and a type of its own for the one who asks | every name says what it means; 06 and 13 change the rule of access and the storage, and leave the signatures of the actions | one more small type, and a comparison of two types by their value, kept in the one place that decides about access |
+| `NoteCreatorId` and later `NoteOwnerId` for the fields of the note, and a type of its own for the one who asks | every name says what it means; 06 and 13 change the rule of access and the storage, and leave the signatures of the actions | one more small type, and a comparison of two types by their value, kept in the one place that decides about access |
 
 The third way is recommended and not decided; `RequesterId` is proposed as the name of the type. The separate types for the roles have an example in the samples of Vaughn Vernon's book on Domain-Driven Design, whose [context of collaboration](https://github.com/VaughnVernon/IDDD_Samples/tree/master/iddd_collaboration/src/main/java/com/saasovation/collaboration/domain/model/collaborator) has `Creator`, `Owner`, `Author`, `Moderator` and `Participant`, none of which equals another one with the same data, and obtains all of them from the user of another context through one interface, `CollaboratorService`. The type for the one who asks is not taken from there.
 
-It belongs to the step that finds the signed-in user in one place: this place then returns the one who asks, and not a `CreatorId` as the recommendation above assumed. With the REST API built before it, the change would concern twice as many callers.
+It belongs to the step that finds the signed-in user in one place: this place then returns the one who asks, and not a `NoteCreatorId` as the recommendation above assumed. With the REST API built before it, the change would concern twice as many callers.
 
-**What comes from outside: who, when and which identifier.** Thought through on 25 December 2026 at the command of the author. The questions about another generator, about the present time and about `CreatorId` had one cause: a value that the application receives from its surroundings was fetched wherever it was needed, the identifier in three places, the time in two and the signed-in user in six. Each should enter through one place. The time and the identifier do so since the same day; the signed-in user is a recommendation and not a decision.
+**What comes from outside: who, when and which identifier.** Thought through on 25 December 2026 at the command of the author. The questions about another generator, about the present time and about `NoteCreatorId` had one cause: a value that the application receives from its surroundings was fetched wherever it was needed, the identifier in three places, the time in two and the signed-in user in six. Each should enter through one place. The time and the identifier do so since the same day; the signed-in user is a recommendation and not a decision.
 
 For the time and the identifier no interface of the project is needed, contrary to what was recommended before:
 

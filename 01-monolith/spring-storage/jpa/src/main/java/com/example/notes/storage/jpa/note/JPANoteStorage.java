@@ -1,6 +1,6 @@
 package com.example.notes.storage.jpa.note;
 
-import com.example.notes.note.model.value.CreatorId;
+import com.example.notes.note.model.value.NoteCreatorId;
 import com.example.notes.note.model.entity.Note;
 import com.example.notes.note.model.value.NoteId;
 import com.example.notes.note.storage.CreateNoteStorage;
@@ -46,7 +46,7 @@ class JPANoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNotesSto
     }
 
     @Override
-    public List<Note> readByCreatorId(CreatorId creatorId) {
+    public List<Note> readByCreatorId(NoteCreatorId creatorId) {
         return this.noteRepository.findByCreatorUUID(creatorId.value()).stream()
             .map(JPANote::toNote)
             .toList();

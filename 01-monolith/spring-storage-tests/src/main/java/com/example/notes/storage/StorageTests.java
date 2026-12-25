@@ -1,11 +1,9 @@
 package com.example.notes.storage;
 
-import com.example.notes.note.model.value.CreatorId;
+import com.example.notes.note.model.value.NoteCreatorId;
 import com.example.notes.note.model.entity.Note;
 import com.example.notes.note.model.value.NoteContent;
-import com.example.notes.note.model.value.NoteCreatedAt;
 import com.example.notes.note.model.value.NoteId;
-import com.example.notes.note.model.value.NoteUpdatedAt;
 import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
 import com.example.notes.note.storage.CreateNoteStorage;
@@ -17,7 +15,6 @@ import com.example.notes.note.storage.UpdateNoteStorage;
 import com.example.notes.user.model.value.Password;
 import com.example.notes.user.model.value.PasswordHash;
 import com.example.notes.user.model.entity.User;
-import com.example.notes.user.model.value.UserCreatedAt;
 import com.example.notes.user.model.value.UserId;
 import com.example.notes.user.model.value.Username;
 import com.example.notes.user.service.CreateUserService;
@@ -26,6 +23,8 @@ import com.example.notes.user.storage.CreateUserStorage;
 import com.example.notes.user.storage.ReadPasswordHashStorage;
 import com.example.notes.user.storage.ReadUserStorage;
 import com.example.notes.user.storage.UserCreation;
+import com.example.notes.shared.model.value.EntityCreatedAt;
+import com.example.notes.shared.model.value.EntityUpdatedAt;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -51,9 +50,9 @@ public abstract class StorageTests {
     private static final NoteContent OTHER_CONTENT = new NoteContent("");
     private static final Instant CREATED_AT = Instant.parse("2026-12-19T10:15:30.123Z");
     private static final Instant UPDATED_AT = Instant.parse("2026-12-20T10:15:30.123Z");
-    private static final UserCreatedAt USER_CREATED_AT = new UserCreatedAt(CREATED_AT);
-    private static final NoteCreatedAt NOTE_CREATED_AT = new NoteCreatedAt(CREATED_AT);
-    private static final NoteUpdatedAt NOTE_UPDATED_AT = new NoteUpdatedAt(UPDATED_AT);
+    private static final EntityCreatedAt USER_CREATED_AT = new EntityCreatedAt(CREATED_AT);
+    private static final EntityCreatedAt NOTE_CREATED_AT = new EntityCreatedAt(CREATED_AT);
+    private static final EntityUpdatedAt NOTE_UPDATED_AT = new EntityUpdatedAt(UPDATED_AT);
     private static final List<String> TIME_ZONES = List.of("America/New_York", "Asia/Tokyo");
     private static final int ROUNDS = 20;
 
@@ -164,7 +163,7 @@ public abstract class StorageTests {
     @Test
     void onlyOneOfTwoSimultaneousNotesIsCreated() throws Exception {
         User creator = createUser();
-        CreatorId creatorId = creatorId(creator);
+        NoteCreatorId creatorId = creatorId(creator);
         for (int round = 0; round < ROUNDS; round++) {
             NoteId noteId = randomNoteId();
             Note note = new Note(noteId, NOTE_CREATED_AT, CONTENT, creatorId);
@@ -182,7 +181,7 @@ public abstract class StorageTests {
         Note note = createNote(creator);
         createNote(otherUser);
 
-        CreatorId creatorId = creatorId(creator);
+        NoteCreatorId creatorId = creatorId(creator);
         List<Note> notes = this.readNotesStorage.readByCreatorId(creatorId);
 
         assertThat(notes).usingRecursiveFieldByFieldElementComparator().containsExactly(note);
@@ -192,7 +191,7 @@ public abstract class StorageTests {
     void creationNeverOverwritesANote() {
         User creator = createUser();
         Note note = createNote(creator);
-        CreatorId creatorId = creatorId(creator);
+        NoteCreatorId creatorId = creatorId(creator);
         Note sameNote = new Note(note.id(), NOTE_CREATED_AT, OTHER_CONTENT, creatorId);
 
         NoteCreation creation = this.createNoteStorage.create(sameNote);
@@ -235,7 +234,7 @@ public abstract class StorageTests {
     void updateNeverCreatesANote() {
         User creator = createUser();
         NoteId noteId = randomNoteId();
-        CreatorId creatorId = creatorId(creator);
+        NoteCreatorId creatorId = creatorId(creator);
         Note missingNote = new Note(noteId, NOTE_CREATED_AT, CONTENT, creatorId);
 
         NoteUpdate update = this.updateNoteStorage.update(missingNote);
@@ -261,7 +260,7 @@ public abstract class StorageTests {
     void onlyTheVersionThatWasSeenIsUpdated() {
         User creator = createUser();
         Note note = createNote(creator);
-        CreatorId creatorId = creatorId(creator);
+        NoteCreatorId creatorId = creatorId(creator);
 
         UpdateNoteOutcome first = this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, creatorId);
         UpdateNoteOutcome second = this.updateNoteService.update(note.id(), note.version(), CONTENT, creatorId);
@@ -274,7 +273,7 @@ public abstract class StorageTests {
     @Test
     void sameTextSentTwiceAtOnceIsSavedOnce() throws Exception {
         User creator = createUser();
-        CreatorId creatorId = creatorId(creator);
+        NoteCreatorId creatorId = creatorId(creator);
         for (int round = 0; round < ROUNDS; round++) {
             Note note = createNote(creator);
 
@@ -290,7 +289,7 @@ public abstract class StorageTests {
         User creator = createUser();
         User otherUser = createUser();
         Note note = createNote(creator);
-        CreatorId otherCreatorId = creatorId(otherUser);
+        NoteCreatorId otherCreatorId = creatorId(otherUser);
 
         UpdateNoteOutcome outcome = this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, otherCreatorId);
 
@@ -325,7 +324,7 @@ public abstract class StorageTests {
 
     private Note createNote(User creator) {
         NoteId noteId = randomNoteId();
-        CreatorId creatorId = creatorId(creator);
+        NoteCreatorId creatorId = creatorId(creator);
         Note note = new Note(noteId, NOTE_CREATED_AT, CONTENT, creatorId);
         this.createNoteStorage.create(note);
         return note;
@@ -336,8 +335,8 @@ public abstract class StorageTests {
         return new NoteId(noteUUID);
     }
 
-    private static CreatorId creatorId(User creator) {
-        return new CreatorId(creator.id().value());
+    private static NoteCreatorId creatorId(User creator) {
+        return new NoteCreatorId(creator.id().value());
     }
 
     private static User newUser(Username username) {

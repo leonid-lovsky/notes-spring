@@ -1,14 +1,14 @@
 package com.example.notes.service.note;
 
-import com.example.notes.note.model.value.CreatorId;
+import com.example.notes.note.model.value.NoteCreatorId;
 import com.example.notes.note.model.entity.Note;
 import com.example.notes.note.model.value.NoteContent;
-import com.example.notes.note.model.value.NoteCreatedAt;
 import com.example.notes.note.model.value.NoteId;
 import com.example.notes.note.service.CreateNoteService;
 import com.example.notes.note.storage.CreateNoteStorage;
 import com.example.notes.note.storage.NoteCreation;
 import com.example.notes.note.storage.ReadNoteStorage;
+import com.example.notes.shared.model.value.EntityCreatedAt;
 import org.springframework.stereotype.Service;
 import org.springframework.util.IdGenerator;
 
@@ -34,9 +34,9 @@ public class SpringCreateNoteService implements CreateNoteService {
     }
 
     @Override
-    public Note create(NoteId id, NoteContent content, CreatorId creatorId) {
+    public Note create(NoteId id, NoteContent content, NoteCreatorId creatorId) {
         Instant now = this.instantSource.instant();
-        NoteCreatedAt createdAt = new NoteCreatedAt(now);
+        EntityCreatedAt createdAt = new EntityCreatedAt(now);
         Note note = new Note(id, createdAt, content, creatorId);
         NoteCreation creation = this.createNoteStorage.create(note);
         if (creation == NoteCreation.CREATED) {

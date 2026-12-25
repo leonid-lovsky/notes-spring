@@ -3,12 +3,12 @@ package com.example.notes.storage.jpa.user;
 import com.example.notes.user.model.value.PasswordHash;
 import com.example.notes.user.model.entity.User;
 import com.example.notes.user.model.constant.UserConstants;
-import com.example.notes.user.model.value.UserCreatedAt;
 import com.example.notes.user.model.value.UserId;
-import com.example.notes.user.model.value.UserUpdatedAt;
-import com.example.notes.user.model.value.UserVersion;
 import com.example.notes.user.model.value.Username;
 import com.example.notes.storage.jpa.JPAConstants;
+import com.example.notes.shared.model.value.EntityCreatedAt;
+import com.example.notes.shared.model.value.EntityUpdatedAt;
+import com.example.notes.shared.model.value.EntityVersion;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -64,10 +64,10 @@ class JPAUser {
     }
 
     User toUser() {
-        long versionNumber = Objects.requireNonNull(this.version);
-        UserVersion storedVersion = new UserVersion(versionNumber);
-        UserCreatedAt storedCreatedAt = new UserCreatedAt(this.createdAt);
-        UserUpdatedAt storedUpdatedAt = new UserUpdatedAt(this.updatedAt);
+        Long versionNumber = Objects.requireNonNull(this.version);
+        EntityVersion storedVersion = new EntityVersion(versionNumber);
+        EntityCreatedAt storedCreatedAt = new EntityCreatedAt(this.createdAt);
+        EntityUpdatedAt storedUpdatedAt = new EntityUpdatedAt(this.updatedAt);
         Username storedUsername = new Username(this.username);
         UserId storedId = new UserId(this.uuid);
         return new User(storedId, storedVersion, storedCreatedAt, storedUpdatedAt, storedUsername);
