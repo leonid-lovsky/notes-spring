@@ -7,7 +7,7 @@ This note compares the architecture of `01-monolith` with the main architectural
 The application is a monolith with a hexagonal architecture, ports and adapters, on the side of the storage and a classic layered one on the side of the pages:
 
 ```
-spring-web/thymeleaf ──> core-use-case <── spring-service ──> core-storage <── spring-storage/jpa | spring-storage/jdbc | spring-storage/mongodb
+spring-web/thymeleaf ──> core-service <── spring-service ──> core-storage <── spring-storage/jpa | spring-storage/jdbc | spring-storage/mongodb
 ```
 
 The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and `spring-storage-tests` have left `core`, `core` has been divided into eight and `spring-service` into two, and there are twenty-three. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
@@ -18,7 +18,7 @@ The marks, out of 10, are a judgement from reading the code and not a measuremen
 
 | Approach | Mark | What corresponds | What does not | Needed more fully in 01 |
 |---|---|---|---|---|
-| Hexagonal | 9 | the ports of the storage belong to `core` and have three adapters; the use cases, such as `CreateUserUseCase`, are the entry ports; a service cannot use JPA, because the library is not among the dependencies of `core` | the pages see the ports of the storage and could pass by the services | yes, by the time the services hold rules of access |
+| Hexagonal | 9 | the ports of the storage belong to `core` and have three adapters; the use cases, such as `CreateUserService`, are the entry ports; a service cannot use JPA, because the library is not among the dependencies of `core` | the pages see the ports of the storage and could pass by the services | yes, by the time the services hold rules of access |
 | Layered | 8 | the layers of a page, a service and a storage, with dependencies in one direction; since 20 December 2026 the names of the classes tell them apart and no longer the packages | the same possible bypass; the storage depends on the core rather than the service on the storage, which is deliberate | yes, for the same reason |
 | Onion | 8 | dependencies point inwards, and the domain knows nothing about the storage | the domain, the services and the ports share one module, so the compiler does not check the boundaries between them | no |
 | Clean | 6 | the rule of dependencies | `core` uses Spring and Spring Security, and the services return the domain objects themselves | none for the hash of the password, which left `User` on 25 December 2026 |
@@ -31,7 +31,7 @@ Command query responsibility segregation, an event-driven architecture and micro
 
 The services with the model are the application itself, the controllers are wrappers around it, and the storages are replaceable details that owe it certain guarantees, such as the uniqueness of a username. Both sides depend on `core`, which knows neither:
 
-- A service calls the storage against the direction of the dependency, so the interface in between, such as `CreateNotePort`, is indispensable.
+- A service calls the storage against the direction of the dependency, so the interface in between, such as `CreateNoteStorage`, is indispensable.
 - A controller calls a service in the direction of the dependency, so the interface there is not needed for the boundary; the use cases are interfaces because they describe in `core` what `spring-service` carries out and because the project wants classes to depend on interfaces and every service to be built alike.
 
 The ideal of the author is that the view reports what the user does without knowing who listens, and that the application announces its changes to the views without knowing them. 01 has the first half: a form sends a request, Spring MVC finds the method that is subscribed to its address with a mapping such as `@PostMapping`, and the controller translates the request into the language of the application. It calls the service directly rather than through an event, because a request needs its answer at once, a refusal such as a taken username included, and an event returns none. A callback in place of the returned value was considered for the same call: it would need an object for each request, because one controller serves all of them.
@@ -55,7 +55,7 @@ The overall mark is 8 of 10. It is to be reviewed after the two operations of th
 
 In the order of importance:
 
-1. **The hash of the password reached the web layer.** Corrected on 25 December 2026: `User` holds no hash. `CreateUserPort.create` takes it beside the user, so that one record is still written at once, and only sign-in reads it, through `ReadPasswordHashPort`, at the price of one more query at sign-in. The data of sign-in are thereby separate from those of the application, as the move to an identity provider needs.
+1. **The hash of the password reached the web layer.** Corrected on 25 December 2026: `User` holds no hash. `CreateUserStorage.create` takes it beside the user, so that one record is still written at once, and only sign-in reads it, through `ReadPasswordHashStorage`, at the price of one more query at sign-in. The data of sign-in are thereby separate from those of the application, as the move to an identity provider needs.
 2. **A controller could pass by a service**, until 25 December 2026. The interfaces of the storage stood in the same modules as the actions, so `spring-web/thymeleaf` saw them, and once the services hold the rules of access to a note, a bypass would be a problem of security. They are now in `core-storage`, which the pages do not depend on, so such a call does not compile. A first form of this protection, modules for the ports inside each function, had been given up a few hours earlier because of its nesting; as a layer of its own, beside the use cases, it needs no deeper nesting than they do.
 3. **A note is tied to a user in JPA.** `JPANote` has a `@ManyToOne` to `JPAUser`, and `JPANoteStorage` uses `JPAUserRepository`. This follows the decision that each technology keeps a reference in the way natural to it. The link and the foreign key in the schemas will have to be reconsidered when functions become modules in 39 and services in 60; nothing needs to change before.
 4. **The model has almost no behaviour.** Since 24 December 2026 the username, the password, its hash and the content of a note are value objects, so an entity with an invalid value cannot be created. The methods that change an entity come with the functions that need them.
@@ -125,7 +125,7 @@ The author prefers patterns to a `switch` and to a private method, as said on 24
 | decorator | it adds something before or after the main action |
 | specification | it answers a question of the domain with yes or no |
 
-The tables are candidates and not a plan: a pattern is taken when its place appears. On 24 December 2026 the production code has no private methods except the constructors that forbid an instance, and one `switch`, over `UserCreation` in `CreateUserService.create`; `StorageTests` has four private methods that prepare data, whose place an Object Mother, a factory of test data, could take.
+The tables are candidates and not a plan: a pattern is taken when its place appears. On 24 December 2026 the production code has no private methods except the constructors that forbid an instance, and one `switch`, over `UserCreation` in `SpringCreateUserService.create`; `StorageTests` has four private methods that prepare data, whose place an Object Mother, a factory of test data, could take.
 
 **The outcome of an operation** is the one place where the choice is open. The names below are only examples:
 
@@ -210,7 +210,7 @@ The ports and the interfaces of the services stay: a declaration carries nothing
 
 `port/in`, `port/out` and `…UseCase` are shared by the two projects about ports and adapters, and functions first by the library. The projects divide on what is needed from outside: two have one interface for an entity, two one for each operation, and the library has both. The project divides by operation, because of its own measure of the core and not because the majority does so.
 
-**Modules of the build in known projects** (their build files read on 25 December 2026): buckpal, the library and dddsample are one module each and divide by packages. Woltmann has `model`, `application`, `adapter` and `bootstrap`, with the ports inside `application`, so his adapters see both kinds of ports. Battiston has `core`, `dataproviders`, `entrypoints` and `configuration`. The two templates of clean architecture for .NET, by [ardalis](https://github.com/ardalis/CleanArchitecture) and [jasontaylordev](https://github.com/jasontaylordev/CleanArchitecture), have a module for each layer. [modular-monolith-with-ddd](https://github.com/kgrzybek/modular-monolith-with-ddd) divides by function first and by layer inside it. None has modules for the ports. In clean architecture the use cases are a layer of their own, the second circle; here this layer is `spring-service`, and what it offers and needs, `usecase` and `storage`, stands in `core`.
+**Modules of the build in known projects** (their build files read on 25 December 2026): buckpal, the library and dddsample are one module each and divide by packages. Woltmann has `model`, `application`, `adapter` and `bootstrap`, with the ports inside `application`, so his adapters see both kinds of ports. Battiston has `core`, `dataproviders`, `entrypoints` and `configuration`. The two templates of clean architecture for .NET, by [ardalis](https://github.com/ardalis/CleanArchitecture) and [jasontaylordev](https://github.com/jasontaylordev/CleanArchitecture), have a module for each layer. [modular-monolith-with-ddd](https://github.com/kgrzybek/modular-monolith-with-ddd) divides by function first and by layer inside it. None has modules for the ports. In clean architecture the use cases are a layer of their own, the second circle; here this layer is `spring-service`, and what it offers and needs, `service` and `storage`, stands in `core`.
 
 **The closest example of domain-driven design** is the library of DDD by Examples: packages by functions with `model` inside, a type for each value such as `PatronId` and `Version`, objects that do not change, an expected refusal as a value rather than an exception (`Either<BookHoldFailed, BookPlacedOnHoldEvents>`), rules as a list of policies, and a model free of Spring. Two differences remain. There the decision is a method of the entity, `Patron.placeOnHold`, and not of a service, which is worth considering when a note gets rules of its own, such as who may change it. And its model uses Vavr and Lombok, which a reader has to know, while `core` here needs plain Java only.
 
@@ -218,7 +218,7 @@ The ports and the interfaces of the services stay: a declaration carries nothing
 
 | Approach | What it adds to the core | Conflict |
 |---|---|---|
-| hexagonal, ports and adapters | the ports, in the packages `usecase`, `storage` and `password` | none |
+| hexagonal, ports and adapters | the ports, in the packages `service`, `storage` and `password` | none |
 | onion, clean | dependencies only inwards | both keep the implementation of the actions inside, while here it stands in `spring-service`, because the core describes and does not carry out |
 | domain-driven design | the language of the domain, value objects, entities | an entity that changes itself; `User` and `Note` do not change, which suits the functional core as well |
 | functional | data that do not change, decisions without a side effect, an outcome in place of an exception | none; the outcome is the next step |
@@ -244,7 +244,7 @@ Where the principles disagree, the measure of the core decides.
 | single responsibility | a rule, a class, an interface and a module each have one reason to change | `UserConstants` holds the name, the password and its hash |
 | open for extension, closed for change | a new storage is a new module and changes no other part | – |
 | substitution | every storage keeps the same promises, stated once in `StorageTests` | a note that exists already is refused with an exception of Spring, which the port does not name |
-| interface segregation | one action for an interface, and a caller receives only what it uses | `ReadUserPort` has three methods for three callers: the page, sign-in and signing up |
+| interface segregation | one action for an interface, and a caller receives only what it uses | `ReadUserStorage` has three methods for three callers: the page, sign-in and signing up |
 | dependency inversion | the technologies depend on the description of the application, never the reverse | – |
 
 The limit is the one of the atoms: a part with one reason to change is not divided further.
@@ -253,11 +253,11 @@ The limit is the one of the atoms: a part with one reason to change is not divid
 
 | Name | What it did not say | Now |
 |---|---|---|
-| the module `core` | that entities and use cases are two layers | `core-model` and `core-use-case`; `core` is the common name of all that knows no technology |
+| the module `core` | that entities and use cases are two layers | `core-model` and `core-service`; `core` is the common name of all that knows no technology |
 | the module `core/common` | what is common; it held two things with two reasons to change, and a module of this name gathers whatever comes, which would tie the later services to each other | `core-validation`; the rest went where it belongs |
 | the modules `spring-data/*` | their packages are named `storage.jpa` and their tests `spring-storage-tests`, so one thing had two names; their jars were also named like those of Spring Data | `spring-storage/*` |
 | the package `record` | what a record is here; it read like the word of Java and belongs to the language of a storage | dissolved into `spring-service` and the constants of `User` and `Note` |
-| `PasswordHasher` | that it is a port | not decided; candidate `HashPasswordPort` |
+| `PasswordHasher` | that it is a port | kept is recommended: the name says what it does, and `HashPasswordPort` would bring back a word that is not clear to everybody |
 | `UserCreation` | that it is an outcome | not decided; goes with the step of the outcome |
 
 The structure since 25 December 2026:
@@ -266,7 +266,7 @@ The structure since 25 December 2026:
 core-validation/        what a rule is                              no technology
 core-model/             what there is
     user/  note/
-core-use-case/          what can be done
+core-service/          what can be done
     user/  note/
 core-storage/           what is needed of a storage
     user/  note/
@@ -288,9 +288,19 @@ spring-application/     what is started
 
 The dependencies go one way, from the modules of Spring to those of `core`. There are 23 modules and no more than two levels. `user` and `note` share only the language of the rules. A module `core-model/record` for the dates was rejected, because nothing whole was left for it.
 
-**The packages `usecase` and `storage`** were named `port.in` and `port.out` until 25 December 2026, when the author noticed that these names pass the check of this section badly: "in" and "out" do not say of what, the package repeats what `...UseCase` and `...Port` already say, and `port` is a level that holds nothing else. They are in use, but there is no common word. Of the twelve Java repositories with the most stars that GitHub finds for "hexagonal architecture", looked through on that day, two have `port/in` and `port/out`, [buckpal](https://github.com/thombergs/buckpal), the example of a book, and the one of [Woltmann](https://github.com/SvenWoltmann/hexagonal-architecture-java); others say `ports/inbound`, `port/input` or `ports/driving`, and [one](https://github.com/AlicanAkkus/Modular-Architecture-Hexagonal-Demo-Project) has `usecase` and `port` side by side in each function. That pair was tried first, and `port` failed the same check: a developer who does not know the approach thinks of a network port, and the author asked at once how `usecase` differs from `port`. The package is therefore named after what the application needs, as the author proposed: `storage`, with `CreateNotePort` and `ReadNotesPort`, and `user.password` for `PasswordHasher`, which stores nothing. A later need gets a package of its own name, so that the tree lists the needs. The word port stays in the names of the interfaces.
+**The packages `service` and `storage`** were named `port.in` and `port.out` until 25 December 2026, when the author noticed that these names pass the check of this section badly: "in" and "out" do not say of what, the package repeats what `...UseCase` and `...Port` already say, and `port` is a level that holds nothing else. They are in use, but there is no common word. Of the twelve Java repositories with the most stars that GitHub finds for "hexagonal architecture", looked through on that day, two have `port/in` and `port/out`, [buckpal](https://github.com/thombergs/buckpal), the example of a book, and the one of [Woltmann](https://github.com/SvenWoltmann/hexagonal-architecture-java); others say `ports/inbound`, `port/input` or `ports/driving`, and [one](https://github.com/AlicanAkkus/Modular-Architecture-Hexagonal-Demo-Project) has `usecase` and `port` side by side in each function. That pair was tried first, and `port` failed the same check: a developer who does not know the approach thinks of a network port, and the author asked at once how `usecase` differs from `port`. The package is therefore named after what the application needs, as the author proposed: `storage`, and `user.password` for `PasswordHasher`, which stores nothing. A later need gets a package of its own name, so that the tree lists the needs.
 
-**Why both `usecase` and `storage`**, as the author asked on 25 December 2026, although `ReadNotesUseCase` and `ReadNotesPort` have the same method today. A use case is called by a page and carried out by a service; an interface of the storage is called by the service and carried out by JPA, JDBC or MongoDB. At a creation the difference is seen: the use case takes a text and a creator and makes the note, with its identifier, date and version, while the storage writes a note that is made already; with one interface every storage would have to make it. The two do not weigh the same. Without the interfaces of the storage the service would depend on one technology, so they are needed. The interfaces of the use cases have one implementation each and could be left out, as many applications with Spring do; they stay so that `core` itself says what the application can do.
+**One rule for the names**, taken on the same day on the questions of the author. A layer has one word, which stands in the module, the package and the ending of the interface, and the implementation puts its technology in front:
+
+| Promised in `core` | Carried out with Spring |
+|---|---|
+| `core-service`, `note.service`, `CreateNoteService` | `spring-service`, `service.note`, `SpringCreateNoteService` |
+| `core-storage`, `note.storage`, `CreateNoteStorage` | `spring-storage`, `storage.jpa`, `JPANoteStorage` |
+| `core-security`, `user.password`, `PasswordHasher` | `spring-security`, `security`, `SpringSecurityPasswordHasher` |
+
+In `core` a package begins with the function, in a module of Spring with the subject of the module. The names before were `core-use-case`, `CreateNoteUseCase` and `CreateNotePort`, the usual words of clean and hexagonal architecture: a service of `core` is a use case, or an entry port, and an interface of the storage an exit port. The price is that these words are lost in the code, that "use case" says more exactly what the module holds, and that from 56 on a service is also a separate application.
+
+**Why both `service` and `storage`**, as the author asked on 25 December 2026, although `ReadNotesService` and `ReadNotesStorage` have the same method today. A use case is called by a page and carried out by a service; an interface of the storage is called by the service and carried out by JPA, JDBC or MongoDB. At a creation the difference is seen: the use case takes a text and a creator and makes the note, with its identifier, date and version, while the storage writes a note that is made already; with one interface every storage would have to make it. The two do not weigh the same. Without the interfaces of the storage the service would depend on one technology, so they are needed. The interfaces of the use cases have one implementation each and could be left out, as many applications with Spring do; they stay so that `core` itself says what the application can do.
 
 **How a division is decided.** The structure of the modules was changed several times on 25 December 2026, each time because one question had not been asked. The questions, in their order:
 
@@ -302,13 +312,13 @@ The dependencies go one way, from the modules of Spring to those of `core`. Ther
 6. Is it an atom or a splinter? What always changes together stays together.
 7. Who uses it? If one part of a module is used by some and the other part by others, the boundary exists already, and the build can guard it. The list of the imports shows this without an opinion.
 
-The seventh question was added on 25 December 2026 by the case of `usecase` and `storage`. By the sixth one they had been left in one module, because a new action mostly changes both. The imports say otherwise: the pages use only `usecase`, JPA, JDBC and MongoDB only `storage`, and the services both. `core-storage` became a module on the same day, on the proposal of the author.
+The seventh question was added on 25 December 2026 by the case of `service` and `storage`, then `usecase` and `storage`. By the sixth one they had been left in one module, because a new action mostly changes both. The imports say otherwise: the pages use only `service`, JPA, JDBC and MongoDB only `storage`, and the services both. `core-storage` became a module on the same day, on the proposal of the author.
 
-**What is needed beside how it is done.** With that division the modules stand in pairs, `core-storage` and `spring-storage`, `core-security` and `spring-security`, `core-use-case` and `spring-service`: the first says what is promised, the second carries it out. An observation that follows from it: a new technology adds a module on the right side only, and a new function adds to both.
+**What is needed beside how it is done.** With that division the modules stand in pairs, `core-storage` and `spring-storage`, `core-security` and `spring-security`, `core-service` and `spring-service`: the first says what is promised, the second carries it out. An observation that follows from it: a new technology adds a module on the right side only, and a new function adds to both.
 
 **The application as a construction set.** The view of the author of 25 December 2026: the more the application is divided into atoms, from classes and packages to modules and later microservices, the closer it is to the ideal architecture. The assistant adds a limit that agrees with the rule of atomicity in `CLAUDE.md`: an atom can be named without "and", understood by itself and changed by itself, and a part that is always changed together with another one is a splinter. The price of dividing grows with the level: a class costs a file, a module a build file and dependencies, a microservice the network, its failures and the loss of a common transaction. A service is therefore not a cleaner module but a module that has to live separately, and good atoms make it easy to take out in 56 and 60.
 
-MVC, MVP and MVVM, added to the list as well, are patterns of an interface and not of the core: they say how a screen is divided, and stand in an adapter in front of `usecase`. The pages here follow MVC, the way of Spring MVC with Thymeleaf; a client in React or on a mobile device may follow MVVM later, with a view model of its own. The core does not know which of them is used, and this is one more trial of its measure: a change from one to another changes no file of it.
+MVC, MVP and MVVM, added to the list as well, are patterns of an interface and not of the core: they say how a screen is divided, and stand in an adapter in front of `service`. The pages here follow MVC, the way of Spring MVC with Thymeleaf; a client in React or on a mobile device may follow MVVM later, with a view model of its own. The core does not know which of them is used, and this is one more trial of its measure: a change from one to another changes no file of it.
 
 One limit is known: Spring WebFlux of 81 needs signatures that do not block, and so ports of its own, unless that stage finds another way.
 
@@ -322,7 +332,7 @@ A part of the direction since 24 December 2026, when the author required that th
 - Not to be taken: monads, an `Either` in place of every exception and libraries such as Vavr. They are foreign to the style of Spring and make the code harder for a beginner, for a small gain.
 - Its collision with object-oriented programming, where the behaviour stands in the object, is settled by methods that stay in the object and return a new one. Its collision with JPA, whose entities change, is settled already: the mapped classes stay inside the adapter.
 
-The rules of a username are declarative already, a list of what a username is. Signing up is not: `CreateUserService.create` looks for the name, hashes, makes the identifier, asks the time and stores, so the rule has to be read out of the steps. The direction is a function of the core without side effects, which receives the identifier, the time, the username and the hash and returns the user, and an outcome described by a type, such as registered or username taken, which has to be answered. The shell obtains the arguments and stores the result. Whether a username is free at the moment of writing only the store knows, so the core describes both outcomes and the port reports which one happened, as `UserCreation` does now.
+The rules of a username are declarative already, a list of what a username is. Signing up is not: `SpringCreateUserService.create` looks for the name, hashes, makes the identifier, asks the time and stores, so the rule has to be read out of the steps. The direction is a function of the core without side effects, which receives the identifier, the time, the username and the hash and returns the user, and an outcome described by a type, such as registered or username taken, which has to be answered. The shell obtains the arguments and stores the result. Whether a username is free at the moment of writing only the store knows, so the core describes both outcomes and the port reports which one happened, as `UserCreation` does now.
 
 What the move to another language asks of `core`, recommended:
 
@@ -450,7 +460,7 @@ That the approach is natural answers what is right and not when it pays off; an 
 - What the core then holds are five kinds of statements: what there is, what holds, what can be done, how it can end and what is needed from outside. A file of `core` that fits none of them does not belong there. `CurrentTime` is an example, because it carries out rather than describes.
 - The rules belong to the core and are composed of small parts, so that they are changed at will by changing a list. To connect them from outside would give more freedom and take away the description, and the description is the purpose.
 - The scenario of signing up stands in two places afterwards, its meaning in the core and its steps in the shell. Whether this reads well is the open risk of the decision, and the first scenario moved will show it.
-- The present code meets the measure in part. The rules of the values are declarative; `CreateUserService` is still a list of steps, the identifiers know of a UUID, and the values check themselves through Jakarta Validation, the simplest form that was found and one that has to change again. The hardest step is therefore the last one: rules in plain Java that are as easy to read as `@Size` and `@Pattern`.
+- The present code meets the measure in part. The rules of the values are declarative; `SpringCreateUserService` is still a list of steps, the identifiers know of a UUID, and the values check themselves through Jakarta Validation, the simplest form that was found and one that has to change again. The hardest step is therefore the last one: rules in plain Java that are as easy to read as `@Size` and `@Pattern`.
 
 **Conclusion.** The approach is supported by the assistant, with one exception, the interfaces of values and models, which would move the rules out of the core. Recommended as the order of work: after Spring Security has left `core`, the creation of a note is brought to its page, so that the structure is tried by a working function, and the remaining steps follow with what it has shown.
 
@@ -481,7 +491,7 @@ What is worth taking, recommended and not decided:
 | only what is impure or has several implementations needs an abstraction; a single pure function is called directly | Wlaschin | ports for the hash, the identifier and the time; none for the rules, which are pure | 1, 2, 3, 6 |
 | an expected refusal is a value, a mistake of a programmer or a failure of a DBMS stays an exception | Wlaschin | a taken username becomes an outcome in place of `UsernameTakenException`; a broken connection does not | 5 |
 | an outcome is a `sealed` interface with records, and a `switch` over it does not compile while a case is missing | Goetz, Parlog | the outcome of signing up carries the user or the taken username, which the enum `UserCreation` cannot; the `switch` gives way to a pattern with the same check by the compiler, if the option recommended in [Patterns in place of `switch` and private methods](#patterns-in-place-of-switch-and-private-methods) is chosen | 5 |
-| the type of an argument is made stricter rather than the check repeated | King, Wlaschin | `ReadUserPort` still takes the normalized username as a `String`, so a name that was not normalized can be passed by mistake; a type of its own would refuse it | 2 or 3 |
+| the type of an argument is made stricter rather than the check repeated | King, Wlaschin | `ReadUserStorage` still takes the normalized username as a `String`, so a name that was not normalized can be passed by mistake; a type of its own would refuse it | 2 or 3 |
 | a type that only wraps a value is a name; it protects when its constructor is the only way in and checks, or when it keeps two values from being mixed up | King | `Username`, `UserId` and `NoteId` pass this test. For the types of the dates and the version a reason is to be named first, such as "always a moment in UTC" | 3 |
 | a check that returns nothing can be left out unnoticed | King | a record can forget to call `ValueValidator.validate`; the new form of the rules should make the value impossible without the check, if a simple way is found | 6 |
 | the mechanism of the check is written once, and each value passes its limits to it | code of Wlaschin | confirms the list of rules; his check stops at the first broken rule, while the form here shows all of them | 6 |

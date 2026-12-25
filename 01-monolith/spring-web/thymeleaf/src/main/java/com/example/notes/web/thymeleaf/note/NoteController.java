@@ -3,8 +3,8 @@ package com.example.notes.web.thymeleaf.note;
 import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
-import com.example.notes.note.usecase.CreateNoteUseCase;
-import com.example.notes.note.usecase.ReadNotesUseCase;
+import com.example.notes.note.service.CreateNoteService;
+import com.example.notes.note.service.ReadNotesService;
 import com.example.notes.web.thymeleaf.FormRules;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,18 +20,18 @@ import java.util.Objects;
 @Controller
 public class NoteController {
 
-    private final CreateNoteUseCase createNoteUseCase;
-    private final ReadNotesUseCase readNotesUseCase;
+    private final CreateNoteService createNoteService;
+    private final ReadNotesService readNotesService;
 
-    public NoteController(CreateNoteUseCase createNoteUseCase, ReadNotesUseCase readNotesUseCase) {
-        this.createNoteUseCase = createNoteUseCase;
-        this.readNotesUseCase = readNotesUseCase;
+    public NoteController(CreateNoteService createNoteService, ReadNotesService readNotesService) {
+        this.createNoteService = createNoteService;
+        this.readNotesService = readNotesService;
     }
 
     @GetMapping(NoteWebConstants.NOTES_URL)
     public String notesPage(Principal principal, Model model) {
         CreatorId creatorId = CreatorId.parse(principal.getName());
-        List<Note> notes = this.readNotesUseCase.readByCreatorId(creatorId);
+        List<Note> notes = this.readNotesService.readByCreatorId(creatorId);
         model.addAttribute(NoteWebConstants.NOTES_ATTRIBUTE, notes);
         return NoteWebConstants.NOTES_VIEW;
     }
@@ -53,7 +53,7 @@ public class NoteController {
         String typedContent = Objects.requireNonNullElse(noteForm.getContent(), "");
         NoteContent content = new NoteContent(typedContent);
         CreatorId creatorId = CreatorId.parse(principal.getName());
-        this.createNoteUseCase.create(content, creatorId);
+        this.createNoteService.create(content, creatorId);
         return NoteWebConstants.NOTES_REDIRECT;
     }
 }

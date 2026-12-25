@@ -1,6 +1,6 @@
 dependencies {
     implementation project(':core-model:note')
-    implementation project(':core-use-case:note')
+    implementation project(':core-service:note')
     implementation project(':core-storage:note')
     implementation 'org.springframework:spring-context'
 }

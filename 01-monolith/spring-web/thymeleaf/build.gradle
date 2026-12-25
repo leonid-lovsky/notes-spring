@@ -2,8 +2,8 @@ dependencies {
     implementation project(':core-validation')
     implementation project(':core-model:user')
     implementation project(':core-model:note')
-    implementation project(':core-use-case:user')
-    implementation project(':core-use-case:note')
+    implementation project(':core-service:user')
+    implementation project(':core-service:note')
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     runtimeOnly 'org.springframework.boot:spring-boot-starter-thymeleaf'

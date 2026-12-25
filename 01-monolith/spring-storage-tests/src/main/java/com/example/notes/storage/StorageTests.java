@@ -4,18 +4,18 @@ import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
 import com.example.notes.note.model.NoteId;
-import com.example.notes.note.storage.CreateNotePort;
-import com.example.notes.note.storage.ReadNotesPort;
+import com.example.notes.note.storage.CreateNoteStorage;
+import com.example.notes.note.storage.ReadNotesStorage;
 import com.example.notes.user.model.Password;
 import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
 import com.example.notes.user.model.Username;
-import com.example.notes.user.usecase.CreateUserUseCase;
-import com.example.notes.user.usecase.UsernameTakenException;
-import com.example.notes.user.storage.CreateUserPort;
-import com.example.notes.user.storage.ReadPasswordHashPort;
-import com.example.notes.user.storage.ReadUserPort;
+import com.example.notes.user.service.CreateUserService;
+import com.example.notes.user.service.UsernameTakenException;
+import com.example.notes.user.storage.CreateUserStorage;
+import com.example.notes.user.storage.ReadPasswordHashStorage;
+import com.example.notes.user.storage.ReadUserStorage;
 import com.example.notes.user.storage.UserCreation;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,30 +45,30 @@ public abstract class StorageTests {
     private static final int ROUNDS = 20;
 
     @Autowired
-    private CreateUserUseCase createUserUseCase;
+    private CreateUserService createUserService;
 
     @Autowired
-    private CreateUserPort createUserPort;
+    private CreateUserStorage createUserStorage;
 
     @Autowired
-    private ReadUserPort readUserPort;
+    private ReadUserStorage readUserStorage;
 
     @Autowired
-    private ReadPasswordHashPort readPasswordHashPort;
+    private ReadPasswordHashStorage readPasswordHashStorage;
 
     @Autowired
-    private CreateNotePort createNotePort;
+    private CreateNoteStorage createNoteStorage;
 
     @Autowired
-    private ReadNotesPort readNotesPort;
+    private ReadNotesStorage readNotesStorage;
 
     @Test
     void userIsReadAsItWasCreated() {
         User user = createUser();
 
-        Optional<User> foundById = this.readUserPort.readById(user.getId());
-        Optional<User> foundByUsername = this.readUserPort.readByNormalizedUsername(user.getNormalizedUsername());
-        Optional<PasswordHash> foundPasswordHash = this.readPasswordHashPort.readByUserId(user.getId());
+        Optional<User> foundById = this.readUserStorage.readById(user.getId());
+        Optional<User> foundByUsername = this.readUserStorage.readByNormalizedUsername(user.getNormalizedUsername());
+        Optional<PasswordHash> foundPasswordHash = this.readPasswordHashStorage.readByUserId(user.getId());
 
         assertThat(foundById).get().usingRecursiveComparison().isEqualTo(user);
         assertThat(foundByUsername).get().usingRecursiveComparison().isEqualTo(user);
@@ -85,7 +85,7 @@ public abstract class StorageTests {
                 TimeZone timeZone = TimeZone.getTimeZone(timeZoneId);
                 TimeZone.setDefault(timeZone);
 
-                Optional<User> found = this.readUserPort.readById(user.getId());
+                Optional<User> found = this.readUserStorage.readById(user.getId());
 
                 assertThat(found).get().usingRecursiveComparison().isEqualTo(user);
             }
@@ -100,10 +100,10 @@ public abstract class StorageTests {
         Username sameUsername = new Username(user.getNormalizedUsername());
         User sameUser = newUser(sameUsername);
 
-        UserCreation creation = this.createUserPort.create(sameUser, PASSWORD_HASH);
+        UserCreation creation = this.createUserStorage.create(sameUser, PASSWORD_HASH);
 
         assertThat(creation).isEqualTo(UserCreation.USERNAME_TAKEN);
-        assertThatThrownBy(() -> this.createUserUseCase.create(sameUsername, PASSWORD)).isInstanceOf(UsernameTakenException.class);
+        assertThatThrownBy(() -> this.createUserService.create(sameUsername, PASSWORD)).isInstanceOf(UsernameTakenException.class);
     }
 
     @Test
@@ -114,7 +114,7 @@ public abstract class StorageTests {
             Callable<UserCreation> creation = () -> {
                 User user = newUser(username);
                 barrier.await();
-                return this.createUserPort.create(user, PASSWORD_HASH);
+                return this.createUserStorage.create(user, PASSWORD_HASH);
             };
             try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
                 Future<UserCreation> first = executor.submit(creation);
@@ -134,7 +134,7 @@ public abstract class StorageTests {
         createNote(otherUser);
 
         CreatorId creatorId = creatorId(creator);
-        List<Note> notes = this.readNotesPort.readByCreatorId(creatorId);
+        List<Note> notes = this.readNotesStorage.readByCreatorId(creatorId);
 
         assertThat(notes).usingRecursiveFieldByFieldElementComparator().containsExactly(note);
     }
@@ -147,16 +147,16 @@ public abstract class StorageTests {
         CreatorId creatorId = creatorId(creator);
         Note sameNote = new Note(note.getId(), CREATED_AT, otherContent, creatorId);
 
-        assertThatThrownBy(() -> this.createNotePort.create(sameNote)).isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(() -> this.createNoteStorage.create(sameNote)).isInstanceOf(DataIntegrityViolationException.class);
 
-        List<Note> notes = this.readNotesPort.readByCreatorId(creatorId);
+        List<Note> notes = this.readNotesStorage.readByCreatorId(creatorId);
         assertThat(notes).usingRecursiveFieldByFieldElementComparator().containsExactly(note);
     }
 
     private User createUser() {
         Username username = uniqueUsername();
         User user = newUser(username);
-        this.createUserPort.create(user, PASSWORD_HASH);
+        this.createUserStorage.create(user, PASSWORD_HASH);
         return user;
     }
 
@@ -164,7 +164,7 @@ public abstract class StorageTests {
         NoteId noteId = NoteId.random();
         CreatorId creatorId = creatorId(creator);
         Note note = new Note(noteId, CREATED_AT, CONTENT, creatorId);
-        this.createNotePort.create(note);
+        this.createNoteStorage.create(note);
         return note;
     }
 

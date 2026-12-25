@@ -2,8 +2,8 @@ package com.example.notes.web.thymeleaf.user;
 
 import com.example.notes.user.model.Password;
 import com.example.notes.user.model.Username;
-import com.example.notes.user.usecase.CreateUserUseCase;
-import com.example.notes.user.usecase.UsernameTakenException;
+import com.example.notes.user.service.CreateUserService;
+import com.example.notes.user.service.UsernameTakenException;
 import com.example.notes.web.thymeleaf.FormRules;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,10 +17,10 @@ import java.util.Objects;
 @Controller
 public class SignUpController {
 
-    private final CreateUserUseCase createUserUseCase;
+    private final CreateUserService createUserService;
 
-    public SignUpController(CreateUserUseCase createUserUseCase) {
-        this.createUserUseCase = createUserUseCase;
+    public SignUpController(CreateUserService createUserService) {
+        this.createUserService = createUserService;
     }
 
     @GetMapping(UserWebConstants.SIGN_UP_URL)
@@ -42,7 +42,7 @@ public class SignUpController {
         String typedPassword = Objects.requireNonNull(signUpForm.getPassword());
         Password password = new Password(typedPassword);
         try {
-            this.createUserUseCase.create(username, password);
+            this.createUserService.create(username, password);
             return UserWebConstants.REGISTERED_REDIRECT;
         } catch (UsernameTakenException exception) {
             Object[] messageArguments = {typedUsername};

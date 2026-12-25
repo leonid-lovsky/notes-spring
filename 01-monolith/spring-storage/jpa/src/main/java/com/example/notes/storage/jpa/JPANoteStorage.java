@@ -2,14 +2,14 @@ package com.example.notes.storage.jpa;
 
 import com.example.notes.note.model.CreatorId;
 import com.example.notes.note.model.Note;
-import com.example.notes.note.storage.CreateNotePort;
-import com.example.notes.note.storage.ReadNotesPort;
+import com.example.notes.note.storage.CreateNoteStorage;
+import com.example.notes.note.storage.ReadNotesStorage;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
-class JPANoteStorage implements CreateNotePort, ReadNotesPort {
+class JPANoteStorage implements CreateNoteStorage, ReadNotesStorage {
 
     private final JPANoteRepository noteRepository;
     private final JPAUserRepository userRepository;

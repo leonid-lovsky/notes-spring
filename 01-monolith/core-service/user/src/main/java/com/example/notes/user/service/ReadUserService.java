@@ -1,0 +1,11 @@
+package com.example.notes.user.service;
+
+import com.example.notes.user.model.User;
+import com.example.notes.user.model.UserId;
+
+import java.util.Optional;
+
+public interface ReadUserService {
+
+    Optional<User> readById(UserId id);
+}

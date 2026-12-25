@@ -3,7 +3,7 @@ package com.example.notes.web.thymeleaf;
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
 import com.example.notes.user.model.Username;
-import com.example.notes.user.usecase.ReadUserUseCase;
+import com.example.notes.user.service.ReadUserService;
 import com.example.notes.web.thymeleaf.user.LogoutForm;
 import com.example.notes.web.thymeleaf.user.UserWebConstants;
 import org.jspecify.annotations.Nullable;
@@ -15,10 +15,10 @@ import java.security.Principal;
 @ControllerAdvice(basePackageClasses = LayoutControllerAdvice.class)
 public class LayoutControllerAdvice {
 
-    private final ReadUserUseCase readUserUseCase;
+    private final ReadUserService readUserService;
 
-    public LayoutControllerAdvice(ReadUserUseCase readUserUseCase) {
-        this.readUserUseCase = readUserUseCase;
+    public LayoutControllerAdvice(ReadUserService readUserService) {
+        this.readUserService = readUserService;
     }
 
     @Nullable
@@ -28,7 +28,7 @@ public class LayoutControllerAdvice {
             return null;
         }
         UserId userId = UserId.parse(principal.getName());
-        return this.readUserUseCase.readById(userId)
+        return this.readUserService.readById(userId)
             .map(User::getUsername)
             .map(Username::value)
             .orElse(null);

@@ -3,9 +3,9 @@ package com.example.notes.storage.mongodb;
 import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
-import com.example.notes.user.storage.CreateUserPort;
-import com.example.notes.user.storage.ReadPasswordHashPort;
-import com.example.notes.user.storage.ReadUserPort;
+import com.example.notes.user.storage.CreateUserStorage;
+import com.example.notes.user.storage.ReadPasswordHashStorage;
+import com.example.notes.user.storage.ReadUserStorage;
 import com.example.notes.user.storage.UserCreation;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
@@ -13,7 +13,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-class MongoDBUserStorage implements CreateUserPort, ReadUserPort, ReadPasswordHashPort {
+class MongoDBUserStorage implements CreateUserStorage, ReadUserStorage, ReadPasswordHashStorage {
 
     private final MongoDBUserRepository userRepository;
 
