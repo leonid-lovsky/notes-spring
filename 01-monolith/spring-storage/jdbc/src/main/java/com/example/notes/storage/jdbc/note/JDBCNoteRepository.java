@@ -1,0 +1,11 @@
+package com.example.notes.storage.jdbc.note;
+
+import org.springframework.data.repository.ListCrudRepository;
+
+import java.util.List;
+import java.util.UUID;
+
+interface JDBCNoteRepository extends ListCrudRepository<JDBCNote, UUID> {
+
+    List<JDBCNote> findByCreatorUUID(UUID creatorUUID);
+}

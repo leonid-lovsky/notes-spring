@@ -1,7 +1,7 @@
 package com.example.notes.service.user;
 
 import com.example.notes.user.model.User;
-import com.example.notes.user.model.UserId;
+import com.example.notes.user.model.value.UserId;
 import com.example.notes.user.service.ReadUserService;
 import com.example.notes.user.storage.ReadUserStorage;
 import org.springframework.stereotype.Service;

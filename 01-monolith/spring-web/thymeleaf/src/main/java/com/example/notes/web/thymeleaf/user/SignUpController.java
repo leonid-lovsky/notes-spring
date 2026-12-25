@@ -1,7 +1,7 @@
 package com.example.notes.web.thymeleaf.user;
 
-import com.example.notes.user.model.Password;
-import com.example.notes.user.model.Username;
+import com.example.notes.user.model.value.Password;
+import com.example.notes.user.model.value.Username;
 import com.example.notes.user.service.CreateUserService;
 import com.example.notes.user.service.UsernameTakenException;
 import com.example.notes.web.thymeleaf.form.FormRules;

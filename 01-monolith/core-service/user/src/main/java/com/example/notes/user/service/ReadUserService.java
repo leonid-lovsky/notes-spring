@@ -1,7 +1,7 @@
 package com.example.notes.user.service;
 
 import com.example.notes.user.model.User;
-import com.example.notes.user.model.UserId;
+import com.example.notes.user.model.value.UserId;
 
 import java.util.Optional;
 

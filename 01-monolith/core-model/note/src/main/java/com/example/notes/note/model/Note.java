@@ -1,5 +1,12 @@
 package com.example.notes.note.model;
 
+import com.example.notes.note.model.value.CreatorId;
+import com.example.notes.note.model.value.NoteConstants;
+import com.example.notes.note.model.value.NoteContent;
+import com.example.notes.note.model.value.NoteCreatedAt;
+import com.example.notes.note.model.value.NoteId;
+import com.example.notes.note.model.value.NoteUpdatedAt;
+import com.example.notes.note.model.value.NoteVersion;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;

@@ -1,8 +1,8 @@
 package com.example.notes.web.thymeleaf;
 
 import com.example.notes.user.model.User;
-import com.example.notes.user.model.UserId;
-import com.example.notes.user.model.Username;
+import com.example.notes.user.model.value.UserId;
+import com.example.notes.user.model.value.Username;
 import com.example.notes.user.service.ReadUserService;
 import com.example.notes.web.thymeleaf.user.LogoutForm;
 import com.example.notes.web.thymeleaf.user.UserWebConstants;

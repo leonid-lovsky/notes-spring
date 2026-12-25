@@ -1,12 +1,12 @@
 package com.example.notes.service.user;
 
-import com.example.notes.user.model.NormalizedUsername;
-import com.example.notes.user.model.Password;
-import com.example.notes.user.model.PasswordHash;
+import com.example.notes.user.model.value.NormalizedUsername;
+import com.example.notes.user.model.value.Password;
+import com.example.notes.user.model.value.PasswordHash;
 import com.example.notes.user.model.User;
-import com.example.notes.user.model.UserCreatedAt;
-import com.example.notes.user.model.UserId;
-import com.example.notes.user.model.Username;
+import com.example.notes.user.model.value.UserCreatedAt;
+import com.example.notes.user.model.value.UserId;
+import com.example.notes.user.model.value.Username;
 import com.example.notes.user.service.CreateUserService;
 import com.example.notes.user.service.UsernameTakenException;
 import com.example.notes.user.storage.CreateUserStorage;

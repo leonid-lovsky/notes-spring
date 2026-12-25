@@ -1,10 +1,10 @@
 package com.example.notes.web.thymeleaf.note;
 
-import com.example.notes.note.model.CreatorId;
+import com.example.notes.note.model.value.CreatorId;
 import com.example.notes.note.model.Note;
-import com.example.notes.note.model.NoteContent;
-import com.example.notes.note.model.NoteId;
-import com.example.notes.note.model.NoteVersion;
+import com.example.notes.note.model.value.NoteContent;
+import com.example.notes.note.model.value.NoteId;
+import com.example.notes.note.model.value.NoteVersion;
 import com.example.notes.note.service.CreateNoteService;
 import com.example.notes.note.service.ReadNoteService;
 import com.example.notes.note.service.ReadNotesService;

@@ -1,8 +1,8 @@
 package com.example.notes.note.service;
 
-import com.example.notes.note.model.CreatorId;
+import com.example.notes.note.model.value.CreatorId;
 import com.example.notes.note.model.Note;
-import com.example.notes.note.model.NoteId;
+import com.example.notes.note.model.value.NoteId;
 
 import java.util.Optional;
 

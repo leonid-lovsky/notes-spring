@@ -1,5 +1,12 @@
 package com.example.notes.user.model;
 
+import com.example.notes.user.model.value.NormalizedUsername;
+import com.example.notes.user.model.value.UserConstants;
+import com.example.notes.user.model.value.UserCreatedAt;
+import com.example.notes.user.model.value.UserId;
+import com.example.notes.user.model.value.UserUpdatedAt;
+import com.example.notes.user.model.value.UserVersion;
+import com.example.notes.user.model.value.Username;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;

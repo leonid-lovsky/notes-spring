@@ -1,6 +1,6 @@
 package com.example.notes.web.thymeleaf.note;
 
-import com.example.notes.note.model.NoteContent;
+import com.example.notes.note.model.value.NoteContent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;

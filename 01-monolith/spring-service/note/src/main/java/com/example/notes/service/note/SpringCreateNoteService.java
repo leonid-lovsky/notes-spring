@@ -1,10 +1,10 @@
 package com.example.notes.service.note;
 
-import com.example.notes.note.model.CreatorId;
+import com.example.notes.note.model.value.CreatorId;
 import com.example.notes.note.model.Note;
-import com.example.notes.note.model.NoteContent;
-import com.example.notes.note.model.NoteCreatedAt;
-import com.example.notes.note.model.NoteId;
+import com.example.notes.note.model.value.NoteContent;
+import com.example.notes.note.model.value.NoteCreatedAt;
+import com.example.notes.note.model.value.NoteId;
 import com.example.notes.note.service.CreateNoteService;
 import com.example.notes.note.storage.CreateNoteStorage;
 import com.example.notes.note.storage.NoteCreation;
