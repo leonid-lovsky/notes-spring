@@ -10,10 +10,10 @@ The state of the work, updated when a step begins and when it is finished. The a
 |---|---|
 | Milestone | 1, the application grows |
 | Function | deleting an own note (step 8). Editing, step 7, is finished |
-| Next action | one place for the signed-in user, with a type of its own for the one who asks, for which `RequesterId` is proposed, recommended in [The structure checked by lists](../docs/notes/architectural-approaches.md#the-structure-checked-by-lists); it waits for a command. The decisions of step 8 follow, and the other rows of the table when a function meets them |
+| Next action | two commits, tried or weighed in [A core that is read without knowing a technology](../docs/notes/architectural-approaches.md#a-core-that-is-read-without-knowing-a-technology) and waiting for a command: the constants of a model in a package `model.constant` beside `model.entity` and `model.value`; then a common ancestor for the entities and one for the values, one type of the version and the dates for all entities, and `NoteCreatorId` in place of `CreatorId` |
 | Whose action | the author decides; the assistant shows the options |
 | Done when | the decisions are recorded, and the page of a note has a button that deletes it |
-| After it | the account. The improvements of the core wait beside them and are taken when a function needs them: one form of an outcome in the services, the narrow interfaces of reading, and the constants next to their values; they are in `docs/notes/architectural-approaches.md`, "The measure of the core" and "SOLID on every level" |
+| After it | one place for the signed-in user, with a type of its own for the one who asks, for which `RequesterId` is proposed; then the decisions of step 8 and the deletion; then the account. The improvements of the core wait beside them and are taken when a function needs them: one form of an outcome in the services, the narrow interfaces of reading, and the constants next to their values; they are in `docs/notes/architectural-approaches.md`, "The measure of the core" and "SOLID on every level" |
 | Decision needed before the function | how a note is deleted, at once or after a question, and what happens to a text typed in the form of a note that was deleted in the meantime |
 
 ## Road to publication

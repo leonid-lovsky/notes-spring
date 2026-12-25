@@ -243,11 +243,37 @@ The ports and the interfaces of the services stay: a declaration carries nothing
 
 Every field is a value object since 25 December 2026: `NoteVersion`, `NoteCreatedAt` and `NoteUpdatedAt`, the same three for a user, and `NormalizedUsername` joined the others. No field of a model, no action of `core-service` and no operation of `core-storage` names a type of the JDK any more; `UUID`, `Instant`, `long` and `String` stand only inside a value, so a move to another language replaces them there. What still takes a text are `UserId.parse`, `UserId.asText` and `CreatorId.parse`, the form of an identifier in a session, and the rules, which are about texts. A note and a user have types of their own, as `NoteId` and `UserId` do, because the two functions do not know each other; the price is three pairs of like records. An interface for each field is not: a field has one meaning and one implementation, its type already hides the representation, and a reader would open two files in place of one.
 
+**Where the constants of a model stand.** The author asked on 25 December 2026 why `Note` went down into `model.entity` while `NoteConstants` stands above it in `model`. The cause is technical: the values use the constants and the entity uses the values, so with the entity and the constants together in `model` the packages would refer to each other in a circle. The result is the wrong way round for a reader, who opens the package of a note and finds messages and lengths first and the note one level deeper.
+
+| Way | What it gives | What has to be given up |
+|---|---|---|
+| as now, the constants in `model` | nothing to do | the auxiliary stands at the entrance and the main thing inside; `model` holds the one file that has no kind |
+| `Note` in `model`, the values and the constants each in a package below | the note is seen first | the entity has no package of its kind, while the other two have one |
+| three packages side by side, `model.entity`, `model.value` and `model.constant`; recommended | every package is named after what it holds, nothing stands outside of a kind, and the references go one way: the entity to the values, both to the constants | one more package with one file for each function |
+| each constant in the class that it belongs to, such as `NoteContent.MAX_LENGTH` | no file of constants, and a reason to change stands in one place | the rule of `CLAUDE.md` that constants stand in a file of their own |
+
+**A common ancestor, generics and interfaces for the models.** The author wants the entities and the values to have a common ancestor each, so that the declaration says of which kind a type is, and asked on 25 December 2026 whether they should be generic or interfaces, for the sake of moving the core elsewhere. Tried on a copy with all the tests in the five combinations; the project is not changed yet.
+
+| Way | What the trial showed | Judgement |
+|---|---|---|
+| an interface as the ancestor, `ValueObject<T>` with `value()` and `Entity<I>` with `id()`, the version and the dates, which the records implement | works; `NoteId(UUID value) implements ValueObject<UUID>` says its kind at once, and a value whose field has another name does not compile. No code calls the ancestors so far, and the version has to hold a `Long` in place of a `long` | recommended |
+| a base class as the ancestor | does not compile: a record extends no class | not possible with records |
+| equality or the hidden text written once in the ancestor | does not compile: an interface may not define `equals`, `hashCode` or `toString` | they stay in each record |
+| each value an interface, such as `Username` | `Username name = () -> "not a username !!"` compiles, so the rules can be passed by, and two names with the same text are not equal | rejected: the constructor of the record is what guarantees the rules |
+| one generic value in place of several, such as `Id<Note>` | the identifier of a note equals the one of a user with the same UUID, because Java forgets the parameter when the program runs, and a log shows `Id` for both | rejected |
+| each model an interface, such as `Note` | not tried, the reasons are those of a value: a class of JPA could stand in for the note, which may change and has not passed the checks of the constructor | rejected |
+
+The core does not become easier to move by an ancestor. It is easy to move because no signature names a type of the JDK, and a record is a plain structure in every language; what the ancestor gives is clarity and likeness. It reverses the rule of `CLAUDE.md` that like parts have no common ancestor, which was meant for a universal entity with code of its own: here nothing is inherited but the names of the fields, and the rule is to be corrected with the step.
+
+The version and the dates mean the same in every entity, as the author remarked, so one type of each serves all of them, in place of a pair for each function; the identifier stays separate, because exchanging a note and a user is a real mistake and exchanging their versions is hardly one. The types and the ancestors would stand in a module `core-model/shared` with the packages `shared.model.entity` and `shared.model.value`; dddsample keeps its interface `ValueObject` in a package `shared` as well. With them `core` has 56 files in place of 53 and 392 lines in place of 387, and every new entity saves three types. The names `Version` and `CreatedAt` were tried first, and `Version` met the annotation `@Version` of Spring Data and Jakarta Persistence in all six mapped classes; `EntityVersion`, `EntityCreatedAt` and `EntityUpdatedAt` have no such trouble. When the functions become services, the module goes with each of them as `core-validation` does.
+
+The names follow one rule then: the first word says whose the value is, `Note`, `User` or `Entity` for all, and it is left out only where the word can belong to nothing else, such as `Password`. `CreatorId` breaks it, because a group or a comment will have a creator as well; `NoteCreatorId` is recommended, and `NoteOwnerId` later.
+
 DRY, KISS, object-oriented programming and SOLID, which the author added to the list, can be followed as well, but not each to its limit at once. SOLID contradicts nothing here: one action for an interface, narrow ports and dependencies inwards are its principles. The others pull in different directions in three places:
 
 | In dispute | Where | Recommended |
 |---|---|---|
-| DRY and clarity | `User` and `Note` repeat the identifier, the version and the dates | the repetition stays, because a common ancestor makes the reader open a second file; DRY forbids to repeat knowledge, such as the rule of a name, and not lines that look alike |
+| DRY and clarity | `User` and `Note` repeat the identifier, the version and the dates | the repetition stays for now; a type for each common field shared by all entities is recommended above, with an ancestor that only names the fields; DRY forbids to repeat knowledge, such as the rule of a name, and not lines that look alike |
 | KISS and a type for each field | more small files | a type for each field without an interface: more files, each clear at once |
 | objects that act and a core that describes | who decides, the object or the service | a rule about the object itself stays with the object, as `Username.RULES`; the order of the steps stays in the service |
 
