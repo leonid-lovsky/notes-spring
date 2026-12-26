@@ -227,6 +227,12 @@ The report then has at most four parts: what was done, how it was checked, what 
 | the author had chosen `auth` for a session in the cloud, and two commits went to a branch that the session had made for itself; it was said only when the author asked | the branch was taken from the settings of the session and not compared with the one in which the work goes on | at the beginning of a session the branch is compared with the one of the author, and a difference is named before the first commit |
 | asked how two constructors would look with Java 21, the assistant kept silent while a build was running, and then gave whole files and a table of differences; the author had to find out alone that nothing differs but a variable | a detail found by the way was presented as a difference that matters, and the main fact was not said | a question that comes during the work is answered at once, in one sentence that says first whether the difference matters; code is shown only where it differs, both versions side by side |
 
+## Lessons of 26 December 2026
+
+| What happened | Why | What follows |
+|---|---|---|
+| constants in the types that they describe were recommended without a word that the author had declined them the day before, although both the decision and its reasons were recorded | the code was counted, and the notes were not searched for the same question | before a recommendation the notes are searched for an earlier decision about it; if there is one, it is named first, with what has changed since |
+
 ## The check of the structure
 
 Asked by the author on 25 December 2026 for every "выводы", "фиксируй" and "до завтра". The lists are taken from the code, and each is compared with its rule:

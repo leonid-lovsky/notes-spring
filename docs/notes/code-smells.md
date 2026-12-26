@@ -74,7 +74,7 @@ Constants alone, data alone, static methods alone and private constructors are a
 - Equal values are not yet a duplication. It is one when both have to change together: the names of the columns in `JPAConstants` and `JDBCConstants` name the same schema and are a duplication, listed above with its reason, while a minimum of a password and a precision of a date that happened to be equal would not be.
 - A constant that is a value of a type stands in this type, as `EntityVersion.INITIAL` and `Username.RULES` do. In `model.constants` it would close a circle, because the constants would refer to the values, which refer to them.
 
-**A constant in the type of which it speaks.** The author asked on 26 December 2026 whether the constants should move into the classes that use them, and remarked that the entities and the values have a common ancestor each. Counted: of the 17 constants of the files in `core`, 12 are used by one class. Recommended and not decided; it would replace the file for each function and the rule in `CLAUDE.md` that asks for it:
+**A constant in the type of which it speaks.** The author asked on 26 December 2026 whether the constants should move into the classes that use them, and remarked that the entities and the values have a common ancestor each. Counted: of the 17 constants of the files in `core`, 12 are used by one class. Recommended and not decided; it would reverse the decision of the author of 25 December 2026 for a file of each function, recorded in [architectural-approaches.md](architectural-approaches.md), and the rule in `CLAUDE.md`:
 
 | Constant | Place |
 |---|---|
