@@ -12,7 +12,7 @@ public final class EntityUpdatedAt extends ValueObject<Instant> {
         super(value, RULES);
     }
 
-    public EntityUpdatedAt notBefore(EntityUpdatedAt previous) {
+    public EntityUpdatedAt laterOf(EntityUpdatedAt previous) {
         boolean earlier = this.value().isBefore(previous.value());
         return earlier ? previous : this;
     }

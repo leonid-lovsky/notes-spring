@@ -8,7 +8,8 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 
-public abstract class Entity<I extends EntityId> {
+@SuppressWarnings("java:S119")
+public abstract class Entity<ID extends EntityId> {
 
     private static final String ID_NULL_MESSAGE = "id must not be null";
     private static final String VERSION_NULL_MESSAGE = "version must not be null";
@@ -16,12 +17,12 @@ public abstract class Entity<I extends EntityId> {
     private static final String UPDATED_AT_NULL_MESSAGE = "updatedAt must not be null";
     private static final String UPDATED_BEFORE_CREATED_MESSAGE = "updatedAt %s must not be before createdAt %s";
 
-    private final I id;
+    private final ID id;
     private final EntityVersion version;
     private final EntityCreatedAt createdAt;
     private final EntityUpdatedAt updatedAt;
 
-    protected Entity(I id, EntityVersion version, EntityCreatedAt createdAt, EntityUpdatedAt updatedAt) {
+    protected Entity(ID id, EntityVersion version, EntityCreatedAt createdAt, EntityUpdatedAt updatedAt) {
         this.id = Objects.requireNonNull(id, ID_NULL_MESSAGE);
         this.version = Objects.requireNonNull(version, VERSION_NULL_MESSAGE);
         this.createdAt = Objects.requireNonNull(createdAt, CREATED_AT_NULL_MESSAGE);
@@ -31,17 +32,17 @@ public abstract class Entity<I extends EntityId> {
         }
     }
 
-    protected Entity(I id, EntityCreatedAt createdAt) {
+    protected Entity(ID id, EntityCreatedAt createdAt) {
         EntityUpdatedAt initialUpdatedAt = new EntityUpdatedAt(createdAt.value());
         this(id, EntityVersion.INITIAL, createdAt, initialUpdatedAt);
     }
 
-    protected Entity(Entity<I> previous, EntityUpdatedAt changedAt) {
-        EntityUpdatedAt latestUpdatedAt = changedAt.notBefore(previous.updatedAt);
+    protected Entity(Entity<ID> previous, EntityUpdatedAt changedAt) {
+        EntityUpdatedAt latestUpdatedAt = changedAt.laterOf(previous.updatedAt);
         this(previous.id, previous.version, previous.createdAt, latestUpdatedAt);
     }
 
-    public final I id() {
+    public final ID id() {
         return this.id;
     }
 
