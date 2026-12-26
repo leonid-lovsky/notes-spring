@@ -381,7 +381,7 @@ The answer is known as ["Parse, don't validate"](https://lexi-lambda.github.io/b
 
 | Duty | What happens if it is forgotten | What takes it over |
 |---|---|---|
-| to check the common fields in every entity, and to give a new entity the first version and equal dates | an invalid entity | the abstract class `Entity`; done |
+| to check the common fields in every entity, and to give a new entity the first version and equal dates | an invalid entity | `Entity`, an abstract class at first and a final record since 27 December 2026; done |
 | to call the rules in every value | a value without its rules | the abstract class `ValueObject`; done |
 | to compare the creator in every service that reads, changes or deletes a note | **a stranger changes the note**: `UpdateNoteStorage` accepts any `Note`, and a storage that deletes by a `NoteId` would accept any identifier | a type that exists only after the right has been checked, and which alone the storages of changing and deleting accept; recommended and not decided, to be considered with step 8, deleting |
 | to refuse `null` everywhere else | an error far from its cause | NullAway in the build, a question of its own; tried on a copy, it works with `io.spring.nullability` of Spring and without Spring, with `net.ltgt.errorprone` |

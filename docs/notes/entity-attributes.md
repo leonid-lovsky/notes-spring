@@ -147,3 +147,12 @@ The author said on 27 December 2026 that the whole of `core` exists in order to 
 - For a common operation, such as `ReadStorage<T, ID>`: a later project gets it with the framework, and like parts are alike by their type and not only by their names.
 - Against it now: only one operation is really the same, Spring injects the interfaces by their type and would have to tell two generic ones apart, and `CLAUDE.md` says that a service or a storage has no ancestor, a decision that this thought may reopen.
 - Beside what is common, `core` holds what belongs to one function alone, such as the characters of a username. This part does not go into the framework; the border between both is the one between `common` with `core-validation` and the modules `note` and `user`.
+
+## Where to go on
+
+Observations of the assistant at the end of 27 December 2026. The base is not finished, and none of these points is decided; the first is the next one to think through.
+
+1. **The place and the name of the framework.** Its packages are `com.example.notes.common.model` and `com.example.notes.validation`, inside the application of the notes, so a later project would have to rename them or carry the name of this one. To be weighed: a package and a name of its own, whether `common` and `core-validation` stay two modules, and whether they stay in the build of the stage, which has to be a standalone application. The weakness of the name `common`, that anything can be put under it, is described in [Architectural approaches](architectural-approaches.md).
+2. **Common operations**, `ReadStorage<T, ID>`, described above. Not recommended while only the reading by the identifier is the same for a note and a user.
+3. **The mistakes that are still possible**, listed in "What it refuses": an incomplete `validate()`, a second field of a value, and content that can change inside. No way was found to forbid them by the types of Java alone. ArchUnit, which is planned, could check the last two.
+4. **The length of `note.attributes().content()`**, the price of the form in clarity, to be judged after the author has read the code.
