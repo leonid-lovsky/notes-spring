@@ -7,7 +7,7 @@ import java.util.Locale;
 
 public final class NormalizedUsername extends ValueObject<String> {
 
-    public static final Rules<String> RULES = Rules.of();
+    public static final Rules<String> RULES = Rules.of(NormalizedUsername.class);
 
     public NormalizedUsername(String value) {
         String lowerCaseValue = value.toLowerCase(Locale.ROOT);

@@ -6,6 +6,10 @@ import java.util.function.Predicate;
 
 public record Rule<T>(String name, List<Integer> limits, Predicate<T> isKeptBy) {
 
+    public Rule {
+        limits = List.copyOf(limits);
+    }
+
     public static Rule<String> required(String name) {
         return new Rule<>(name, RuleConstants.NO_LIMITS, text -> !text.isBlank());
     }

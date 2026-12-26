@@ -9,6 +9,7 @@ import com.example.notes.common.model.values.ValueObject;
 public final class Password extends ValueObject<String> {
 
     public static final Rules<String> RULES = Rules.of(
+        Password.class,
         Rule.required("password.required"),
         Rule.shortest("password.too-short", UserConstants.PASSWORD_MIN_CHARACTERS),
         Rule.longest("password.too-long", UserConstants.PASSWORD_MAX_CHARACTERS),

@@ -6,7 +6,7 @@ import java.time.Instant;
 
 public final class EntityCreatedAt extends ValueObject<Instant> {
 
-    public static final Rules<Instant> RULES = Rules.of();
+    public static final Rules<Instant> RULES = Rules.of(EntityCreatedAt.class);
 
     public EntityCreatedAt(Instant value) {
         super(value, RULES);

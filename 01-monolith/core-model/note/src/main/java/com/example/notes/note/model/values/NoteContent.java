@@ -7,6 +7,7 @@ import com.example.notes.common.model.values.ValueObject;
 public final class NoteContent extends ValueObject<String> {
 
     public static final Rules<String> RULES = Rules.of(
+        NoteContent.class,
         Rule.onlyText("note.content.characters")
     );
 

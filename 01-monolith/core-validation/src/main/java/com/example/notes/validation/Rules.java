@@ -2,12 +2,16 @@ package com.example.notes.validation;
 
 import java.util.List;
 
-public record Rules<T>(List<Rule<T>> all) {
+public record Rules<T>(Class<?> owner, List<Rule<T>> all) {
+
+    public Rules {
+        all = List.copyOf(all);
+    }
 
     @SafeVarargs
-    public static <T> Rules<T> of(Rule<T>... rules) {
+    public static <T> Rules<T> of(Class<?> owner, Rule<T>... rules) {
         List<Rule<T>> all = List.of(rules);
-        return new Rules<>(all);
+        return new Rules<>(owner, all);
     }
 
     public List<Rule<T>> brokenBy(T value) {

@@ -9,6 +9,7 @@ import com.example.notes.common.model.values.ValueObject;
 public final class Username extends ValueObject<String> {
 
     public static final Rules<String> RULES = Rules.of(
+        Username.class,
         Rule.required("username.required"),
         Rule.longest("username.too-long", UserConstants.USERNAME_MAX_CHARACTERS),
         Rule.onlyCharacters("username.characters", Characters.LATIN_LETTERS + Characters.DIGITS + Characters.HYPHEN),
