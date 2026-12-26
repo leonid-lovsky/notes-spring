@@ -1,7 +1,7 @@
 package com.example.notes.user.security;
 
-import com.example.notes.user.model.values.Password;
-import com.example.notes.user.model.values.PasswordHash;
+import com.example.notes.user.model.Password;
+import com.example.notes.user.model.PasswordHash;
 
 public interface PasswordHasher {
 

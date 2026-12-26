@@ -330,6 +330,18 @@ Every field is a value object since 25 December 2026: the version, the date of c
 
 The packages were `model.value` and `model.constant` at first and became `model.values` and `model.constants` on the same day, at the word of the author. `model.entity` stays in the singular, so the number of the word says how much to expect: one entity, and several values and constants.
 
+**The packages inside `model` are gone** since 27 December 2026, at the word of the author, who had waited for the assistant to propose it. `note.model`, `user.model` and `common.model` hold their classes side by side.
+
+| | Three packages | One package |
+|---|---|---|
+| Of which kind a class is | said by the package | said by the declaration, since the values have an ancestor and an entity is an `Entity<Note, NoteId>`; the package said it a second time |
+| Size | `entity` and `constants` with one file each, and a `package-info.java` for each of the three | four to seven classes that are seen at once |
+| The circle between the constants, the values and the entity | the reason for the third package | does not arise: the rule concerns packages, and the classes refer to each other in one direction as before |
+| What others see | the constants have to be public | `NoteConstants` is visible only in its package; `UserConstants` stays public, because `JPAUser` reads the length of a username |
+| When it grows | – | a function with many more classes is a sign that it is two functions |
+
+The division had been right for its moment, when nothing in a declaration told a value from an entity. The composed `Entity` took the reason away, and the assistant did not ask what else had stood on it.
+
 **The form of a file of constants.** The author asked on 25 December 2026 whether there is a better form than a class with a private constructor. Java has no form made for constants alone; those it offers were tried with the compiler, an annotation such as `@Column(length = …)` included, because it accepts only a constant that is known when the program is compiled:
 
 | Form | What it gives | What has to be given up |
@@ -446,7 +458,7 @@ The first is the principle that a mistake has to be harmless where it cannot be 
 
 The core does not become easier to move by an ancestor. It is easy to move because no signature names a type of the JDK, and a record is a plain structure in every language; what the ancestor gives is clarity and likeness. It reverses the rule of `CLAUDE.md` that like parts have no common ancestor, which was meant for a universal entity with code of its own: at first nothing was inherited but the names of the fields, and since 26 December 2026 the common rules are inherited as well, which the rule now says.
 
-The version and the dates mean the same in every entity, as the author remarked, so one type of each serves all of them, in place of a pair for each function; the identifier stays separate, because exchanging a note and a user is a real mistake and exchanging their versions is hardly one. The types and the ancestors stand in a module `core-model/common` with the packages `common.model.entity` and `common.model.values`; a third one, `common.model.constants`, went on 27 December 2026, when `Entity` and `ValueObject` took the messages of their own fields. With them `core` has a few files more, and every new entity saves three types. The names `Version` and `CreatedAt` were tried first, and `Version` met the annotation `@Version` of Spring Data and Jakarta Persistence in all six mapped classes; `EntityVersion`, `EntityCreatedAt` and `EntityUpdatedAt` have no such trouble. When the functions become services, the module goes with each of them as `core-validation` does.
+The version and the dates mean the same in every entity, as the author remarked, so one type of each serves all of them, in place of a pair for each function; the identifier stays separate, because exchanging a note and a user is a real mistake and exchanging their versions is hardly one. The types and the ancestors stand in a module `core-model/common` in the package `common.model`; until 27 December 2026 it was divided into `entity`, `values` and `constants`. With them `core` has a few files more, and every new entity saves three types. The names `Version` and `CreatedAt` were tried first, and `Version` met the annotation `@Version` of Spring Data and Jakarta Persistence in all six mapped classes; `EntityVersion`, `EntityCreatedAt` and `EntityUpdatedAt` have no such trouble. When the functions become services, the module goes with each of them as `core-validation` does.
 
 The module was first called `shared`, a name that the author did not like, and has been called `common` since 25 December 2026, at the word of the author. Known projects were compared before, their directories and some of their files opened:
 

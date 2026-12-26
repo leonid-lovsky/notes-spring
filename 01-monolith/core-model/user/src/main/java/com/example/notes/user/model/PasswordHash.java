@@ -1,6 +1,6 @@
-package com.example.notes.user.model.values;
+package com.example.notes.user.model;
 
-import com.example.notes.common.model.values.ValueObject;
+import com.example.notes.common.model.ValueObject;
 import com.example.notes.validation.Rules;
 
 public final class PasswordHash extends ValueObject<String> {

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, 'notes')}">
 <body>
-<!--/*@thymesVar id="notes" type="java.util.List<com.example.notes.common.model.entity.Entity<com.example.notes.note.model.entity.Note, com.example.notes.note.model.values.NoteId>>"*/-->
+<!--/*@thymesVar id="notes" type="java.util.List<com.example.notes.common.model.Entity<com.example.notes.note.model.Note, com.example.notes.note.model.NoteId>>"*/-->
 <h2 th:text="#{notes.title}">My notes</h2>
 <p th:if="${notes.isEmpty()}" th:text="#{notes.empty}">You have no notes yet</p>
 <div class="list-group mb-3" th:unless="${notes.isEmpty()}">
-    <!--/*@thymesVar id="note" type="com.example.notes.common.model.entity.Entity<com.example.notes.note.model.entity.Note, com.example.notes.note.model.values.NoteId>"*/-->
+    <!--/*@thymesVar id="note" type="com.example.notes.common.model.Entity<com.example.notes.note.model.Note, com.example.notes.note.model.NoteId>"*/-->
     <a class="list-group-item list-group-item-action text-truncate" th:each="note : ${notes}" th:href="@{/notes/{noteId}(noteId=${note.id.value})}">
         <span th:unless="${note.attributes.content.isBlank()}" th:text="${note.attributes.content.value}">Text of the note</span>
         <span class="text-secondary" th:if="${note.attributes.content.isBlank()}" th:text="#{note.empty}">Empty note</span>

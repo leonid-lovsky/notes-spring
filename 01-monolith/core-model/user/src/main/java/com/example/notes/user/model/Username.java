@@ -1,10 +1,9 @@
-package com.example.notes.user.model.values;
+package com.example.notes.user.model;
 
 import com.example.notes.validation.Characters;
 import com.example.notes.validation.Rule;
 import com.example.notes.validation.Rules;
-import com.example.notes.user.model.constants.UserConstants;
-import com.example.notes.common.model.values.ValueObject;
+import com.example.notes.common.model.ValueObject;
 
 public final class Username extends ValueObject<String> {
 

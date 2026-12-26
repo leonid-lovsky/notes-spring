@@ -1,4 +1,4 @@
-package com.example.notes.user.model.constants;
+package com.example.notes.user.model;
 
 @SuppressWarnings("java:S1214")
 public interface UserConstants {

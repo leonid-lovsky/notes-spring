@@ -1,8 +1,5 @@
-package com.example.notes.user.model.entity;
+package com.example.notes.user.model;
 
-import com.example.notes.user.model.constants.UserConstants;
-import com.example.notes.user.model.values.NormalizedUsername;
-import com.example.notes.user.model.values.Username;
 import com.example.notes.validation.Validatable;
 
 import java.util.Objects;

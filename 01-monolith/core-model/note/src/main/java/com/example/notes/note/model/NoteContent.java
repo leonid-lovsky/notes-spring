@@ -1,8 +1,8 @@
-package com.example.notes.note.model.values;
+package com.example.notes.note.model;
 
 import com.example.notes.validation.Rule;
 import com.example.notes.validation.Rules;
-import com.example.notes.common.model.values.ValueObject;
+import com.example.notes.common.model.ValueObject;
 
 public final class NoteContent extends ValueObject<String> {
 

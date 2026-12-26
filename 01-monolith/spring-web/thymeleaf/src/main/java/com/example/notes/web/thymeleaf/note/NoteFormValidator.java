@@ -1,6 +1,6 @@
 package com.example.notes.web.thymeleaf.note;
 
-import com.example.notes.note.model.values.NoteContent;
+import com.example.notes.note.model.NoteContent;
 import com.example.notes.web.thymeleaf.form.FieldRules;
 import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;

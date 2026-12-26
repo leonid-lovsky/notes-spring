@@ -1,4 +1,4 @@
-package com.example.notes.common.model.values;
+package com.example.notes.common.model;
 
 import com.example.notes.validation.Rules;
 

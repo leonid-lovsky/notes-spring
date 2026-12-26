@@ -1,6 +1,6 @@
-package com.example.notes.user.model.values;
+package com.example.notes.user.model;
 
-import com.example.notes.common.model.values.EntityId;
+import com.example.notes.common.model.EntityId;
 
 import java.util.UUID;
 

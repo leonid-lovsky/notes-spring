@@ -1,8 +1,5 @@
-package com.example.notes.note.model.entity;
+package com.example.notes.note.model;
 
-import com.example.notes.note.model.constants.NoteConstants;
-import com.example.notes.note.model.values.NoteContent;
-import com.example.notes.note.model.values.NoteCreatorId;
 import com.example.notes.validation.Validatable;
 
 import java.util.Objects;

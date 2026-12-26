@@ -1,8 +1,8 @@
 package com.example.notes.note.storage;
 
-import com.example.notes.common.model.entity.Entity;
-import com.example.notes.note.model.entity.Note;
-import com.example.notes.note.model.values.NoteId;
+import com.example.notes.common.model.Entity;
+import com.example.notes.note.model.Note;
+import com.example.notes.note.model.NoteId;
 
 import java.util.Optional;
 

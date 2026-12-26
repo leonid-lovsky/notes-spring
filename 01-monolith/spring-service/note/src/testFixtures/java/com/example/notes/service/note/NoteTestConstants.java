@@ -1,7 +1,7 @@
 package com.example.notes.service.note;
 
-import com.example.notes.common.model.values.EntityCreatedAt;
-import com.example.notes.note.model.values.NoteContent;
+import com.example.notes.common.model.EntityCreatedAt;
+import com.example.notes.note.model.NoteContent;
 
 import java.time.Instant;
 

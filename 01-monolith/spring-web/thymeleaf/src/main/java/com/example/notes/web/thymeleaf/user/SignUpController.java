@@ -1,7 +1,7 @@
 package com.example.notes.web.thymeleaf.user;
 
-import com.example.notes.user.model.values.Password;
-import com.example.notes.user.model.values.Username;
+import com.example.notes.user.model.Password;
+import com.example.notes.user.model.Username;
 import com.example.notes.user.service.CreateUserService;
 import com.example.notes.user.service.UsernameTakenException;
 import jakarta.validation.Valid;

@@ -1,16 +1,16 @@
 package com.example.notes.web.thymeleaf.note;
 
-import com.example.notes.common.model.entity.Entity;
-import com.example.notes.note.model.values.NoteCreatorId;
-import com.example.notes.note.model.entity.Note;
-import com.example.notes.note.model.values.NoteContent;
-import com.example.notes.note.model.values.NoteId;
+import com.example.notes.common.model.Entity;
+import com.example.notes.note.model.NoteCreatorId;
+import com.example.notes.note.model.Note;
+import com.example.notes.note.model.NoteContent;
+import com.example.notes.note.model.NoteId;
 import com.example.notes.note.service.CreateNoteService;
 import com.example.notes.note.service.ReadNoteService;
 import com.example.notes.note.service.ReadNotesService;
 import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
-import com.example.notes.common.model.values.EntityVersion;
+import com.example.notes.common.model.EntityVersion;
 import org.springframework.http.HttpStatus;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;

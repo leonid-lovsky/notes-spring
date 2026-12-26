@@ -1,9 +1,5 @@
-package com.example.notes.common.model.entity;
+package com.example.notes.common.model;
 
-import com.example.notes.common.model.values.EntityCreatedAt;
-import com.example.notes.common.model.values.EntityId;
-import com.example.notes.common.model.values.EntityUpdatedAt;
-import com.example.notes.common.model.values.EntityVersion;
 import com.example.notes.validation.Validatable;
 import org.jspecify.annotations.Nullable;
 

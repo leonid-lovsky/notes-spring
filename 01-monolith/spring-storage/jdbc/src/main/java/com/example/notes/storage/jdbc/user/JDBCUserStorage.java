@@ -1,10 +1,10 @@
 package com.example.notes.storage.jdbc.user;
 
-import com.example.notes.common.model.entity.Entity;
-import com.example.notes.user.model.values.NormalizedUsername;
-import com.example.notes.user.model.values.PasswordHash;
-import com.example.notes.user.model.entity.User;
-import com.example.notes.user.model.values.UserId;
+import com.example.notes.common.model.Entity;
+import com.example.notes.user.model.NormalizedUsername;
+import com.example.notes.user.model.PasswordHash;
+import com.example.notes.user.model.User;
+import com.example.notes.user.model.UserId;
 import com.example.notes.user.storage.CreateUserStorage;
 import com.example.notes.user.storage.ReadPasswordHashStorage;
 import com.example.notes.user.storage.ReadUserStorage;
