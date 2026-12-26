@@ -10,4 +10,9 @@ public final class EntityVersion extends ValueObject<Long> {
     public EntityVersion(Long value) {
         super(value, RULES);
     }
+
+    @Override
+    public String toString() {
+        return this.value().toString();
+    }
 }

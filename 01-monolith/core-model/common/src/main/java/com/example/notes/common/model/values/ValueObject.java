@@ -8,7 +8,7 @@ import java.util.Objects;
 public abstract class ValueObject<T> {
 
     private static final String VALUE_NULL_MESSAGE = "value must not be null";
-    private static final String VALUE_AS_TEXT = "%s[value=%s]";
+    private static final String HIDDEN_VALUE = "%s[hidden]";
 
     private final T value;
 
@@ -36,6 +36,6 @@ public abstract class ValueObject<T> {
     @Override
     public String toString() {
         String typeName = this.getClass().getSimpleName();
-        return VALUE_AS_TEXT.formatted(typeName, this.value);
+        return HIDDEN_VALUE.formatted(typeName);
     }
 }

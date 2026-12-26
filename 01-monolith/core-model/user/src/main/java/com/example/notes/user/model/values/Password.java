@@ -18,9 +18,4 @@ public final class Password extends ValueObject<String> {
     public Password(String value) {
         super(value, RULES);
     }
-
-    @Override
-    public String toString() {
-        return UserConstants.HIDDEN_PASSWORD;
-    }
 }

@@ -9,4 +9,9 @@ public abstract class EntityId extends ValueObject<UUID> {
     protected EntityId(UUID value, Rules<UUID> rules) {
         super(value, rules);
     }
+
+    @Override
+    public final String toString() {
+        return this.value().toString();
+    }
 }

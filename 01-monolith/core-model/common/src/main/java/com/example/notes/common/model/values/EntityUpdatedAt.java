@@ -11,4 +11,9 @@ public final class EntityUpdatedAt extends ValueObject<Instant> {
     public EntityUpdatedAt(Instant value) {
         super(value, RULES);
     }
+
+    @Override
+    public String toString() {
+        return this.value().toString();
+    }
 }

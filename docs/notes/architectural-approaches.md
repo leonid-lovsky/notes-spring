@@ -401,15 +401,15 @@ Observations of the assistant after the change:
 - An ancestor is right for what has to happen **at the creation** of every heir. It is no place for what an heir can do: such code would be inherited unseen, which is why services and storages have none.
 - The guarantee ends where a class passes something by its own choice. An empty `RULES` is allowed, but it has to be written down, so a reviewer sees the decision; this is the most that Java gives.
 
-**Whether a value hides its content.** Raised by the author on 26 December 2026 and open. `toString` of `ValueObject` shows the content, and `Password`, `PasswordHash` and `NoteContent` hide theirs, so a new secret is safe only if its author remembers it. No code of the application writes a value into a log today; the text appears in the messages of tests, and in a log if somebody passes an object to it.
+**Whether a value hides its content.** Raised by the author on 26 December 2026 and done on 27 December 2026, when the author asked for the ideal form of `common`. Until then `toString` of `ValueObject` showed the content, and `Password`, `PasswordHash` and `NoteContent` hid theirs, so a new secret was safe only if its author remembered it. No code of the application writes a value into a log today; the text appears in the messages of tests, and in a log if somebody passes an object to it.
 
 | Option | If the author of a new value forgets | Price |
 |---|---|---|
-| the ancestor hides, and a value that may be shown says so; recommended | a log lacks a detail | the same method in `EntityId`, `EntityVersion`, `EntityCreatedAt` and `EntityUpdatedAt`, in place of the three that hide; a failed test shows less |
-| each secret hides itself, as it is | **a secret stands in a log** | none in the code |
+| the ancestor hides, and a value that may be shown says so; chosen | a log lacks a detail | the same method in `EntityId`, `EntityVersion`, `EntityCreatedAt` and `EntityUpdatedAt`, in place of the three that hide; a failed test shows less |
+| each secret hides itself, as it was | **a secret stands in a log** | none in the code |
 | an abstract method that every value has to answer | does not compile | a line in each of the eleven values, most of them alike |
 
-The first is the principle that a mistake has to be harmless where it cannot be made impossible. The identifiers, the version and the dates would be shown, because a log is of no use without them; a username would be hidden as well, being personal data, and the identifier of the user stands beside it. Tried on a copy: only the text of `User` and of `NormalizedUsername` changes, and all 213 tests pass.
+The first is the principle that a mistake has to be harmless where it cannot be made impossible. The identifiers, the version and the dates are shown, because a log is of no use without them; a username is hidden as well, being personal data, and the identifier of the user stands beside it. A shown value gives its bare text, such as `version=0` in place of `version=EntityVersion[value=0]`, because the entity names the field already.
 
 The core does not become easier to move by an ancestor. It is easy to move because no signature names a type of the JDK, and a record is a plain structure in every language; what the ancestor gives is clarity and likeness. It reverses the rule of `CLAUDE.md` that like parts have no common ancestor, which was meant for a universal entity with code of its own: at first nothing was inherited but the names of the fields, and since 26 December 2026 the common rules are inherited as well, which the rule now says.
 
@@ -944,7 +944,7 @@ The departures 1, 2 and 4 above are the present distance from the target. The ru
 |---|---|---|
 | Length | a getter and an assignment for each field | about half, and no annotation |
 | Equality | written, by the identifier | written as well, by the identifier, which the contract of `java.lang.Record` allows; without the two methods a record compares all its fields |
-| Text of the object | none of the data | all the fields; `NoteContent` therefore hides its text, as `Password` does, so that no message of a log shows a note |
+| Text of the object | none of the data | all the fields; the ancestor `ValueObject` therefore hides the content of every value that does not show itself, so that no message of a log shows a note |
 | An entity beside a value | seen from the form | seen from the package and from the written `equals` |
 
 With the ancestor the checks and the equality are written once, so a class is longer than a record only by its own fields, their methods and its text, which `Note` and `User` keep as the record had it.
