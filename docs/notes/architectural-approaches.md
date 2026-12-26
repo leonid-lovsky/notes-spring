@@ -420,6 +420,18 @@ Observations of the assistant after the change:
 | the text of a value | `SimpleValueObject` and `AbstractId` show it | hidden, a deliberate departure for the sake of secrets |
 | the size | Khorikov: what "belongs to all domain classes only", or the base becomes a "God Object" | the rule of the module |
 
+**What these projects can still teach.** Observations of the assistant from their code, of 27 December 2026; none of them is a decision:
+
+| Idea | Where it is seen | Where it meets this application |
+|---|---|---|
+| a type for each state, so that a wrong action does not compile | library: `Patron.placeOnHold` takes an `AvailableBook`, `checkOut` a `BookOnHold`, and `FindBookOnHold` alone finds the second | the right to a note, open before step 8: a type that exists only after the right has been checked |
+| a rule about several objects has a name and a class of its own | modular-monolith-with-ddd: `MeetingCommentCanBeEditedOnlyByAuthorRule`; library: `PlacingOnHoldPolicy`, whose rules stand in a list and answer with a refusal and its reason | the rules of access, once there are several, from 06 on; one comparison with the creator does not need it |
+| an expected refusal is an answer and no exception | library: `Either<BookHoldFailed, BookPlacedOnHoldEvents>` | `UpdateNoteOutcome` does so already; one form for all services is open |
+| an entity says to which aggregate it belongs | jMolecules: `Entity<Customer, AddressId>` | the first nested entity, perhaps a version of a note in 10 |
+| an entity collects its events | eShop, modular-monolith-with-ddd, domain-driven-hexagon | 12, which brings events |
+
+Not worth taking: setters of an entity, as in CleanArchitecture; one repository interface for all entities, which the interfaces for each operation replace; and a library for `Either`, such as Vavr, where an enum or a sealed interface of Java says the same.
+
 The articles on [Ports and Adapters](https://alistair.cockburn.us/hexagonal-architecture) by Alistair Cockburn and on [Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) by Robert C. Martin say nothing about base classes or a common module.
 
 **Whether a value hides its content.** Raised by the author on 26 December 2026 and done on 27 December 2026, when the author asked for the ideal form of `common`. Until then `toString` of `ValueObject` showed the content, and `Password`, `PasswordHash` and `NoteContent` hid theirs, so a new secret was safe only if its author remembered it. No code of the application writes a value into a log today; the text appears in the messages of tests, and in a log if somebody passes an object to it.
