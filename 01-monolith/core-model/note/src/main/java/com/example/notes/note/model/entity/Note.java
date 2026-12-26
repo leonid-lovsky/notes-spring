@@ -1,7 +1,6 @@
 package com.example.notes.note.model.entity;
 
 import com.example.notes.note.model.values.NoteCreatorId;
-import com.example.notes.note.model.constants.NoteConstants;
 import com.example.notes.note.model.values.NoteContent;
 import com.example.notes.note.model.values.NoteId;
 import com.example.notes.common.model.entity.Entity;
@@ -9,45 +8,32 @@ import com.example.notes.common.model.values.EntityCreatedAt;
 import com.example.notes.common.model.values.EntityUpdatedAt;
 import com.example.notes.common.model.values.EntityVersion;
 
-import java.util.Objects;
-
-public final class Note extends Entity<NoteId> {
-
-    private final NoteContent content;
-    private final NoteCreatorId creatorId;
+public final class Note extends Entity<NoteAttributes, NoteId> {
 
     public Note(NoteId id, EntityVersion version, EntityCreatedAt createdAt, EntityUpdatedAt updatedAt, NoteContent content, NoteCreatorId creatorId) {
-        super(id, version, createdAt, updatedAt);
-        this.content = Objects.requireNonNull(content, NoteConstants.CONTENT_NULL_MESSAGE);
-        this.creatorId = Objects.requireNonNull(creatorId, NoteConstants.CREATOR_NULL_MESSAGE);
+        NoteAttributes attributes = new NoteAttributes(content, creatorId);
+        super(id, version, createdAt, updatedAt, attributes);
     }
 
     public Note(NoteId id, EntityCreatedAt createdAt, NoteContent content, NoteCreatorId creatorId) {
-        super(id, createdAt);
-        this.content = Objects.requireNonNull(content, NoteConstants.CONTENT_NULL_MESSAGE);
-        this.creatorId = Objects.requireNonNull(creatorId, NoteConstants.CREATOR_NULL_MESSAGE);
+        NoteAttributes attributes = new NoteAttributes(content, creatorId);
+        super(id, createdAt, attributes);
     }
 
-    public Note(Note previous, NoteContent newContent, EntityUpdatedAt changedAt) {
-        super(previous, changedAt);
-        this.content = Objects.requireNonNull(newContent, NoteConstants.CONTENT_NULL_MESSAGE);
-        this.creatorId = previous.creatorId;
+    Note(Note previous, NoteAttributes newAttributes, EntityUpdatedAt changedAt) {
+        super(previous, newAttributes, changedAt);
     }
 
     public NoteContent content() {
-        return this.content;
+        return this.attributes().content();
     }
 
     public NoteCreatorId creatorId() {
-        return this.creatorId;
+        return this.attributes().creatorId();
     }
 
     public Note withContent(NoteContent newContent, EntityUpdatedAt changedAt) {
-        return new Note(this, newContent, changedAt);
-    }
-
-    @Override
-    public String toString() {
-        return NoteConstants.NOTE_AS_TEXT.formatted(this.id(), this.version(), this.createdAt(), this.updatedAt(), this.content, this.creatorId);
+        NoteAttributes newAttributes = this.attributes().withContent(newContent);
+        return new Note(this, newAttributes, changedAt);
     }
 }
