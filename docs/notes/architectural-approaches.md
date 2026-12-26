@@ -357,20 +357,37 @@ Declined: each constant in the type that it describes, tried on a copy for the w
 | Way | What the trial showed | Judgement |
 |---|---|---|
 | an interface as the ancestor, `ValueObject<T>` with `value()` and `Entity<I>` with `id()`, the version and the dates, which the records implement | works; `NoteId(UUID value) implements ValueObject<UUID>` says its kind at once, and a value whose field has another name does not compile. No code calls the ancestors so far, and the version has to hold a `Long` in place of a `long` | done |
-| a base class as the ancestor, also with the checks written once in its constructor, as the author asked again on 26 December 2026 | does not compile: a record extends no class. With ordinary classes in place of the records it works, and the checks for `null` stand once; `equals`, `hashCode` and `toString` then have to be written by hand in the ancestor, and equality has to compare the classes too, or the identifier of a note could equal that of a user | not recommended: about fifteen lines of checks are saved, and the records are lost |
+| a base class as the ancestor, also with the checks written once in its constructor, as the author asked again on 26 December 2026 | does not compile: a record extends no class. With ordinary classes in place of the records it works, and the checks for `null` stand once; `equals`, `hashCode` and `toString` then have to be written by hand in the ancestor, and equality has to compare the classes too, or the identifier of a note could equal that of a user | about fifteen lines of checks are saved, and the records are lost; weighed again below, because it alone obliges every heir |
 | equality or the hidden text written once in the ancestor | does not compile: an interface may not define `equals`, `hashCode` or `toString` | they stay in each record |
 | each value an interface, such as `Username` | `Username name = () -> "not a username !!"` compiles, so the rules can be passed by, and two names with the same text are not equal | rejected: the constructor of the record is what guarantees the rules |
 | one generic value in place of several, such as `Id<Note>` | the identifier of a note equals the one of a user with the same UUID, because Java forgets the parameter when the program runs, and a log shows `Id` for both | rejected |
 | each model an interface, such as `Note` | not tried, the reasons are those of a value: a class of JPA could stand in for the note, which may change and has not passed the checks of the constructor | rejected |
 
-**The same checks in every entity.** The author asked on 26 December 2026 whether they have to be repeated in each heir of `Entity` and `ValueObject`. A value needs one line, which nothing can make shorter. An entity repeats four, for the fields that `Entity` names. Nothing is decided:
+**A rule that no heir can forget.** The author asked on 26 December 2026 whether the checks have to be repeated in each heir of `Entity` and `ValueObject`, and objected to a static method `Entity.requireFields(…)`: the author of every heir still has to remember to call it, so the task only moves to another place; besides `null`, other common rules will come; and the question is to be seen more widely than these checks. The wider question, as the assistant understands it: **how is a rule stated once so that nobody who writes the next class has a duty to remember?** Every "do not forget to" is a place where the structure fails, which the requirement of identical behaviour in `CLAUDE.md` forbids already.
 
-| Way | What it gives | What has to be given up |
+The answer is known as ["Parse, don't validate"](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/) by Alexis King: a check gives back a type, and the next step takes only this type, so that "the check cannot be omitted, since its result is actually necessary for the program to proceed". The places of 01 where the author of the next class has a duty today:
+
+| Duty | What happens if it is forgotten | A type that takes it over; recommended and not decided |
 |---|---|---|
-| the four lines in each entity, as it is; recommended | an entity is read by itself, and `note.id()` stays short | four equal lines for each entity; a check that is forgotten is noticed by nothing |
-| a static method `Entity.requireFields(…)`, called by each constructor | the checks stand once (tried on a copy of `core`) | declined by the author: a static method is a bad sign like a private one; the ancestor would hold code |
-| a record of the four fields, held by each entity | it checks itself, so the checks cannot be forgotten, and the rule that a new entity has the first version and equal dates stands once as well (tried with `Note` alone) | `note.record().id()` in place of `note.id()`, in about 40 lines outside `core-model`; methods that only pass the call on would be a smell of their own |
-| no checks, and NullAway in the build | the shortest entities | a dependency of the build, still untried, which guards only the code that is compiled with it |
+| to check the four common fields in every entity, and to give a new entity the first version and equal dates | an invalid entity | one record of the common fields, held by every entity, with every common rule inside, also later ones |
+| to compare the creator in every service that reads, changes or deletes a note | **a stranger changes the note**: `UpdateNoteStorage` accepts any `Note`, and a storage that deletes by a `NoteId` would accept any identifier | a type that exists only after the right has been checked, and which alone the storages of changing and deleting accept; to be considered with step 8, deleting |
+| to refuse `null` everywhere else | an error far from its cause | NullAway in the build |
+| to call `RULES.require(value)` in every value | a value without its rules | an abstract class in place of the interface `ValueObject`, the only thing in Java that runs the code of an ancestor whenever an heir is created |
+
+**What Java can enforce when an heir is created.** The author put the question so: how is every heir obliged to follow a set of common rules without relying on the discipline of the developer, for example when it is created?
+
+| Means | What it enforces | What it costs |
+|---|---|---|
+| a constructor of an abstract class, `super(value, RULES)` | its code runs for every heir; an heir that does not call it does not compile (tried) | a record extends no class, so `equals`, `hashCode` and `toString` are written in the ancestor |
+| a part that checks itself, which the interface demands by a method such as `common()` | an heir without the part does not compile (tried), and the part cannot be created against its rules; works with records | reaches only the fields of the part; `null` in place of the part is refused by NullAway alone |
+| an interface | that a method exists, and never that it is called | does not answer the question |
+| a static or a private method that every heir calls | nothing | relies on discipline |
+
+Neither of the first two reaches a rule that joins a common field with a field of the heir. Recommended and not decided: the part for the entities, which stay records; for the values the abstract class, if the guarantee weighs more than the record. The earlier judgement against a base class counted the lines saved and overlooked the guarantee.
+
+Tried on a copy with the common fields in one record, a provisional `EntityRecord`, and NullAway: `Note` has no check and no second constructor left; a rule added to the record alone, that a change is not earlier than the creation, held for `Note` at once; `null` for a field does not compile. With four default methods in `Entity`, which pass `id()` and the others on, `note.id()` stays as it is, and only the places that create an entity change, twelve, and one path in a test; all 213 tests pass. The price: the ancestor holds these four lines of code, an entity is created in two steps, and NullAway sees only the code that is compiled with it, so the values, which take what comes from outside, keep their check. NullAway works without Spring as well (tried with `core` alone and the plugin `net.ltgt.errorprone`), although Spring has a plugin of its own, `io.spring.nullability`. A rule about the dates has to bear the clocks of several servers, which differ by milliseconds: it must not refuse a save.
+
+This replaces two earlier recommendations of the same day, the static method and the four lines in each entity.
 
 The core does not become easier to move by an ancestor. It is easy to move because no signature names a type of the JDK, and a record is a plain structure in every language; what the ancestor gives is clarity and likeness. It reverses the rule of `CLAUDE.md` that like parts have no common ancestor, which was meant for a universal entity with code of its own: here nothing is inherited but the names of the fields, and the rule now says so.
 

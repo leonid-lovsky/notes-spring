@@ -232,6 +232,7 @@ The report then has at most four parts: what was done, how it was checked, what 
 | What happened | Why | What follows |
 |---|---|---|
 | constants in the types that they describe were recommended without a word that the author had declined them the day before, although both the decision and its reasons were recorded | the code was counted, and the notes were not searched for the same question | before a recommendation the notes are searched for an earlier decision about it; if there is one, it is named first, with what has changed since |
+| the author asked how every heir can be obliged to keep common rules, and got four answers about repeated lines, `null` and a plugin before the plain one: a constructor of an abstract class | the example was solved in place of the question, and the abstract class had been put aside by counting lines | the question is first said again in general words, without the example, and each way is weighed by what it guarantees |
 
 ## The check of the structure
 
