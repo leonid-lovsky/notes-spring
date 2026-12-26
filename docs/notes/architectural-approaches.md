@@ -413,6 +413,10 @@ Observations of the assistant after the change:
 | the version | in a class between `Entity` and its heirs, `ConcurrencySafeEntity` of IDDD_Samples; a possible part of the base for Khorikov | in `Entity`, because every table has it |
 | the dates | in the base class of [domain-driven-hexagon](https://github.com/Sairyss/domain-driven-hexagon), and in [CleanArchitecture](https://github.com/jasontaylordev/CleanArchitecture) by Jason Taylor in `BaseAuditableEntity`, a class between the base and its heirs; in none of the others | in `Entity`, for the same reason |
 | events of the domain in the base | eShop and [modular-monolith-with-ddd](https://github.com/kgrzybek/modular-monolith-with-ddd) | not before 12, which brings events |
+| whether an entity changes | it does, by its methods, in all of them but [library](https://github.com/ddd-by-examples/library), where a change gives a new object | a change gives a new object |
+| how much a value holds | several fields, compared one by one, in eShop, CleanArchitecture and modular-monolith-with-ddd; one field in `SimpleValueObject` of CSharpFunctionalExtensions; either in domain-driven-hexagon. Evans: "Treat the value object as immutable" | one field; a value of several fields, such as an amount with its currency, would need another ancestor or a record inside, which nothing in the application asks for |
+| who checks a value | the ancestor calls a method that every heir has to write, `validate`, in domain-driven-hexagon; the heir calls `CheckRule` itself in modular-monolith-with-ddd; nobody in the ancestor of eShop and CleanArchitecture | the ancestor, by the list of rules that every heir has to hand over |
+| what else the package holds | the root of an aggregate, events, an interface of a repository, commands and results, in different sets | nothing: a storage and a service stand in modules of their own, and the rest has no use yet |
 | the text of a value | `SimpleValueObject` and `AbstractId` show it | hidden, a deliberate departure for the sake of secrets |
 | the size | Khorikov: what "belongs to all domain classes only", or the base becomes a "God Object" | the rule of the module |
 
