@@ -28,6 +28,12 @@ public final class Note extends Entity<NoteId> {
         this.creatorId = Objects.requireNonNull(creatorId, NoteConstants.CREATOR_NULL_MESSAGE);
     }
 
+    public Note(Note previous, NoteContent newContent, EntityUpdatedAt changedAt) {
+        super(previous, changedAt);
+        this.content = Objects.requireNonNull(newContent, NoteConstants.CONTENT_NULL_MESSAGE);
+        this.creatorId = previous.creatorId;
+    }
+
     public NoteContent content() {
         return this.content;
     }
@@ -37,7 +43,7 @@ public final class Note extends Entity<NoteId> {
     }
 
     public Note withContent(NoteContent newContent, EntityUpdatedAt changedAt) {
-        return new Note(this.id(), this.version(), this.createdAt(), changedAt, newContent, this.creatorId);
+        return new Note(this, newContent, changedAt);
     }
 
     @Override

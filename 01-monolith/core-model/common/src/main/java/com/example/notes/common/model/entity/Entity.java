@@ -14,6 +14,7 @@ public abstract class Entity<I extends EntityId> {
     private static final String VERSION_NULL_MESSAGE = "version must not be null";
     private static final String CREATED_AT_NULL_MESSAGE = "createdAt must not be null";
     private static final String UPDATED_AT_NULL_MESSAGE = "updatedAt must not be null";
+    private static final String UPDATED_BEFORE_CREATED_MESSAGE = "updatedAt %s must not be before createdAt %s";
 
     private final I id;
     private final EntityVersion version;
@@ -25,11 +26,19 @@ public abstract class Entity<I extends EntityId> {
         this.version = Objects.requireNonNull(version, VERSION_NULL_MESSAGE);
         this.createdAt = Objects.requireNonNull(createdAt, CREATED_AT_NULL_MESSAGE);
         this.updatedAt = Objects.requireNonNull(updatedAt, UPDATED_AT_NULL_MESSAGE);
+        if (updatedAt.value().isBefore(createdAt.value())) {
+            throw new IllegalArgumentException(UPDATED_BEFORE_CREATED_MESSAGE.formatted(updatedAt, createdAt));
+        }
     }
 
     protected Entity(I id, EntityCreatedAt createdAt) {
         EntityUpdatedAt initialUpdatedAt = new EntityUpdatedAt(createdAt.value());
         this(id, EntityVersion.INITIAL, createdAt, initialUpdatedAt);
+    }
+
+    protected Entity(Entity<I> previous, EntityUpdatedAt changedAt) {
+        EntityUpdatedAt latestUpdatedAt = changedAt.notBefore(previous.updatedAt);
+        this(previous.id, previous.version, previous.createdAt, latestUpdatedAt);
     }
 
     public final I id() {

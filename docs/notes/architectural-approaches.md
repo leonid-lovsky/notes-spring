@@ -388,18 +388,35 @@ Decided by the author on 26 December 2026 and done on the same day:
 
 - `ValueObject<T>` has one constructor, which takes the value and its `Rules<T>`, refuses `null` and calls `rules.require(value)`. `Rule<T>` and `Rules<T>` are generic records, and the forms read the same lists. Every value has its own `RULES`, also an empty one, so that "no rules" is written down and not forgotten.
 - `EntityId` is the ancestor of `UserId`, `NoteId` and `NoteCreatorId`. It stands in `Entity<I extends EntityId>` alone: a parameter that accepted every `EntityId` would let the identifiers be exchanged again.
-- `Entity` holds the identifier, the version and the dates with their checks, and its second constructor gives a new entity the first version and equal dates. Two entities are equal if their classes and their identifiers are, so a note never equals a user, and a note with a changed text is still the same note. The identifier compares its class as well, but this alone would not be enough: two kinds of entity that shared one type of identifier, which nothing forbids, would be equal. `Entity` therefore compares the classes itself since 27 December 2026, as `ValueObject` does, and is right on its own.
+- `Entity` holds the identifier, the version and the dates with their checks, and it has a constructor for each way in which an entity comes into being: all four fields for one read from a store, the identifier and the date of creation for a new one, which gets the first version and equal dates, and the previous entity with the moment of the change for a changed one, since 27 December 2026. The first refuses a date of the last change before the date of creation, and every other way leads through it; the third keeps the date before the change if the clock is behind, so a save never fails for this reason. Two entities are equal if their classes and their identifiers are, so a note never equals a user, and a note with a changed text is still the same note. The identifier compares its class as well, but this alone would not be enough: two kinds of entity that shared one type of identifier, which nothing forbids, would be equal. `Entity` therefore compares the classes itself since 27 December 2026, as `ValueObject` does, and is right on its own.
 - `value()`, `equals`, `hashCode` and the methods of the common fields are `final`, so that no heir can change them.
 
 The behaviour is the same, with one exception: a value refuses `null` with one message for all, "value must not be null", in place of a message of its own; the class is named in the stack trace. Compared by one program over the old and the new `core`: texts, equality, broken rules and `null`.
 
-What the structure still does not enforce: an heir can pass another list than its `RULES`; an entity with two constructors checks its own fields in both, as `Note` and `User` do; and a constant of a value that is created in its class, such as `EntityVersion.INITIAL`, has to stand below `RULES`, or the class does not load. No rule was added; one about the version would have to let `-1` pass, by which `NoteController` marks an unknown version, and one about the dates would have to bear the clocks of several servers, which differ by milliseconds.
+What the structure still does not enforce: an heir can pass another list than its `RULES`; an entity checks its own fields in each of its constructors, as `Note` and `User` do; and a constant of a value that is created in its class, such as `EntityVersion.INITIAL`, has to stand below `RULES`, or the class does not load. A negative version is not refused: the version is only compared with another one, so a negative number does no harm, and `NoteController` marks with `-1` a request that names no version, which is treated as outdated so that its text is kept. A rule against it was proposed on 27 December 2026 and dropped for this reason.
 
 Observations of the assistant after the change:
 
 - The two principles of the author pull in different directions here: a record is the shorter and plainer form, and only a class can be obliged. Where they meet, the guarantee decides, because a reader sees a longer class, while nobody sees a check that is missing.
 - An ancestor is right for what has to happen **at the creation** of every heir. It is no place for what an heir can do: such code would be inherited unseen, which is why services and storages have none.
 - The guarantee ends where a class passes something by its own choice. An empty `RULES` is allowed, but it has to be written down, so a reviewer sees the decision; this is the most that Java gives.
+
+**A private main constructor of `Entity`.** Asked by the author on 27 December 2026 and tried on a copy: it does not compile, because `Note` and `User` pass the four stored fields to it, and a class cannot reach a private constructor of its ancestor. `protected` already lets only the heirs in. A closed constructor would protect against wrong data, and the constructor refuses them itself; it would also be the private constructor that the project avoids.
+
+**Other projects and the sources, compared for `common`.** Opened on 27 December 2026 at the wish of the author:
+
+| Question | What was found | Here |
+|---|---|---|
+| what an entity is | Eric Evans, [reference](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf): "Keep the class definition simple and focused on life cycle continuity and identity" | the identifier, the version, the dates and nothing else |
+| equality | [eShop](https://github.com/dotnet/eShop), [CSharpFunctionalExtensions](https://github.com/vkhorikov/CSharpFunctionalExtensions) and `AbstractId` of [IDDD_Samples](https://github.com/VaughnVernon/IDDD_Samples) compare the class and the identifier | the same |
+| a class or an interface | Vladimir Khorikov, [Entity Base Class](https://enterprisecraftsmanship.com/posts/entity-base-class/): an interface as the base is "a bad idea" in most cases, because it holds no logic | abstract classes |
+| the version | in a class between `Entity` and its heirs, `ConcurrencySafeEntity` of IDDD_Samples; a possible part of the base for Khorikov | in `Entity`, because every table has it |
+| the dates | in none of the base classes that were opened | in `Entity`, for the same reason; the one field that is our own choice |
+| events of the domain in the base | eShop and [modular-monolith-with-ddd](https://github.com/kgrzybek/modular-monolith-with-ddd) | not before 12, which brings events |
+| the text of a value | `SimpleValueObject` and `AbstractId` show it | hidden, a deliberate departure for the sake of secrets |
+| the size | Khorikov: what "belongs to all domain classes only", or the base becomes a "God Object" | the rule of the module |
+
+The articles on [Ports and Adapters](https://alistair.cockburn.us/hexagonal-architecture) by Alistair Cockburn and on [Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) by Robert C. Martin say nothing about base classes or a common module.
 
 **Whether a value hides its content.** Raised by the author on 26 December 2026 and done on 27 December 2026, when the author asked for the ideal form of `common`. Until then `toString` of `ValueObject` showed the content, and `Password`, `PasswordHash` and `NoteContent` hid theirs, so a new secret was safe only if its author remembered it. No code of the application writes a value into a log today; the text appears in the messages of tests, and in a log if somebody passes an object to it.
 
