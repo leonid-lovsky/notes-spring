@@ -1,22 +1,82 @@
 # How an entity holds its own fields
 
-Every entity of `core-model` has two parts: what every record has, the identifier, the version and the two dates, and what belongs to it alone, such as the content and the creator of a note. `Entity<T extends Validatable, ID extends EntityId>` holds both: the first as fields of its own, the second as `T`, a record such as `NoteAttributes`. This note keeps the options that were considered on 27 December 2026, the trials and the reasons, so that none of it has to be found again.
+Every entity has two parts: what every record has, the identifier, the version and the two dates, and what belongs to it alone, such as the content and the creator of a note. Both are held by one final record, `Entity<T extends Record & Validatable, ID extends EntityId>`; the second part is `T`, the record `Note` or `User`. A note that has an identity is an `Entity<Note, NoteId>`.
 
-The form was built on the same day at the command of the author. How `common` compares with other projects is in [Architectural approaches](architectural-approaches.md), "What Java can enforce when an heir is created" and "Other projects and the sources, compared for `common`".
+This note keeps the whole way to this form on 27 December 2026: the options, the trials, what was read and why each thought led to the next one, so that none of it has to be found again. How `common` compares with other projects is in [Architectural approaches](architectural-approaches.md), "Other projects and the sources, compared for `common`".
 
-## Left as it is
+## What the form is for
 
-Three ideas were weighed and not built, on the recommendation of the assistant; the author can take each of them up again. The reasons stand in "Other remarks on `common`".
+The author named the purpose on 27 December 2026: `common` with `core-validation` is a framework, for this application and for all later projects that are built on it. It is an exercise in the extreme form of an approach and no product for a client, and it has to hold by its own construction and not by tests. A framework is therefore judged by two questions: how much has the author of a new entity to write, and what can this author break?
 
-| Idea | Why not |
+## The form
+
+```java
+public record Entity<T extends Record & Validatable, ID extends EntityId>(ID id, T attributes, EntityVersion version, EntityCreatedAt createdAt, EntityUpdatedAt updatedAt)
+
+public record Note(NoteContent content, NoteCreatorId creatorId) implements Validatable
+public record User(Username username) implements Validatable
+
+new Entity<>(id, attributes, version, createdAt, updatedAt)   // read from a store
+new Entity<>(id, attributes, createdAt)                       // new
+note.with(newAttributes, changedAt)                           // changed
+```
+
+- Java leads every constructor of a record through the canonical one, so its checks cannot be passed by: nothing is `null`, the attributes are valid, and the last change is not before the creation.
+- `with` belongs to `Entity`, which can now create itself. It keeps the later date if the clock is behind.
+- Two entities are equal if their attributes are of one class and their identifiers are equal; the text is that of the record, and a value hides its content by itself.
+- `T extends Record` admits only records, whose fields cannot be assigned again; `Validatable` obliges the record to have `validate()`, which `Entity` calls.
+
+A new kind of entity is one record and one identifier. `Entity` went from 64 lines to 38, a note from 33 in two classes to 10, a user from 22 in two to 9, counted without imports and blank lines.
+
+## How the thought went
+
+| Step | What it showed |
 |---|---|
-| rules that know their value, so that a value cannot pass those of another one | the guarantee stays incomplete, and all eleven values would be harder to read |
-| `Identifiable` | only entities have an identifier of their own |
-| one constructor in `Entity` and the rest through `with()` | the rules of a new and of a changed entity would move into every heir |
+| three constructors of `Note` repeat a check for `null` | the framework leaves a duty to its heirs |
+| `EntityState`, the common fields as one object | right in its aim, but it had to be explained; withdrawn |
+| the author: `T` can be the content of the entity | the own fields get one place; first `NoteAttributes` beside `Note`, which passed every call on |
+| the author: one constructor and the rest through `with()`; weighed against, because `Entity` could not create a `Note` | the objection held only as long as `Note` was an heir |
+| the author: the content can be `Validatable`, and `Entity` starts the check | the ancestor asks, and the content answers; no call can be forgotten |
+| the author: look with fresh eyes, it has to be bulletproof and carry later projects | if `Entity` holds the whole content and the whole check, nothing is left for inheritance: `Note` is the content, and `Entity` is final |
 
-## The problem
+Every thought of the author was a part of the last form. The assistant weighed each of them against the form of that moment and not against the one to which they led together.
 
-A note comes into being in three ways, read from a store, new and changed, and has a constructor for each. The check of `content` for `null` stood in all three, that of `creatorId` in two; `User` checked its `username` in two. A fourth constructor could forget them. The mistake would have been loud and rare, because the column is `not null` as well, so this was a question of the ideal form and not a defect that a user meets.
+The form is not an invention of the project. The library [Persistent](https://github.com/yesodweb/persistent/blob/master/persistent/Database/Persist/Class/PersistEntity.hs) of Haskell has the same division, `data Entity record = Entity { entityKey :: Key record, entityVal :: record }`, "a datatype that represents an entity, with both its Key and its Haskell record representation". "Favor composition over inheritance" is an item of *Effective Java* by Joshua Bloch, named here from memory. domain-driven-hexagon, which was read, passes `props` to its `Entity` but keeps the inheritance.
+
+## What it refuses
+
+The same mistakes were written against the form with inheritance and against the composed one, on 27 December 2026:
+
+| Mistake of the author of an entity or a value | Inheritance | Composition |
+|---|---|---|
+| an entity with a field that can change | compiles | does not compile, `Entity` is final |
+| a field beside the attributes, which nobody checks | compiles | does not compile |
+| attributes in a class whose fields can change | compiles | does not compile, they have to be a record |
+| attributes without `validate()` | does not compile | does not compile |
+| an entity of a note with the identifier of a user, where a note is expected | does not compile | does not compile |
+| a value that takes the rules of another one | is created | refused at every creation, `Foreign must not take the rules of Username` |
+| a list of rules changed after its creation | possible | not possible, `Rules` and `Rule` copy their lists |
+
+`Rules` holds the class to which it belongs, `Rules.of(Password.class, …)`, and `ValueObject` compares it with the class that is being created. This is better than the types that know themselves, `ValueObject<Password, String>`, which were weighed first: no value names itself in its type, and the check has no gap. It works at the creation and not at the compilation, but a wrong value can never come into being. `EntityId` holds the empty list for all identifiers, which have no rules by their nature.
+
+**What is still possible,** and only on purpose or by an unusual choice:
+
+- `validate()` that is empty or leaves out a field;
+- a value with a second field beside its content, which neither the rules nor the equality see: a class can always add a field, and a record has no ancestor that could check it;
+- content that can change inside, such as a value or a component of a record that holds a `List`: Java has no type for "cannot change". A copy, `List.copyOf`, belongs into the constructor of such a class;
+- reflection, which can do anything.
+
+## What it costs
+
+- The signatures are longer: `Optional<Entity<Note, NoteId>>` in place of `Optional<Note>`, and `note.attributes().content()` in place of `note.content()`. This is the price in clarity, and the first point to look at if the form is reconsidered.
+- `Entity` has the name of the annotation of Jakarta Persistence, so `JPANote` and `JPAUser` write `@jakarta.persistence.Entity` in full.
+- The name of an object in the model of a page can no longer be derived from its class, so `NoteController` writes `addObject("note", note)`, where the PetClinic writes `addObject(owner)`.
+- 38 classes outside the model changed at once. A later entity has no such price.
+- The editor did not see `isBlank()` through the generic types in the templates; `NoteContent.isBlank()` answers the question now, which belongs to the content anyway.
+
+## The problem at the beginning
+
+A note came into being in three ways, read from a store, new and changed, and had a constructor for each. The check of `content` for `null` stood in all three, that of `creatorId` in two; `User` checked its `username` in two. A fourth constructor could forget them. The mistake would have been loud and rare, because the column is `not null` as well, so this was a question of the ideal form and not a defect that a user meets.
 
 ## The options, in the order in which they were considered
 
@@ -30,7 +90,8 @@ A note comes into being in three ways, read from a store, new and changed, and h
 | `Entity<T, ID>`, `T` the own fields of the entity, the idea of the author | the own fields are checked once, where they are held; `Entity` is built like `ValueObject<T>`; callers do not change | the ground of the following options |
 | the same with `T extends ValueObject`, the idea of the author as well | `Entity<String, UserId>` does not compile | see the next section |
 | the same with `T extends EntityAttributes`, an interface without methods | the same, without its costs | recommended by the assistant and withdrawn: the author asked what it is, and it forbids next to nothing |
-| `T` without a limit, a record of the own fields for every entity, `NoteAttributes` and `UserAttributes` | the simplest form of the idea of the author, built like `ValueObject<T>` | chosen |
+| `T` without a limit, a record of the own fields for every entity, `NoteAttributes` and `UserAttributes` | the simplest form of the idea of the author, built like `ValueObject<T>` | built first; `Note` and `User` themselves are these records now |
+| `Entity` as a final record that holds the attributes | see above | chosen |
 
 ## `T` as a value
 
@@ -44,49 +105,45 @@ An entity is defined by its identity, and its attributes together are a value: t
 
 The word *attributes* is that of Evans, who uses it for entities and for values: "distinguished by its identity, rather than its attributes". domain-driven-hexagon calls the same thing `props`.
 
-## The chosen form
-
-- `Entity` holds the attributes beside the common fields, refuses `null` in their place and calls their `validate()`, so that no entity comes into being unchecked. Only the heirs reach them, through `attributes()`, and `toString` stands in `Entity` for all.
-- `NoteAttributes` and `UserAttributes` are records, visible only in the package of their entity, which implement `Validatable` of `core-validation` and check the own fields in `validate()`. Services, pages and storages do not know them: `new Note(…)`, `note.content()` and `note.withContent(…)` are as before.
-- Both entities have such a record, although a user has one field, so that like parts look alike and the message about a missing username still names it.
-
-An interface `EntityAttributes` above both records was tried as well and left out: it only forbade an `Entity<String, UserId>`, which nobody writes by mistake, and a record that implements it could hold a `String` all the same.
-
-`NoteAttributes.withContent` is a second improvement: one constructor serves every change of a note. A new owner in 13 adds a field and a method to `NoteAttributes` and a method to `Note`, and no constructor for the change.
-
-What it costs and what it does not enforce:
-
-- Two small types more, and one more step for the reader from `Note` to `NoteAttributes`. They stand beside the entity although each is a value in the sense of Evans, because in `model.values` they would have to be public.
-- A record of attributes without `validate()` does not compile, but the method can leave out a field or stay empty.
-- The text of a note changes from `content=…, creatorId=…` to `attributes=NoteAttributes[…]`; the content stays hidden because `NoteContent` hides itself.
-
 ## Findings beside the question
 
 - **jMolecules** names and does not check. Its `Entity`, `Identifier` and `ValueObject` are interfaces, all but `Identifiable.getId()` empty; it has no version and no dates, and its example `Customer` checks its argument itself and defines no equality. It answers "what is this class", and `common` answers "what can this class not violate", so neither replaces the other. Its annotations can be added to the classes of `core` later without a change of their structure.
-- **How others create an entity.** domain-driven-hexagon has one constructor in the base, which takes the own fields as one object and calls `validate` of the heir; it is the nearest to the chosen form. In library the common data of a book are one value, `BookInformation`, passed from one state to the next. IDDD_Samples and modular-monolith-with-ddd repeat their checks in the constructor and in the methods of change. Evans asks to create an aggregate "as a piece, enforcing its invariants"; the article of Martin and that of Cockburn do not speak of it.
+- **How others create an entity.** domain-driven-hexagon has one constructor in the base, which takes the own fields as one object and calls `validate` of the heir; it is the nearest to the form with inheritance. In library the common data of a book are one value, `BookInformation`, passed from one state to the next. IDDD_Samples and modular-monolith-with-ddd repeat their checks in the constructor and in the methods of change. Evans asks to create an aggregate "as a piece, enforcing its invariants"; the article of Martin and that of Cockburn do not speak of it.
 
 ## Other remarks on `common`
 
-- **A value can pass the rules of another one**: `Password` with `Username.RULES` compiles today. If the rules know their value, `Password extends ValueObject<Password, String>` with `Rules<Password, String>`, it does not. Tried on a copy of the whole application together with the attributes and the dates: all 213 tests pass, and `FieldRules` in `spring-web` needs `Rules<?, String>`. The assistant recommended it first and no longer does, for three reasons: the guarantee is not complete, because `Password extends ValueObject<Username, String>` with `Username.RULES` compiles again; every one of the eleven values has to name itself twice, which a beginner would have to have explained; and the mistake is unlikely and mostly loud, because the form accepts by `Password.RULES` what the constructor then refuses. Not decided.
+- **A value can pass the rules of another one**: closed, see "What it refuses". Two ways were tried. With types that know themselves, `Password extends ValueObject<Password, String>`, the mistake does not compile, but `Password extends ValueObject<Username, String>` with `Username.RULES` does again, and all eleven values are harder to read. With rules that know their class the types stay as they are, and no gap is left.
 - **The dates speak for themselves**, done on 27 December 2026. `Entity` reached into both dates, `updatedAt.value().isBefore(createdAt.value())` and `new EntityUpdatedAt(createdAt.value())`. `EntityUpdatedAt` now has the method `isBefore(EntityCreatedAt)` and a constructor that takes an `EntityCreatedAt`, beside `laterOf`, so `Entity` no longer knows what a date is made of. A common ancestor of both dates would save a few lines more, but the author declined an ancestor for a kind of data on 26 December 2026.
 - **`Identifiable` and `Validatable`**, asked by the author on 27 December 2026. The second is done for the attributes of an entity, after the assistant had first advised against it; the first is not recommended, and nothing is decided about it.
-    - `Identifiable<ID>`, an interface with `id()`, is that of jMolecules, where `Entity` and `Association` share it. Here only entities have an identifier of their own, so it would have one heir, `Entity`, and no code asks for "anything with an identifier". A second kind of such objects would be the reason for it.
-    - `Validatable`, an interface with `validate()`, says by itself only that a check exists. In the form of the author, `Entity<T extends Validatable, ID extends EntityId>`, the constructor of `Entity` calls `attributes.validate()`, so the call cannot be forgotten. All 213 tests pass; a record of attributes without the method does not compile, and one without the interface does not either. Before, nothing reminded the author of a new record of its check.
-    - The method can be left empty, but it has to be written down, as an empty `RULES` has; this is the measure that was accepted for the values. A record of attributes that is not checked yet can exist between its creation and the constructor of `Entity`, which is one line, because only the entity sees the record.
+    - `Identifiable<ID>`, an interface with `id()`, is that of jMolecules, where `Entity` and `Association` share it. Here only entities have an identifier of their own, so only `Entity` would implement it, and no code asks for "anything with an identifier". A second kind of such objects would be the reason for it.
+    - `Validatable`, an interface with `validate()`, says by itself only that a check exists. In the form of the author the constructor of `Entity` calls `attributes.validate()`, so the call cannot be forgotten. All 213 tests pass; a record of attributes without the method does not compile, and one without the interface does not either. Before, nothing reminded the author of a new record of its check.
+    - The method can be left empty, but it has to be written down, as an empty `RULES` has; this is the measure that was accepted for the values. A `Note` that is not checked yet can exist between its creation and the constructor of `Entity`; no service and no storage takes it, because they ask for an `Entity<Note, NoteId>`.
     - A value cannot do the same with its content: `String`, `UUID`, `Instant` and `Long` belong to the JDK and cannot implement an interface of the project. There the list `RULES` has this part, and `ValueObject` runs it at the creation in the same way; the forms need the list as well, to name every broken rule.
-- **One constructor in `Entity` and the rest through `with()`**, asked by the author on 27 December 2026; the assistant recommends the three constructors as they are, and nothing is decided.
-    - `with()` makes a changed copy of an object that exists, as `LocalDate.withYear` of the JDK does. It suits a change, and `Note.withContent` is such a method. A new entity has no object before it, so it needs a constructor or a static factory in any case; an empty entity to begin with would be an invalid one.
-    - `Entity` cannot create a `Note` or a `User`, so a common `with()` would need an abstract method that every heir writes. Without it each heir would give the first version and equal dates to a new entity, and call `laterOf` at every change. The first two are demanded by the parameters and cannot be left out; a forgotten `laterOf` would be silent, and the date of the last change could go back if the clock is behind.
-    - The constructors of `Entity` therefore are the three ways into being, read, new and changed, each with its rule in one place.
+- **One constructor in `Entity` and the rest through `with()`**, asked by the author on 27 December 2026. While `Note` was an heir, the assistant advised against it: `Entity` cannot create its heirs, so each of them would have to keep the later date itself, and a forgotten call would be silent. In the composed form the reason is gone, and `with` stands in `Entity`. A second constructor remains for a new entity, because there is nothing before it that could be copied; `LocalDate.withYear` of the JDK is a changed copy in the same sense.
 - **The attributes checked in the constructor of `Entity`**, asked by the author on 27 December 2026 and done in the first of these ways. `Entity` refuses `null` in place of the attributes already, and their fields are values, which have checked their content themselves, so all that is left is whether a field is there. `Entity` knows only `T` and not what is in it, so it needs one of these ways:
     - `validate()` of the attributes: done, see `Validatable` above;
     - a list of rules handed over as in `ValueObject`, `super(id, …, attributes, RULES)`: it cannot be forgotten, but a field can be missing from the list, and a wrong record could exist until it reaches its entity. It is the first candidate once a rule concerns several attributes at a time;
-    - reflection over the components of a record, `T extends Record`: a new field is checked by itself. Tried: it works only with `setAccessible(true)`, because the record is visible in its package alone. It hides from the reader what is checked, and would need care for the native images of 74.
+    - reflection over the components of a record, `T extends Record`: a new field is checked by itself. Tried while the record was visible in its package alone: it worked only with `setAccessible(true)`. It hides from the reader what is checked, and would need care for the native images of 74.
 - **The order of the parameters**, asked by the author on 27 December 2026 and changed on the same day: the attributes stand right after the identifier in every constructor, among the fields, the methods and in the text of an entity. Before, they stood last in two constructors and second in the third.
 
     | Order | For | Against |
     |---|---|---|
     | the attributes last | the common part of all entities stands together | the bookkeeping stands before the content |
-    | the attributes after the identifier; chosen | who, what, when: all three constructors read alike; `create(id, content, creatorId)` and `withContent(newContent, changedAt)` have this order as well, and so has domain-driven-hexagon with `id`, `props`, `createdAt`, `updatedAt` | the storages, the services and the tests, twelve places, had to follow `new Note(id, content, creatorId, version, createdAt, updatedAt)` |
+    | the attributes after the identifier; chosen | who, what, when: all three constructors read alike; `create(id, content, creatorId)` and `withContent(newContent, changedAt)` have this order as well, and so has domain-driven-hexagon with `id`, `props`, `createdAt`, `updatedAt` | the storages, the services and the tests, twelve places, had to follow |
 
     A wrong order does not compile, because every parameter has a type of its own. The tables and the mapped classes keep their order, which is a matter of the storages. In the declaration `Entity<T, ID>` the attributes stay first, as the entity does in `CrudRepository<T, ID>` of Spring Data; the compiler refuses an exchange, because `ID` has to be an `EntityId`.
+
+## What `core` is for, and what is common to the operations
+
+The author said on 27 December 2026 that the whole of `core` exists in order to single out what a note and a user, and the operations on them, have in common. `Entity` does this for the data. For the operations the composed form makes it possible for the first time, because `Entity<T, ID>` can stand in the signature of a common operation. Compared on that day, nothing decided:
+
+| Operation of a storage | Note | User | Common |
+|---|---|---|---|
+| read by the identifier | `Optional<Entity<Note, NoteId>> readById(NoteId id)` | `Optional<Entity<User, UserId>> readById(UserId id)` | the same but for the types |
+| create | `NoteCreation create(note)`, `CREATED` or `ID_TAKEN` | `UserCreation create(user, passwordHash)`, `CREATED` or `USERNAME_TAKEN` | the name; the parameters and the outcomes differ |
+| change | `NoteUpdate update(note)` | not yet, step 9 | to be seen when a user can be changed |
+| read by another field | by the creator, a list | by the normalized username, one | nothing |
+
+- For a common operation, such as `ReadStorage<T, ID>`: a later project gets it with the framework, and like parts are alike by their type and not only by their names.
+- Against it now: only one operation is really the same, Spring injects the interfaces by their type and would have to tell two generic ones apart, and `CLAUDE.md` says that a service or a storage has no ancestor, a decision that this thought may reopen.
+- Beside what is common, `core` holds what belongs to one function alone, such as the characters of a username. This part does not go into the framework; the border between both is the one between `common` with `core-validation` and the modules `note` and `user`.

@@ -96,7 +96,7 @@ update "note" set "content" = ?, "version" = "version" + 1 where "uuid" = ? and 
 
 One changed row means that the note was saved, none that it has been changed or deleted in the meantime. The statement suits JPA and JDBC, and MongoDB has an update with a condition as well. It also avoids a mistake of JPA that causes no error: a version set on an entity that was just read is ignored, and the newer text is overwritten (tried).
 
-The objects of the domain do not change after they are created: a changed note is a new object that has to be saved explicitly, as `Note.withContent` does since 25 December 2026.
+The objects of the domain do not change after they are created: a changed note is a new object that has to be saved explicitly, as `Entity.with` and `Note.withContent` do.
 
 The port needs these operations for what 01 does:
 
