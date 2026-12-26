@@ -395,6 +395,22 @@ The behaviour is the same, with one exception: a value refuses `null` with one m
 
 What the structure still does not enforce: an heir can pass another list than its `RULES`; an entity with two constructors checks its own fields in both, as `Note` and `User` do; and a constant of a value that is created in its class, such as `EntityVersion.INITIAL`, has to stand below `RULES`, or the class does not load. No rule was added; one about the version would have to let `-1` pass, by which `NoteController` marks an unknown version, and one about the dates would have to bear the clocks of several servers, which differ by milliseconds.
 
+Observations of the assistant after the change:
+
+- The two principles of the author pull in different directions here: a record is the shorter and plainer form, and only a class can be obliged. Where they meet, the guarantee decides, because a reader sees a longer class, while nobody sees a check that is missing.
+- An ancestor is right for what has to happen **at the creation** of every heir. It is no place for what an heir can do: such code would be inherited unseen, which is why services and storages have none.
+- The guarantee ends where a class passes something by its own choice. An empty `RULES` is allowed, but it has to be written down, so a reviewer sees the decision; this is the most that Java gives.
+
+**Whether a value hides its content.** Raised by the author on 26 December 2026 and open. `toString` of `ValueObject` shows the content, and `Password`, `PasswordHash` and `NoteContent` hide theirs, so a new secret is safe only if its author remembers it. No code of the application writes a value into a log today; the text appears in the messages of tests, and in a log if somebody passes an object to it.
+
+| Option | If the author of a new value forgets | Price |
+|---|---|---|
+| the ancestor hides, and a value that may be shown says so; recommended | a log lacks a detail | the same method in `EntityId`, `EntityVersion`, `EntityCreatedAt` and `EntityUpdatedAt`, in place of the three that hide; a failed test shows less |
+| each secret hides itself, as it is | **a secret stands in a log** | none in the code |
+| an abstract method that every value has to answer | does not compile | a line in each of the eleven values, most of them alike |
+
+The first is the principle that a mistake has to be harmless where it cannot be made impossible. The identifiers, the version and the dates would be shown, because a log is of no use without them; a username would be hidden as well, being personal data, and the identifier of the user stands beside it. Tried on a copy: only the text of `User` and of `NormalizedUsername` changes, and all 213 tests pass.
+
 The core does not become easier to move by an ancestor. It is easy to move because no signature names a type of the JDK, and a record is a plain structure in every language; what the ancestor gives is clarity and likeness. It reverses the rule of `CLAUDE.md` that like parts have no common ancestor, which was meant for a universal entity with code of its own: at first nothing was inherited but the names of the fields, and since 26 December 2026 the common rules are inherited as well, which the rule now says.
 
 The version and the dates mean the same in every entity, as the author remarked, so one type of each serves all of them, in place of a pair for each function; the identifier stays separate, because exchanging a note and a user is a real mistake and exchanging their versions is hardly one. The types and the ancestors stand in a module `core-model/common` with the packages `common.model.entity`, `common.model.values` and `common.model.constants`. With them `core` has a few files more, and every new entity saves three types. The names `Version` and `CreatedAt` were tried first, and `Version` met the annotation `@Version` of Spring Data and Jakarta Persistence in all six mapped classes; `EntityVersion`, `EntityCreatedAt` and `EntityUpdatedAt` have no such trouble. When the functions become services, the module goes with each of them as `core-validation` does.
