@@ -2,7 +2,7 @@
 
 Every entity of `core-model` has two parts: what every record has, the identifier, the version and the two dates, and what belongs to it alone, such as the content and the creator of a note. The first part is checked once, in the abstract class `Entity`. The second is checked again in each constructor of `Note` and `User`, which the structure does not enforce. This note keeps the options that were considered for the second part on 27 December 2026, the trials and the reasons, so that none of it has to be found again.
 
-**State: nothing is decided and the code is unchanged.** The recommendation of the assistant is the last option, `Entity<T extends EntityAttributes, ID extends EntityId>`. What `common` is today and how it compares with other projects is in [Architectural approaches](architectural-approaches.md), "What Java can enforce when an heir is created" and "Other projects and the sources, compared for `common`".
+**State: nothing is decided and the code is unchanged.** The recommendation of the assistant is the last option, `Entity<T, ID extends EntityId>`, where `T` is a record of the own fields, such as `NoteAttributes`. What `common` is today and how it compares with other projects is in [Architectural approaches](architectural-approaches.md), "What Java can enforce when an heir is created" and "Other projects and the sources, compared for `common`".
 
 ## The problem
 
@@ -19,7 +19,8 @@ A note comes into being in three ways, read from a store, new and changed, and h
 | `Entity<T, ID>`, `T` the aggregate to which the entity belongs, as in jMolecules | an entity inside an aggregate cannot be used for another one | both entities are roots of their own, so `T` would repeat the name of the class; to be considered with the first nested entity, perhaps a version of a note in 10 |
 | `Entity<T, ID>`, `T` the own fields of the entity, the idea of the author | the own fields are checked once, where they are held; `Entity` is built like `ValueObject<T>`; callers do not change | the ground of the following options |
 | the same with `T extends ValueObject`, the idea of the author as well | `Entity<String, UserId>` does not compile | see the next section |
-| the same with `T extends EntityAttributes` | the same, without its costs | recommended |
+| the same with `T extends EntityAttributes`, an interface without methods | the same, without its costs | recommended by the assistant and withdrawn: the author asked what it is, and it forbids next to nothing |
+| `T` without a limit, a record of the own fields for every entity, `NoteAttributes` and `UserAttributes` | the simplest form of the idea of the author, built like `ValueObject<T>` | recommended |
 
 ## `T` as a value
 
@@ -35,10 +36,10 @@ The word *attributes* is that of Evans, who uses it for entities and for values:
 
 ## The recommended form
 
-As tried on a copy of the whole application: the build passes with all 213 tests, and only `core-model` changes, because `Note` and `User` are created from outside as before. `EntityAttributes` is an interface without methods.
+As tried on a copy of the whole application: the build passes with all 213 tests, and only `core-model` changes, because `Note` and `User` are created from outside as before. An interface `EntityAttributes` above both records was tried as well and left out: it only forbade an `Entity<String, UserId>`, which nobody writes by mistake, and a record that implements it could hold a `String` all the same.
 
 ```java
-public abstract class Entity<T extends EntityAttributes, ID extends EntityId> {
+public abstract class Entity<T, ID extends EntityId> {
 
     private static final String ID_NULL_MESSAGE = "id must not be null";
     private static final String VERSION_NULL_MESSAGE = "version must not be null";
@@ -116,7 +117,7 @@ public abstract class Entity<T extends EntityAttributes, ID extends EntityId> {
 ```
 
 ```java
-record NoteAttributes(NoteContent content, NoteCreatorId creatorId) implements EntityAttributes {
+record NoteAttributes(NoteContent content, NoteCreatorId creatorId) {
 
     NoteAttributes {
         Objects.requireNonNull(content, NoteConstants.CONTENT_NULL_MESSAGE);
@@ -162,7 +163,7 @@ public final class Note extends Entity<NoteAttributes, NoteId> {
 ```
 
 ```java
-record UserAttributes(Username username) implements EntityAttributes {
+record UserAttributes(Username username) {
 
     UserAttributes {
         Objects.requireNonNull(username, UserConstants.USERNAME_NULL_MESSAGE);
@@ -198,7 +199,7 @@ public final class User extends Entity<UserAttributes, UserId> {
 What it costs and what it does not enforce:
 
 - Two small types more, and one more step for the reader from `Note` to `NoteAttributes`.
-- `EntityAttributes` says what a class is and enforces nothing in it: a record of attributes can forget a check, though in one place rather than in several, and it could hold a `String`. An abstract class could not be the ancestor of a record.
+- Nothing obliges a record of attributes to check its fields; a check can be forgotten, though in one place rather than in several. An abstract class could not be the ancestor of a record.
 - The text of a note changes from `content=…, creatorId=…` to `attributes=NoteAttributes[…]`; the content stays hidden because `NoteContent` hides itself.
 
 To be settled before the code is changed:
