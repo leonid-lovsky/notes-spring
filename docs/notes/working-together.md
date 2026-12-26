@@ -238,6 +238,12 @@ The report then has at most four parts: what was done, how it was checked, what 
 | a refactoring that "changes no behaviour" did change a message, which no test noticed; it was found because one small program ran over the old and the new `core` and its outputs were compared | tests check what somebody thought of, while a comparison shows every difference | before a refactoring of `core` is reported as such, the outputs of the old and the new version are compared, and each difference is named |
 | the first full build in the cloud passed only after about twenty minutes of attempts | the container had no Java 25, its Docker was not running, and Maven Central refused requests that came too often, after which Gradle remembered files as missing | in the cloud: install the JDK, start `dockerd`, and give Gradle the mirror of Maven Central at Google by an init script outside the project; the settings of the project are not changed for it |
 
+## Lessons of 27 December 2026
+
+| What happened | Why | What follows |
+|---|---|---|
+| asked to move the constants of `CommonConstants`, the assistant analysed them and recommended a place that had already lost its sense: the night before, a session in the cloud had made `Entity` and `ValueObject` abstract classes, and the local copy was 13 commits behind | the state of the work was read from the local copy, and `git status` compares with what was fetched last and not with the server | a session begins with `git fetch`; if the local branch is behind, this is said before anything is analysed |
+
 ## The check of the structure
 
 Asked by the author on 25 December 2026 for every "выводы", "фиксируй" and "до завтра". The lists are taken from the code, and each is compared with its rule:
@@ -251,7 +257,7 @@ Asked by the author on 25 December 2026 for every "выводы", "фиксир�
 | the classes with the same name, and the parts with like content | nothing is written twice, and like parts have a like structure and visibility |
 | the changed files in the inspections of the editor | no warnings caused by the project |
 | the local variables beside the fields of their class | none has the name of a field; the inspections that the assistant can start do not report it |
-| the constants | each is used, stands in the file of the module that uses it, or, if several modules use it, of the one to which its meaning belongs, and is public only if another package needs it |
+| the constants | each is used, stands in the file of the module that uses it, or, if several modules use it, of the one to which its meaning belongs, and is public only if another package needs it; `Entity` and `ValueObject` hold the messages of their own fields |
 | the limits and lengths | each passes [the questions to a limit](architectural-approaches.md#questions-to-a-limit) |
 | private constructors, private methods and `switch`, searched for in every file of Java and every template | none; those that remain stand in [the table of the places](architectural-approaches.md#patterns-in-place-of-switch-and-private-methods) with their reason; the report says what was found |
 | the files of `spring-web` and the tests of the web beside the matching files of the Spring PetClinic and the Spring PetClinic REST | done in the same way, even against the rules of the other parts of the project; each departure stands with its reason in [Implementation and interfaces as in the Spring PetClinic](one-application-several-stores.md#implementation-and-interfaces-as-in-the-spring-petclinic); the report says whether the rule is kept |

@@ -1,6 +1,5 @@
 package com.example.notes.common.model.entity;
 
-import com.example.notes.common.model.constants.CommonConstants;
 import com.example.notes.common.model.values.EntityCreatedAt;
 import com.example.notes.common.model.values.EntityId;
 import com.example.notes.common.model.values.EntityUpdatedAt;
@@ -11,16 +10,21 @@ import java.util.Objects;
 
 public abstract class Entity<I extends EntityId> {
 
+    private static final String ID_NULL_MESSAGE = "id must not be null";
+    private static final String VERSION_NULL_MESSAGE = "version must not be null";
+    private static final String CREATED_AT_NULL_MESSAGE = "createdAt must not be null";
+    private static final String UPDATED_AT_NULL_MESSAGE = "updatedAt must not be null";
+
     private final I id;
     private final EntityVersion version;
     private final EntityCreatedAt createdAt;
     private final EntityUpdatedAt updatedAt;
 
     protected Entity(I id, EntityVersion version, EntityCreatedAt createdAt, EntityUpdatedAt updatedAt) {
-        this.id = Objects.requireNonNull(id, CommonConstants.ID_NULL_MESSAGE);
-        this.version = Objects.requireNonNull(version, CommonConstants.VERSION_NULL_MESSAGE);
-        this.createdAt = Objects.requireNonNull(createdAt, CommonConstants.CREATED_AT_NULL_MESSAGE);
-        this.updatedAt = Objects.requireNonNull(updatedAt, CommonConstants.UPDATED_AT_NULL_MESSAGE);
+        this.id = Objects.requireNonNull(id, ID_NULL_MESSAGE);
+        this.version = Objects.requireNonNull(version, VERSION_NULL_MESSAGE);
+        this.createdAt = Objects.requireNonNull(createdAt, CREATED_AT_NULL_MESSAGE);
+        this.updatedAt = Objects.requireNonNull(updatedAt, UPDATED_AT_NULL_MESSAGE);
     }
 
     protected Entity(I id, EntityCreatedAt createdAt) {
