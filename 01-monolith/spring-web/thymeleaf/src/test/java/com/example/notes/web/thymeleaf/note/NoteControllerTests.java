@@ -1,5 +1,6 @@
 package com.example.notes.web.thymeleaf.note;
 
+import com.example.notes.common.model.entity.Entity;
 import com.example.notes.common.model.values.EntityCreatedAt;
 import com.example.notes.common.model.values.EntityVersion;
 import com.example.notes.note.model.entity.Note;
@@ -78,14 +79,15 @@ class NoteControllerTests {
     @MockitoBean
     private IdGenerator idGenerator;
 
-    private Note milk(NoteId id) {
+    private Entity<Note, NoteId> milk(NoteId id) {
         Instant createdAt = Instant.parse("2026-12-19T10:15:30.123Z");
-        return new Note(id, CONTENT, CREATOR_ID, new EntityCreatedAt(createdAt));
+        Note attributes = new Note(CONTENT, CREATOR_ID);
+        return new Entity<>(id, attributes, new EntityCreatedAt(createdAt));
     }
 
     @BeforeEach
     void setup() {
-        Note milk = milk(NOTE_ID);
+        Entity<Note, NoteId> milk = milk(NOTE_ID);
         given(this.readNotesService.readByCreatorId(CREATOR_ID)).willReturn(List.of(milk));
         given(this.readNoteService.readById(NOTE_ID, CREATOR_ID)).willReturn(Optional.of(milk));
         given(this.idGenerator.generateId()).willReturn(OTHER_NOTE_ID);

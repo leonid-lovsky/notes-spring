@@ -1,5 +1,6 @@
 package com.example.notes.storage.jpa.note;
 
+import com.example.notes.common.model.entity.Entity;
 import com.example.notes.note.model.values.NoteCreatorId;
 import com.example.notes.note.model.entity.Note;
 import com.example.notes.note.model.values.NoteId;
@@ -26,7 +27,7 @@ class JPANoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNotesSto
     }
 
     @Override
-    public NoteCreation create(Note note) {
+    public NoteCreation create(Entity<Note, NoteId> note) {
         JPANote newNote = JPANote.forInsert(note);
         try {
             this.noteRepository.saveAndFlush(newNote);
@@ -40,20 +41,20 @@ class JPANoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNotesSto
     }
 
     @Override
-    public Optional<Note> readById(NoteId id) {
+    public Optional<Entity<Note, NoteId>> readById(NoteId id) {
         return this.noteRepository.findById(id.value())
             .map(JPANote::toNote);
     }
 
     @Override
-    public List<Note> readByCreatorId(NoteCreatorId creatorId) {
+    public List<Entity<Note, NoteId>> readByCreatorId(NoteCreatorId creatorId) {
         return this.noteRepository.findByCreatorUUID(creatorId.value()).stream()
             .map(JPANote::toNote)
             .toList();
     }
 
     @Override
-    public NoteUpdate update(Note note) {
+    public NoteUpdate update(Entity<Note, NoteId> note) {
         JPANote updatedNote = JPANote.forUpdate(note);
         try {
             this.noteRepository.saveAndFlush(updatedNote);

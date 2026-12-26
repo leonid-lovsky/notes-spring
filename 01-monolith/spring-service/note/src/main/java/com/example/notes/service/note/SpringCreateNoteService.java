@@ -1,5 +1,6 @@
 package com.example.notes.service.note;
 
+import com.example.notes.common.model.entity.Entity;
 import com.example.notes.note.model.values.NoteCreatorId;
 import com.example.notes.note.model.entity.Note;
 import com.example.notes.note.model.values.NoteContent;
@@ -34,17 +35,18 @@ public class SpringCreateNoteService implements CreateNoteService {
     }
 
     @Override
-    public Note create(NoteId id, NoteContent content, NoteCreatorId creatorId) {
+    public Entity<Note, NoteId> create(NoteId id, NoteContent content, NoteCreatorId creatorId) {
         Instant now = this.instantSource.instant();
         EntityCreatedAt createdAt = new EntityCreatedAt(now);
-        Note note = new Note(id, content, creatorId, createdAt);
+        Note attributes = new Note(content, creatorId);
+        Entity<Note, NoteId> note = new Entity<>(id, attributes, createdAt);
         NoteCreation creation = this.createNoteStorage.create(note);
         if (creation == NoteCreation.CREATED) {
             return note;
         }
-        Optional<Note> sentBefore = this.readNoteStorage.readById(id)
-            .filter(storedNote -> storedNote.creatorId().equals(creatorId))
-            .filter(storedNote -> storedNote.content().equals(content));
+        Optional<Entity<Note, NoteId>> sentBefore = this.readNoteStorage.readById(id)
+            .filter(storedNote -> storedNote.attributes().creatorId().equals(creatorId))
+            .filter(storedNote -> storedNote.attributes().content().equals(content));
         if (sentBefore.isPresent()) {
             return sentBefore.get();
         }

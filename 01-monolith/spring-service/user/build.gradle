@@ -10,8 +10,8 @@ dependencies {
     implementation project(':core-security')
     implementation 'org.springframework:spring-context'
     testFixturesApi 'org.springframework.boot:spring-boot-starter-test'
+    testFixturesApi project(':core-model:common')
     testFixturesApi project(':core-model:user')
     testFixturesApi project(':core-storage:user')
-    testFixturesImplementation project(':core-model:common')
     testFixturesImplementation project(':core-service:user')
 }

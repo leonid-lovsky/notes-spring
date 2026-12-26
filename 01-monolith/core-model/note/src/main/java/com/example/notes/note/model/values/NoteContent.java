@@ -13,4 +13,8 @@ public final class NoteContent extends ValueObject<String> {
     public NoteContent(String value) {
         super(value, RULES);
     }
+
+    public boolean isBlank() {
+        return this.value().isBlank();
+    }
 }

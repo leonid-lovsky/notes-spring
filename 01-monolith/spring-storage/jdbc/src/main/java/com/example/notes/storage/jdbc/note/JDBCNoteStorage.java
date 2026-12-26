@@ -1,5 +1,6 @@
 package com.example.notes.storage.jdbc.note;
 
+import com.example.notes.common.model.entity.Entity;
 import com.example.notes.note.model.values.NoteCreatorId;
 import com.example.notes.note.model.entity.Note;
 import com.example.notes.note.model.values.NoteId;
@@ -26,7 +27,7 @@ class JDBCNoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNotesSt
     }
 
     @Override
-    public NoteCreation create(Note note) {
+    public NoteCreation create(Entity<Note, NoteId> note) {
         JDBCNote newNote = JDBCNote.forInsert(note);
         try {
             this.noteRepository.save(newNote);
@@ -40,20 +41,20 @@ class JDBCNoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNotesSt
     }
 
     @Override
-    public Optional<Note> readById(NoteId id) {
+    public Optional<Entity<Note, NoteId>> readById(NoteId id) {
         return this.noteRepository.findById(id.value())
             .map(JDBCNote::toNote);
     }
 
     @Override
-    public List<Note> readByCreatorId(NoteCreatorId creatorId) {
+    public List<Entity<Note, NoteId>> readByCreatorId(NoteCreatorId creatorId) {
         return this.noteRepository.findByCreatorUUID(creatorId.value()).stream()
             .map(JDBCNote::toNote)
             .toList();
     }
 
     @Override
-    public NoteUpdate update(Note note) {
+    public NoteUpdate update(Entity<Note, NoteId> note) {
         JDBCNote updatedNote = JDBCNote.forUpdate(note);
         try {
             this.noteRepository.save(updatedNote);

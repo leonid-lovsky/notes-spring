@@ -1,5 +1,6 @@
 package com.example.notes.storage.jpa.user;
 
+import com.example.notes.common.model.entity.Entity;
 import com.example.notes.user.model.values.PasswordHash;
 import com.example.notes.user.model.entity.User;
 import com.example.notes.user.model.constants.UserConstants;
@@ -10,7 +11,6 @@ import com.example.notes.common.model.values.EntityCreatedAt;
 import com.example.notes.common.model.values.EntityUpdatedAt;
 import com.example.notes.common.model.values.EntityVersion;
 import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
@@ -20,7 +20,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-@Entity
+@jakarta.persistence.Entity
 @Table(name = JPAConstants.USER)
 class JPAUser {
 
@@ -52,25 +52,26 @@ class JPAUser {
 
     }
 
-    static JPAUser from(User user, PasswordHash passwordHash) {
+    static JPAUser from(Entity<User, UserId> user, PasswordHash passwordHash) {
         JPAUser newUser = new JPAUser();
         newUser.uuid = user.id().value();
         newUser.createdAt = user.createdAt().value();
         newUser.updatedAt = user.updatedAt().value();
-        newUser.username = user.username().value();
-        newUser.normalizedUsername = user.normalizedUsername().value();
+        newUser.username = user.attributes().username().value();
+        newUser.normalizedUsername = user.attributes().normalizedUsername().value();
         newUser.passwordHash = passwordHash.value();
         return newUser;
     }
 
-    User toUser() {
+    Entity<User, UserId> toUser() {
         Long versionNumber = Objects.requireNonNull(this.version);
         EntityVersion storedVersion = new EntityVersion(versionNumber);
         EntityCreatedAt storedCreatedAt = new EntityCreatedAt(this.createdAt);
         EntityUpdatedAt storedUpdatedAt = new EntityUpdatedAt(this.updatedAt);
         Username storedUsername = new Username(this.username);
         UserId storedId = new UserId(this.uuid);
-        return new User(storedId, storedUsername, storedVersion, storedCreatedAt, storedUpdatedAt);
+        User storedAttributes = new User(storedUsername);
+        return new Entity<>(storedId, storedAttributes, storedVersion, storedCreatedAt, storedUpdatedAt);
     }
 
     PasswordHash toPasswordHash() {

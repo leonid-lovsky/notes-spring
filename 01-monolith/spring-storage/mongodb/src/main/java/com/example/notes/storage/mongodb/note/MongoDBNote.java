@@ -1,5 +1,6 @@
 package com.example.notes.storage.mongodb.note;
 
+import com.example.notes.common.model.entity.Entity;
 import com.example.notes.note.model.values.NoteCreatorId;
 import com.example.notes.note.model.entity.Note;
 import com.example.notes.note.model.values.NoteContent;
@@ -29,16 +30,16 @@ record MongoDBNote(
     @Indexed @Field(MongoDBConstants.CREATOR_UUID) UUID creatorUUID
 ) {
 
-    static MongoDBNote forInsert(Note note) {
-        return new MongoDBNote(note.id().value(), null, note.createdAt().value(), note.updatedAt().value(), note.content().value(), note.creatorId().value());
+    static MongoDBNote forInsert(Entity<Note, NoteId> note) {
+        return new MongoDBNote(note.id().value(), null, note.createdAt().value(), note.updatedAt().value(), note.attributes().content().value(), note.attributes().creatorId().value());
     }
 
-    static MongoDBNote forUpdate(Note note) {
+    static MongoDBNote forUpdate(Entity<Note, NoteId> note) {
         Long replacedVersion = note.version().value();
-        return new MongoDBNote(note.id().value(), replacedVersion, note.createdAt().value(), note.updatedAt().value(), note.content().value(), note.creatorId().value());
+        return new MongoDBNote(note.id().value(), replacedVersion, note.createdAt().value(), note.updatedAt().value(), note.attributes().content().value(), note.attributes().creatorId().value());
     }
 
-    Note toNote() {
+    Entity<Note, NoteId> toNote() {
         Long versionNumber = Objects.requireNonNull(this.version);
         EntityVersion storedVersion = new EntityVersion(versionNumber);
         EntityCreatedAt storedCreatedAt = new EntityCreatedAt(this.createdAt);
@@ -46,6 +47,7 @@ record MongoDBNote(
         NoteContent storedContent = new NoteContent(this.content);
         NoteCreatorId creatorId = new NoteCreatorId(this.creatorUUID);
         NoteId storedId = new NoteId(this.uuid);
-        return new Note(storedId, storedContent, creatorId, storedVersion, storedCreatedAt, storedUpdatedAt);
+        Note storedAttributes = new Note(storedContent, creatorId);
+        return new Entity<>(storedId, storedAttributes, storedVersion, storedCreatedAt, storedUpdatedAt);
     }
 }

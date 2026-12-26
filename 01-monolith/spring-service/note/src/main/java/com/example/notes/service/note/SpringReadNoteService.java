@@ -1,5 +1,6 @@
 package com.example.notes.service.note;
 
+import com.example.notes.common.model.entity.Entity;
 import com.example.notes.note.model.values.NoteCreatorId;
 import com.example.notes.note.model.entity.Note;
 import com.example.notes.note.model.values.NoteId;
@@ -20,8 +21,8 @@ public class SpringReadNoteService implements ReadNoteService {
     }
 
     @Override
-    public Optional<Note> readById(NoteId id, NoteCreatorId creatorId) {
+    public Optional<Entity<Note, NoteId>> readById(NoteId id, NoteCreatorId creatorId) {
         return this.readNoteStorage.readById(id)
-            .filter(note -> note.creatorId().equals(creatorId));
+            .filter(note -> note.attributes().creatorId().equals(creatorId));
     }
 }

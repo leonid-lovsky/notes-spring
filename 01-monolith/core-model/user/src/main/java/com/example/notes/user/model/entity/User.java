@@ -1,30 +1,20 @@
 package com.example.notes.user.model.entity;
 
+import com.example.notes.user.model.constants.UserConstants;
 import com.example.notes.user.model.values.NormalizedUsername;
-import com.example.notes.user.model.values.UserId;
 import com.example.notes.user.model.values.Username;
-import com.example.notes.common.model.entity.Entity;
-import com.example.notes.common.model.values.EntityCreatedAt;
-import com.example.notes.common.model.values.EntityUpdatedAt;
-import com.example.notes.common.model.values.EntityVersion;
+import com.example.notes.validation.Validatable;
 
-public final class User extends Entity<UserAttributes, UserId> {
+import java.util.Objects;
 
-    public User(UserId id, Username username, EntityVersion version, EntityCreatedAt createdAt, EntityUpdatedAt updatedAt) {
-        UserAttributes attributes = new UserAttributes(username);
-        super(id, attributes, version, createdAt, updatedAt);
-    }
+public record User(Username username) implements Validatable {
 
-    public User(UserId id, Username username, EntityCreatedAt createdAt) {
-        UserAttributes attributes = new UserAttributes(username);
-        super(id, attributes, createdAt);
-    }
-
-    public Username username() {
-        return this.attributes().username();
+    @Override
+    public void validate() {
+        Objects.requireNonNull(this.username, UserConstants.USERNAME_NULL_MESSAGE);
     }
 
     public NormalizedUsername normalizedUsername() {
-        return this.username().normalized();
+        return this.username.normalized();
     }
 }

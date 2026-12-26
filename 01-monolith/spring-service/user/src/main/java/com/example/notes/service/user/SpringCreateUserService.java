@@ -1,5 +1,6 @@
 package com.example.notes.service.user;
 
+import com.example.notes.common.model.entity.Entity;
 import com.example.notes.user.model.values.NormalizedUsername;
 import com.example.notes.user.model.values.Password;
 import com.example.notes.user.model.values.PasswordHash;
@@ -39,7 +40,7 @@ public class SpringCreateUserService implements CreateUserService {
     }
 
     @Override
-    public User create(Username username, Password password) {
+    public Entity<User, UserId> create(Username username, Password password) {
         NormalizedUsername normalizedUsername = username.normalized();
         if (this.readUserStorage.existsByNormalizedUsername(normalizedUsername)) {
             throw new UsernameTakenException(username);
@@ -49,7 +50,8 @@ public class SpringCreateUserService implements CreateUserService {
         UserId userId = new UserId(userUUID);
         Instant now = this.instantSource.instant();
         EntityCreatedAt createdAt = new EntityCreatedAt(now);
-        User user = new User(userId, username, createdAt);
+        User attributes = new User(username);
+        Entity<User, UserId> user = new Entity<>(userId, attributes, createdAt);
         UserCreation creation = this.createUserStorage.create(user, passwordHash);
         if (creation == UserCreation.USERNAME_TAKEN) {
             throw new UsernameTakenException(username);

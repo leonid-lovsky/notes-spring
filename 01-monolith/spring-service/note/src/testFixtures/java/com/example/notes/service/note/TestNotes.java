@@ -1,5 +1,7 @@
 package com.example.notes.service.note;
 
+import com.example.notes.user.model.values.UserId;
+import com.example.notes.common.model.entity.Entity;
 import com.example.notes.note.model.entity.Note;
 import com.example.notes.note.model.values.NoteCreatorId;
 import com.example.notes.note.model.values.NoteId;
@@ -11,20 +13,21 @@ import java.util.UUID;
 
 record TestNotes(CreateNoteStorage createNoteStorage, ReadNoteStorage readNoteStorage) {
 
-    Note newNote(User creator) {
+    Entity<Note, NoteId> newNote(Entity<User, UserId> creator) {
         UUID noteUUID = UUID.randomUUID();
         NoteId noteId = new NoteId(noteUUID);
         NoteCreatorId creatorId = new NoteCreatorId(creator.id().value());
-        return new Note(noteId, NoteTestConstants.CONTENT, creatorId, NoteTestConstants.NOTE_CREATED_AT);
+        Note attributes = new Note(NoteTestConstants.CONTENT, creatorId);
+        return new Entity<>(noteId, attributes, NoteTestConstants.NOTE_CREATED_AT);
     }
 
-    Note createNote(User creator) {
-        Note note = this.newNote(creator);
+    Entity<Note, NoteId> createNote(Entity<User, UserId> creator) {
+        Entity<Note, NoteId> note = this.newNote(creator);
         this.createNoteStorage.create(note);
         return note;
     }
 
-    Note storedNote(Note note) {
+    Entity<Note, NoteId> storedNote(Entity<Note, NoteId> note) {
         return this.readNoteStorage.readById(note.id()).orElseThrow();
     }
 }

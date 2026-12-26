@@ -1,5 +1,6 @@
 package com.example.notes.service.note;
 
+import com.example.notes.common.model.entity.Entity;
 import com.example.notes.note.model.values.NoteCreatorId;
 import com.example.notes.note.model.entity.Note;
 import com.example.notes.note.model.values.NoteContent;
@@ -33,18 +34,19 @@ public class SpringUpdateNoteService implements UpdateNoteService {
 
     @Override
     public UpdateNoteOutcome update(NoteId id, EntityVersion seenVersion, NoteContent content, NoteCreatorId creatorId) {
-        Optional<Note> found = this.readNoteService.readById(id, creatorId);
+        Optional<Entity<Note, NoteId>> found = this.readNoteService.readById(id, creatorId);
         if (found.isEmpty()) {
             return UpdateNoteOutcome.NOT_FOUND;
         }
-        Note storedNote = found.get();
+        Entity<Note, NoteId> storedNote = found.get();
         if (!storedNote.version().equals(seenVersion)) {
-            boolean sameContent = storedNote.content().equals(content);
+            boolean sameContent = storedNote.attributes().content().equals(content);
             return sameContent ? UpdateNoteOutcome.UPDATED : UpdateNoteOutcome.OUTDATED;
         }
         Instant now = this.instantSource.instant();
         EntityUpdatedAt updatedAt = new EntityUpdatedAt(now);
-        Note updatedNote = storedNote.withContent(content, updatedAt);
+        Note updatedAttributes = storedNote.attributes().withContent(content);
+        Entity<Note, NoteId> updatedNote = storedNote.with(updatedAttributes, updatedAt);
         NoteUpdate update = this.updateNoteStorage.update(updatedNote);
         boolean changedMeanwhile = update == NoteUpdate.OUTDATED;
         if (changedMeanwhile) {

@@ -1,5 +1,7 @@
 package com.example.notes.service.user;
 
+import com.example.notes.user.model.values.UserId;
+import com.example.notes.common.model.entity.Entity;
 import com.example.notes.user.model.entity.User;
 import com.example.notes.user.model.values.Password;
 import com.example.notes.user.model.values.PasswordHash;
@@ -48,10 +50,10 @@ public abstract class UserStorageTests {
 
     @Test
     void userIsReadAsItWasCreated() {
-        User user = this.users.createUser();
+        Entity<User, UserId> user = this.users.createUser();
 
-        Optional<User> foundById = this.readUserStorage.readById(user.id());
-        Optional<User> foundByUsername = this.readUserStorage.readByNormalizedUsername(user.normalizedUsername());
+        Optional<Entity<User, UserId>> foundById = this.readUserStorage.readById(user.id());
+        Optional<Entity<User, UserId>> foundByUsername = this.readUserStorage.readByNormalizedUsername(user.attributes().normalizedUsername());
         Optional<PasswordHash> foundPasswordHash = this.readPasswordHashStorage.readByUserId(user.id());
 
         assertThat(foundById).get().usingRecursiveComparison().isEqualTo(user);
@@ -62,23 +64,23 @@ public abstract class UserStorageTests {
     @Test
     void timeOfTheServiceIsStoredWithoutLossOfPrecision() {
         Username username = this.users.uniqueUsername();
-        User user = this.createUserService.create(username, PASSWORD);
+        Entity<User, UserId> user = this.createUserService.create(username, PASSWORD);
 
-        Optional<User> found = this.readUserStorage.readById(user.id());
+        Optional<Entity<User, UserId>> found = this.readUserStorage.readById(user.id());
 
         assertThat(found).get().usingRecursiveComparison().isEqualTo(user);
     }
 
     @Test
     void datesDoNotDependOnTheTimeZone() {
-        User user = this.users.createUser();
+        Entity<User, UserId> user = this.users.createUser();
         TimeZone originalTimeZone = TimeZone.getDefault();
         try {
             for (String timeZoneId : TIME_ZONES) {
                 TimeZone timeZone = TimeZone.getTimeZone(timeZoneId);
                 TimeZone.setDefault(timeZone);
 
-                Optional<User> found = this.readUserStorage.readById(user.id());
+                Optional<Entity<User, UserId>> found = this.readUserStorage.readById(user.id());
 
                 assertThat(found).get().usingRecursiveComparison().isEqualTo(user);
             }
@@ -89,9 +91,9 @@ public abstract class UserStorageTests {
 
     @Test
     void usernameTakenInAnotherCaseIsRejected() {
-        User user = this.users.createUser();
-        Username sameUsername = new Username(user.normalizedUsername().value());
-        User sameUser = this.users.newUser(sameUsername);
+        Entity<User, UserId> user = this.users.createUser();
+        Username sameUsername = new Username(user.attributes().normalizedUsername().value());
+        Entity<User, UserId> sameUser = this.users.newUser(sameUsername);
 
         UserCreation creation = this.createUserStorage.create(sameUser, UserTestConstants.PASSWORD_HASH);
 
@@ -105,7 +107,7 @@ public abstract class UserStorageTests {
             Username username = this.users.uniqueUsername();
 
             TwiceAtOnce<UserCreation> twiceAtOnce = new TwiceAtOnce<>(() -> {
-                User user = this.users.newUser(username);
+                Entity<User, UserId> user = this.users.newUser(username);
                 return this.createUserStorage.create(user, UserTestConstants.PASSWORD_HASH);
             });
             List<UserCreation> creations = twiceAtOnce.outcomes();
