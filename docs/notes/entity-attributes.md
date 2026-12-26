@@ -4,6 +4,20 @@ Every entity of `core-model` has two parts: what every record has, the identifie
 
 The form was built on the same day at the command of the author. How `common` compares with other projects is in [Architectural approaches](architectural-approaches.md), "What Java can enforce when an heir is created" and "Other projects and the sources, compared for `common`".
 
+## Open questions
+
+State at the end of 27 December 2026. Each is a step of its own and waits for a word of the author; the reasons stand in "Other remarks on `common`".
+
+| Question | Recommendation of the assistant | Trial |
+|---|---|---|
+| does `Entity` check the attributes itself, `Entity<T extends Validatable, ID extends EntityId>` | yes | the whole application, 213 tests |
+| do the attributes stand right after the identifier in every constructor | yes | none; the third constructor has this order already |
+| can a value pass the rules of another one | leave it | the whole application, 213 tests |
+| `Identifiable` | no, until a second kind of object has an identifier | none needed |
+| one constructor in `Entity` and the rest through `with()` | no | none; weighed by its code |
+
+The last three are recommended to stay as they are and need no step.
+
 ## The problem
 
 A note comes into being in three ways, read from a store, new and changed, and has a constructor for each. The check of `content` for `null` stood in all three, that of `creatorId` in two; `User` checked its `username` in two. A fourth constructor could forget them. The mistake would have been loud and rare, because the column is `not null` as well, so this was a question of the ideal form and not a defect that a user meets.
@@ -47,7 +61,7 @@ An interface `EntityAttributes` above both records was tried as well and left ou
 What it costs and what it does not enforce:
 
 - Two small types more, and one more step for the reader from `Note` to `NoteAttributes`. They stand beside the entity although each is a value in the sense of Evans, because in `model.values` they would have to be public.
-- Nothing obliges a record of attributes to check its fields; a check can be forgotten, though in one place rather than in several. An abstract class could not be the ancestor of a record.
+- Nothing obliges a record of attributes to check its fields; a check can be forgotten, though in one place rather than in several. An abstract class could not be the ancestor of a record, but the interface `Validatable`, which `Entity` calls, would oblige it; this is the first open question.
 - The text of a note changes from `content=…, creatorId=…` to `attributes=NoteAttributes[…]`; the content stays hidden because `NoteContent` hides itself.
 
 ## Findings beside the question
@@ -72,3 +86,11 @@ What it costs and what it does not enforce:
     - `validate()` of the attributes: recommended, see `Validatable` above;
     - a list of rules handed over as in `ValueObject`, `super(id, …, attributes, RULES)`: it cannot be forgotten, but a field can be missing from the list, and a wrong record could exist until it reaches its entity. It is the first candidate once a rule concerns several attributes at a time;
     - reflection over the components of a record, `T extends Record`: a new field is checked by itself. Tried: it works only with `setAccessible(true)`, because the record is visible in its package alone. It hides from the reader what is checked, and would need care for the native images of 74.
+- **The order of the parameters**, asked by the author on 27 December 2026. The attributes stand last in the constructors for a read and a new entity, because `Note` had its common fields first and its own after them, and second in the constructor for a changed one, which was an oversight of the assistant.
+
+    | Order | For | Against |
+    |---|---|---|
+    | the attributes last | nothing but `Entity` and `Note` changes | the bookkeeping stands before the content |
+    | the attributes after the identifier, the idea of the author; recommended | who, what, when: all three constructors read alike; `create(id, content, creatorId)` and `withContent(newContent, changedAt)` have this order already, and so has domain-driven-hexagon with `id`, `props`, `createdAt`, `updatedAt` | `Note` and `User` follow, `new Note(id, content, creatorId, version, createdAt, updatedAt)`, with the twelve places outside the model that create them, six in the storages, two in the services and four in the tests |
+
+    A wrong order does not compile, because every parameter has a type of its own. The tables and the mapped classes keep their order, which is a matter of the storages. In the declaration `Entity<T, ID>` the attributes stay first, as the entity does in `CrudRepository<T, ID>` of Spring Data; the compiler refuses an exchange, because `ID` has to be an `EntityId`.
