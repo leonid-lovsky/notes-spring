@@ -2,21 +2,22 @@ package com.example.notes.validation;
 
 import java.util.List;
 
-public record Rules(List<Rule> all) {
+public record Rules<T>(List<Rule<T>> all) {
 
-    public static Rules of(Rule... rules) {
-        List<Rule> all = List.of(rules);
-        return new Rules(all);
+    @SafeVarargs
+    public static <T> Rules<T> of(Rule<T>... rules) {
+        List<Rule<T>> all = List.of(rules);
+        return new Rules<>(all);
     }
 
-    public List<Rule> brokenBy(String text) {
+    public List<Rule<T>> brokenBy(T value) {
         return this.all.stream()
-            .filter(rule -> !rule.isKeptBy().test(text))
+            .filter(rule -> !rule.isKeptBy().test(value))
             .toList();
     }
 
-    public void require(String text) {
-        List<String> brokenRules = this.brokenBy(text).stream()
+    public void require(T value) {
+        List<String> brokenRules = this.brokenBy(value).stream()
             .map(Rule::name)
             .toList();
         if (!brokenRules.isEmpty()) {

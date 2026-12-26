@@ -1,13 +1,14 @@
 package com.example.notes.common.model.values;
 
-import com.example.notes.common.model.constants.CommonConstants;
+import com.example.notes.validation.Rules;
 
 import java.time.Instant;
-import java.util.Objects;
 
-public record EntityUpdatedAt(Instant value) implements ValueObject<Instant> {
+public final class EntityUpdatedAt extends ValueObject<Instant> {
 
-    public EntityUpdatedAt {
-        Objects.requireNonNull(value, CommonConstants.UPDATED_AT_NULL_MESSAGE);
+    public static final Rules<Instant> RULES = Rules.of();
+
+    public EntityUpdatedAt(Instant value) {
+        super(value, RULES);
     }
 }

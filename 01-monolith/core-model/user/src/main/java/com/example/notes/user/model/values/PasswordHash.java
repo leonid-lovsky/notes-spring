@@ -2,12 +2,14 @@ package com.example.notes.user.model.values;
 
 import com.example.notes.user.model.constants.UserConstants;
 import com.example.notes.common.model.values.ValueObject;
-import java.util.Objects;
+import com.example.notes.validation.Rules;
 
-public record PasswordHash(String value) implements ValueObject<String> {
+public final class PasswordHash extends ValueObject<String> {
 
-    public PasswordHash {
-        Objects.requireNonNull(value, UserConstants.PASSWORD_HASH_NULL_MESSAGE);
+    public static final Rules<String> RULES = Rules.of();
+
+    public PasswordHash(String value) {
+        super(value, RULES);
     }
 
     @Override

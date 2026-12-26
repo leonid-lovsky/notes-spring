@@ -10,5 +10,4 @@ public interface UserConstants {
     int PASSWORD_MAX_CHARACTERS = 64;
     String HIDDEN_PASSWORD = "Password[hidden]";
     String HIDDEN_PASSWORD_HASH = "PasswordHash[hidden]";
-    String PASSWORD_HASH_NULL_MESSAGE = "passwordHash must not be null";
 }

@@ -1,15 +1,16 @@
 package com.example.notes.user.model.values;
 
-import com.example.notes.common.model.constants.CommonConstants;
-import com.example.notes.common.model.values.ValueObject;
+import com.example.notes.common.model.values.EntityId;
+import com.example.notes.validation.Rules;
 
-import java.util.Objects;
 import java.util.UUID;
 
-public record UserId(UUID value) implements ValueObject<UUID> {
+public final class UserId extends EntityId {
 
-    public UserId {
-        Objects.requireNonNull(value, CommonConstants.ID_NULL_MESSAGE);
+    public static final Rules<UUID> RULES = Rules.of();
+
+    public UserId(UUID value) {
+        super(value, RULES);
     }
 
     public static UserId parse(String text) {
@@ -18,6 +19,6 @@ public record UserId(UUID value) implements ValueObject<UUID> {
     }
 
     public String asText() {
-        return this.value.toString();
+        return this.value().toString();
     }
 }

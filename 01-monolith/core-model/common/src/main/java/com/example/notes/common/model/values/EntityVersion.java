@@ -1,14 +1,13 @@
 package com.example.notes.common.model.values;
 
-import com.example.notes.common.model.constants.CommonConstants;
+import com.example.notes.validation.Rules;
 
-import java.util.Objects;
+public final class EntityVersion extends ValueObject<Long> {
 
-public record EntityVersion(Long value) implements ValueObject<Long> {
-
+    public static final Rules<Long> RULES = Rules.of();
     public static final EntityVersion INITIAL = new EntityVersion(0L);
 
-    public EntityVersion {
-        Objects.requireNonNull(value, CommonConstants.VERSION_NULL_MESSAGE);
+    public EntityVersion(Long value) {
+        super(value, RULES);
     }
 }

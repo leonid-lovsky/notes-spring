@@ -1,14 +1,15 @@
 package com.example.notes.note.model.values;
 
-import com.example.notes.common.model.constants.CommonConstants;
-import com.example.notes.common.model.values.ValueObject;
+import com.example.notes.common.model.values.EntityId;
+import com.example.notes.validation.Rules;
 
-import java.util.Objects;
 import java.util.UUID;
 
-public record NoteId(UUID value) implements ValueObject<UUID> {
+public final class NoteId extends EntityId {
 
-    public NoteId {
-        Objects.requireNonNull(value, CommonConstants.ID_NULL_MESSAGE);
+    public static final Rules<UUID> RULES = Rules.of();
+
+    public NoteId(UUID value) {
+        super(value, RULES);
     }
 }

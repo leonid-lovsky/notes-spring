@@ -5,14 +5,14 @@ import com.example.notes.validation.Rules;
 import com.example.notes.note.model.constants.NoteConstants;
 import com.example.notes.common.model.values.ValueObject;
 
-public record NoteContent(String value) implements ValueObject<String> {
+public final class NoteContent extends ValueObject<String> {
 
-    public static final Rules RULES = Rules.of(
+    public static final Rules<String> RULES = Rules.of(
         Rule.onlyText("note.content.characters")
     );
 
-    public NoteContent {
-        RULES.require(value);
+    public NoteContent(String value) {
+        super(value, RULES);
     }
 
     @Override

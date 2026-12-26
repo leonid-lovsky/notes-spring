@@ -6,9 +6,9 @@ import com.example.notes.validation.Rules;
 import com.example.notes.user.model.constants.UserConstants;
 import com.example.notes.common.model.values.ValueObject;
 
-public record Username(String value) implements ValueObject<String> {
+public final class Username extends ValueObject<String> {
 
-    public static final Rules RULES = Rules.of(
+    public static final Rules<String> RULES = Rules.of(
         Rule.required("username.required"),
         Rule.longest("username.too-long", UserConstants.USERNAME_MAX_CHARACTERS),
         Rule.onlyCharacters("username.characters", Characters.LATIN_LETTERS + Characters.DIGITS + Characters.HYPHEN),
@@ -17,11 +17,11 @@ public record Username(String value) implements ValueObject<String> {
         Rule.doesNotEndWith("username.last-hyphen", Characters.HYPHEN)
     );
 
-    public Username {
-        RULES.require(value);
+    public Username(String value) {
+        super(value, RULES);
     }
 
     public NormalizedUsername normalized() {
-        return new NormalizedUsername(this.value);
+        return new NormalizedUsername(this.value());
     }
 }
