@@ -80,7 +80,7 @@ class NoteControllerTests {
 
     private Note milk(NoteId id) {
         Instant createdAt = Instant.parse("2026-12-19T10:15:30.123Z");
-        return new Note(id, new EntityCreatedAt(createdAt), CONTENT, CREATOR_ID);
+        return new Note(id, CONTENT, CREATOR_ID, new EntityCreatedAt(createdAt));
     }
 
     @BeforeEach

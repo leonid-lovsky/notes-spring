@@ -10,14 +10,14 @@ import com.example.notes.common.model.values.EntityVersion;
 
 public final class Note extends Entity<NoteAttributes, NoteId> {
 
-    public Note(NoteId id, EntityVersion version, EntityCreatedAt createdAt, EntityUpdatedAt updatedAt, NoteContent content, NoteCreatorId creatorId) {
+    public Note(NoteId id, NoteContent content, NoteCreatorId creatorId, EntityVersion version, EntityCreatedAt createdAt, EntityUpdatedAt updatedAt) {
         NoteAttributes attributes = new NoteAttributes(content, creatorId);
-        super(id, version, createdAt, updatedAt, attributes);
+        super(id, attributes, version, createdAt, updatedAt);
     }
 
-    public Note(NoteId id, EntityCreatedAt createdAt, NoteContent content, NoteCreatorId creatorId) {
+    public Note(NoteId id, NoteContent content, NoteCreatorId creatorId, EntityCreatedAt createdAt) {
         NoteAttributes attributes = new NoteAttributes(content, creatorId);
-        super(id, createdAt, attributes);
+        super(id, attributes, createdAt);
     }
 
     Note(Note previous, NoteAttributes newAttributes, EntityUpdatedAt changedAt) {

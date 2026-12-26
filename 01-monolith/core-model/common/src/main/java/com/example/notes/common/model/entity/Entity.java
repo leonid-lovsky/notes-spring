@@ -13,43 +13,47 @@ import java.util.Objects;
 public abstract class Entity<T extends Validatable, ID extends EntityId> {
 
     private static final String ID_NULL_MESSAGE = "id must not be null";
+    private static final String ATTRIBUTES_NULL_MESSAGE = "attributes must not be null";
     private static final String VERSION_NULL_MESSAGE = "version must not be null";
     private static final String CREATED_AT_NULL_MESSAGE = "createdAt must not be null";
     private static final String UPDATED_AT_NULL_MESSAGE = "updatedAt must not be null";
-    private static final String ATTRIBUTES_NULL_MESSAGE = "attributes must not be null";
-    private static final String ENTITY_AS_TEXT = "%s[id=%s, version=%s, createdAt=%s, updatedAt=%s, attributes=%s]";
+    private static final String ENTITY_AS_TEXT = "%s[id=%s, attributes=%s, version=%s, createdAt=%s, updatedAt=%s]";
     private static final String UPDATED_BEFORE_CREATED_MESSAGE = "updatedAt %s must not be before createdAt %s";
 
     private final ID id;
+    private final T attributes;
     private final EntityVersion version;
     private final EntityCreatedAt createdAt;
     private final EntityUpdatedAt updatedAt;
-    private final T attributes;
 
-    protected Entity(ID id, EntityVersion version, EntityCreatedAt createdAt, EntityUpdatedAt updatedAt, T attributes) {
+    protected Entity(ID id, T attributes, EntityVersion version, EntityCreatedAt createdAt, EntityUpdatedAt updatedAt) {
         this.id = Objects.requireNonNull(id, ID_NULL_MESSAGE);
+        this.attributes = Objects.requireNonNull(attributes, ATTRIBUTES_NULL_MESSAGE);
         this.version = Objects.requireNonNull(version, VERSION_NULL_MESSAGE);
         this.createdAt = Objects.requireNonNull(createdAt, CREATED_AT_NULL_MESSAGE);
         this.updatedAt = Objects.requireNonNull(updatedAt, UPDATED_AT_NULL_MESSAGE);
-        this.attributes = Objects.requireNonNull(attributes, ATTRIBUTES_NULL_MESSAGE);
         attributes.validate();
         if (updatedAt.isBefore(createdAt)) {
             throw new IllegalArgumentException(UPDATED_BEFORE_CREATED_MESSAGE.formatted(updatedAt, createdAt));
         }
     }
 
-    protected Entity(ID id, EntityCreatedAt createdAt, T attributes) {
+    protected Entity(ID id, T attributes, EntityCreatedAt createdAt) {
         EntityUpdatedAt initialUpdatedAt = new EntityUpdatedAt(createdAt);
-        this(id, EntityVersion.INITIAL, createdAt, initialUpdatedAt, attributes);
+        this(id, attributes, EntityVersion.INITIAL, createdAt, initialUpdatedAt);
     }
 
     protected Entity(Entity<T, ID> previous, T attributes, EntityUpdatedAt changedAt) {
         EntityUpdatedAt latestUpdatedAt = changedAt.laterOf(previous.updatedAt);
-        this(previous.id, previous.version, previous.createdAt, latestUpdatedAt, attributes);
+        this(previous.id, attributes, previous.version, previous.createdAt, latestUpdatedAt);
     }
 
     public final ID id() {
         return this.id;
+    }
+
+    protected final T attributes() {
+        return this.attributes;
     }
 
     public final EntityVersion version() {
@@ -62,10 +66,6 @@ public abstract class Entity<T extends Validatable, ID extends EntityId> {
 
     public final EntityUpdatedAt updatedAt() {
         return this.updatedAt;
-    }
-
-    protected final T attributes() {
-        return this.attributes;
     }
 
     @Override
@@ -83,6 +83,6 @@ public abstract class Entity<T extends Validatable, ID extends EntityId> {
     @Override
     public final String toString() {
         String typeName = this.getClass().getSimpleName();
-        return ENTITY_AS_TEXT.formatted(typeName, this.id, this.version, this.createdAt, this.updatedAt, this.attributes);
+        return ENTITY_AS_TEXT.formatted(typeName, this.id, this.attributes, this.version, this.createdAt, this.updatedAt);
     }
 }

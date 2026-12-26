@@ -72,6 +72,6 @@ class JPANote {
         NoteCreatorId creatorId = new NoteCreatorId(this.creatorUUID);
         NoteContent storedContent = new NoteContent(this.content);
         NoteId storedId = new NoteId(this.uuid);
-        return new Note(storedId, storedVersion, storedCreatedAt, storedUpdatedAt, storedContent, creatorId);
+        return new Note(storedId, storedContent, creatorId, storedVersion, storedCreatedAt, storedUpdatedAt);
     }
 }

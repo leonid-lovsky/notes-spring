@@ -41,7 +41,7 @@ record JDBCUser(
         EntityUpdatedAt storedUpdatedAt = new EntityUpdatedAt(this.updatedAt);
         Username storedUsername = new Username(this.username);
         UserId storedId = new UserId(this.uuid);
-        return new User(storedId, storedVersion, storedCreatedAt, storedUpdatedAt, storedUsername);
+        return new User(storedId, storedUsername, storedVersion, storedCreatedAt, storedUpdatedAt);
     }
 
     PasswordHash toPasswordHash() {

@@ -100,7 +100,7 @@ public abstract class NoteStorageTests {
     void creationNeverOverwritesANote() {
         User creator = this.users.createUser();
         Note note = this.notes.createNote(creator);
-        Note sameNote = new Note(note.id(), note.createdAt(), OTHER_CONTENT, note.creatorId());
+        Note sameNote = new Note(note.id(), OTHER_CONTENT, note.creatorId(), note.createdAt());
 
         NoteCreation creation = this.createNoteStorage.create(sameNote);
 

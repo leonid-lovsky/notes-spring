@@ -15,7 +15,7 @@ record TestNotes(CreateNoteStorage createNoteStorage, ReadNoteStorage readNoteSt
         UUID noteUUID = UUID.randomUUID();
         NoteId noteId = new NoteId(noteUUID);
         NoteCreatorId creatorId = new NoteCreatorId(creator.id().value());
-        return new Note(noteId, NoteTestConstants.NOTE_CREATED_AT, NoteTestConstants.CONTENT, creatorId);
+        return new Note(noteId, NoteTestConstants.CONTENT, creatorId, NoteTestConstants.NOTE_CREATED_AT);
     }
 
     Note createNote(User creator) {

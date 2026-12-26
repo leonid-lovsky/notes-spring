@@ -10,14 +10,14 @@ import com.example.notes.common.model.values.EntityVersion;
 
 public final class User extends Entity<UserAttributes, UserId> {
 
-    public User(UserId id, EntityVersion version, EntityCreatedAt createdAt, EntityUpdatedAt updatedAt, Username username) {
+    public User(UserId id, Username username, EntityVersion version, EntityCreatedAt createdAt, EntityUpdatedAt updatedAt) {
         UserAttributes attributes = new UserAttributes(username);
-        super(id, version, createdAt, updatedAt, attributes);
+        super(id, attributes, version, createdAt, updatedAt);
     }
 
-    public User(UserId id, EntityCreatedAt createdAt, Username username) {
+    public User(UserId id, Username username, EntityCreatedAt createdAt) {
         UserAttributes attributes = new UserAttributes(username);
-        super(id, createdAt, attributes);
+        super(id, attributes, createdAt);
     }
 
     public Username username() {

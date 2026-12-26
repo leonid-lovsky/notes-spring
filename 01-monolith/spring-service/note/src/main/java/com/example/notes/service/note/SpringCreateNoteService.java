@@ -37,7 +37,7 @@ public class SpringCreateNoteService implements CreateNoteService {
     public Note create(NoteId id, NoteContent content, NoteCreatorId creatorId) {
         Instant now = this.instantSource.instant();
         EntityCreatedAt createdAt = new EntityCreatedAt(now);
-        Note note = new Note(id, createdAt, content, creatorId);
+        Note note = new Note(id, content, creatorId, createdAt);
         NoteCreation creation = this.createNoteStorage.create(note);
         if (creation == NoteCreation.CREATED) {
             return note;

@@ -49,7 +49,7 @@ public class SpringCreateUserService implements CreateUserService {
         UserId userId = new UserId(userUUID);
         Instant now = this.instantSource.instant();
         EntityCreatedAt createdAt = new EntityCreatedAt(now);
-        User user = new User(userId, createdAt, username);
+        User user = new User(userId, username, createdAt);
         UserCreation creation = this.createUserStorage.create(user, passwordHash);
         if (creation == UserCreation.USERNAME_TAKEN) {
             throw new UsernameTakenException(username);
