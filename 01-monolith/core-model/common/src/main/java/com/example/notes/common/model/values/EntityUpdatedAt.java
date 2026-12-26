@@ -12,6 +12,14 @@ public final class EntityUpdatedAt extends ValueObject<Instant> {
         super(value, RULES);
     }
 
+    public EntityUpdatedAt(EntityCreatedAt createdAt) {
+        this(createdAt.value());
+    }
+
+    public boolean isBefore(EntityCreatedAt createdAt) {
+        return this.value().isBefore(createdAt.value());
+    }
+
     public EntityUpdatedAt laterOf(EntityUpdatedAt previous) {
         boolean earlier = this.value().isBefore(previous.value());
         return earlier ? previous : this;

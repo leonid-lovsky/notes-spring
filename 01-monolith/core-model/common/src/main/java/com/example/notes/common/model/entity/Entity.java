@@ -31,13 +31,13 @@ public abstract class Entity<T, ID extends EntityId> {
         this.createdAt = Objects.requireNonNull(createdAt, CREATED_AT_NULL_MESSAGE);
         this.updatedAt = Objects.requireNonNull(updatedAt, UPDATED_AT_NULL_MESSAGE);
         this.attributes = Objects.requireNonNull(attributes, ATTRIBUTES_NULL_MESSAGE);
-        if (updatedAt.value().isBefore(createdAt.value())) {
+        if (updatedAt.isBefore(createdAt)) {
             throw new IllegalArgumentException(UPDATED_BEFORE_CREATED_MESSAGE.formatted(updatedAt, createdAt));
         }
     }
 
     protected Entity(ID id, EntityCreatedAt createdAt, T attributes) {
-        EntityUpdatedAt initialUpdatedAt = new EntityUpdatedAt(createdAt.value());
+        EntityUpdatedAt initialUpdatedAt = new EntityUpdatedAt(createdAt);
         this(id, EntityVersion.INITIAL, createdAt, initialUpdatedAt, attributes);
     }
 
