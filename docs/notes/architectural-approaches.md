@@ -411,7 +411,7 @@ Observations of the assistant after the change:
 | equality | [eShop](https://github.com/dotnet/eShop), [CSharpFunctionalExtensions](https://github.com/vkhorikov/CSharpFunctionalExtensions) and `AbstractId` of [IDDD_Samples](https://github.com/VaughnVernon/IDDD_Samples) compare the class and the identifier | the same |
 | a class or an interface | Vladimir Khorikov, [Entity Base Class](https://enterprisecraftsmanship.com/posts/entity-base-class/): an interface as the base is "a bad idea" in most cases, because it holds no logic | abstract classes |
 | the version | in a class between `Entity` and its heirs, `ConcurrencySafeEntity` of IDDD_Samples; a possible part of the base for Khorikov | in `Entity`, because every table has it |
-| the dates | in none of the base classes that were opened | in `Entity`, for the same reason; the one field that is our own choice |
+| the dates | in the base class of [domain-driven-hexagon](https://github.com/Sairyss/domain-driven-hexagon), and in [CleanArchitecture](https://github.com/jasontaylordev/CleanArchitecture) by Jason Taylor in `BaseAuditableEntity`, a class between the base and its heirs; in none of the others | in `Entity`, for the same reason |
 | events of the domain in the base | eShop and [modular-monolith-with-ddd](https://github.com/kgrzybek/modular-monolith-with-ddd) | not before 12, which brings events |
 | the text of a value | `SimpleValueObject` and `AbstractId` show it | hidden, a deliberate departure for the sake of secrets |
 | the size | Khorikov: what "belongs to all domain classes only", or the base becomes a "God Object" | the rule of the module |
