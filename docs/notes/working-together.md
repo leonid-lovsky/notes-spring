@@ -243,6 +243,9 @@ The report then has at most four parts: what was done, how it was checked, what 
 | What happened | Why | What follows |
 |---|---|---|
 | asked to move the constants of `CommonConstants`, the assistant analysed them and recommended a place that had already lost its sense: the night before, a session in the cloud had made `Entity` and `ValueObject` abstract classes, and the local copy was 13 commits behind | the state of the work was read from the local copy, and `git status` compares with what was fetched last and not with the server | a session begins with `git fetch`; if the local branch is behind, this is said before anything is analysed |
+| `EntityState` was recommended several times and withdrawn when the author said that it was not clear | the recommendation weighed the repeated check and not the measure of `core`, clarity without an explanation | a new type for `core` is first shown as its reader would meet it, by its name and one line of its use; if it needs an explanation, it is not recommended |
+| the author asked about `Entity<T, ID>`, and the assistant answered about `T` of jMolecules, while the author meant the content of the entity | the first meaning that came to mind was taken for the only one | a short proposal of the author is compared with the code of the project first, here `ValueObject<T>`, and the meaning that is assumed is named at the start of the answer |
+| tests of `core` were proposed again, against a recorded decision | the decision was not looked up | before a recommendation the records are searched for an earlier decision |
 
 ## The check of the structure
 
