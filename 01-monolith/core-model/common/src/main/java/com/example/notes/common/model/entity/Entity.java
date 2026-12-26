@@ -50,7 +50,9 @@ public abstract class Entity<I extends EntityId> {
 
     @Override
     public final boolean equals(@Nullable Object other) {
-        return other instanceof Entity<?> otherEntity && this.id.equals(otherEntity.id);
+        return other instanceof Entity<?> otherEntity
+            && this.getClass() == otherEntity.getClass()
+            && this.id.equals(otherEntity.id);
     }
 
     @Override
