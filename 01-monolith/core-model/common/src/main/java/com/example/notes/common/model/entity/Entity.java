@@ -4,12 +4,13 @@ import com.example.notes.common.model.values.EntityCreatedAt;
 import com.example.notes.common.model.values.EntityId;
 import com.example.notes.common.model.values.EntityUpdatedAt;
 import com.example.notes.common.model.values.EntityVersion;
+import com.example.notes.validation.Validatable;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 
 @SuppressWarnings("java:S119")
-public abstract class Entity<T, ID extends EntityId> {
+public abstract class Entity<T extends Validatable, ID extends EntityId> {
 
     private static final String ID_NULL_MESSAGE = "id must not be null";
     private static final String VERSION_NULL_MESSAGE = "version must not be null";
@@ -31,6 +32,7 @@ public abstract class Entity<T, ID extends EntityId> {
         this.createdAt = Objects.requireNonNull(createdAt, CREATED_AT_NULL_MESSAGE);
         this.updatedAt = Objects.requireNonNull(updatedAt, UPDATED_AT_NULL_MESSAGE);
         this.attributes = Objects.requireNonNull(attributes, ATTRIBUTES_NULL_MESSAGE);
+        attributes.validate();
         if (updatedAt.isBefore(createdAt)) {
             throw new IllegalArgumentException(UPDATED_BEFORE_CREATED_MESSAGE.formatted(updatedAt, createdAt));
         }
