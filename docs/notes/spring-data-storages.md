@@ -22,7 +22,7 @@ All three storages keep the plain UUID of the creator, in the column or the fiel
 | JDBC | `AggregateReference` | the parameter of a query method is an `AggregateReference` too; IntelliJ IDEA reports a plain UUID there |
 | MongoDB | `@DocumentReference(lazy = true)` | reading the UUID back loads the user, one query for every note of a list, with the hash of the password (tried) |
 
-What is given up is a query that joins a note with its user, such as a list of notes with the names of their creators. No function needs it now; one that does, such as sharing in 06, reads the names through the service of the users, as it would have to after the division into services. The foreign key stays in the schemas, so PostgreSQL and MySQL still refuse a note of a user who does not exist, and MongoDB does not.
+What is given up is a query that joins a note with its user, such as a list of notes with the names of their creators. No function needs it now; one that does, such as sharing in 07, reads the names through the service of the users, as it would have to after the division into services. The foreign key stays in the schemas, so PostgreSQL and MySQL still refuse a note of a user who does not exist, and MongoDB does not.
 
 ## Keys and uniqueness
 

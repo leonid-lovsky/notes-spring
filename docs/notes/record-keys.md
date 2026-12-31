@@ -91,7 +91,7 @@ The measurement says nothing about reading, about hundreds of millions of rows o
 A key names a record and is not a secret, whether or not it is the primary key. RFC 9562 says that UUIDs "MUST NOT be used as security capabilities (identifiers whose mere possession grants access)".
 
 - The session keeps the UUID of the signed-in user on the server, and the browser holds only the random identifier of the session. A UUID sent by a client is never taken as a proof of who the client is.
-- Every operation on a note checks the rights of the user. The link of 08 carries a random secret of its own rather than the UUID of the note.
+- Every operation on a note checks the rights of the user. The link of 11 carries a random secret of its own rather than the UUID of the note.
 - After a move to an identity provider the provider assigns `sub`, which may differ from the UUID of the application. The user then gets a field of its own for it, and the key and the references to it stay.
 - The UUID may stand in a JWT as `sub`: the signature protects it from a change, and what has to be kept secret is the whole token. A usual JWT is signed and not encrypted, so it holds no password and no private data.
 - A 64-bit number with the time is as safe while the rights are checked, but it is much easier to guess when a check is forgotten, because it has no random part.
@@ -116,7 +116,7 @@ Asked by the author on 25 December 2026. Three changes have to be kept apart:
 
 The first one was a defect by the measure of the core until the same day, because a technology would have changed `core`: `NoteId.random` and `UserId.random` made the value there, and `NoteController` once more. Now the services and the pages take it from `IdGenerator` of Spring, and `core` creates none; the reasons are in [architectural-approaches.md](architectural-approaches.md#the-structure-checked-by-lists).
 
-The third one is not prepared for. An identifier as an opaque text was recommended earlier for the case that another system gives the identifiers, and this is withdrawn: the identity provider of 42 and 46 gives an identifier of its own, which is stored beside the key of the user and does not replace it. A text would accept any value, so the check of the type would be lost, and the stores would convert it to a UUID again. A number of the store does not suit either, because the form of a new note needs the identifier before anything is stored.
+The third one is not prepared for. An identifier as an opaque text was recommended earlier for the case that another system gives the identifiers, and this is withdrawn: the identity provider of 43 and 47 gives an identifier of its own, which is stored beside the key of the user and does not replace it. A text would accept any value, so the check of the type would be lost, and the stores would convert it to a UUID again. A number of the store does not suit either, because the form of a new note needs the identifier before anything is stored.
 
 ## Sources
 
