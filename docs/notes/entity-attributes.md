@@ -20,6 +20,22 @@ An interface names and does not check, so what the former classes guaranteed is 
 - `Validatable` stands twice, in `core-validation` and in `core-model/common`, and the second one carries a comment, which the code is not to have;
 - `getId()` is the name in jMolecules, while the models of `core` are read by methods named after their fields, such as `id()`, so a record needs both or the rule changes.
 
+All these questions have one cause: the interfaces took the place of the classes that hold the checks, although jMolecules asks for no such exchange. An interface of jMolecules says what a class is, and a class can say it and check itself as well. Tried on 31 December 2026 on a copy of `09ad4768` with `jmolecules-ddd` 2.1.0:
+
+```java
+public abstract class ValueObject<T> implements org.jmolecules.ddd.types.ValueObject
+public abstract class EntityId extends ValueObject<UUID> implements org.jmolecules.ddd.types.Identifier
+public record Entity<T extends Record & Validatable, ID extends EntityId>(...) implements org.jmolecules.ddd.types.AggregateRoot<Entity<T, ID>, ID>
+```
+
+`Entity` also gets `getId()`, which returns `id`. Nothing else changes, neither in a note and a user nor in the storages and the pages: everything compiles, and the 108 tests of `spring-web/thymeleaf` and of the starting point for JPA pass. Not tried: the tests of the other two starting points and the rules of jMolecules for ArchUnit.
+
+| Option | Gain | Price |
+|---|---|---|
+| interfaces in place of the classes, as begun | `common` is short and reads like jMolecules | every guarantee of the list above needs a new place, and a record has to remember to call its rules, which the project does not rely on |
+| the former classes, which implement the interfaces of jMolecules when the library comes; recommended, not decided | all guarantees stay, three declarations and one method are the whole migration, and nothing has to be prepared now | the simple names are the same, so the interfaces are written with their package; `core` gets a second library beside JSpecify |
+| the former classes, which implement interfaces of the project's own until then | the words of jMolecules are in the code before the library | four empty files that say nothing new, and other names for them or for the classes |
+
 ## What the form is for
 
 The author named the purpose on 27 December 2026: `common` with `core-validation` is a framework, for this application and for all later projects that are built on it. It is an exercise in the extreme form of an approach and no product for a client, and it has to hold by its own construction and not by tests. A framework is therefore judged by two questions: how much has the author of a new entity to write, and what can this author break?
