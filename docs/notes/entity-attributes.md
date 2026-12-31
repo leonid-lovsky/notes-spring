@@ -4,6 +4,22 @@ Every entity has two parts: what every record has, the identifier, the version a
 
 This note keeps the whole way to this form on 27 December 2026: the options, the trials, what was read and why each thought led to the next one, so that none of it has to be found again. How `common` compares with other projects is in [Architectural approaches](architectural-approaches.md), "Other projects and the sources, compared for `common`".
 
+## On the way to the types of jMolecules
+
+Since 31 December 2026 the author prepares `core` for a later migration to jMolecules, whose place in the sequence is still open. The change is in progress and the stage does not compile; the rest of this note describes the form before it, whose last commit is `09ad4768`.
+
+`Entity<ID>`, `Identifiable<ID>`, `Identifier` and `ValueObject` in `core-model/common` are interfaces with the names of jMolecules. They differ from it in two places: `Entity` has no parameter for the aggregate, so the circle between `Entity` and `AggregateRoot` is not taken over, and `Identifiable` accepts only an `Identifier`. An entity that moves to jMolecules therefore changes its declaration, to `AggregateRoot<Note, NoteId>`, and not only its import.
+
+An interface names and does not check, so what the former classes guaranteed is without a place for now. To be considered before the stage builds again:
+
+- a value is checked by its rules when it is created, and does not accept the rules of another value;
+- `equals` and `hashCode` of a value by its content, and of an entity by its identifier;
+- the content of a value is hidden in `toString`. A record prints its fields, so a `Password` or a `PasswordHash` that becomes a record shows its content in a log unless it writes its own `toString`;
+- the version and the two dates, their types and the check of their order: `EntityVersion`, `EntityCreatedAt` and `EntityUpdatedAt` are removed;
+- `EntityId`, the ancestor of `NoteId`, `NoteCreatorId` and `UserId`, is removed;
+- `Validatable` stands twice, in `core-validation` and in `core-model/common`, and the second one carries a comment, which the code is not to have;
+- `getId()` is the name in jMolecules, while the models of `core` are read by methods named after their fields, such as `id()`, so a record needs both or the rule changes.
+
 ## What the form is for
 
 The author named the purpose on 27 December 2026: `common` with `core-validation` is a framework, for this application and for all later projects that are built on it. It is an exercise in the extreme form of an approach and no product for a client, and it has to hold by its own construction and not by tests. A framework is therefore judged by two questions: how much has the author of a new entity to write, and what can this author break?
@@ -86,7 +102,7 @@ A note came into being in three ways, read from a store, new and changed, and ha
 | `EntityState`, a record of the four common fields that `Note` takes in its one constructor | the own fields are checked once | recommended by the assistant and withdrawn: the author did not understand it, and `core` has to be clear from its names; every caller in the adapters and services would change as well |
 | static factories over one private constructor, as in [buckpal](https://github.com/thombergs/buckpal) | one constructor, named ways of creation | the project avoids private constructors and static methods in this role |
 | an interface `Entity` with the four methods, implemented by records, after jMolecules | shorter classes; a record leads every constructor through the main one, so the own fields are checked once | this was the state on 25 December 2026: the check of the version and of the order of the dates and the equality by the identifier are repeated in every entity, and a record that forgets the latter silently compares all fields |
-| `Entity<T, ID>`, `T` the aggregate to which the entity belongs, as in jMolecules | an entity inside an aggregate cannot be used for another one | both entities are roots of their own, so `T` would repeat the name of the class; to be considered with the first nested entity, perhaps a version of a note in 10 |
+| `Entity<T, ID>`, `T` the aggregate to which the entity belongs, as in jMolecules | an entity inside an aggregate cannot be used for another one | both entities are roots of their own, so `T` would repeat the name of the class; to be considered with the first nested entity, perhaps a version of a note in 10. In jMolecules it also makes a circle, as the author noticed on 31 December 2026: `AggregateRoot` extends `Entity`, and `Entity` names `AggregateRoot` in the bound of `T`. Java allows it, because only a circle of inheritance is refused, but the rule of the project does not. A common ancestor removes it, `Entity<T extends Aggregate, ID>` and `AggregateRoot<…> extends Entity<T, ID>, Aggregate`, at the price of one more empty interface (compiled on a copy) |
 | `Entity<T, ID>`, `T` the own fields of the entity, the idea of the author | the own fields are checked once, where they are held; `Entity` is built like `ValueObject<T>`; callers do not change | the ground of the following options |
 | the same with `T extends ValueObject`, the idea of the author as well | `Entity<String, UserId>` does not compile | see the next section |
 | the same with `T extends EntityAttributes`, an interface without methods | the same, without its costs | recommended by the assistant and withdrawn: the author asked what it is, and it forbids next to nothing |
