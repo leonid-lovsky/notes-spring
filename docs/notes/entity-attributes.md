@@ -8,7 +8,7 @@ This note keeps the whole way to this form on 27 December 2026: the options, the
 
 Since 31 December 2026 the author prepares `core` for a later migration to jMolecules, whose place in the sequence is still open. The change is in progress and the stage does not compile; the rest of this note describes the form before it, whose last commit is `09ad4768`.
 
-`Entity<ID>`, `Identifiable<ID>`, `Identifier` and `ValueObject` in `core-model/common` are interfaces with the names of jMolecules. They differ from it in two places: `Entity` has no parameter for the aggregate, so the circle between `Entity` and `AggregateRoot` is not taken over, and `Identifiable` accepts only an `Identifier`. An entity that moves to jMolecules therefore changes its declaration, to `AggregateRoot<Note, NoteId>`, and not only its import.
+`Entity<ID>`, `Identifiable<ID>`, `Identifier` and `ValueObject` in `core-entity/common` are interfaces with the names of jMolecules. They differ from it in two places: `Entity` has no parameter for the aggregate, so the circle between `Entity` and `AggregateRoot` is not taken over, and `Identifiable` accepts only an `Identifier`. An entity that moves to jMolecules therefore changes its declaration, to `AggregateRoot<Note, NoteId>`, and not only its import.
 
 An interface names and does not check, so what the former classes guaranteed is without a place for now. To be considered before the stage builds again:
 
@@ -17,7 +17,7 @@ An interface names and does not check, so what the former classes guaranteed is 
 - the content of a value is hidden in `toString`. A record prints its fields, so a `Password` or a `PasswordHash` that becomes a record shows its content in a log unless it writes its own `toString`;
 - the version and the two dates, their types and the check of their order: `EntityVersion`, `EntityCreatedAt` and `EntityUpdatedAt` are removed;
 - `EntityId`, the ancestor of `NoteId`, `NoteCreatorId` and `UserId`, is removed;
-- `Validatable` stands twice, in `core-validation` and in `core-model/common`, and the second one carries a comment, which the code is not to have;
+- `Validatable` stands twice, in `core-validation` and in `core-entity/common`, and the second one carries a comment, which the code is not to have;
 - `getId()` is the name in jMolecules, while the models of `core` are read by methods named after their fields, such as `id()`, so a record needs both or the rule changes.
 
 ## What the form is for

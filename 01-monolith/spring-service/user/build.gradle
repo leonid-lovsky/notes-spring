@@ -3,15 +3,15 @@ plugins {
 }
 
 dependencies {
-    implementation project(':core-model:common')
-    implementation project(':core-model:user')
+    implementation project(':core-entity:common')
+    implementation project(':core-entity:user')
     implementation project(':core-service:user')
     implementation project(':core-storage:user')
     implementation project(':core-security')
     implementation 'org.springframework:spring-context'
     testFixturesApi 'org.springframework.boot:spring-boot-starter-test'
-    testFixturesApi project(':core-model:common')
-    testFixturesApi project(':core-model:user')
+    testFixturesApi project(':core-entity:common')
+    testFixturesApi project(':core-entity:user')
     testFixturesApi project(':core-storage:user')
     testFixturesImplementation project(':core-service:user')
 }

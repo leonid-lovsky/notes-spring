@@ -458,7 +458,7 @@ The first is the principle that a mistake has to be harmless where it cannot be 
 
 The core does not become easier to move by an ancestor. It is easy to move because no signature names a type of the JDK, and a record is a plain structure in every language; what the ancestor gives is clarity and likeness. It reverses the rule of `CLAUDE.md` that like parts have no common ancestor, which was meant for a universal entity with code of its own: at first nothing was inherited but the names of the fields, and since 26 December 2026 the common rules are inherited as well, which the rule now says.
 
-The version and the dates mean the same in every entity, as the author remarked, so one type of each serves all of them, in place of a pair for each function; the identifier stays separate, because exchanging a note and a user is a real mistake and exchanging their versions is hardly one. The types and the ancestors stand in a module `core-model/common` in the package `common.model`; until 27 December 2026 it was divided into `entity`, `values` and `constants`. With them `core` has a few files more, and every new entity saves three types. The names `Version` and `CreatedAt` were tried first, and `Version` met the annotation `@Version` of Spring Data and Jakarta Persistence in all six mapped classes; `EntityVersion`, `EntityCreatedAt` and `EntityUpdatedAt` have no such trouble. When the functions become services, the module goes with each of them as `core-validation` does.
+The version and the dates mean the same in every entity, as the author remarked, so one type of each serves all of them, in place of a pair for each function; the identifier stays separate, because exchanging a note and a user is a real mistake and exchanging their versions is hardly one. The types and the ancestors stand in a module `core-entity/common` in the package `common.model`; until 27 December 2026 it was divided into `entity`, `values` and `constants`. With them `core` has a few files more, and every new entity saves three types. The names `Version` and `CreatedAt` were tried first, and `Version` met the annotation `@Version` of Spring Data and Jakarta Persistence in all six mapped classes; `EntityVersion`, `EntityCreatedAt` and `EntityUpdatedAt` have no such trouble. When the functions become services, the module goes with each of them as `core-validation` does.
 
 The module was first called `shared`, a name that the author did not like, and has been called `common` since 25 December 2026, at the word of the author. Known projects were compared before, their directories and some of their files opened:
 
@@ -471,7 +471,7 @@ The module was first called `shared`, a name that the author did not like, and h
 | `ddd`, `ddd.types` | [domain-driven-hexagon](https://github.com/Sairyss/domain-driven-hexagon), [jMolecules](https://github.com/xmolecules/jmolecules) | the approach, as an abbreviation |
 | `model`, `domain` | the Spring PetClinic, Spring Data | the layer |
 
-`common` is one of the two most frequent names and a plain word that needs no explanation: the module holds what all entities and values have in common. Its known weakness is that anything could be put under it, so the rule of the module is that it holds only what every entity or every value has; a type that two functions happen to use does not belong there. `core-model/entity` was rejected because it misleads, the module holding values and constants as well, and none of the compared projects uses it. `core-model/building-blocks`, after the "Building Blocks of a Model-Driven Design" in the [reference of domain-driven design](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf) by Eric Evans, was recommended by the assistant and not taken: it has two words, and in the book services and repositories are building blocks too, which stand in other modules here.
+`common` is one of the two most frequent names and a plain word that needs no explanation: the module holds what all entities and values have in common. Its known weakness is that anything could be put under it, so the rule of the module is that it holds only what every entity or every value has; a type that two functions happen to use does not belong there. `core-model/entity` was rejected because it misleads, the module holding values and constants as well, and none of the compared projects uses it. `core-entity/building-blocks`, after the "Building Blocks of a Model-Driven Design" in the [reference of domain-driven design](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf) by Eric Evans, was recommended by the assistant and not taken: it has two words, and in the book services and repositories are building blocks too, which stand in other modules here.
 
 The names follow one rule: the first word says whose the value is, `Note`, `User` or `Entity` for all, and it is left out only where the word can belong to nothing else, such as `Password`. `CreatorId` broke it, because a group or a comment will have a creator as well, and became `NoteCreatorId`; an owner will be a `NoteOwnerId`.
 
@@ -501,7 +501,7 @@ The limit is the one of the atoms: a part with one reason to change is not divid
 
 | Name | What it did not say | Now |
 |---|---|---|
-| the module `core` | that entities and use cases are two layers | `core-model` and `core-service`; `core` is the common name of all that knows no technology |
+| the module `core` | that entities and use cases are two layers | `core-model`, called `core-entity` since 31 December 2026, and `core-service`; `core` is the common name of all that knows no technology |
 | the module `core/common` | what is common; it held two things with two reasons to change, and a module of this name gathers whatever comes, which would tie the later services to each other | `core-validation`; the rest went where it belongs |
 | the modules `spring-data/*` | their packages are named `storage.jpa` and their tests `spring-storage-tests`, so one thing had two names; their jars were also named like those of Spring Data | `spring-storage/*` |
 | the package `record` | what a record is here; it read like the word of Java and belongs to the language of a storage | dissolved into `spring-service` and the constants of `User` and `Note` |
@@ -512,9 +512,9 @@ The structure since 25 December 2026:
 
 ```
 core-validation/        what a rule is                              no technology
-core-model/             what there is
+core-entity/            what there is
     common/  user/  note/
-core-service/          what can be done
+core-service/           what can be done
     user/  note/
 core-storage/           what is needed of a storage
     user/  note/
@@ -533,7 +533,7 @@ spring-application/     what is started
     jpa/  jdbc/  mongodb/
 ```
 
-The dependencies go one way, from the modules of Spring to those of `core`. There are 25 modules and no more than two levels. `user` and `note` share the language of the rules and `core-model/common`, which says what an entity and a value are and holds the version and the dates that every entity has. A module `core-model/record` for the dates alone had been rejected before, because nothing whole was left for it.
+The dependencies go one way, from the modules of Spring to those of `core`. There are 25 modules and no more than two levels. `user` and `note` share the language of the rules and `core-entity/common`, which says what an entity and a value are and holds the version and the dates that every entity has. A module `core-entity/record` for the dates alone had been rejected before, because nothing whole was left for it.
 
 **The structure tried by functions.** Six changes were made after the division, on 25 December 2026, and git shows which modules each of them touched, the tests aside:
 
@@ -543,7 +543,7 @@ The dependencies go one way, from the modules of Spring to those of `core`. Ther
 | a form sent twice makes one note | `core-service/note`, `core-storage/note`, `spring-service/note`, the three storages, the pages |
 | a note has a page of its own | `core-service/note`, `spring-service/note`, the pages |
 | the page of the note opens after its creation | the pages |
-| a stored note is changed, without a page yet | `core-model/note`, `core-storage/note`, `core-service/note`, `spring-service/note`, the three storages |
+| a stored note is changed, without a page yet | `core-entity/note`, `core-storage/note`, `core-service/note`, `spring-service/note`, the three storages |
 | a note is edited on its page | the pages |
 
 No function of a note touched a module of the user, and `core` changed only where the application learned something new. The price is seen as well: what the storage has to do is written three times, nearly alike. The first change of a stored record confirmed both: no module of the user and no setting changed, and the method `update` is nearly the same in the three storages.
@@ -900,7 +900,7 @@ The author asked on 25 December 2026 what else can be said of anti-patterns, sme
     |---|---|---|
     | the names of the columns | the schemas and the mapped classes | Hibernate at the start, `ddl-auto=validate`; for JDBC the tests |
     | the name of the profile `database-mysql` | `spring-storage/jdbc` and `spring-database/mysql` | the tests of JDBC with MySQL; a remedy is recommended in [one-application-several-stores.md](one-application-several-stores.md) |
-    | the name of a rule, such as `password.too-short`, and the key of its text | `core-model/user` and the messages of `spring-web/thymeleaf` | nobody: with the key renamed on a copy in both languages the 38 tests of `spring-web/thymeleaf` pass, and `PageTests` only counts the errors of a refused form; the user would see the key in place of the text |
+    | the name of a rule, such as `password.too-short`, and the key of its text | `core-entity/user` and the messages of `spring-web/thymeleaf` | nobody: with the key renamed on a copy in both languages the 38 tests of `spring-web/thymeleaf` pass, and `PageTests` only counts the errors of a refused form; the user would see the key in place of the text |
 
     Recommended as an eighth question to [a division](#a-core-that-is-read-without-knowing-a-technology): what do the two parts have to agree on, and who notices when one of them changes?
 4. **Objects or functions** is decided by what will be added. Philip Wadler named it the [expression problem](https://homepages.inf.ed.ac.uk/wadler/papers/expression/expression.txt): objects make a new kind easy and a new operation hard, functions over a closed set of kinds the reverse. New storages are new kinds, so a port is right for them. The outcomes of an action are few, while the interfaces that answer them grow, so a closed set is right there: a visitor and a `sealed` type with a `switch` both give it, and with both nothing compiles while an answer is missing. They differ in what a reader has to know, and not in what they guarantee; the visitor follows the rule of the author against `switch` and costs one more notion.

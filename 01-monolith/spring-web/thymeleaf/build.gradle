@@ -3,10 +3,10 @@ plugins {
 }
 
 dependencies {
-    implementation project(':core-model:common')
+    implementation project(':core-entity:common')
     implementation project(':core-validation')
-    implementation project(':core-model:user')
-    implementation project(':core-model:note')
+    implementation project(':core-entity:user')
+    implementation project(':core-entity:note')
     implementation project(':core-service:user')
     implementation project(':core-service:note')
     implementation 'org.springframework.boot:spring-boot-starter-security'
