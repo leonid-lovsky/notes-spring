@@ -8,4 +8,6 @@ import java.util.UUID;
 interface MongoDBNoteRepository extends MongoRepository<MongoDBNote, UUID> {
 
     List<MongoDBNote> findByCreatorUUID(UUID creatorUUID);
+
+    void deleteByCreatorUUID(UUID creatorUUID);
 }

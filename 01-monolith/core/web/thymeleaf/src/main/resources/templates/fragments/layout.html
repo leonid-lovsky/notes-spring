@@ -41,7 +41,7 @@
                 <li th:replace="~{::menuItem ('/login', 'login', #{menu.login.title}, 'sign-in', #{menu.login})}"></li>
             </ul>
             <form class="d-flex align-items-center" method="post" th:if="${signedInUsername != null}" th:action="@{/logout}" th:object="${logoutForm}">
-                <span class="navbar-text me-3" th:text="${signedInUsername}">Bob</span>
+                <a class="navbar-text me-3" th:href="@{/account}" th:title="#{menu.account.title}" th:text="${signedInUsername}">Bob</a>
                 <button type="submit" class="btn btn-outline-light btn-sm" th:text="#{menu.logout}">Sign out</button>
             </form>
         </div>

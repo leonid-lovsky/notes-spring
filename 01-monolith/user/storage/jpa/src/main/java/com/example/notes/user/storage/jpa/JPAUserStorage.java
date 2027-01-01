@@ -5,16 +5,20 @@ import com.example.notes.user.domain.PasswordHash;
 import com.example.notes.user.domain.User;
 import com.example.notes.user.domain.UserId;
 import com.example.notes.user.storage.CreateUserStorage;
+import com.example.notes.user.storage.DeleteUserStorage;
 import com.example.notes.user.storage.ReadPasswordHashStorage;
 import com.example.notes.user.storage.ReadUserStorage;
+import com.example.notes.user.storage.UpdateUserStorage;
 import com.example.notes.user.storage.UserCreation;
+import com.example.notes.user.storage.UserUpdate;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
 @Repository
-class JPAUserStorage implements CreateUserStorage, ReadUserStorage, ReadPasswordHashStorage {
+class JPAUserStorage implements CreateUserStorage, DeleteUserStorage, ReadUserStorage, ReadPasswordHashStorage, UpdateUserStorage {
 
     private final JPAUserRepository userRepository;
 
@@ -24,7 +28,7 @@ class JPAUserStorage implements CreateUserStorage, ReadUserStorage, ReadPassword
 
     @Override
     public UserCreation create(User user, PasswordHash passwordHash) {
-        JPAUser newUser = JPAUser.from(user, passwordHash);
+        JPAUser newUser = JPAUser.forInsert(user, passwordHash);
         try {
             this.userRepository.saveAndFlush(newUser);
             return UserCreation.CREATED;
@@ -57,5 +61,26 @@ class JPAUserStorage implements CreateUserStorage, ReadUserStorage, ReadPassword
     public Optional<PasswordHash> readByUserId(UserId userId) {
         return this.userRepository.findById(userId.value())
             .map(JPAUser::toPasswordHash);
+    }
+
+    @Override
+    public UserUpdate update(User user, PasswordHash passwordHash) {
+        JPAUser updatedUser = JPAUser.forUpdate(user, passwordHash);
+        try {
+            this.userRepository.saveAndFlush(updatedUser);
+            return UserUpdate.UPDATED;
+        } catch (OptimisticLockingFailureException exception) {
+            return UserUpdate.OUTDATED;
+        } catch (DataIntegrityViolationException exception) {
+            if (this.existsByNormalizedUsername(user.normalizedUsername())) {
+                return UserUpdate.USERNAME_TAKEN;
+            }
+            throw exception;
+        }
+    }
+
+    @Override
+    public void delete(UserId id) {
+        this.userRepository.deleteByUUID(id.value());
     }
 }

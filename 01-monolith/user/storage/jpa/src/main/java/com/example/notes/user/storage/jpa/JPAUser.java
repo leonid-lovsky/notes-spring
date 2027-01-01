@@ -53,7 +53,7 @@ class JPAUser {
 
     }
 
-    static JPAUser from(User user, PasswordHash passwordHash) {
+    static JPAUser forInsert(User user, PasswordHash passwordHash) {
         JPAUser newUser = new JPAUser();
         newUser.uuid = user.id().value();
         newUser.createdAt = user.createdAt().value();
@@ -62,6 +62,12 @@ class JPAUser {
         newUser.normalizedUsername = user.normalizedUsername().value();
         newUser.passwordHash = passwordHash.value();
         return newUser;
+    }
+
+    static JPAUser forUpdate(User user, PasswordHash passwordHash) {
+        JPAUser updatedUser = forInsert(user, passwordHash);
+        updatedUser.version = user.version().value();
+        return updatedUser;
     }
 
     User toUser() {

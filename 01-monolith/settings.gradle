@@ -28,6 +28,7 @@ include 'user-web-thymeleaf'
 include 'note-domain'
 include 'note-service'
 include 'note-service-spring'
+include 'note-listener-spring'
 include 'note-storage'
 include 'note-storage-jpa'
 include 'note-storage-jdbc'
@@ -68,6 +69,7 @@ project(':user-web-thymeleaf').projectDir = file('user/web/thymeleaf')
 project(':note-domain').projectDir = file('note/domain')
 project(':note-service').projectDir = file('note/service')
 project(':note-service-spring').projectDir = file('note/service/spring')
+project(':note-listener-spring').projectDir = file('note/listener/spring')
 project(':note-storage').projectDir = file('note/storage')
 project(':note-storage-jpa').projectDir = file('note/storage/jpa')
 project(':note-storage-jdbc').projectDir = file('note/storage/jdbc')

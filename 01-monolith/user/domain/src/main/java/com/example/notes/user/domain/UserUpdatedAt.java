@@ -18,4 +18,9 @@ public record UserUpdatedAt(Instant value) implements ValueObject {
     public boolean isBefore(UserCreatedAt createdAt) {
         return this.value.isBefore(createdAt.value());
     }
+
+    public UserUpdatedAt laterOf(UserUpdatedAt previous) {
+        boolean earlier = this.value.isBefore(previous.value);
+        return earlier ? previous : this;
+    }
 }

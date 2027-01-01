@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, 'account')}">
+<body>
+<!--/*@thymesVar id="user" type="com.example.notes.user.domain.User"*/-->
+<!--/*@thymesVar id="message" type="java.lang.String"*/-->
+<h2 th:text="#{account.title}">My account</h2>
+<div class="alert alert-success" role="alert" id="success-message" th:if="${message}" th:text="#{${message}}">Username changed</div>
+<p><span th:text="#{signup.username}">Username</span>: <strong id="username" th:text="${user.username.value}">Bob</strong></p>
+<a class="btn btn-primary" th:href="@{/account/username}" th:text="#{account.username.title}">Change username</a>
+<a class="btn btn-primary" th:href="@{/account/password}" th:text="#{account.password.title}">Change password</a>
+<a class="btn btn-outline-danger" th:href="@{/account/delete}" th:text="#{account.delete}">Delete account</a>
+</body>
+</html>

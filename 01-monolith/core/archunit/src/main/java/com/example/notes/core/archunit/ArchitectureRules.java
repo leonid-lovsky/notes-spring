@@ -52,7 +52,8 @@ public class ArchitectureRules {
         .should().dependOnClassesThat().resideInAPackage(APPLICATION + "note..");
 
     @ArchTest
-    static final ArchRule notesKnowNoUsers = noClasses().that().resideInAPackage(APPLICATION + "note..")
+    static final ArchRule onlyTheListenerOfNotesKnowsUsers = noClasses().that().resideInAPackage(APPLICATION + "note..")
+        .and().resideOutsideOfPackage(APPLICATION + "note.listener..")
         .should().dependOnClassesThat().resideInAPackage(APPLICATION + "user..");
 
     @ArchTest
@@ -66,7 +67,7 @@ public class ArchitectureRules {
     static final ArchRule modelsFollowDomainDrivenDesign = JMoleculesDddRules.all();
 
     @ArchTest
-    static final ArchRule implementationsAreHidden = noClasses().that().resideInAnyPackage(APPLICATION + "*.service.spring", APPLICATION + "*.security.spring", APPLICATION + "*.storage.*")
+    static final ArchRule implementationsAreHidden = noClasses().that().resideInAnyPackage(APPLICATION + "*.service.spring", APPLICATION + "*.listener.spring", APPLICATION + "*.security.spring", APPLICATION + "*.storage.*")
         .should().bePublic();
 
     @ArchTest

@@ -29,8 +29,13 @@ record MongoDBUser(
     @Field("password_hash") String passwordHash
 ) {
 
-    static MongoDBUser from(User user, PasswordHash passwordHash) {
+    static MongoDBUser forInsert(User user, PasswordHash passwordHash) {
         return new MongoDBUser(user.id().value(), null, user.createdAt().value(), user.updatedAt().value(), user.username().value(), user.normalizedUsername().value(), passwordHash.value());
+    }
+
+    static MongoDBUser forUpdate(User user, PasswordHash passwordHash) {
+        Long replacedVersion = user.version().value();
+        return new MongoDBUser(user.id().value(), replacedVersion, user.createdAt().value(), user.updatedAt().value(), user.username().value(), user.normalizedUsername().value(), passwordHash.value());
     }
 
     User toUser() {

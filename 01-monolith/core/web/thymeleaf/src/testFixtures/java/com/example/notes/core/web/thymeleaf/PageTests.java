@@ -27,6 +27,12 @@ public abstract class PageTests {
     private static final String NOTES_URL = "/notes";
     private static final String NEW_NOTE_URL = "/notes/new";
     private static final String EDIT_PATH = "/edit";
+    private static final String ACCOUNT_URL = "/account";
+    private static final String USERNAME_URL = "/account/username";
+    private static final String PASSWORD_URL = "/account/password";
+    private static final String DELETE_ACCOUNT_URL = "/account/delete";
+    private static final String CURRENT_PASSWORD_FIELD = "currentPassword";
+    private static final String NEW_PASSWORD_FIELD = "newPassword";
     private static final String USERNAME_FIELD = "username";
     private static final String PASSWORD_FIELD = "password";
     private static final String NOTE_ID_FIELD = "noteId";
@@ -339,6 +345,62 @@ public abstract class PageTests {
 
         assertThat(pathOf(page)).isEqualTo(NOTES_URL);
         assertThat(textsOf(page, NOTE)).isEmpty();
+    }
+
+    @Test
+    void renamedUserSignsInWithTheNewUsername() throws IOException {
+        signUpAndSignIn();
+        String newUsername = uniqueUsername();
+
+        HtmlPage form = open(USERNAME_URL);
+        HtmlPage page = sendField(form, USERNAME_FIELD, newUsername);
+        this.browser.getCookieManager().clearCookies();
+        HtmlPage pageAfterSignIn = signIn(newUsername, PASSWORD);
+
+        assertThat(pathOf(page)).isEqualTo(ACCOUNT_URL);
+        assertThat(textsOf(page, SIGNED_IN_USERNAME)).containsExactly(newUsername);
+        assertThat(textsOf(pageAfterSignIn, SIGNED_IN_USERNAME)).containsExactly(newUsername);
+    }
+
+    @Test
+    void changedPasswordReplacesTheFormerOne() throws IOException {
+        String username = signUpAndSignIn();
+
+        HtmlPage form = open(PASSWORD_URL);
+        HtmlInput currentPasswordField = form.getHtmlElementById(CURRENT_PASSWORD_FIELD);
+        currentPasswordField.setValue(PASSWORD);
+        HtmlPage page = sendField(form, NEW_PASSWORD_FIELD, OTHER_PASSWORD);
+        this.browser.getCookieManager().clearCookies();
+        HtmlPage pageWithTheFormerPassword = signIn(username, PASSWORD);
+        HtmlPage pageWithTheNewPassword = signIn(username, OTHER_PASSWORD);
+
+        assertThat(pathOf(page)).isEqualTo(ACCOUNT_URL);
+        assertThat(textsOf(pageWithTheFormerPassword, FORM_ERROR)).hasSize(1);
+        assertThat(textsOf(pageWithTheNewPassword, SIGNED_IN_USERNAME)).containsExactly(username);
+    }
+
+    @Test
+    void accountIsDeletedWithItsNotesAfterThePassword() throws IOException {
+        String username = signUpAndSignIn();
+        createNote(CONTENT);
+
+        HtmlPage refusedForm = sendField(open(DELETE_ACCOUNT_URL), PASSWORD_FIELD, OTHER_PASSWORD);
+        HtmlPage page = sendField(open(DELETE_ACCOUNT_URL), PASSWORD_FIELD, PASSWORD);
+        HtmlPage pageAfterSignIn = signIn(username, PASSWORD);
+        signUp(username);
+        signIn(username, PASSWORD);
+        HtmlPage notesPage = open(NOTES_URL);
+
+        assertThat(textsOf(refusedForm, FIELD_ERROR)).hasSize(1);
+        assertThat(pathOf(page)).isEqualTo(LOGIN_URL);
+        assertThat(textsOf(pageAfterSignIn, FORM_ERROR)).hasSize(1);
+        assertThat(textsOf(notesPage, NOTE)).isEmpty();
+    }
+
+    private static HtmlPage sendField(HtmlPage form, String fieldId, String value) throws IOException {
+        HtmlInput field = form.getHtmlElementById(fieldId);
+        field.setValue(value);
+        return send(field);
     }
 
     private String signUpAndSignIn() throws IOException {

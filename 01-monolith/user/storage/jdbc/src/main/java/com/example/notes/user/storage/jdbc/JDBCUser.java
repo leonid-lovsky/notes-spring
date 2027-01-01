@@ -29,8 +29,13 @@ record JDBCUser(
     @Column("password_hash") String passwordHash
 ) {
 
-    static JDBCUser from(User user, PasswordHash passwordHash) {
+    static JDBCUser forInsert(User user, PasswordHash passwordHash) {
         return new JDBCUser(user.id().value(), null, user.createdAt().value(), user.updatedAt().value(), user.username().value(), user.normalizedUsername().value(), passwordHash.value());
+    }
+
+    static JDBCUser forUpdate(User user, PasswordHash passwordHash) {
+        Long replacedVersion = user.version().value();
+        return new JDBCUser(user.id().value(), replacedVersion, user.createdAt().value(), user.updatedAt().value(), user.username().value(), user.normalizedUsername().value(), passwordHash.value());
     }
 
     User toUser() {

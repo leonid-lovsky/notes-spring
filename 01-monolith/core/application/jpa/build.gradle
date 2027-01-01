@@ -23,6 +23,7 @@ dependencies {
     runtimeOnly project(':note-domain')
     runtimeOnly project(':note-service')
     runtimeOnly project(':note-service-spring')
+    runtimeOnly project(':note-listener-spring')
     runtimeOnly project(':note-storage')
     runtimeOnly project(':note-storage-jpa')
     runtimeOnly project(':note-database-postgresql')

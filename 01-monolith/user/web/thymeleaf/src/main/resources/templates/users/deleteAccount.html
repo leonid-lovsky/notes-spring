@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, 'account')}">
+<body>
+<form class="col-md-6" method="post" th:action="@{/account/delete}" th:object="${deleteAccountForm}">
+    <h2 th:text="#{account.delete.title}">Delete your account?</h2>
+    <p th:text="#{account.delete.warning}">All your notes will be deleted with it. This cannot be undone.</p>
+    <div th:replace="~{fragments/inputField :: input (#{account.password.current}, 'password', 'password')}"></div>
+    <button type="submit" class="btn btn-danger" th:text="#{account.delete.submit}">Delete account and notes</button>
+    <a class="btn btn-secondary" th:href="@{/account}" th:text="#{account.cancel}">Cancel</a>
+</form>
+</body>
+</html>

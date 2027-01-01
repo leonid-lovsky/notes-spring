@@ -5,6 +5,7 @@ import com.example.notes.note.domain.Note;
 import com.example.notes.note.domain.NoteId;
 import com.example.notes.note.storage.CreateNoteStorage;
 import com.example.notes.note.storage.DeleteNoteStorage;
+import com.example.notes.note.storage.DeleteNotesStorage;
 import com.example.notes.note.storage.NoteCreation;
 import com.example.notes.note.storage.NoteUpdate;
 import com.example.notes.note.storage.ReadNoteStorage;
@@ -18,7 +19,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-class JPANoteStorage implements CreateNoteStorage, DeleteNoteStorage, ReadNoteStorage, ReadNotesStorage, UpdateNoteStorage {
+class JPANoteStorage implements CreateNoteStorage, DeleteNoteStorage, DeleteNotesStorage, ReadNoteStorage, ReadNotesStorage, UpdateNoteStorage {
 
     private final JPANoteRepository noteRepository;
 
@@ -67,5 +68,10 @@ class JPANoteStorage implements CreateNoteStorage, DeleteNoteStorage, ReadNoteSt
     @Override
     public void delete(NoteId id) {
         this.noteRepository.deleteByUUID(id.value());
+    }
+
+    @Override
+    public void deleteByCreatorId(NoteCreatorId creatorId) {
+        this.noteRepository.deleteByCreatorUUID(creatorId.value());
     }
 }

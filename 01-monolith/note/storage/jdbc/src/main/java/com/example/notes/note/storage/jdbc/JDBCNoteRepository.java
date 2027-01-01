@@ -8,4 +8,6 @@ import java.util.UUID;
 interface JDBCNoteRepository extends ListCrudRepository<JDBCNote, UUID> {
 
     List<JDBCNote> findByCreatorUUID(UUID creatorUUID);
+
+    void deleteByCreatorUUID(UUID creatorUUID);
 }

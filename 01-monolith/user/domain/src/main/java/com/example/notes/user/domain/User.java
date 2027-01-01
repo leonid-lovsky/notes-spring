@@ -32,6 +32,15 @@ public record User(UserId id, Username username, UserVersion version, UserCreate
         return this.username.normalized();
     }
 
+    public User withUsername(Username newUsername, UserUpdatedAt changedAt) {
+        UserUpdatedAt latestUpdatedAt = changedAt.laterOf(this.updatedAt);
+        return new User(this.id, newUsername, this.version, this.createdAt, latestUpdatedAt);
+    }
+
+    public User withUpdatedAt(UserUpdatedAt changedAt) {
+        return this.withUsername(this.username, changedAt);
+    }
+
     @Override
     public boolean equals(@Nullable Object other) {
         return other instanceof User otherUser && this.id.equals(otherUser.id);

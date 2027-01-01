@@ -16,4 +16,9 @@ interface JPANoteRepository extends JpaRepository<JPANote, UUID> {
     @Modifying
     @Query("delete from JPANote note where note.uuid = :uuid")
     void deleteByUUID(UUID uuid);
+
+    @Transactional
+    @Modifying
+    @Query("delete from JPANote note where note.creatorUUID = :creatorUUID")
+    void deleteByCreatorUUID(UUID creatorUUID);
 }

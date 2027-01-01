@@ -6,11 +6,18 @@ import com.example.notes.user.domain.Password;
 import com.example.notes.user.domain.PasswordHash;
 import com.example.notes.user.domain.Username;
 import com.example.notes.user.service.CreateUserService;
+import com.example.notes.user.service.DeleteUserService;
+import com.example.notes.user.service.UpdatePasswordService;
+import com.example.notes.user.service.UpdateUsernameService;
 import com.example.notes.user.service.UsernameTakenException;
+import com.example.notes.user.service.VerifyPasswordService;
+import com.example.notes.user.service.WrongPasswordException;
 import com.example.notes.user.storage.CreateUserStorage;
 import com.example.notes.user.storage.ReadPasswordHashStorage;
 import com.example.notes.user.storage.ReadUserStorage;
+import com.example.notes.user.storage.UpdateUserStorage;
 import com.example.notes.user.storage.UserCreation;
+import com.example.notes.user.storage.UserUpdate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +32,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 public abstract class UserStorageTests {
 
     private static final Password PASSWORD = new Password("correct horse");
+    private static final Password OTHER_PASSWORD = new Password("wrong horse");
     private static final List<String> TIME_ZONES = List.of("America/New_York", "Asia/Tokyo");
     private static final int ROUNDS = 20;
 
@@ -39,6 +47,21 @@ public abstract class UserStorageTests {
 
     @Autowired
     private ReadPasswordHashStorage readPasswordHashStorage;
+
+    @Autowired
+    private UpdateUserStorage updateUserStorage;
+
+    @Autowired
+    private UpdateUsernameService updateUsernameService;
+
+    @Autowired
+    private UpdatePasswordService updatePasswordService;
+
+    @Autowired
+    private VerifyPasswordService verifyPasswordService;
+
+    @Autowired
+    private DeleteUserService deleteUserService;
 
     private TestUsers users;
 
@@ -113,5 +136,70 @@ public abstract class UserStorageTests {
 
             assertThat(creations).containsExactlyInAnyOrder(UserCreation.CREATED, UserCreation.USERNAME_TAKEN);
         }
+    }
+
+    @Test
+    void renamedUserKeepsThePassword() {
+        User user = this.createUserService.create(this.users.uniqueUsername(), PASSWORD);
+        Username newUsername = this.users.uniqueUsername();
+
+        User renamedUser = this.updateUsernameService.update(user.id(), newUsername).orElseThrow();
+
+        assertThat(renamedUser.username()).isEqualTo(newUsername);
+        assertThat(renamedUser.createdAt()).isEqualTo(user.createdAt());
+        assertThat(this.readUserStorage.readByNormalizedUsername(user.normalizedUsername())).isEmpty();
+        assertThat(this.verifyPasswordService.verify(user.id(), PASSWORD)).isTrue();
+    }
+
+    @Test
+    void ownUsernameIsChangedInItsCaseOnly() {
+        User user = this.users.createUser();
+        Username sameUsername = new Username(user.normalizedUsername().value());
+
+        User renamedUser = this.updateUsernameService.update(user.id(), sameUsername).orElseThrow();
+
+        assertThat(renamedUser.username()).isEqualTo(sameUsername);
+    }
+
+    @Test
+    void usernameOfAnotherUserIsNotTaken() {
+        User user = this.users.createUser();
+        User otherUser = this.users.createUser();
+
+        assertThatThrownBy(() -> this.updateUsernameService.update(user.id(), otherUser.username())).isInstanceOf(UsernameTakenException.class);
+
+        assertThat(this.readUserStorage.readById(user.id())).get().usingRecursiveComparison().isEqualTo(user);
+    }
+
+    @Test
+    void passwordIsChangedOnlyWithTheCurrentOne() {
+        User user = this.createUserService.create(this.users.uniqueUsername(), PASSWORD);
+
+        assertThatThrownBy(() -> this.updatePasswordService.update(user.id(), OTHER_PASSWORD, OTHER_PASSWORD)).isInstanceOf(WrongPasswordException.class);
+        this.updatePasswordService.update(user.id(), PASSWORD, OTHER_PASSWORD);
+
+        assertThat(this.verifyPasswordService.verify(user.id(), PASSWORD)).isFalse();
+        assertThat(this.verifyPasswordService.verify(user.id(), OTHER_PASSWORD)).isTrue();
+    }
+
+    @Test
+    void outdatedUserReplacesNothing() {
+        User user = this.users.createUser();
+        this.updateUsernameService.update(user.id(), this.users.uniqueUsername());
+
+        UserUpdate update = this.updateUserStorage.update(user, TestUsers.PASSWORD_HASH);
+
+        assertThat(update).isEqualTo(UserUpdate.OUTDATED);
+    }
+
+    @Test
+    void usernameOfADeletedUserIsFreeAgain() {
+        User user = this.users.createUser();
+
+        this.deleteUserService.delete(user.id());
+        User newUser = this.createUserService.create(user.username(), PASSWORD);
+
+        assertThat(this.readUserStorage.readById(user.id())).isEmpty();
+        assertThat(newUser.id()).isNotEqualTo(user.id());
     }
 }
