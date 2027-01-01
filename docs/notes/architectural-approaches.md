@@ -169,7 +169,7 @@ The author remarked on 25 December 2026 that the length of a password and the ch
 |---|---|---|
 | a password of at most 64 characters | BCrypt takes at most 72 bytes, and 64 characters are 64 bytes only because `Password` accepts nothing but ASCII | with Cyrillic letters allowed, a password of 37 of them fails with an exception while it is hashed, and one of 36 is accepted at sign-in with anything typed after it |
 | a username of at most 32 characters, and the column `normalized_username` of the same length | the lowercase form is as long as the username only because `Username` accepts nothing but Latin letters | `İ` becomes two characters in lowercase, so a valid username may not fit into its column |
-| a hash of at most 500 characters | a column of the relational schemas; the number stood in `core`, though only `JPAUser` uses it, and is `PASSWORD_HASH_MAX_CHARACTERS` of `JPAUserConstants` | another algorithm may need more; now only the storage changes, its schemas and `JPAUserConstants` |
+| a hash of at most 500 characters | a column of the relational schemas; the number stood in `core`, though only `JPAUser` uses it, and is `PASSWORD_HASH_MAX_CHARACTERS` of `JPAUser` | another algorithm may need more; now only the storage changes, its schemas and `JPAUser` |
 
 Nothing is broken today, because both rules hold. The cause is the same as with the length of a note: a limit of a technology stands in `core`, or is kept there by luck.
 
@@ -250,7 +250,7 @@ On that day 8 of the 27 files of `core`, not counting `package-info.java`, impor
 |---|---|---|
 | Spring and Spring Security, until 25 December 2026 | the implementations of the services and the package `security`, now the modules `service/spring` and `user/security/spring` | done; no file imports a library except JSpecify |
 | Jakarta Validation: a constraint made of constraints, `groups`, `payload`, keys of messages in braces | `ValidUsername`, `ValidPassword`, `ValidNoteContent`, `ValueValidator`, until 25 December 2026 | done, rules in plain Java in the package `validation` |
-| regular expressions, a lookahead among them | the patterns of `UserConstants` and `NoteConstants` | step 6 as well: a rule is named and written in the words of the domain, such as "no two hyphens in a row", so that no expression has to be decoded |
+| regular expressions, a lookahead among them | the patterns of `Username`, `Password` and `NoteContent` | step 6 as well: a rule is named and written in the words of the domain, such as "no two hyphens in a row", so that no expression has to be decoded |
 | the habits of a DBMS | the comment about PostgreSQL in `NoteConstants`; the milliseconds "that every store keeps", now in `TimeConfiguration` | the rule states what a content or a moment is; the reason that lies in a store stands with the storages or in the documentation |
 | the form of a UUID | `UserId`, `NoteId` | step 2 |
 | the hints for an editor | `@SuppressWarnings` for Spring and for records | the first have left with the services; the others are asked about when `User` and `Note` are next changed |
@@ -342,7 +342,7 @@ The packages were `model.value` and `model.constant` at first and became `model.
 
 The division had been right for its moment, when nothing in a declaration told a value from an entity. The composed `Entity` took the reason away, and the assistant did not ask what else had stood on it.
 
-**The form of a file of constants.** The author asked on 25 December 2026 whether there is a better form than a class with a private constructor. Java has no form made for constants alone; those it offers were tried with the compiler, an annotation such as `@Column(length = …)` included, because it accepts only a constant that is known when the program is compiled:
+**The form of a file of constants.** Out of use since 1 January 2027, because there are no such files any more; kept as the way to it. The author asked on 25 December 2026 whether there is a better form than a class with a private constructor. Java has no form made for constants alone; those it offers were tried with the compiler, an annotation such as `@Column(length = …)` included, because it accepts only a constant that is known when the program is compiled:
 
 | Form | What it gives | What has to be given up |
 |---|---|---|
@@ -360,7 +360,7 @@ SonarQube, whose rules were read in its source, reports the interface by [S1214]
 
 The advice against such an interface has two reasons. The first is a class that implements it in order to write the names of the constants without their source: the constants become a part of what the class offers to others, which the documentation of Java calls [the Constant Interface Antipattern](https://docs.oracle.com/javase/8/docs/technotes/guides/language/static-import.html). It does not concern the project, where no class implements such a file. The second is the meaning of the word: an interface says what can be done, and a list of values says nothing of the kind. This one stays true and is the price of the form, because Java has no form for a named place of constants.
 
-**In which file a constant stands.** Decided by the author on 25 December 2026: in the constants file of the module that uses it, and, if several modules use it, of the module to which its meaning belongs. `USERNAME_MAX_CHARACTERS` is a rule of the username and stays in `UserConstants`, from which `JPAUser` takes it, while the length of the column for the hash is a matter of the storage and stands in `JPAConstants`. A file that everyone may read invites what does not belong there: three of the ten constants of `UserConstants` were used by no class of the model. The files of `user/service` and `user/security/spring` are visible in their package only. The price is two files with one constant each.
+**In which file a constant stands.** Replaced on 1 January 2027 by [Where a constant belongs](#where-a-constant-belongs). Decided by the author on 25 December 2026: in the constants file of the module that uses it, and, if several modules use it, of the module to which its meaning belongs. `USERNAME_MAX_CHARACTERS` is a rule of the username and stays in `UserConstants`, from which `JPAUser` takes it, while the length of the column for the hash is a matter of the storage and stands in `JPAConstants`. A file that everyone may read invites what does not belong there: three of the ten constants of `UserConstants` were used by no class of the model. The files of `user/service` and `user/security/spring` are visible in their package only. The price is two files with one constant each.
 
 Declined: each constant in the type that it describes, tried on a copy for the whole of `core`, because the constants are then searched for in several classes, and one that several classes share, such as `ID_NULL_MESSAGE` with its five, would be repeated or taken from a class that it does not belong to; and a record without components, which can be created and usually holds data. The first of the two is open again since 26 December 2026, when the author asked for it: `Entity` and `ValueObject` can own the shared messages, which was not considered at the first trial, so the second reason against it has gone, while the first one stays. The author decided it for these two classes on 27 December 2026, and `CommonConstants` is gone; for the constants of a function it stays open; see [code-smells.md](code-smells.md#smells-that-seem-to-forbid-every-form).
 
@@ -645,7 +645,7 @@ What is uneven, in the order in which the assistant recommends to take it; none 
 | the parameter `creatorId` of the actions | it means the one who asks, and not the creator of the note | a type of its own, together with one place for the signed-in user, described below |
 | visibility | the services and the classes of `user/security/spring` were `public`, although no other package uses them | done on 1 January 2027: they are hidden as the storages are; the form objects, the validators and the configuration of the pages stay `public`, as in the Spring PetClinic |
 | `UserStorageTests` and `NoteStorageTests` | they also test the rules of the services | the tests of the services in classes of their own |
-| `ReadUserStorage`, `UserConstants` | three methods for three callers; the constants of the name, the password and its hash together | divided when a user is changed, in step 9 |
+| `ReadUserStorage` | three methods for three callers | divided when a user is changed, in step 9 |
 
 **`NoteCreatorId` and `UserId`**, asked by the author on 25 December 2026: are they compatible, and can they come apart? For the compiler they are two types, and neither is accepted in place of the other. They agree only by the value: both hold the UUID of the user. No class of the application turns one into the other; both are read from `Principal.getName()`, `UserId` in `LayoutControllerAdvice` and `NoteCreatorId` in five methods of `NoteController`. What follows:
 
@@ -732,7 +732,7 @@ On 1 January 2027 the author decided that the project is strict, as if the word 
 **What the author decided on the same day:**
 
 1. Javadoc: not now. Ideally the code and the structure document themselves; to be thought over at the publication.
-2. Constants: the recommended form is allowed, but the question is put off and asked more deeply: where does each constant belong, and is a file of constants needed then? An observation for it: of the 29 constants of `UserConstants` and `NoteConstants` 13 are messages about `null`, which only a mistake in the code can cause and NullAway will find before the start, and 5 are the texts of a hidden value. Without them the rules of a username, a password and a text are left, each used by one value.
+2. Constants: settled later on the same day, see [Where a constant belongs](#where-a-constant-belongs). At first the recommended form was allowed and the question asked more deeply: where does each constant belong, and is a file of constants needed then? An observation for it: of the 29 constants of `UserConstants` and `NoteConstants` 13 are messages about `null`, which only a mistake in the code can cause and NullAway will find before the start, and 5 are the texts of a hidden value. Without them the rules of a username, a password and a text are left, each used by one value.
 3. `api`: as little as possible. The advice of Gradle is made for a library whose users are unknown: whoever calls a method has to get its types without knowing where they come from. Here every user is a module of the same build, declares what it imports and is compiled at once, so a missing line is noticed immediately.
 4. The empty projects: removed on the same day, as described below.
 5. Lines: never wrapped; the cause of a long line is looked for.
@@ -758,6 +758,28 @@ The second row led to a breach of a rule: `NoteController` decides what happens 
 **What already agrees:** the class with `main` above all packages, as [Spring Boot](https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html) recommends, packages by function and a `Validator` for a form as in the PetClinic, the standard directories, `Tests` at the end of a test class, Conventional Commits, `.editorconfig`.
 
 **What is known and put off, each with its date:** the credentials in the files of the modules of the DBMS, against factor III of The Twelve-Factor App, until 31; the password in the API and the rest of ASVS, until the minimum viable product is done; the `LICENSE` and the placeholder `com.example`, until the publication.
+
+### Where a constant belongs
+
+Asked by the author on 1 January 2027 as a question about the ideal structure, and decided on the same day: a constant stands in the class that uses it and is private.
+
+The constants were counted first. There were 72 in 15 files, and 54 of them were used by one class. So the files did not share anything; they kept the values away from the only place that needs them. What the constants were, and who owns each kind:
+
+| Kind | Example | Owner | Form now |
+|---|---|---|---|
+| a rule of a value | 32 characters, the pattern of a username | the value | `private static final` in `Username` |
+| the same rule, needed by another class for the same reason | the length of the column for a username | the value still | the one public constant, `Username.MAX_CHARACTERS`; `INITIAL` of the two versions is a value of its type and is public too |
+| a limit of a technology | 500 characters for a hash, three digits of a second | the mapped class | private in `JPAUser` and `JPANote` |
+| the name of a table or a column | `created_at` | the mapped class | in the annotation, as in the Spring PetClinic |
+| the name of an argument that is `null` | `id` | the check | `Objects.requireNonNull(id, "id")`, as the JDK writes it in `LocalDate` |
+| the text of a hidden value | `Username[hidden]` | `toString` | in its place |
+| the text of an exception | `Username %s is already taken` | the exception | in its place, or private if it is used twice |
+
+Three measures stood against each other. That all constants of a function are read in one file was the reason for the files; but nobody reads the limit of a password together with the name of a column. That no text may stand in the code without a name was the second; but a name helps only where the value does not explain itself, and `CREATED_AT = "created_at"` says nothing that the text does not say. What is used once and stands where it is used has one reason to change and is found without a search: this is cohesion, and it decided.
+
+Tried on a copy and then taken over: all 217 tests pass, 17 files and about 180 lines are gone, the lines with more than 120 characters fell from 39 to 33, and fifteen switched off warnings with them. `core/storage/jpa` and `core/storage/mongodb` hold only settings now. The question whether a class of constants needs a private constructor has gone with the classes.
+
+The price: `created_at` and `MILLISECOND_PRECISION` are written in two mapped classes. They are equal by agreement and not by necessity, each table could change its own, and the schema, which Hibernate validates, and the tests would notice a difference.
 
 ### The functional paradigm
 

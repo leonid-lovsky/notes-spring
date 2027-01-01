@@ -78,7 +78,7 @@ A value in place of an exception stays right where the refusal is an ordinary an
 ## To be considered
 
 - **Several errors at once.** A field shows its first broken rule. A constructor can collect its broken rules and throw them together; `ValidationException` then holds a list of keys. Wanted by the author later.
-- **The limits in the texts.** A number such as 32 stands in `UserConstants` and in both files of messages, and nothing notices a difference. The exception can carry the limit again, when it becomes richer, or a test can compare them.
+- **The limits in the texts.** A number such as 32 stands in `Username` and in both files of messages, and nothing notices a difference. The exception can carry the limit again, when it becomes richer, or a test can compare them.
 - **The key as the message.** `getMessage()` answers `username.required`, which a log shows without a sentence. It is short and enough for now; a field of its own for the key would leave the message to the reader of the log.
 - **The name.** Jakarta Validation has a `ValidationException` too, in `jakarta.validation`. The package tells them apart, and an import of the wrong one compiles without a warning.
 - **An exception or a value for a refusal.** Settled on 1 January 2027 by the question of the section above; the options that were weighed before are in [Architectural approaches](architectural-approaches.md#patterns-in-place-of-switch-and-private-methods), "The outcome of an operation".
