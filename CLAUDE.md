@@ -2,35 +2,37 @@
 
 One application for notes that grows from a monolith to a distributed system in 76 stages, a directory for each. It is a portfolio of Spring and an experiment in the ideal architecture. Only `01-monolith` has code; the other stages hold a `README.md` with their plan.
 
-This file holds what is needed at every task, at most 200 lines. Everything else stands in the file of its subject, which is read before the first change:
+This file holds what is needed at every task, at most 200 lines and 12 KB. Everything else stands in the file of its subject; the section that the table names is read before the first change, not the whole file:
 
 | Task | Read first |
 |---|---|
-| any work on 01, "что дальше?" | `01-monolith/README.md`, "Now" and "Open questions" |
-| a module, a boundary, the model, a storage, the schema, an interface, an error | `ARCHITECTURE.md` |
-| Java, names, dependencies, tests, documents | `docs/conventions.md` |
+| any work on 01, "что дальше?" | `01-monolith/README.md`, "Now"; from "Open questions" only what "Now" or the task names |
+| a module or a boundary | `ARCHITECTURE.md`, from "The foundation" to "What may depend on what" |
+| the model, a storage, the schema, an interface, an error | `ARCHITECTURE.md`, the section of the subject |
+| Java, names, dependencies, tests, documents | `docs/conventions.md`, the section of the subject |
 | pages, REST API and their tests | `docs/conventions.md`, "The web, as in the Spring PetClinic" |
-| a new or changed test | `docs/notes/spring-tests.md` |
-| a stage, its order, a new technology | `README.md` (the table), `docs/roadmap.md`, `docs/adr/` |
-| a word of command, a review, a commit | `docs/notes/working-together.md` |
+| a new or changed test | `docs/notes/spring-tests.md`, "Adapters and their tests"; the rest for a new kind of test |
+| a stage, its order, a new technology | the table of `README.md`; `docs/roadmap.md`; `docs/adr/0001-evolution-in-stages.md` is searched for the stage or the technology |
+| a commit, "проверь", "выводы" and the like | `docs/notes/working-together.md`, "Topics, records and commits" and "The check of the structure" |
+| another word of command | `docs/notes/working-together.md`, "What the author gives" |
 | a technology or a concept in question | its note in `docs/notes/` |
 
 ## Commands
 
-Run in `01-monolith`, with Docker running; the tests start their own servers.
+Run in `01-monolith`. `build`, `bootRun` and the tests of a storage need Docker; the tests start their own servers.
 
 ```
 ./gradlew build
 ./gradlew :note-storage-jpa:test
-./gradlew :core-application-jpa:test --tests '*NoteStorageTests'
+./gradlew :core-application-jpa:test --tests '*StorageTests' :core-application-jdbc:test --tests '*StorageTests' :core-application-mongodb:test --tests '*StorageTests'
 ./gradlew :core-application-jpa:test --tests '*ModularityTests' --tests '*ArchitectureTests'
 ./gradlew :core-application-jpa:bootRun
 SPRING_PROFILES_ACTIVE=database-postgresql ./gradlew :core-application-jpa:bootRun
 ```
 
 - `build` runs before every commit, without `clean`. Its result is read before the commit, which is a command of its own.
-- The application runs against a real server, MySQL by default; the `docker run` commands are in `01-monolith/README.md`. `bootTestRun` is never used.
-- The starting points are `core-application-jpa`, `core-application-jdbc` and `core-application-mongodb`. A change of a storage is tested in all five combinations of a technology and a DBMS, which `build` does.
+- The application runs against a real server, MySQL by default; the commands are found with `grep "docker run" 01-monolith/README.md`. `bootTestRun` is never used.
+- The starting points are `core-application-jpa`, `core-application-jdbc` and `core-application-mongodb`. A change of a storage is tested in all five combinations of a technology and a DBMS: with the command for `*StorageTests` while working, with `build` before the commit.
 
 ## Stack
 
@@ -76,10 +78,10 @@ The structure above is radical on purpose. Inside it nothing is written in advan
 - No method, parameter, field, setting, event or message without a caller in the same change.
 - No second check of what a type guarantees already.
 - No bean that Spring Boot configures by itself, and no property that changes nothing; a trial without it decides.
-- No new library and no technology of a later stage. No task or plugin of Gradle of our own.
+- No new library and no technology of a later stage. No task, plugin or rule of Gradle of our own; a need for one is proposed in words.
 - No cache, asynchronous call, retry or tuning without a measurement.
-- A new module only for a new adapter or for a part that is replaced separately.
-- Before a type or a file is added: what fails without it? If nothing fails, it is left out.
+- A new module only for a new adapter, for a part that is replaced separately or for one with a reason to change of its own.
+- Before a type or a file is added: does it draw a boundary of the foundation, or does the present function fail without it? If neither, it is left out.
 
 ## Examples to follow
 

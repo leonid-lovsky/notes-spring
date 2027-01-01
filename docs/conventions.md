@@ -1,6 +1,6 @@
 # Conventions
 
-This file says how the code, the tests, the build and the documentation of the project are written, and why. It is read before any of them is changed. The short list that is needed at every change is in `CLAUDE.md`; the structure of the application is in [ARCHITECTURE.md](../ARCHITECTURE.md).
+This file says how the code, the tests, the build and the documentation of the project are written, and why. The section of a subject is read before that subject is changed. The short list that is needed at every change is in `CLAUDE.md`; the structure of the application is in [ARCHITECTURE.md](../ARCHITECTURE.md).
 
 ## Where a rule comes from
 
@@ -11,15 +11,17 @@ The project is strict: in all of its parts it follows the known conventions, sta
 3. the Spring PetClinic and the Spring PetClinic REST;
 4. the common style of Java.
 
-They outweigh tutorials and proposals of the author and the assistant. A rule of the project may be stricter than a convention or fill what it leaves open, and a deviation has a stated reason. All rules were reviewed by this measure on 1 January 2027, and the author kept these departures: abbreviations in capitals, code without Javadoc, the smallest use of `api` and lines that are not wrapped, for good, and the language and the titles of the pages until the publication. The review is in [architectural-approaches.md](notes/architectural-approaches.md#the-strict-project-the-review-of-the-rules).
+They outweigh tutorials and proposals of the author and the assistant. A rule of the project may be stricter than a convention or fill what it leaves open, and a deviation has a stated reason. The author kept these departures: abbreviations in capitals, code without Javadoc, the smallest use of `api` and lines that are not wrapped, for good, and the language and the titles of the pages until the publication. The review is in [architectural-approaches.md](notes/architectural-approaches.md#the-strict-project-the-review-of-the-rules).
 
 Technical decisions follow these priorities:
 
 1. **Auto-configuration of Spring Boot.** Standard starters and properties are used. A bean of the project's own is allowed only when a task cannot be solved without it, and the reason is stated.
-2. **KISS and DRY.** KISS asks that the code is simple to read, and not that there are few modules. When the two conflict, the option that keeps auto-configuration and avoids duplication wins; when both options keep it, the simpler one wins.
+2. **KISS and DRY.** KISS asks that the code is simple to read, and not that there are few modules. When the two conflict, the option that keeps auto-configuration and avoids duplication wins; when both options keep it, the simpler one wins. Which abstractions are left out is listed in [CLAUDE.md](../CLAUDE.md#simplicity), "Simplicity"; the list binds every developer and not only the assistant.
 3. **Least astonishment.** Between options that are equally simple, like parts look alike and behave alike, and a difference that remains has a reason the reader can see. Every starting point of 01, for example, names the profiles of its pages, its storage and its DBMS in the same order.
 4. **Defaults first.** A project starts from what its generator produces, Spring Initializr for a stage and `gradle init` for a plain Gradle project, and keeps the default behaviour of its tools. An adaptation is a step of its own, motivated by a problem of the default that has been seen in work. A known issue of a default is recorded, a compromise in ADR 0001 and a warning in "Known warnings" of the stage.
-5. **The popular tool.** Where several tools solve the same task in the same environment, the choice is made only among the most popular ones.
+5. **The popular tool.** The choice is made only among the most popular tools for the task, as [roadmap.md](roadmap.md#technologies) explains.
+
+Three published standards bind the application: the principles of object-oriented programming, SOLID, KISS and DRY for the code, from 01 on; OWASP ASVS 5.0.0 for the security, as [ARCHITECTURE.md](../ARCHITECTURE.md#passwords-and-security) says; and The Twelve-Factor App for building, configuring and running, which 24 reaches, every earlier deviation being a known limitation of its stage. The reasons are in [ADR 0001](adr/0001-evolution-in-stages.md).
 
 Facts about Spring, whether a starter exists, its name, its version and its status, are checked against Spring Initializr, docs.spring.io and GitHub spring-projects, never from memory and never through the search of Maven Central, whose index lags behind.
 
@@ -42,13 +44,13 @@ These rules hold for every format, including the files that a generator produces
 - **No `switch`, no private method, no private constructor.** They often hide a repeated choice and a second responsibility; polymorphism, a strategy, a value object or a class of its own takes their place, chosen for the place where it is needed and as clear as what it replaces. The exceptions are `th:switch` in `error.html` and `inputField.html`, the way of the Spring PetClinic. The candidates are in [architectural-approaches.md](notes/architectural-approaches.md#patterns-in-place-of-switch-and-private-methods).
 - **No code smell because it is usual.** A smell stays only if its remedy would make another one, if a framework requires it inside an adapter, or if the result would be less clear to a beginner; then it stands with its reason in [code-smells.md](notes/code-smells.md).
 - **No circles.** Classes and packages never refer to each other in a circle.
-- **Nested classes are avoided**, so that every type is seen in the tree. Proposed by the author on 31 December 2026 and to be considered; the only ones are the four converters of `MySQLJDBCConfiguration`.
+- **Nested classes are avoided**, so that every type stands in a file of its own. Proposed by the author on 31 December 2026 and to be considered; until it is decided no new one is added. Not every language has them, and the core is to be moved to any language with ease; a nested class is not seen in the tree, gives its file a second responsibility and shares its private members with the class around it. Recommended for the whole project and not only for the core, which has none; the only ones are the four converters of `MySQLJDBCConfiguration`.
 - An instance field is always accessed through `this.`.
 - A getter, an operation or a parameter is added together with the first code that needs it.
-- An enum is a flat list of names without fields; what its values allow is kept in a separate mapping.
+- An enum is a flat list of names without fields; what its values allow is kept in a separate mapping, so that a new value never needs a new flag column or field in every layer.
 - **Constants** are `private` in the class that uses them; there are no files of constants. One is visible to others only when another class needs the same value for the same reason, such as `Username.MAX_CHARACTERS`, and then it stands in the class whose rule it is. A number or a text whose meaning is not evident gets a name. A text that is used once and explains itself stands in its place, such as `@Column(name = "created_at")`, `Objects.requireNonNull(id, "id")` or a key of a message.
 - The attributes of an annotation are written in the order in which the annotation declares them.
-- A regular expression is an extended one of POSIX (ERE), with another feature of Java only where it makes the expression clearer.
+- A regular expression is an extended one of POSIX (ERE), with another feature of Java only where it makes the expression clearer; it causes no warnings in the editor, and similar rules have expressions of the same form.
 - Every package has a `package-info.java` with `@NullMarked`.
 
 The rules about style are guidelines: when one conflicts with Spring's own templates or generated code, the convention of Spring wins and the rule is corrected.
@@ -76,7 +78,7 @@ Everything that belongs to the web, the modules `web/thymeleaf` and `web/rest` a
 - The styling is Bootstrap from a WebJar, without a style sheet of the project.
 - HTML attributes follow the templates of Spring, including `type="text"`, `type="submit"` and `required` on the inputs of a login form.
 
-Outside the web the two projects are an example and no rule, but a departure from them is named in the report.
+Outside the web the two projects are an example and no rule.
 
 ## Dependencies and modules
 
@@ -89,9 +91,11 @@ Every dependency is declared with the kind that says who needs it, and one quest
 | `api` | a module that uses this one does not compile without the class although it does not import it: jMolecules in `user/domain` and `note/domain`, and nothing else |
 | `compileOnly` | the running application does not need it; not used at present |
 
+Gradle and JSpecify advise `api` for every type in a public method and for the annotations. The project departs from this, because each of its modules declares what it imports by itself, and then nothing comes in unseen.
+
 The tests and the test fixtures follow the same rule with `testImplementation`, `testRuntimeOnly`, `testFixturesImplementation` and the like. The kinds are checked whenever a dependency, a module or an import changes.
 
-Every stage is a Gradle build of its own, in the Groovy DSL that Spring Initializr generates, without a root build and without shared build logic. A rule of the build or a task of the project's own is proposed in words first. XML is avoided where a property or the DSL of Gradle does the same.
+Every stage is a Gradle build of its own, in the Groovy DSL that Spring Initializr generates, without a root build and without shared build logic. The build has no rule and no task of the project's own, because the structure and not the build guarantees the behaviour; a need for one is proposed in words first. XML is avoided where a property or the DSL of Gradle does the same.
 
 ## Tests
 
@@ -119,11 +123,11 @@ The rules of this file are kept with `.editorconfig`, the formatter of the edito
 
 | What | Where |
 |---|---|
-| what is needed at every task of the assistant | `CLAUDE.md`, at most 200 lines |
+| what is needed at every task of the assistant | `CLAUDE.md`, at most 200 lines and 12 KB |
 | how the application is built now | `ARCHITECTURE.md` |
 | what is planned | the table in `README.md`, [roadmap.md](roadmap.md), the `README.md` of each stage |
 | the state of a stage, its steps and open questions | the `README.md` of the stage |
 | one decision with its alternatives | `docs/adr/NNNN-title.md` |
 | how a technology or a concept works, and the options | `docs/notes/`, one topic for each file |
 
-A rule or a decision is written in full in one of these places and linked from the others. Between commits existing records are edited in place. A decision that is made after a commit gets a record of its own in `docs/adr/`; until the minimum viable product was built on 1 January 2027 such decisions went into ADR 0001. While the application has no real data and no foreign clients, any decision may be reconsidered, and one that becomes expensive to change later is checked again before the first real deployment.
+A rule or a decision is written in full in one of these places and linked from the others. Between commits existing records are edited in place. A decision that is made after a commit gets a record of its own in `docs/adr/`. While the application has no real data and no foreign clients, any decision may be reconsidered, and one that becomes expensive to change later is checked again before the first real deployment.

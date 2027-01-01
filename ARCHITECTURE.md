@@ -1,19 +1,20 @@
 # Architecture
 
-This file describes how the application is built now, in `01-monolith`, and the rules that every later stage keeps. It is read before a module, a boundary, a type of the model, the schema, an interface or the treatment of an error is changed. The reasons, the rejected options and the history are in [docs/notes/architectural-approaches.md](docs/notes/architectural-approaches.md) and in the [decision records](docs/adr); how the code is written is in [docs/conventions.md](docs/conventions.md).
+This file describes how the application is built now, in `01-monolith`, and the rules that every later stage keeps. The section of a subject is read before that subject is changed. The reasons, the rejected options and the history are in [docs/notes/architectural-approaches.md](docs/notes/architectural-approaches.md) and in the [decision records](docs/adr); how the code is written is in [docs/conventions.md](docs/conventions.md).
 
 ## The theme
 
-The project is a search for the ideal architecture: an application of the author's own in which principles are tried out, in the code and in the tests, and not a product with a deadline. It is made as a piece of craft is made by hand, as the author said on 1 January 2027: the measure is the ideal and not "good enough", and the structure is meant to serve later projects of the author as well. The structure is therefore brought radically to its ideal form, one small step at a time, and "too much for an application of notes" is no argument against a step of the structure. Two things limit it:
+The project is a search for the ideal architecture: an application of the author's own in which principles are tried out, in the code and in the tests, and not a product with a deadline. It is made as a piece of craft is made by hand, as the author said on 1 January 2027: the measure is the ideal and not "good enough", and the structure is meant to serve later projects of the author as well. The structure is therefore brought radically to its ideal form, one small step at a time, and "too much for an application of notes" is no argument against a step of the structure. Three things limit it:
 
 - **Clarity.** An architecture that is more than the application needs, and yet entirely clear even to a beginner, is the success that the project looks for.
 - **No speculation.** What is radical is the foundation below. Inside it the code is as simple as the present function allows, and nothing is written for a case that does not exist, as [ADR 0002](docs/adr/0002-radical-structure-without-speculative-code.md) decides.
+- **The web.** The freedom of the search concerns the core and its boundaries; the web follows the Spring PetClinic, as [conventions.md](docs/conventions.md#the-web-as-in-the-spring-petclinic) says.
 
 The structure holds by its own construction: a mistake is first made impossible by the types, the boundaries and the direction of the dependencies. A test confirms this and never stands in for it, and a rule that is common to several classes is never a call that each class has to remember.
 
 ## The foundation
 
-The author named the foundation on 1 January 2027: hexagonal architecture, readiness for microservices, every adapter a Gradle module, jMolecules with ArchUnit, and Spring Modulith. Every other decision about the structure is measured by it. The first three say how the application is built, the last two check that it stays so.
+The foundation is hexagonal architecture, readiness for microservices, every adapter a Gradle module, jMolecules with ArchUnit, and Spring Modulith. Every other decision about the structure is measured by it. The first three say how the application is built, the last two check that it stays so.
 
 1. **Hexagonal architecture: the core does not know the world around it.** The core says what there is, what can be done and what is needed from outside. Everything outside, a page, an API, a storage or a library, is an adapter that depends on the core, never the other way round.
 2. **Ready for microservices: each function is whole and independent.** `user` and `note` refer to each other only by an identifier. The application starts as one process, a modular monolith, and a function becomes a service in 53 and 57, when there is a reason. What is required from 01 on is that this needs a new starting point and no rewriting of the function.
@@ -62,13 +63,15 @@ note/                       a function
         jpa/  jdbc/  mongodb/
     database/               its table
         mysql/  postgresql/
-    listener/spring/        what it hears from other functions
+    security/               what is needed for a password, only in user
+        spring/             how it is done
+    listener/spring/        what it hears from other functions, only in note
     web/
         thymeleaf/          its pages
         rest/               its part of the API
 ```
 
-There are no other directories, and 41 modules. Only `note` has `listener/`; only `user` has `security/`, with `spring/`. What each module holds and depends on is in the tables of [01-monolith/README.md](01-monolith/README.md#tools).
+There are no other directories. What each module holds and depends on is in the tables of [01-monolith/README.md](01-monolith/README.md#tools).
 
 The word core has two meanings, told apart by the letters: the directory `core` is what the functions share, and the core of the application is every module that does not end with a technology: `core/exception` and `domain`, `service`, `storage` and `security` of the functions.
 
@@ -86,7 +89,8 @@ The modules in the directory `core` depend on no function. Only the starting poi
 | `listener/spring` of `note` | `domain` and `service` of both functions |
 | a starting point | everything, with `runtimeOnly` |
 
-- The core describes and the shell carries out. The core is declarative: what there is, what holds, what can be done, which outcomes there are and what is needed from outside. It holds no list of steps, takes neither the time nor a new identifier by itself, and is understood without knowing a framework, a DBMS or a library.
+- The core describes and the shell carries out: the core says what there is, what holds, what can be done, which outcomes there are and what is needed from outside, and holds no list of steps.
+- The core takes neither the time nor a new identifier by itself, and is understood without knowing a framework, a DBMS or a library.
 - No field, action or operation of a storage in the core names a type of the JDK or of a library; such a type stands only inside a value, so that the core can be moved to another technology or language.
 - A new function adds to the core, and a new technology only adds an adapter. "To be divided when the technology comes" is no answer for a place in the core.
 - SOLID is applied radically on every level, from a rule and a class to a module and later a service; what it means on each is in [architectural-approaches.md](docs/notes/architectural-approaches.md).
@@ -109,7 +113,7 @@ Who checks it:
 - Every field has a type of its own, a record that implements `ValueObject` or `Identifier`, such as `NoteContent`, `NoteCreatorId` or `NoteVersion`. Its representation and its rules change in one place.
 - The package `domain` is not divided further: an entity and its values stand side by side, because the declaration says of which kind a class is. An interface checks nothing, so each record writes its checks, its `equals` and its `toString` itself.
 - The model protects itself. The rules of a value stand in its constructor as plain conditions, each of which throws a `ValidationException` with the key of its message, so an invalid value cannot exist, and the services, the entities and the storages need no check of their own. There are no lists of rules and no package `validation`.
-- A rule is atomic, has a name that is the key of its message, and is never merged with another one. A rule that no standard defines follows widely known systems such as GitHub and Linux, and where they differ it is the rule that all of them accept.
+- A rule is atomic, has a name that is the key of its message, and is never merged with another one. A rule that no standard defines follows widely known systems such as GitHub and Linux, and where they differ it is the rule that all of them accept. The rules of one value are declared together and complement one another, so a rule need not repeat what another one checks, but none of them depends on the order.
 - A limit of a technology is no rule of the model. A note has no limit of length, and an error of processing is handled where it arises.
 - The model rejects what may not be stored. A decision about how to help the user, such as converting what was typed or suggesting a correction, belongs to the interface.
 - A username, a password, its hash and the content of a note hide themselves in `toString`, and so do the records of the API that carry them.
@@ -138,7 +142,7 @@ The application works identically with every combination of its technologies: th
 - A storage has to give only three guarantees: a value is kept unchanged, a value is unique, and a write with a condition on the version is atomic. Everything else the application does itself.
 - Rules about the content of the data are never left to a setting of a DBMS such as its collation.
 - A convention of the structure that nothing enforces is weighed by what happens when it is broken.
-- Every part, a class, a setting or a test, works correctly on its own, whatever the order and the presence of the others. It relies only on the dependencies that it declares, and a part added later extends what the others guarantee and never replaces it. The application is therefore also weighed without each starter that it could do without.
+- Every part, a class, a setting or a test, works correctly on its own, whatever the order and the presence of the others. It relies only on the dependencies that it declares, and a part added later extends what the others guarantee and never replaces it, so that it can be removed again without losing what was guaranteed before it. The application is therefore also weighed without each starter that it could do without, and what such a starter guards stays guarded or the loss is known.
 
 The options and the table of the features of a store are in [docs/notes/one-application-several-stores.md](docs/notes/one-application-several-stores.md).
 
@@ -186,14 +190,14 @@ The reasons are in [docs/notes/model-driven-ui.md](docs/notes/model-driven-ui.md
 
 ## Errors and messages
 
-Accepted by the author on 1 January 2027; the options are in [docs/notes/errors-and-exceptions.md](docs/notes/errors-and-exceptions.md).
+The options are in [docs/notes/errors-and-exceptions.md](docs/notes/errors-and-exceptions.md).
 
 - Each kind of refusal is an exception of its own, whose name says what has happened: `ValidationException` in `core/exception` when a value breaks a rule, `UsernameTakenException` beside the service when the state does not allow the action. It knows no status of HTTP and no text for the user, and never holds a secret.
 - A service returns a value in place of an exception where the work goes on after the answer: an outdated edit becomes a separate note, and `UpdateNoteService` answers with this note; what is missing is an empty `Optional`. The question that decides: does the caller go on, or does it stop?
 - Each interface translates the refusals at its own edge: `FieldValidator` a broken rule of a form, a controller a taken username, and for the API `RESTExceptionHandler` and `UserRESTExceptionHandler`. Nothing in between catches an exception only to pass it on.
 - A mistake in the code stays an exception of the JDK, such as `NullPointerException`, and is never shown to the user as an error of the input.
 - A common ancestor such as `DomainException`, further constructors and a list of errors are added with the first code that needs them.
-- A message contains the data it is about, such as `Username Bob is already taken`, and never names a cause that the application only guesses.
+- A message contains the data it is about, such as `Username Bob is already taken`, and never names a cause that the application only guesses: a false explanation is worse than a general error, because it misleads the user and hides the real problem.
 
 ## Passwords and security
 
@@ -204,7 +208,7 @@ Accepted by the author on 1 January 2027; the options are in [docs/notes/errors-
 
 ## Ready for what comes later
 
-Later stages add interfaces, clients on other platforms, storages, brokers and a reactive stack, and some are not named yet. The readiness lies in the boundaries above and never in code written in advance: the code that serves one technology, such as events for a broker or reactive types, is written in the stage that needs it. Every decision is weighed by whether it makes a later integration harder.
+Later stages add interfaces, clients on other platforms, storages, brokers and a reactive stack, and some are not named yet: GraphQL, Apache Kafka and RabbitMQ, Amazon Web Services, clients in React, on Android and iOS, in Flutter or Kotlin Multiplatform; naming a technology here does not add it to the plan. The readiness lies in the boundaries above and never in code written in advance: the code that serves one technology, such as events for a broker or reactive types, is written in the stage that needs it. Every decision is weighed by whether it makes a later integration harder.
 
 ## Not reached yet
 
@@ -212,8 +216,6 @@ Later stages add interfaces, clients on other platforms, storages, brokers and a
 |---|---|
 | `core/web/thymeleaf` | the layout, the texts and the open addresses in `SecurityConfiguration` name pages of both functions |
 | `note/listener/spring` | the only place of the code where a function knows another one |
-| the test fixtures of `note/service/spring` | they depend on `user`, because `TestNoteCreators` signs up a user, although no foreign key asks for one any more; the rules of ArchUnit do not look at fixtures |
-| `LayoutControllerAdvice` | it serves every controller under `com.example.notes`, so by its annotation also those of the API, which need neither the name nor the form of signing out |
-| an unchanged text of a note | it is saved, which moves the date; JPA does not raise the version when the date is equal as well, while JDBC and MongoDB do |
+| the test fixtures of `note/service/spring` | they depend on `user`, because `TestNoteCreators` signs up a user, although no foreign key asks for one; the rules of ArchUnit do not look at fixtures. The remedy is the first step of [the extreme form](docs/notes/architectural-approaches.md#every-approach-in-its-extreme-form-the-tests-included) |
 
-What is recommended for them is in the open questions of [01-monolith/README.md](01-monolith/README.md#open-questions).
+These are the places where the structure departs from the foundation. Mistakes that were found and questions that wait for a decision are in the open questions of [01-monolith/README.md](01-monolith/README.md#open-questions).
