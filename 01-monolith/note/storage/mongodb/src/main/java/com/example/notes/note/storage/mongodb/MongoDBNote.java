@@ -19,14 +19,14 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-@Document(MongoDBConstants.NOTE)
+@Document(MongoDBNoteConstants.NOTE)
 record MongoDBNote(
     @Id UUID uuid,
     @Nullable @Version @Field(MongoDBConstants.VERSION) Long version,
     @Field(MongoDBConstants.CREATED_AT) Instant createdAt,
     @Field(MongoDBConstants.UPDATED_AT) Instant updatedAt,
-    @Field(MongoDBConstants.CONTENT) String content,
-    @Indexed @Field(MongoDBConstants.CREATOR_UUID) UUID creatorUUID
+    @Field(MongoDBNoteConstants.CONTENT) String content,
+    @Indexed @Field(MongoDBNoteConstants.CREATOR_UUID) UUID creatorUUID
 ) {
 
     static MongoDBNote forInsert(Note note) {

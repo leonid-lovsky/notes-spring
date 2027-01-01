@@ -19,15 +19,15 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-@Document(MongoDBConstants.USER)
+@Document(MongoDBUserConstants.USER)
 record MongoDBUser(
     @Id UUID uuid,
     @Nullable @Version @Field(MongoDBConstants.VERSION) Long version,
     @Field(MongoDBConstants.CREATED_AT) Instant createdAt,
     @Field(MongoDBConstants.UPDATED_AT) Instant updatedAt,
-    @Field(MongoDBConstants.USERNAME) String username,
-    @Indexed(unique = true) @Field(MongoDBConstants.NORMALIZED_USERNAME) String normalizedUsername,
-    @Field(MongoDBConstants.PASSWORD_HASH) String passwordHash
+    @Field(MongoDBUserConstants.USERNAME) String username,
+    @Indexed(unique = true) @Field(MongoDBUserConstants.NORMALIZED_USERNAME) String normalizedUsername,
+    @Field(MongoDBUserConstants.PASSWORD_HASH) String passwordHash
 ) {
 
     static MongoDBUser from(User user, PasswordHash passwordHash) {

@@ -19,14 +19,14 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-@Table(JDBCConstants.NOTE)
+@Table(JDBCNoteConstants.NOTE)
 record JDBCNote(
     @Id @Column(JDBCConstants.UUID) UUID uuid,
     @Nullable @Version @Column(JDBCConstants.VERSION) Long version,
     @InsertOnlyProperty @Column(JDBCConstants.CREATED_AT) Instant createdAt,
     @Column(JDBCConstants.UPDATED_AT) Instant updatedAt,
-    @Column(JDBCConstants.CONTENT) String content,
-    @InsertOnlyProperty @Column(JDBCConstants.CREATOR_UUID) UUID creatorUUID
+    @Column(JDBCNoteConstants.CONTENT) String content,
+    @InsertOnlyProperty @Column(JDBCNoteConstants.CREATOR_UUID) UUID creatorUUID
 ) {
 
     static JDBCNote forInsert(Note note) {

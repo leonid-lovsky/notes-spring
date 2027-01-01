@@ -21,7 +21,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
-@Table(name = JPAConstants.USER)
+@Table(name = JPAUserConstants.USER)
 class JPAUser {
 
     @Id
@@ -39,13 +39,13 @@ class JPAUser {
     @Column(name = JPAConstants.UPDATED_AT, nullable = false, secondPrecision = JPAConstants.MILLISECOND_PRECISION)
     private Instant updatedAt;
 
-    @Column(name = JPAConstants.USERNAME, nullable = false, length = UserConstants.USERNAME_MAX_CHARACTERS)
+    @Column(name = JPAUserConstants.USERNAME, nullable = false, length = UserConstants.USERNAME_MAX_CHARACTERS)
     private String username;
 
-    @Column(name = JPAConstants.NORMALIZED_USERNAME, unique = true, nullable = false, length = UserConstants.USERNAME_MAX_CHARACTERS)
+    @Column(name = JPAUserConstants.NORMALIZED_USERNAME, unique = true, nullable = false, length = UserConstants.USERNAME_MAX_CHARACTERS)
     private String normalizedUsername;
 
-    @Column(name = JPAConstants.PASSWORD_HASH, nullable = false, length = JPAConstants.PASSWORD_HASH_MAX_CHARACTERS)
+    @Column(name = JPAUserConstants.PASSWORD_HASH, nullable = false, length = JPAUserConstants.PASSWORD_HASH_MAX_CHARACTERS)
     private String passwordHash;
 
     protected JPAUser() {

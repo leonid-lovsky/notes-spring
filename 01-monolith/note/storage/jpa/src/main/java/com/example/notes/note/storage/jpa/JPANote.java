@@ -20,7 +20,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
-@Table(name = JPAConstants.NOTE)
+@Table(name = JPANoteConstants.NOTE)
 class JPANote {
 
     @Id
@@ -38,10 +38,10 @@ class JPANote {
     @Column(name = JPAConstants.UPDATED_AT, nullable = false, secondPrecision = JPAConstants.MILLISECOND_PRECISION)
     private Instant updatedAt;
 
-    @Column(name = JPAConstants.CONTENT, nullable = false, length = Integer.MAX_VALUE)
+    @Column(name = JPANoteConstants.CONTENT, nullable = false, length = Integer.MAX_VALUE)
     private String content;
 
-    @Column(name = JPAConstants.CREATOR_UUID, nullable = false, updatable = false)
+    @Column(name = JPANoteConstants.CREATOR_UUID, nullable = false, updatable = false)
     private UUID creatorUUID;
 
     protected JPANote() {

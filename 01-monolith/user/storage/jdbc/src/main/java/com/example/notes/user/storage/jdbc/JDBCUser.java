@@ -19,15 +19,15 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-@Table(JDBCConstants.USER)
+@Table(JDBCUserConstants.USER)
 record JDBCUser(
     @Id @Column(JDBCConstants.UUID) UUID uuid,
     @Nullable @Version @Column(JDBCConstants.VERSION) Long version,
     @InsertOnlyProperty @Column(JDBCConstants.CREATED_AT) Instant createdAt,
     @Column(JDBCConstants.UPDATED_AT) Instant updatedAt,
-    @Column(JDBCConstants.USERNAME) String username,
-    @Column(JDBCConstants.NORMALIZED_USERNAME) String normalizedUsername,
-    @Column(JDBCConstants.PASSWORD_HASH) String passwordHash
+    @Column(JDBCUserConstants.USERNAME) String username,
+    @Column(JDBCUserConstants.NORMALIZED_USERNAME) String normalizedUsername,
+    @Column(JDBCUserConstants.PASSWORD_HASH) String passwordHash
 ) {
 
     static JDBCUser from(User user, PasswordHash passwordHash) {
