@@ -2,7 +2,7 @@
 
 This note explains why the password of a user never passes through an API, what is passed instead, how the API of the application is prepared while only its pages exist, and what the rule changes in the plan. It also records the course of the reasoning, so that the work can be resumed without the discussion that led to it.
 
-State on 15 December 2026: the rule is the goal, and the first version of the REST API departs from it on purpose: it accepts the username and the password with every request, as the next section describes. When and how the password leaves the API is to be decided later.
+State on 15 December 2026: the rule is the goal, and the first version of the REST API departs from it on purpose: it accepts the username and the password with every request, as the next section describes. When and how the password leaves the API is to be decided later. On 1 January 2027 the author widened the exception for the minimum viable product: a user signs up and changes the password through the API as well, and the questions of security are taken up after it.
 
 ## The temporary exception: HTTP Basic
 
@@ -10,8 +10,8 @@ The REST API is built early, so that its problems are seen while there is little
 
 The exception is narrow:
 
-- it concerns only the authentication of requests to the REST API. No body of a request or an answer has a field for the password of a user, and it passes neither between services nor through a broker;
-- sign-up and a change of the password stay on the pages;
+- it concerns the REST API only: the header of every request and, since 1 January 2027, the body of a sign-up and of a change of the password. No answer has a field for a password or its hash, and it passes neither between services nor through a broker;
+- until 1 January 2027 sign-up and a change of the password were to stay on the pages. With Basic every client holds the password anyway, so a body adds little to what a client can record; what it adds is one more place in which a log or an error could show it, so the models of these requests hide it in `toString`, as `Password` does;
 - the API has a security chain of its own for `/api/**`, with HTTP Basic, without a session, and answering `401` rather than redirecting to `/login`. The pages keep their form, their session and the CSRF protection;
 - Basic encodes the password and does not encrypt it, so it is used on the own computer or over HTTPS only;
 - the header `Authorization` is never written to a log.

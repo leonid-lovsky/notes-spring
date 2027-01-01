@@ -297,11 +297,11 @@ Since 1 January 2027 this stage holds the whole minimum viable product. The step
 | C | jMolecules in place of `core/domain`, with its rules for ArchUnit | needs B | – |
 | D | Spring Modulith: the verification and the diagrams | built on B and C; `NoteStorageTests` has to get its user in another way first | how this test gets its user |
 | E | deleting a note, step 8 | the first function written under all the checks | at once or after a question |
-| F | the account, step 9, with the check against common passwords | the pages are then complete | what happens to the notes of a deleted user |
-| G | the REST API: reading, then creating, editing and deleting notes, with HTTP Basic, `ProblemDetail` and models of its own | the services are complete, so the API only translates | the form of an answer, the language of the errors |
+| F | the account, step 9 | the pages are then complete | what happens to the notes of a deleted user |
+| G | the REST API: reading, then creating, editing and deleting notes, then the account with signing up and changing the password, with HTTP Basic, `ProblemDetail` and models of its own | the services are complete, so the API only translates | the form of an answer, the language of the errors |
 | H | the tests of the API in all five combinations and across the two interfaces | grows with each step of G | – |
 | I | the description with OpenAPI | describes what exists | by hand or from the code |
-| J | finishing the stage, step 10 | – | – |
+| J | finishing the stage, step 10, and with it the questions of security and validation that were put off: common passwords, the password in the API, all the broken rules of a field at once | they do not hold up the minimum viable product, and the application is not published without them | – |
 
 ## Behaviour of the notes, open to revision
 
