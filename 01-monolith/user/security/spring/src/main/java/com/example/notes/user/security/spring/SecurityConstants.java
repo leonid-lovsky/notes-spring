@@ -1,4 +1,4 @@
-package com.example.notes.security;
+package com.example.notes.user.security.spring;
 
 @SuppressWarnings("java:S1214")
 interface SecurityConstants {

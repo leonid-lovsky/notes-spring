@@ -16,7 +16,7 @@ dependencies {
     runtimeOnly project(':note:service:spring')
     runtimeOnly project(':spring-service:configuration')
     runtimeOnly project(':spring-web:thymeleaf')
-    runtimeOnly project(':spring-security')
+    runtimeOnly project(':user:security:spring')
     runtimeOnly project(':user:storage:jpa')
     runtimeOnly project(':note:storage:jpa')
     runtimeOnly project(':spring-storage:jpa')

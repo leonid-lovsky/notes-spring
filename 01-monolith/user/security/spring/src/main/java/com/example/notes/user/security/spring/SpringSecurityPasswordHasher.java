@@ -1,4 +1,4 @@
-package com.example.notes.security;
+package com.example.notes.user.security.spring;
 
 import com.example.notes.user.domain.Password;
 import com.example.notes.user.domain.PasswordHash;

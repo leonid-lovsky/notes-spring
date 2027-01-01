@@ -1,4 +1,4 @@
 @NullMarked
-package com.example.notes.security;
+package com.example.notes.user.security.spring;
 
 import org.jspecify.annotations.NullMarked;
