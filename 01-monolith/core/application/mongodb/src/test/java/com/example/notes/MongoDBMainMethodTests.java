@@ -2,13 +2,11 @@ package com.example.notes;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mongodb.MongoDBContainer;
@@ -16,7 +14,7 @@ import org.testcontainers.mongodb.MongoDBContainer;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, useMainMethod = SpringBootTest.UseMainMethod.ALWAYS)
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 @Testcontainers
 class MongoDBMainMethodTests {
 
@@ -26,7 +24,7 @@ class MongoDBMainMethodTests {
         .withEnv("MONGO_INITDB_ROOT_PASSWORD", "notes");
 
     @Autowired
-    private TestRestTemplate restTemplate;
+    private RestTestClient restTestClient;
 
     @DynamicPropertySource
     static void address(DynamicPropertyRegistry registry) {
@@ -36,9 +34,8 @@ class MongoDBMainMethodTests {
 
     @Test
     void applicationStartsAsItsUserStartsIt() {
-        ResponseEntity<String> response = this.restTemplate.getForEntity("/", String.class);
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).contains("Welcome");
+        this.restTestClient.get().uri("/").exchange()
+            .expectStatus().isOk()
+            .expectBody(String.class).value(page -> assertThat(page).contains("Welcome"));
     }
 }
