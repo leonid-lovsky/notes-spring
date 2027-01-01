@@ -643,7 +643,7 @@ What is uneven, in the order in which the assistant recommends to take it; none 
 | refusals of the services | a change of a note answers with a value, `UpdateNoteOutcome`, a taken username with an exception, `UsernameTakenException` | settled on 1 January 2027: both stay, and the question whether the caller goes on decides |
 | names of the outcomes | `NoteCreation`, `NoteUpdate` and `UserCreation` in the storage, `UpdateNoteOutcome` in the service; the first ones do not say that they are outcomes | one ending, chosen together with the row above |
 | the parameter `creatorId` of the actions | it means the one who asks, and not the creator of the note | a type of its own, together with one place for the signed-in user, described below |
-| visibility | the storages are hidden in their packages, while the controllers, the services and the classes of `user/security/spring` are `public`, although no other package uses them | hidden as well, as the controllers of the PetClinic are; the form objects stay `public`, because Spring reads them |
+| visibility | the services and the classes of `user/security/spring` were `public`, although no other package uses them | done on 1 January 2027: they are hidden as the storages are; the form objects, the validators and the configuration of the pages stay `public`, as in the Spring PetClinic |
 | `UserStorageTests` and `NoteStorageTests` | they also test the rules of the services | the tests of the services in classes of their own |
 | `ReadUserStorage`, `UserConstants` | three methods for three callers; the constants of the name, the password and its hash together | divided when a user is changed, in step 9 |
 
@@ -687,6 +687,31 @@ Tried on copies: with a finer time than milliseconds `timeOfTheServiceIsStoredWi
 For the signed-in user the PetClinic shows the way: a method with `@ModelAttribute`, as its `findOwner`, called before every handler of the controller. To be tried on a copy before it is taken: a model attribute can also be filled from the parameters of a request, and a foreign identifier must never enter in this way; an argument resolver of Spring MVC is the alternative without this risk.
 
 Recommended next: the signed-in user. The form of a refusal was settled on 1 January 2027.
+
+### How strict the project is
+
+The author wants the strictest rules of architecture, patterns and structure that are possible, on every level, and asked on 1 January 2027 how far the project has come. A rule is as strict as what happens when it is broken, so each level is judged by who notices it. Checked on a copy with Error Prone 2.54.0, NullAway 0.14.4, `-Xlint:all`, fourteen rules of ArchUnit and Spring Modulith 2.2.0 in the starting point for JPA.
+
+| Level | Rule | Who notices a breach now | Found |
+|---|---|---|---|
+| modules | `core` knows no function, `user` and `note` do not know each other, a page reaches no storage | the compiler | no breach |
+| dependencies | a module declares what it imports, and passes nothing on | the compiler, since the change below | 24 uses of `api`, 2 of them needed; corrected |
+| visibility | public is only what another package uses | nobody | 9 classes of Spring were open; corrected |
+| layers inside the core of the application | no library, no clock, `domain` knows no other layer | the compiler for libraries; nobody for `Instant.now()` | no breach |
+| values and entities | records, checked in the constructor | the compiler for a wrong type; nobody for a forgotten check | no breach; two values accept too much, see below |
+| `null` | every package is `@NullMarked` | the editor only | one place, `FieldValidator`; corrected |
+| schema | `not null`, `unique`, the lengths, the foreign key | PostgreSQL and MySQL, and Hibernate at the start; in MongoDB only the unique index and the model | as known |
+| functions | they meet through `domain` and `service` | nobody | one breach, in the tests |
+
+**`api`.** With no `api` at all the code does not compile: `cannot access AggregateRoot`, in every module that uses a `Note`. With `api` for `core/domain` in the two domains everything compiles and all 217 tests pass. The [documentation of Gradle](https://docs.gradle.org/current/userguide/java_library_plugin.html) says "Prefer the implementation configuration over api when possible" and lists the types of public methods as `api`; where every module names its imports by itself, this second advice only hides a missing line.
+
+**What is left,** none of it decided, the most useful first:
+
+1. `NoteCreatorId` stands for the creator and for the one who asks, and the signed-in user is read from `Principal` in several places; described below as `RequesterId`.
+2. `NoteVersion` and `UserVersion` accept every number, and `NoteController` uses this: `-1` stands for "no version was sent". `PasswordHash` accepts an empty text. A value that means "nothing" is no value of its type.
+3. `NoteStorageTests` creates its user through the storage of users, because of the foreign key.
+4. `UserStorageTests` and `NoteStorageTests` also test the rules of the services.
+5. Nobody notices a public class, a forgotten check, `Instant.now()` or a `null` but a review. This is what 02 to 05 are for, and the trial shows that the code is ready for them: each of the four tools passes, apart from the third point.
 
 ### The functional paradigm
 
