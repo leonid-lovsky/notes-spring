@@ -50,7 +50,7 @@ One stage for all four was rejected, because a stage that does several things is
 
 Tried on a copy of `09ad4768` whose base classes implement the interfaces of jMolecules 2.1.0, with its rules for ArchUnit in the version of the BOM 2026.0.0 and the starting point for JPA: the rules of jMolecules, five rules of our own and the verification of Spring Modulith find nothing in the code. A field of the type `Entity<Note, NoteId>` was then put into `NoteContent`: it compiled, the rules of jMolecules reported it, and so did Spring Modulith without being told of them. `Documenter` drew a diagram and a table for each module.
 
-The preparation for 04 goes on in 01 already: the author gives `core-model/common` interfaces with the names and the form of those of jMolecules.
+The preparation for 04 goes on in 01 already: the author gives `core/domain` interfaces with the names and the form of those of jMolecules.
 
 jMolecules itself has no logic. It is a vocabulary, and only what reads it is of use; its tools look for the types of `org.jmolecules`, so interfaces of the project with the same names are not seen by them. Two of its integrations are left out: the plugin for Byte Buddy, which turns the classes of the model into classes of JPA, against the separation of the model from the storage, and the module for Jackson, because the answers of the API get models of their own. Byte Buddy and Jackson themselves are in the application already, brought by Hibernate and by the starters of Spring Boot, and need no stage.
 

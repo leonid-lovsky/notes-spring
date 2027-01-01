@@ -187,7 +187,7 @@ Types of their own for the username and the hash, put off to 79 at that time, an
 
 ## Checks on every layer
 
-It is decided that every layer checks the data for its own purpose and does not rely on the one before it. Each rule is written once, in the list of rules of a value object, such as `Username.RULES`, and the layers only use the object, because copies of a rule would diverge in time.
+It is decided that every layer checks the data for its own purpose and does not rely on the one before it. Each rule is written once, in the constructor of a value object, such as `Username`, and the layers only use the object, because copies of a rule would diverge in time.
 
 | Layer | What it checks | Purpose |
 |---|---|---|

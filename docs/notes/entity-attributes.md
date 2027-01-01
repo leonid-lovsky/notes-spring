@@ -8,11 +8,11 @@ This note keeps the whole way to this form on 27 December 2026: the options, the
 
 Since 31 December 2026 the author prepares `core` for the migration to jMolecules, whose library comes in 04. The rest of this note describes the form before it, whose last commit is `09ad4768`.
 
-`core-model/common` holds interfaces with the names and the form of jMolecules, and the circle between `Entity` and `AggregateRoot` is taken over with them. One difference is left: `Entity` and `Identifiable` accept only an `Identifier`. On 1 January 2027 the other modules followed, without a change of `common` and of the behaviour, and the 213 tests pass with every storage. An interface names and does not check, so what the former classes guaranteed went into each record:
+`core/domain`, `core-model/common` until 1 January 2027, holds interfaces with the names and the form of jMolecules, and the circle between `Entity` and `AggregateRoot` is taken over with them. One difference is left: `Entity` and `Identifiable` accept only an `Identifier`. On 1 January 2027 the other modules followed, without a change of `common` and of the behaviour, and the 213 tests pass with every storage. An interface names and does not check, so what the former classes guaranteed went into each record:
 
 | What the former base guaranteed | Where it is now | What has to be given up |
 |---|---|---|
-| a value keeps its rules and is not `null` | the constructor of each value | a new value compiles without the call; the rules of another value are refused by nobody |
+| a value keeps its rules and is not `null` | the constructor of each value | a new value compiles without its checks |
 | an entity equals another one by its identifier | `equals` and `hashCode` of `Note` and of `User` | written twice; a new entity that forgets them is compared by all its fields |
 | the content of a value is hidden in `toString` | `Username`, `NormalizedUsername`, `Password`, `PasswordHash` and `NoteContent` | a new value shows its content unless it hides it |
 | the version, the two dates and their order | `NoteVersion`, `NoteCreatedAt`, `NoteUpdatedAt`, the same three for a user, and the constructors of `Note` and `User` | the same three types and the same checks stand twice |
@@ -50,15 +50,15 @@ Asked by the author on 1 January 2027: whether the check belongs in the construc
 | of other records, such as a taken username | the service and the schema, because a constructor does not see the store |
 | of what a person typed | the form, by the same `RULES`, so that all broken rules are shown |
 
-**Decided by the author on 1 January 2027, not in the code yet:** the model protects itself, an entity and a value alike, and the check stands in the constructor and nowhere else. The lists `RULES` go, and with them `Rule`, `Rules`, `RuleConstants`, `Characters` and the package `validation`. The last row of the table changes with them: a form tries to create the value and shows the error that the constructor reports. The way there:
+**Decided by the author on 1 January 2027 and done on the same day:** the model protects itself, an entity and a value alike, and the check stands in the constructor and nowhere else. The lists `RULES` go, and with them `Rule`, `Rules`, `RuleConstants`, `Characters` and the package `validation`. The last row of the table changed with them: a form tries to create the value and shows the error that the constructor reports. The way there:
 
 | Option | Outcome |
 |---|---|
 | the rules move as they are into the module of the base | withdrawn: the form would still check past the constructor |
 | a private list `RULES`, whose constructor reports all broken rules in one exception | rejected by the author: no `RULES` at all |
-| plain conditions in the constructor, each of which throws an exception with the key of its message | follows from the decision; the code is proposed and waits for a command |
+| plain conditions in the constructor, each of which throws an exception with the key of its message | taken: `ValidationException` in `core/domain` holds the key and the limits, never the typed text; `FieldValidator` takes the constructor of the value, such as `Username::new`. Compared with the former rules on 60,000 texts for each of the three values: the constructor reports the rule that stood first in the list of the broken ones, without a difference |
 
-**To be considered later:** a constructor stops at the first broken rule, so a field of a form shows one error at a time, while now it shows all of them; the errors of two different fields still appear together. The author accepts this for the beginning and wants it looked at again. One possible way without lists is a constructor that collects its broken rules before it throws.
+**To be considered later:** a constructor stops at the first broken rule, so a field of a form shows one error at a time, while it showed all of them before; the errors of two different fields still appear together. The author accepts this for the beginning and wants it looked at again. One possible way without lists is a constructor that collects its broken rules before it throws.
 
 ### A blueprint compared with the project
 

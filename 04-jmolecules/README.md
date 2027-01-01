@@ -12,7 +12,7 @@ In 03 the rules know packages and classes but not what a class is, so a value th
 
 ## Tools
 
-jMolecules and its rules for ArchUnit. How `core-model/common` takes its types depends on the form that the author gives it in 01. What was tried is in [docs/notes/spring-modulith.md](../docs/notes/spring-modulith.md#the-tools-before-it).
+jMolecules and its rules for ArchUnit. How `core/domain` takes its types depends on the form that the author gives it in 01. What was tried is in [docs/notes/spring-modulith.md](../docs/notes/spring-modulith.md#the-tools-before-it).
 
 ## Proof
 
