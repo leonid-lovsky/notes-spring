@@ -5,7 +5,7 @@ import com.example.notes.user.domain.User;
 import com.example.notes.user.domain.UserConstants;
 import com.example.notes.user.domain.UserId;
 import com.example.notes.user.domain.Username;
-import com.example.notes.storage.jpa.JPAConstants;
+import com.example.notes.core.storage.jpa.JPAConstants;
 import com.example.notes.user.domain.UserCreatedAt;
 import com.example.notes.user.domain.UserUpdatedAt;
 import com.example.notes.user.domain.UserVersion;

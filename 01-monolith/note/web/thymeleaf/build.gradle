@@ -1,0 +1,11 @@
+dependencies {
+    implementation project(':note:domain')
+    implementation project(':note:service')
+    implementation project(':core:web:thymeleaf')
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    testImplementation testFixtures(project(':core:web:thymeleaf'))
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

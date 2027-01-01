@@ -1,0 +1,18 @@
+plugins {
+    id 'java-test-fixtures'
+}
+
+dependencies {
+    api project(':core:domain')
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    runtimeOnly 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    runtimeOnly 'org.webjars:webjars-locator-lite'
+    runtimeOnly 'org.webjars.npm:bootstrap:5.3.9'
+    runtimeOnly 'org.webjars.npm:font-awesome:4.7.0'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+    testFixturesApi 'org.springframework.boot:spring-boot-starter-test'
+    testFixturesImplementation 'org.htmlunit:htmlunit'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
