@@ -1,5 +1,4 @@
 dependencies {
-    api project(':core:domain')
     api project(':note:domain')
     api 'org.jspecify:jspecify'
 }

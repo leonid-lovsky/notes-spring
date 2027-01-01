@@ -1,5 +1,4 @@
 dependencies {
-    implementation project(':core:domain')
     implementation project(':note:domain')
     implementation project(':note:storage')
     implementation project(':core:storage:jdbc')

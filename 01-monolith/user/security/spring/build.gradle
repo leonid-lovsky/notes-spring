@@ -1,5 +1,4 @@
 dependencies {
-    implementation project(':core:domain')
     implementation project(':user:domain')
     implementation project(':user:storage')
     implementation project(':user:security')
