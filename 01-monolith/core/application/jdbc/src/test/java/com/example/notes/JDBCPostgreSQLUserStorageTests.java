@@ -6,7 +6,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
-@SpringBootTest
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("database-postgresql")
 @Import(PostgreSQLContainerConfiguration.class)
 class JDBCPostgreSQLUserStorageTests extends UserStorageTests {
