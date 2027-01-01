@@ -7,5 +7,6 @@ dependencies {
     testImplementation testFixtures(project(':core-web-thymeleaf'))
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+    testImplementation 'org.htmlunit:htmlunit'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

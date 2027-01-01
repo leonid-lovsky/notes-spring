@@ -12,6 +12,7 @@ import com.example.notes.note.storage.NoteUpdate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
@@ -36,6 +37,9 @@ class JPANoteStorageTests {
 
     @Autowired
     private JdbcClient jdbcClient;
+
+    @Autowired
+    private TestEntityManager entityManager;
 
     @Test
     void noteIsStoredUnderTheseNames() {
@@ -72,6 +76,19 @@ class JPANoteStorageTests {
 
         assertThat(this.noteStorage.readByCreatorId(note.creatorId())).isEmpty();
         assertThat(this.noteStorage.readByCreatorId(noteOfAnotherCreator.creatorId())).containsExactly(noteOfAnotherCreator);
+    }
+
+    @Test
+    void deletedNoteIsForgottenInTheSameTransaction() {
+        Note note = newNote();
+        UUID noteUUID = note.id().value();
+        this.noteStorage.create(note);
+        JPANote storedNote = this.entityManager.find(JPANote.class, noteUUID);
+
+        this.noteStorage.delete(note.id());
+
+        assertThat(storedNote).isNotNull();
+        assertThat(this.entityManager.find(JPANote.class, noteUUID)).isNull();
     }
 
     private static Note newNote() {

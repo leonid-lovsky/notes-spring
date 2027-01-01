@@ -1,0 +1,6 @@
+dependencies {
+    testImplementation testFixtures(project(':core-database-mysql'))
+    testImplementation 'org.springframework.boot:spring-boot-starter-jdbc-test'
+    testRuntimeOnly project(':core-database-mysql')
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

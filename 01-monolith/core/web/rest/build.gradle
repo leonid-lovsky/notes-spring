@@ -12,4 +12,6 @@ dependencies {
     testFixturesImplementation 'io.rest-assured:rest-assured'
     testFixturesRuntimeOnly 'io.rest-assured:json-path-gpath'
     testFixturesImplementation 'org.htmlunit:htmlunit'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

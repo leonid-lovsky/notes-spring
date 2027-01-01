@@ -1,0 +1,6 @@
+dependencies {
+    testImplementation testFixtures(project(':core-database-postgresql'))
+    testImplementation 'org.springframework.boot:spring-boot-starter-jdbc-test'
+    testRuntimeOnly project(':core-database-postgresql')
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

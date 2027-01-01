@@ -13,4 +13,6 @@ dependencies {
     testFixturesImplementation project(':user-storage')
     testFixturesImplementation project(':user-service')
     testFixturesImplementation testFixtures(project(':core-service-spring'))
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
