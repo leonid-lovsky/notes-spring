@@ -1,8 +1,8 @@
 # Regular expressions
 
-Validation rules such as those of a username are regular expressions in the `@Pattern` constraint of Jakarta Validation. This note explains how to read the expressions of the project, which standards exist and where Java differs from them. The decisions stay in `CLAUDE.md` and the stage `README.md` files.
+Validation rules such as those of a username were regular expressions in the `@Pattern` constraint of Jakarta Validation. This note explains how to read the expressions of the project, which standards exist and where Java differs from them. The decisions stay in [conventions.md](../conventions.md#java) and the stage `README.md` files.
 
-Since 25 December 2026 the rules are written in plain Java and no rule of the project is a regular expression; the note stays as a reference.
+Since 25 December 2026 the rules are written in plain Java. The expressions that remain are private constants of the values, compared with `String.matches`: the characters and the first letter of a username, the characters of a password and those of the content of a note. The rules about the hyphens use `contains` and `endsWith`. The note stays as a reference and shows the expressions as they were.
 
 ## Reading an expression
 

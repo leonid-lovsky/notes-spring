@@ -51,7 +51,7 @@ None of the ways is tried yet.
 | Data Class | `User` and `Note` have hardly any behaviour | the changes as methods that return a new object, as `Note.withContent` does since 25 December 2026 | nothing for a note; the changes of a user come with step 9. Forms and mapped classes are plain data by their purpose |
 | Speculative Generality | `version` and `updatedAt` of a user are stored, and no function changes a user yet | the change of a note uses both since 25 December 2026, that of a user comes with step 9 | the user has the same set of fields as the note; if step 9 were dropped, they would go |
 
-Comments are not on the list: the few in the production code say why and not what, which the catalogue names as the case to keep.
+Comments are not on the list: the code has none since 25 December 2026, apart from hints that only a tool reads.
 
 ### Not found
 
@@ -85,7 +85,7 @@ The files of constants went on 1 January 2027; what follows about them is the st
 | the message of a missing value and the form of its text, `VALUE_NULL_MESSAGE` and `VALUE_AS_TEXT` | `ValueObject`, which alone uses them; done |
 | the names of the columns | stay in the file of each storage, which describes one schema |
 
-Since 1 January 2027 `core/domain` holds interfaces without constants, and the messages stand in `NoteConstants` and `UserConstants` again; what follows is the state before. `Entity` and `ValueObject` are abstract classes since 26 December 2026, so a constant in them is an ordinary field, and all six are private, because no other class needs them; `common` has no interface of constants with its `@SuppressWarnings` any more, and no package `constants`. The price for `UserConstants` and `NoteConstants` would be that the constants of a function are no longer found in one place.
+Since the evening of 1 January 2027 there are no files of constants: each is private in the class that uses it, as [Where a constant belongs](architectural-approaches.md#where-a-constant-belongs) explains. What follows, and what this note says above about `UserConstants` and `NoteConstants`, is the state before. `Entity` and `ValueObject` are abstract classes since 26 December 2026, so a constant in them is an ordinary field, and all six are private, because no other class needs them; `common` has no interface of constants with its `@SuppressWarnings` any more, and no package `constants`. The price for `UserConstants` and `NoteConstants` would be that the constants of a function are no longer found in one place.
 
 **Two sources that disagree.** Fowler calls the separation of data and behaviour contrary to the basic idea of object-oriented design. Brian Goetz, the architect of the language Java, recommends it for simple data in ["Data Oriented Programming in Java"](https://www.infoq.com/articles/data-oriented-programming-java/): data as records that do not change, checked at the boundary, with "illegal states unrepresentable", and in a record only the behaviour that derives something from its data. He does not call one of the two wrong: object-oriented programming "is at its best when it is defining and defending boundaries", and both "are different tools for different granularities and situations". Both want the rules of a value inside it, so `Username` satisfies the two. Goetz also prefers a `sealed` type with a `switch` to a visitor, which speaks against the recommendation for [the outcome of an operation](architectural-approaches.md#patterns-in-place-of-switch-and-private-methods); this is to be considered when that choice is made.
 

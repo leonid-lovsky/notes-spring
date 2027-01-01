@@ -1,6 +1,6 @@
 # The architecture of 01 and the main architectural approaches
 
-This note compares the architecture of `01-monolith` with the main architectural approaches, evaluates how well it serves the application, and names where it departs from them. It rests on a reading of the code on 19 December 2026, when sign-up, sign-in and the list of notes had pages and the creation of a note existed only in the service. What the modules guarantee, and what still rests on care, is listed in [one-application-several-stores.md](one-application-several-stores.md#what-the-structure-guarantees-and-what-it-does-not).
+This note compares the architecture of `01-monolith` with the main architectural approaches, evaluates how well it serves the application, and names where it departs from them. How the application is built now is in [ARCHITECTURE.md](../../ARCHITECTURE.md); this note keeps the evaluation, the options and the way to the present structure, in the order in which they came. The evaluation rests on a reading of the code on 19 December 2026, when sign-up, sign-in and the list of notes had pages and the creation of a note existed only in the service, and what changed later is added with its date. Names of classes and modules in an older passage are those of its day. What the modules guarantee, and what still rests on care, is listed in [one-application-several-stores.md](one-application-several-stores.md#what-the-structure-guarantees-and-what-it-does-not).
 
 ## Summary
 
@@ -10,11 +10,11 @@ The application is a monolith with a hexagonal architecture, ports and adapters,
 user|note/web/thymeleaf ──> user|note/service <── user|note/service/spring ──> user|note/storage <── user|note/storage/jpa | jdbc | mongodb
 ```
 
-The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and the tests of the storages have left `core`, `core` has been divided into eight and `spring-service` into two, and there are twenty-three. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
+The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and the tests of the storages have left `core`, `core` has been divided into eight and `spring-service` into two, and there were twenty-three. Since 1 January 2027 the functions come first and there are 41. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
 
 ## Comparison with the approaches
 
-The marks, out of 08, are a judgement from reading the code and not a measurement. They say how fully an approach is followed, so a low mark is not a defect where the approach belongs to a later stage.
+The marks, out of 10, are a judgement from reading the code and not a measurement. They say how fully an approach is followed, so a low mark is not a defect where the approach belongs to a later stage.
 
 | Approach | Mark | What corresponds | What does not | Needed more fully in 01 |
 |---|---|---|---|---|
@@ -47,9 +47,9 @@ The second half needs a view that lives on after the answer, while a page of 01 
 | readiness for the REST API | 7 | the services do not depend on the web and return a `User` without the hash of the password |
 | price of a change | 6 | a new field changes `core`, three adapters and two schemas, as the dates showed on the same day |
 | simplicity | 5 | nine modules for two entities |
-| integrity of the data under change | none yet | the change of a note with the expected version and an action on several records are not built |
+| integrity of the data under change | not marked | the change of a note with the expected version and the deletion of a user with the notes were not built on that day; both exist since 1 January 2027 |
 
-The overall mark is 8 of 08. It is to be reviewed after the two operations of the last row are built, because creating and reading records hardly load the architecture.
+The overall mark is 8 of 10. It was to be reviewed after the two operations of the last row, because creating and reading records hardly load the architecture. They are built since 1 January 2027, and the review is still to be made.
 
 ## Departures
 
@@ -175,7 +175,7 @@ Nothing is broken today, because both rules hold. The cause is the same as with 
 
 | Option | Gain | Price |
 |---|---|---|
-| each part guards its own limit and leans on no rule of another: `core` keeps only what is wanted of a password and a username, the module of the security takes a password of any length, the module of a storage gives its columns a length with a reserve and holds the length of the hash; recommended | a rule of `core` can change alone, as `CLAUDE.md` asks of every part | another algorithm for the hash, such as Argon2id, which OWASP puts first and which needs Bouncy Castle, or PBKDF2, which the JDK has: tried, it hashes 64 Cyrillic letters and tells the last one apart |
+| each part guards its own limit and leans on no rule of another: `core` keeps only what is wanted of a password and a username, the module of the security takes a password of any length, the module of a storage gives its columns a length with a reserve and holds the length of the hash; recommended | a rule of `core` can change alone, as [conventions.md](../conventions.md#java) asks of every part | another algorithm for the hash, such as Argon2id, which OWASP puts first and which needs Bouncy Castle, or PBKDF2, which the JDK has: tried, it hashes 64 Cyrillic letters and tells the last one apart |
 | tests at the joints, such as the longest password that the rules allow, hashed and checked | little code, and a change of one rule is noticed | the dependence stays, and only a test knows of it |
 | a rule in `core` that names both, such as a length in bytes | the dependence is visible | BCrypt and an encoding enter the model |
 
@@ -438,7 +438,7 @@ Observations of the assistant after the change:
 |---|---|---|
 | a type for each state, so that a wrong action does not compile | library: `Patron.placeOnHold` takes an `AvailableBook`, `checkOut` a `BookOnHold`, and `FindBookOnHold` alone finds the second | the right to a note, open before step 8: a type that exists only after the right has been checked |
 | a rule about several objects has a name and a class of its own | modular-monolith-with-ddd: `MeetingCommentCanBeEditedOnlyByAuthorRule`; library: `PlacingOnHoldPolicy`, whose rules stand in a list and answer with a refusal and its reason | the rules of access, once there are several, from 08 on; one comparison with the creator does not need it |
-| an expected refusal is an answer and no exception | library: `Either<BookHoldFailed, BookPlacedOnHoldEvents>` | `UpdateNoteOutcome` does so, because the caller goes on; where it stops, an exception is the rule since 1 January 2027 |
+| an expected refusal is an answer and no exception | library: `Either<BookHoldFailed, BookPlacedOnHoldEvents>` | `UpdateNoteService` does so, because the caller goes on: it answers with the note that holds the text; where it stops, an exception is the rule since 1 January 2027 |
 | an entity says to which aggregate it belongs | jMolecules: `Entity<Customer, AddressId>` | the first nested entity, perhaps a version of a note in 14 |
 | an entity collects its events | eShop, modular-monolith-with-ddd, domain-driven-hexagon | 09, which brings events |
 
@@ -489,7 +489,7 @@ Where the principles disagree, the measure of the core decides.
 
 | Principle | What it means here | Where it is not met yet |
 |---|---|---|
-| single responsibility | a rule, a class, an interface and a module each have one reason to change | `UserConstants` holds the name, the password and its hash. By the wording of Martin, which asks who wants a change, these are several reasons; the author counts by what is changed, so that a constant, the data and the behaviour are changed by different actions, and by this measure the file has one |
+| single responsibility | a rule, a class, an interface and a module each have one reason to change | `UserConstants`, gone since 1 January 2027, held the name, the password and its hash. By the wording of Martin, which asks who wants a change, these are several reasons; the author counts by what is changed, so that a constant, the data and the behaviour are changed by different actions, and by this measure the file has one |
 | open for extension, closed for change | a new storage is a new module and changes no other part | – |
 | substitution | every storage keeps the same promises, stated once in `UserStorageTests` and `NoteStorageTests`, and names every expected refusal itself, `USERNAME_TAKEN` and `ID_TAKEN` | – |
 | interface segregation | one action for an interface, and a caller receives only what it uses | `ReadUserStorage` has three methods for three callers: the page, sign-in and signing up |
@@ -617,7 +617,7 @@ The seventh question was added on 25 December 2026 by the case of `service` and 
 
 **What is needed beside how it is done.** With that division the modules stand in pairs, `note/storage` and `note/storage/jpa`, `user/security` and `user/security/spring`, `note/service` and `note/service/spring`: the first says what is promised, the second carries it out. An observation that follows from it: a new technology adds a module on the right side only, and a new function adds to both.
 
-**The application as a construction set.** The view of the author of 25 December 2026: the more the application is divided into atoms, from classes and packages to modules and later microservices, the closer it is to the ideal architecture. The assistant adds a limit that agrees with the rule of atomicity in `CLAUDE.md`: an atom can be named without "and", understood by itself and changed by itself, and a part that is always changed together with another one is a splinter. The price of dividing grows with the level: a class costs a file, a module a build file and dependencies, a microservice the network, its failures and the loss of a common transaction. A service is therefore not a cleaner module but a module that has to live separately, and good atoms make it easy to take out in 53 and 57.
+**The application as a construction set.** The view of the author of 25 December 2026: the more the application is divided into atoms, from classes and packages to modules and later microservices, the closer it is to the ideal architecture. The assistant adds a limit that agrees with the rule of atomicity in [conventions.md](../conventions.md#java): an atom can be named without "and", understood by itself and changed by itself, and a part that is always changed together with another one is a splinter. The price of dividing grows with the level: a class costs a file, a module a build file and dependencies, a microservice the network, its failures and the loss of a common transaction. A service is therefore not a cleaner module but a module that has to live separately, and good atoms make it easy to take out in 53 and 57.
 
 MVC, MVP and MVVM, added to the list as well, are patterns of an interface and not of the core: they say how a screen is divided, and stand in an adapter in front of `service`. The pages here follow MVC, the way of Spring MVC with Thymeleaf; a client in React or on a mobile device may follow MVVM later, with a view model of its own. The core does not know which of them is used, and this is one more trial of its measure: a change from one to another changes no file of it.
 
@@ -640,8 +640,8 @@ What is uneven, in the order in which the assistant recommends to take it; none 
 
 | Place | What is uneven | Recommended |
 |---|---|---|
-| refusals of the services | a change of a note answers with a value, `UpdateNoteOutcome`, a taken username with an exception, `UsernameTakenException` | settled on 1 January 2027: both stay, and the question whether the caller goes on decides |
-| names of the outcomes | `NoteCreation`, `NoteUpdate` and `UserCreation` in the storage, `UpdateNoteOutcome` in the service; the first ones do not say that they are outcomes | one ending, chosen together with the row above |
+| refusals of the services | a change of a note answers with a value, the note in which the text stands, a taken username with an exception, `UsernameTakenException` | settled on 1 January 2027: both stay, and the question whether the caller goes on decides |
+| names of the outcomes | `NoteCreation`, `NoteUpdate`, `UserCreation` and `UserUpdate` in the storage do not say that they are outcomes; `UpdateNoteOutcome` of the service is gone since 1 January 2027 | one ending |
 | the parameter `creatorId` of the actions | it means the one who asks, and not the creator of the note | a type of its own, together with one place for the signed-in user, described below |
 | visibility | the services and the classes of `user/security/spring` were `public`, although no other package uses them | done on 1 January 2027: they are hidden as the storages are; the form objects, the validators and the configuration of the pages stay `public`, as in the Spring PetClinic |
 | `UserStorageTests` and `NoteStorageTests` | they also test the rules of the services | the tests of the services in classes of their own |
@@ -718,7 +718,7 @@ The author wants the strictest rules of architecture, patterns and structure tha
 | Tool | Where | Notices |
 |---|---|---|
 | NullAway | every compilation | a `null` where none is allowed |
-| ArchUnit, `core/archunit` | `ArchitectureTests` of each starting point | a clock or a random identifier in the core of the application, a model that is no record, a public implementation, a private method; a library in the core\*, `domain` that knows another layer\*, a page that reaches a storage\*, `user` and `note` that know each other\*, a field that is injected\*, a private constructor\*, a circle of packages\* |
+| ArchUnit, `core/archunit` | `ArchitectureRules`, run by a test of each starting point, such as `JPAArchitectureTests` | a clock or a random identifier in the core of the application, a model that is no record, a public implementation, a private method; a library in the core\*, `domain` that knows another layer\*, a page that reaches a storage\*, `user` and `note` that know each other\*, a field that is injected\*, a private constructor\*, a circle of packages\* |
 | jMolecules, its rules for ArchUnit | the same | a value that refers to an entity, seen on an earlier copy |
 | Spring Modulith, `core/modulith` | `ModularityTests` of each starting point | a function that reaches past `domain` and `service` of another one, also in the tests |
 
@@ -1149,7 +1149,7 @@ Weighed on 24 December 2026 by the assistant against the technologies of the pla
 
 | Technology | What the core gives | What it does not give, and what has to be watched |
 |---|---|---|
-| REST, 01 and 01 | an outcome becomes a status and a `ProblemDetail`; the broken rules become a list of errors; the version of a note can become an `ETag`, with which `If-Match` prevents a [lost update](https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match) | the shape of the answers, the addresses and the pages of a list |
+| REST, 01 | an outcome becomes a status and a `ProblemDetail`; the broken rules become a list of errors; the version of a note can become an `ETag`, with which `If-Match` prevents a [lost update](https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match) | the shape of the answers, the addresses and the pages of a list |
 | Server-Sent Events and WebSocket, 17 and 18 | an outcome says what has happened and can be announced after the change is stored; the right to read is a function, asked at the subscription and again before each message, because access may be withdrawn meanwhile | connections and who has a note open: a state of the moment, which belongs to the adapter |
 | separated commands and queries, 07 | the core already says what is a decision and what is a reading: a command goes through the rules and has an outcome, a query changes nothing | a rule for what a command returns, described below |
 | an interface in code, such as Compose HTML, Vaadin or React in 47 | a screen is a function of data, and the core gives it data that do not change and outcomes that each have to be drawn; Kotlin and Java on the server use the types of the core directly, React only through the API | the state of the screen, the arrangement and the texts; described below |
@@ -1172,7 +1172,7 @@ Weighed on 24 December 2026 by the assistant against the technologies of the pla
 **Commands and queries.** In the strict form of Bertrand Meyer a command returns nothing. Fowler follows the rule where he can and breaks it for a good reason, and Seemann adds that it does not concern the answers of a REST API. Two values are usually wanted from a command:
 
 - the identifier of the new record, which needs no exception here: a UUID is made before the record is stored, so whoever makes it knows it already, which is the solution of Seemann;
-- a refusal, such as a taken username, which is known only at the moment of writing. Asking for it afterwards would be a second reading with an answer that may have changed. Recommended for 08: a command returns its outcome and nothing else, and the data of a page are read by a query.
+- a refusal, such as a taken username, which is known only at the moment of writing. Asking for it afterwards would be a second reading with an answer that may have changed. Recommended for 07: a command returns its outcome and nothing else, and the data of a page are read by a query.
 
 The three steps of the plan follow from one another without needing one another: 07 separates the methods, 73 the models, 74 changes what is stored. For the later two the sources themselves advise caution: Fowler writes that "for most systems CQRS adds risky complexity" and that it belongs to a part of a system, and Microsoft that for most systems "traditional data management is sufficient". Both stages therefore show a technique on the notes alone and say so, unless a measurement gives a better reason.
 
@@ -1222,5 +1222,5 @@ With the ancestor the checks and the equality are written once, so a class is lo
 ## Consequences
 
 - **The core changes, and the modules around it stay.** The evaluation of 19 December 2026 recommended no change of the structure. The author decided otherwise for `core` on 24 December 2026: it becomes radically declarative and free of frameworks, step by step. The marks above describe the state before it and are reviewed after the steps. A model of its own for the input and the output of every use case was not recommended, because of the size of the application; that reason no longer holds, and the question is open again.
-- **The plan is affected.** The step of `80-hexagonal-architecture` is essentially made in 01, and that of `81-mongodb` for every function built so far. What becomes of both stages is an open question of [ADR 0001](../adr/0001-evolution-in-stages.md).
-- **The greatest risk lies in what is not built**: the change of a note with the expected version and the deletion of a user together with their notes, above all on MongoDB, whose standalone server supports no transactions.
+- **The plan is affected.** Hexagonal architecture and MongoDB had stages of their own, 80 and 81. Both steps were made in 01, and the stages were removed on 1 January 2027.
+- **The greatest risk lay in what was not built** on the day of the evaluation: the change of a note with the expected version and the deletion of a user together with their notes, above all on MongoDB, whose standalone server supports no transactions.

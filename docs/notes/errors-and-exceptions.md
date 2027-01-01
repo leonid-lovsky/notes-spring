@@ -1,6 +1,6 @@
 # Errors, validation and exceptions
 
-What can go wrong in the application, who notices it, in which form it travels and who shows it to the user. The note gathers the thoughts about this topic; the rules of the project that came out of it stand in [CLAUDE.md](../../CLAUDE.md#decision-priorities), accepted by the author on 1 January 2027 and open to revision; what is still open is named as such. Why the check of a value stands in its constructor is in [How an entity holds its own fields](entity-attributes.md#where-domain-driven-design-puts-the-check), and how Jakarta Validation differs from it in [Jakarta Validation](jakarta-validation.md#a-constraint-does-not-check-at-the-creation-of-an-object).
+What can go wrong in the application, who notices it, in which form it travels and who shows it to the user. The note gathers the thoughts about this topic; the rules of the project that came out of it stand in [ARCHITECTURE.md](../../ARCHITECTURE.md#errors-and-messages), accepted by the author on 1 January 2027 and open to revision; what is still open is named as such. Why the check of a value stands in its constructor is in [How an entity holds its own fields](entity-attributes.md#where-domain-driven-design-puts-the-check), and how Jakarta Validation differs from it in [Jakarta Validation](jakarta-validation.md#a-constraint-does-not-check-at-the-creation-of-an-object).
 
 ## Kinds of errors
 

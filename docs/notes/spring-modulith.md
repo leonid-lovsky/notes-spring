@@ -60,7 +60,7 @@ Other tools of the family, looked at on the same day:
 |---|---|---|
 | quality of the tests | JaCoCo, PIT | both, once the tests are complete; PIT changes the code and sees whether a test notices it |
 | quality of the code | SonarQube, PMD, SpotBugs | SonarQube alone, with the pipelines |
-| form of the code | Checkstyle, Spotless | one of them, in the stage that `CLAUDE.md` names and that has no place yet |
+| form of the code | Checkstyle, Spotless | one of them, in a stage of its own that has no place yet, as [conventions.md](../conventions.md#tools) says |
 | change of the code for a new version | OpenRewrite | when a stage moves to a new version of Spring Boot |
 | diagrams | PlantUML, Structurizr | PlantUML, whose format Spring Modulith writes |
 | generated code | Lombok, MapStruct | neither: records and plain conversions are enough |
@@ -131,7 +131,7 @@ Tried on a copy with the whole proposed structure: `note/service/spring`, `note/
 - The verification of Spring Modulith gave the same result in each: the modules `user` and `note`, no circle, no breach of a boundary, and one remark about a field injected in the common tests of the storages.
 - A fourth starting point with the modules of a note alone, on JPA and MySQL, started, and no class of a user was in it. It is the first form of a service of notes: a list of modules, without a change of a class.
 
-What does not divide by itself and has to be decided before 53 and 64:
+What does not divide by itself and has to be decided before 53 and 57:
 
 | Place | Why |
 |---|---|
@@ -144,7 +144,7 @@ Two technologies in one application were tried afterwards, the users with JPA in
 
 ## One structure for the four aims
 
-On 1 January 2027 the author asked how the blueprint that they had brought, compared in [How an entity holds its own fields](entity-attributes.md#a-blueprint-compared-with-the-project), can prepare the project for Spring Modulith, for jMolecules with ArchUnit, for microservices and for adapters as modules of Gradle. The author made these aims, with hexagonal architecture, the foundation of the project on the same day, described in [CLAUDE.md](../../CLAUDE.md#the-foundation). One rule serves all four: the function comes first, then the layer, then the technology, and the path of a module is its package. The blueprint has the same order; its `application/port/in` is `service` here, its `adapter/out/persistence/jpa` is `storage/jpa`, and its directory to be deleted is a line in a starting point.
+On 1 January 2027 the author asked how the blueprint that they had brought, compared in [How an entity holds its own fields](entity-attributes.md#a-blueprint-compared-with-the-project), can prepare the project for Spring Modulith, for jMolecules with ArchUnit, for microservices and for adapters as modules of Gradle. The author made these aims, with hexagonal architecture, the foundation of the project on the same day, described in [ARCHITECTURE.md](../../ARCHITECTURE.md#the-foundation). One rule serves all four: the function comes first, then the layer, then the technology, and the path of a module is its package. The blueprint has the same order; its `application/port/in` is `service` here, its `adapter/out/persistence/jpa` is `storage/jpa`, and its directory to be deleted is a line in a starting point.
 
 | Aim | What it asks for | State on 1 January 2027 |
 |---|---|---|

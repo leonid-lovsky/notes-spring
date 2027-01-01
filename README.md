@@ -2,9 +2,9 @@
 
 One application — notes in Markdown with users, sharing, collaborative editing, notifications and search — evolves from a classic monolith into a distributed, configurable, resilient system. Each stage is a finished, tested application in its own directory that adds one step to the previous stage, so the sequence shows the development of the application, the mastering of Spring technologies and the path from junior to architect. The technologies follow the path of large systems such as Facebook: each one appears when the previous solution is no longer enough, as [ADR 0001](docs/adr/0001-evolution-in-stages.md) describes.
 
-The first stage is broad on purpose: it holds the whole minimum viable product, [described in CLAUDE.md](CLAUDE.md#the-minimum-viable-product), with the REST API, JPA, JDBC and MongoDB, NullAway, ArchUnit, jMolecules and Spring Modulith. The stages that were planned for them keep their numbers in the table until ADR 0001 decides what becomes of them. The REST API is fixed by the acceptance tests in 03; from then on it grows only by addition, and only the authentication method changes once, in 39. Until then the API uses HTTP Basic, a temporary exception from the rule that the password of a user never passes through an API ([docs/notes/passwords-and-apis.md](docs/notes/passwords-and-apis.md)). From 29 every stage is ready to be deployed on Amazon Web Services, with the deployment switched off until it is needed.
+The first stage is broad on purpose: it holds the whole [minimum viable product](docs/roadmap.md#the-minimum-viable-product), with the pages, the REST API, JPA, JDBC and MongoDB, NullAway, ArchUnit, jMolecules and Spring Modulith. The REST API is fixed by the acceptance tests in 03; from then on it grows only by addition, and only the authentication method changes once, in 39. Until then the API uses HTTP Basic, a temporary exception from the rule that the password of a user never passes through an API ([docs/notes/passwords-and-apis.md](docs/notes/passwords-and-apis.md)). From 29 every stage is ready to be deployed on Amazon Web Services, with the deployment switched off until it is needed.
 
-The structure rests on five points, described in [CLAUDE.md](CLAUDE.md#the-foundation):
+The structure rests on five points, described in [ARCHITECTURE.md](ARCHITECTURE.md#the-foundation):
 
 - hexagonal architecture: the core does not know the technologies around it;
 - each function, such as users or notes, is whole and independent, so that it can become a microservice later;
@@ -97,4 +97,16 @@ Status: the minimum viable product is built in 01, which is being read and settl
 
 Compose HTML with Spring MVC in place of the templates of Thymeleaf, and server-side rendering of single-page applications in React, Vue and similar frameworks, are planned but not yet placed in the sequence.
 
-The black-box [acceptance tests](acceptance-tests) run against every stage from 03. Architecture decisions are recorded in [docs/adr](docs/adr), and reference notes on the technologies are in [docs/notes](docs/notes); the previous attempt of the project is kept under the tag `legacy-2026-11`.
+## Documents
+
+| Document | What it holds |
+|---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | how the application is built now |
+| [docs/roadmap.md](docs/roadmap.md) | how a stage is made, the technologies, what is not placed yet |
+| [docs/conventions.md](docs/conventions.md) | how the code, the tests and the documents are written |
+| [docs/adr](docs/adr) | the decisions with their alternatives |
+| [docs/notes](docs/notes) | notes on technologies and concepts |
+| [acceptance-tests](acceptance-tests) | the black-box tests that run against every stage from 03 |
+| [CLAUDE.md](CLAUDE.md) | the rules for the assistant, Claude Code |
+
+The previous attempt of the project is kept under the tag `legacy-2026-11`.

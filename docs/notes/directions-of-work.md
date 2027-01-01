@@ -34,7 +34,7 @@ The project moves in eight directions. Each is a question to the application, di
 - **Repetition**: is one piece of knowledge written once? (2)
 - **Superfluous**: what can be removed without anything failing? (2)
 - **Standard means**: does a default or a library do it already? (1)
-- **Style**: are the rules of `CLAUDE.md` kept? (1)
+- **Style**: are the rules of [conventions.md](../conventions.md) kept? (1)
 
 ## 5. Testing: is it noticed when it breaks?
 

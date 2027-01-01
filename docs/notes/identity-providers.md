@@ -149,7 +149,7 @@ The events are a change of the username, the password or the email, an external 
 
 ### Recommended order
 
-Each step is a stage of its own, after the confirmation of the email in 40 and before Keycloak in 50:
+Each step is a stage of its own, after the confirmation of the email in 40 and before Keycloak in 43:
 
 1. the page of sign-in and security: the change of the password, the active sessions, the history of events and the notifications;
 2. sign-in through Google and GitHub, linking and unlinking;
