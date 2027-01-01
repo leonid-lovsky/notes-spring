@@ -73,7 +73,7 @@ Data may be sent to a client in two ways:
 1. The model of the interface itself: the server sends the title, the messages and the fields, and the client only draws them. This is server-driven UI. A new screen needs no new version of the client, but the API is tied to the screens.
 2. The data of the domain: the server sends a note, and the client builds the model of its screen itself. The API does not depend on screens and serves any client, but every client repeats a part of the work.
 
-The REST API of 01 follows the second way in the present plan, and its contract is fixed in 02. The two ways can live side by side, as an API of the data and another one of the screens. The choice is not made now; both stay open as long as the services return plain data without anything of a page.
+The REST API of 01 follows the second way in the present plan, and its contract is fixed in 03. The two ways can live side by side, as an API of the data and another one of the screens. The choice is not made now; both stay open as long as the services return plain data without anything of a page.
 
 ## A model for a client
 
@@ -111,7 +111,7 @@ A representation, in the broad sense that REST gives the word, is the form in wh
 
 The password of a user is in no representation, as explained in [passwords-and-apis.md](passwords-and-apis.md).
 
-In the plan the public model is the REST API of 01 with its contract fixed in 02, and GraphQL in 66 lets a client choose the fields; between own services stand the events of 53 and 54, the contracts of 59 and gRPC in 67.
+In the plan the public model is the REST API of 01 with its contract fixed in 03, and GraphQL in 66 lets a client choose the fields; between own services stand the events of 53 and 54, the contracts of 59 and gRPC in 67.
 
 ## Where an error is shown
 

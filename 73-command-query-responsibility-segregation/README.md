@@ -8,7 +8,7 @@ Lists of notes are read from a denormalised read model kept up to date by a proj
 
 ## Why
 
-Since 06 commands and queries are separate methods but share one model.
+Since 07 commands and queries are separate methods but share one model.
 
 ## Tools
 

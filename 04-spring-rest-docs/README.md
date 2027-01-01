@@ -1,4 +1,4 @@
-# 03 · Spring REST Docs
+# 04 · Spring REST Docs
 
 Level: junior. Status: not started.
 

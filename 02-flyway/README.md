@@ -1,4 +1,4 @@
-# 07 · Flyway
+# 02 · Flyway
 
 Level: junior. Status: not started.
 
@@ -8,11 +8,11 @@ The schema is managed by versioned migrations, one set for every DBMS.
 
 ## Why
 
-Since 01 the schema scripts cannot change a database that already holds data, and the next stage must add the roles of users on a note to a database that already holds notes.
+Since 01 the schema scripts cannot change a database that already holds data, and nearly every later stage changes the schema, beginning with the roles on a note in 08. In 01 such a change means that the tables are dropped by hand. The migrations come first, so that no stage after 01 has to do so.
 
 ## Tools
 
-Flyway through Spring Boot auto-configuration, with a migration location for every DBMS.
+Flyway through Spring Boot auto-configuration. Each function keeps its migrations beside its table, in `user/database` and `note/database`, one set for every DBMS; how the versions of two functions are numbered is to be decided.
 
 ## Proof
 

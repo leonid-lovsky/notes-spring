@@ -2,7 +2,7 @@
 
 One application — notes in Markdown with users, sharing, collaborative editing, notifications and search — evolves from a classic monolith into a distributed, configurable, resilient system. Each stage is a finished, tested application in its own directory that adds one step to the previous stage, so the sequence shows the development of the application, the mastering of Spring technologies and the path from junior to architect. The technologies follow the path of large systems such as Facebook: each one appears when the previous solution is no longer enough, as [ADR 0001](docs/adr/0001-evolution-in-stages.md) describes.
 
-The first stage is broad on purpose: it holds the whole minimum viable product, [described in CLAUDE.md](CLAUDE.md#the-minimum-viable-product), with the REST API, JPA, JDBC and MongoDB, NullAway, ArchUnit, jMolecules and Spring Modulith. The stages that were planned for them keep their numbers in the table until ADR 0001 decides what becomes of them. The REST API is fixed by the acceptance tests in 02; from then on it grows only by addition, and only the authentication method changes once, in 39. Until then the API uses HTTP Basic, a temporary exception from the rule that the password of a user never passes through an API ([docs/notes/passwords-and-apis.md](docs/notes/passwords-and-apis.md)). From 29 every stage is ready to be deployed on Amazon Web Services, with the deployment switched off until it is needed.
+The first stage is broad on purpose: it holds the whole minimum viable product, [described in CLAUDE.md](CLAUDE.md#the-minimum-viable-product), with the REST API, JPA, JDBC and MongoDB, NullAway, ArchUnit, jMolecules and Spring Modulith. The stages that were planned for them keep their numbers in the table until ADR 0001 decides what becomes of them. The REST API is fixed by the acceptance tests in 03; from then on it grows only by addition, and only the authentication method changes once, in 39. Until then the API uses HTTP Basic, a temporary exception from the rule that the password of a user never passes through an API ([docs/notes/passwords-and-apis.md](docs/notes/passwords-and-apis.md)). From 29 every stage is ready to be deployed on Amazon Web Services, with the deployment switched off until it is needed.
 
 The structure rests on five points, described in [CLAUDE.md](CLAUDE.md#the-foundation):
 
@@ -19,12 +19,12 @@ Status: the minimum viable product is built in 01, which is being read and settl
 | # | Project | Change | Level |
 |---|---|---|---|
 | 01 | [monolith](01-monolith) | notes and accounts in the browser, each managed only by its owner, the user model with its rules, sign-up and sign-in through a form, form validation, pages in English and Russian: Gradle, Spring MVC, Thymeleaf, Spring Security, a storage port with Spring Data JPA on Hibernate, Spring Data JDBC and Spring Data MongoDB, each in a Gradle module, on PostgreSQL, MySQL or MongoDB, with a starting point for each technology of storage and the DBMS chosen at the start, MySQL by default, the server in a Docker container, the schema from `schema-postgresql.sql` or `schema-mysql.sql`; tests with every storage with Testcontainers | junior |
-| 02 | [rest-assured](02-rest-assured) | black-box acceptance tests; the contract of the API is fixed | junior |
-| 03 | [spring-rest-docs](03-spring-rest-docs) | API documentation from tests | junior |
-| 04 | [markdown](04-markdown) | notes in Markdown | junior |
-| 05 | [pagination](05-pagination) | paginated and sorted list of notes | junior |
-| 06 | [command-query-separation](06-command-query-separation) | commands and queries separated in the services | junior |
-| 07 | [flyway](07-flyway) | versioned schema migrations for every DBMS | junior |
+| 02 | [flyway](02-flyway) | versioned schema migrations for every DBMS | junior |
+| 03 | [acceptance-tests](03-acceptance-tests) | black-box acceptance tests; the contract of the API is fixed | junior |
+| 04 | [spring-rest-docs](04-spring-rest-docs) | API documentation from tests | junior |
+| 05 | [markdown](05-markdown) | notes in Markdown | junior |
+| 06 | [pagination](06-pagination) | paginated and sorted list of notes | junior |
+| 07 | [command-query-separation](07-command-query-separation) | commands and queries separated in the services | junior |
 | 08 | [method-security](08-method-security) | note sharing with roles | junior |
 | 09 | [in-app-notifications](09-in-app-notifications) | notifications on the pages of the application from Spring application events between the modules, each module tested by itself | junior |
 | 10 | [event-publication-registry](10-event-publication-registry) | a notification that failed is kept and delivered again, with Spring Modulith | junior |
@@ -97,4 +97,4 @@ Status: the minimum viable product is built in 01, which is being read and settl
 
 Compose HTML with Spring MVC in place of the templates of Thymeleaf, and server-side rendering of single-page applications in React, Vue and similar frameworks, are planned but not yet placed in the sequence.
 
-The black-box [acceptance tests](acceptance-tests) run against every stage from 02. Architecture decisions are recorded in [docs/adr](docs/adr), and reference notes on the technologies are in [docs/notes](docs/notes); the previous attempt of the project is kept under the tag `legacy-2026-11`.
+The black-box [acceptance tests](acceptance-tests) run against every stage from 03. Architecture decisions are recorded in [docs/adr](docs/adr), and reference notes on the technologies are in [docs/notes](docs/notes); the previous attempt of the project is kept under the tag `legacy-2026-11`.

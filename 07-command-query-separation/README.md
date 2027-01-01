@@ -1,4 +1,4 @@
-# 06 · Command–Query Separation
+# 07 · Command–Query Separation
 
 Level: junior. Status: not started.
 
@@ -8,7 +8,7 @@ A service method either changes state or returns data, never both.
 
 ## Why
 
-In 05 a signature does not tell whether a call has side effects.
+In 06 a signature does not tell whether a call has side effects.
 
 ## Tools
 

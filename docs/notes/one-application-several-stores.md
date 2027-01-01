@@ -576,7 +576,7 @@ The author extended this on 25 December 2026 to the whole of `spring-web` and it
 | a logo and `petclinic.css` | Bootstrap and the icons of Font Awesome from WebJars | a decision of the author: no style sheet of the project; the look follows this application |
 | the message of the exception on the page of errors | left out | it shows a stranger the inside of the application |
 | the form of a record has no `action` and returns to its own address | the address stands in `th:action` | Thymeleaf adds the token against CSRF only to a form with `th:action`, and the PetClinic has no Spring Security |
-| a list is a table, and its rows are read in pages | a list of links, without pages | a note has one field to show; pages come in 05 |
+| a list is a table, and its rows are read in pages | a list of links, without pages | a note has one field to show; pages come in 06 |
 | no sign-in | pages of sign-up, sign-in and sign-out | they follow the documentation of Spring Security |
 | integration tests ask for a page with `RestClient` | `PageTests` works as a user in a browser with HtmlUnit, in every combination of storage and DBMS | identical behaviour with every storage is a requirement of the application |
 

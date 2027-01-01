@@ -8,7 +8,7 @@ Notes are found by full text in a separate read model fed by note events.
 
 ## Why
 
-In 43 notes can only be listed, and a search inside the database would differ per DBMS.
+In 36 notes can only be listed, and a search inside the database would differ per DBMS.
 
 ## Tools
 

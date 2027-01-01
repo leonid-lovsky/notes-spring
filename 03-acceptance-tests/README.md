@@ -1,4 +1,4 @@
-# 02 · REST Assured
+# 03 · Acceptance Tests
 
 Level: junior. Status: not started.
 
@@ -8,11 +8,11 @@ A black-box acceptance test suite runs against the system over HTTP and fixes th
 
 ## Why
 
-In 01 nothing proves that later stages keep the behaviour of the API.
+In 01 `ContractTests` check the contract of the API with REST Assured, but they are copied with every stage and can be changed with it, so nothing proves that a later stage keeps the behaviour.
 
 ## Tools
 
-REST Assured and Awaitility in the separate project `acceptance-tests/`.
+REST Assured, known from 01, and Awaitility in the separate project `acceptance-tests/`, which no stage can change for itself.
 
 ## Proof
 

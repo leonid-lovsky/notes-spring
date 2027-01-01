@@ -8,7 +8,7 @@ A note is shared with other users in a role: a viewer reads it, an editor reads 
 
 ## Why
 
-In 09 users cannot work on a note together.
+In 07 users cannot work on a note together.
 
 ## Tools
 
