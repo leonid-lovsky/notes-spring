@@ -10,12 +10,12 @@ The state of the work, updated when a step begins and when it is finished. The a
 |---|---|
 | Milestone | 1, the application grows |
 | Function | the minimum viable product is built: [what it includes](../CLAUDE.md#the-minimum-viable-product) |
-| In progress | nothing. On 1 January 2027 the structure was finished, NullAway, ArchUnit, jMolecules and Spring Modulith were added, and after them deleting a note, the account and the REST API, each tested in all five combinations. On the evening of the same day every kind of test of Spring that the stage can use was added, the update of a note was divided into two actions, and the records of the API hide their content |
+| In progress | nothing. On 1 January 2027 the structure was finished, NullAway, ArchUnit, jMolecules and Spring Modulith were added, and after them deleting a note, the account and the REST API, each tested in all five combinations. On the evening of the same day every kind of test of Spring that the stage can use was added, the update of a note was divided into two actions, and the records of the API hide their content. Last, the approaches, principles and patterns were listed in their extreme form and some of them tried on a copy, without a change of the code: [Every approach in its extreme form](../docs/notes/architectural-approaches.md#every-approach-in-its-extreme-form-the-tests-included) |
 | Next action | the author reads the new code, from the deletion of a note through the account to the REST API, and asks about every line that is not clear. It was written by the assistant in one go, and nothing enters the project for good that the author cannot explain |
 | Whose action | the author reads; the assistant explains, simplifies or removes |
 | Done when | the author can say of each part why it is needed |
 | After it | the second milestone, in which nothing is added; then step 10 with the questions of security and validation that were put off |
-| Decision needed | none now. Choices of the assistant that may be reconsidered are in [What the assistant chose](#what-the-assistant-chose) |
+| Decision needed | none that stops the reading. Waiting for the author: whether an unchanged text is saved, and whether the five steps towards the extreme form are taken before the second milestone, in which nothing is added; both are in [Open questions](#open-questions). Choices of the assistant that may be reconsidered are in [What the assistant chose](#what-the-assistant-chose) |
 
 ## Road to publication
 
