@@ -728,7 +728,7 @@ The departures, the most visible to another developer first; the decisions are t
 
 | Departure | Convention | Recommended |
 |---|---|---|
-| abbreviations in capitals, `JPANoteStorage`, `JDBCUser`, `UUIDToBytesConverter` | Spring writes `JpaRepository` and `JdbcTemplate`, and the [style of Google](https://google.github.io/styleguide/javaguide.html#s5.3-camel-case) `XmlHttpRequest` and not `XMLHTTPRequest`; the name of a product keeps its form, so `MySQL` and `MongoDB` stay | follow the convention, before the REST API adds more such names |
+| abbreviations in capitals, `JPANoteStorage`, `JDBCUser`, `UUIDToBytesConverter` | Spring writes `JpaRepository` and `JdbcTemplate`, and the [style of Google](https://google.github.io/styleguide/javaguide.html#s5.3-camel-case) `XmlHttpRequest` and not `XMLHTTPRequest`; the name of a product keeps its form, so `MySQL` and `MongoDB` stay | keep: a rule of the author, confirmed on 1 January 2027 after the names had been changed for an hour and changed back |
 | empty Gradle projects, such as `user` and `core:storage` for the directories | Gradle advises to avoid them | follow it; the remedy was tried on 25 December 2026 and costs two lines for a module in `settings.gradle` |
 | an interface that holds constants only | "Effective Java" and rule S1214 of SonarQube | keep: the usual form needs a private constructor, which the project avoids |
 | `api` only where the compiler asks for it | Gradle lists every type of a public method | keep: stricter, and every module declares what it imports |
