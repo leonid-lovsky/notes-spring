@@ -4,6 +4,7 @@ import com.example.notes.note.domain.NoteCreatorId;
 import com.example.notes.note.domain.Note;
 import com.example.notes.note.domain.NoteId;
 import com.example.notes.note.storage.CreateNoteStorage;
+import com.example.notes.note.storage.DeleteNoteStorage;
 import com.example.notes.note.storage.NoteCreation;
 import com.example.notes.note.storage.NoteUpdate;
 import com.example.notes.note.storage.ReadNoteStorage;
@@ -17,7 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-class MongoDBNoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNotesStorage, UpdateNoteStorage {
+class MongoDBNoteStorage implements CreateNoteStorage, DeleteNoteStorage, ReadNoteStorage, ReadNotesStorage, UpdateNoteStorage {
 
     private final MongoDBNoteRepository noteRepository;
 
@@ -61,5 +62,10 @@ class MongoDBNoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNote
         } catch (OptimisticLockingFailureException exception) {
             return NoteUpdate.OUTDATED;
         }
+    }
+
+    @Override
+    public void delete(NoteId id) {
+        this.noteRepository.deleteById(id.value());
     }
 }

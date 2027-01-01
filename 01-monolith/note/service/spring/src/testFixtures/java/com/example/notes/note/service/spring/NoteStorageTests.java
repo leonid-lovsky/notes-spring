@@ -5,8 +5,10 @@ import com.example.notes.core.service.spring.TwiceAtOnce;
 import com.example.notes.note.domain.Note;
 import com.example.notes.note.domain.NoteContent;
 import com.example.notes.note.domain.NoteCreatorId;
+import com.example.notes.note.service.DeleteNoteService;
 import com.example.notes.note.service.UpdateNoteService;
 import com.example.notes.note.storage.CreateNoteStorage;
+import com.example.notes.note.storage.DeleteNoteStorage;
 import com.example.notes.note.storage.NoteCreation;
 import com.example.notes.note.storage.NoteUpdate;
 import com.example.notes.note.storage.ReadNoteStorage;
@@ -43,7 +45,13 @@ public abstract class NoteStorageTests {
     private UpdateNoteStorage updateNoteStorage;
 
     @Autowired
+    private DeleteNoteStorage deleteNoteStorage;
+
+    @Autowired
     private UpdateNoteService updateNoteService;
+
+    @Autowired
+    private DeleteNoteService deleteNoteService;
 
     private TestNoteCreators creators;
 
@@ -197,5 +205,53 @@ public abstract class NoteStorageTests {
         Note sameNote = this.notes.storedNote(note);
         assertThat(savedNote).isEmpty();
         assertThat(sameNote).usingRecursiveComparison().isEqualTo(note);
+    }
+
+    @Test
+    void onlyTheDeletedNoteIsGone() {
+        NoteCreatorId creatorId = this.creators.newCreatorId();
+        Note note = this.notes.createNote(creatorId);
+        Note otherNote = this.notes.createNote(creatorId);
+
+        this.deleteNoteStorage.delete(note.id());
+
+        assertThat(this.readNotesStorage.readByCreatorId(creatorId)).containsExactly(otherNote);
+    }
+
+    @Test
+    void noteDeletedTwiceAtOnceIsGone() throws Exception {
+        NoteCreatorId creatorId = this.creators.newCreatorId();
+        for (int round = 0; round < ROUNDS; round++) {
+            Note note = this.notes.createNote(creatorId);
+
+            TwiceAtOnce<Optional<Note>> twiceAtOnce = new TwiceAtOnce<>(() -> this.deleteNoteService.delete(note.id(), creatorId));
+            twiceAtOnce.outcomes();
+
+            assertThat(this.readNoteStorage.readById(note.id())).isEmpty();
+        }
+    }
+
+    @Test
+    void deletedNoteIsNotCreatedAgainByAnUpdate() {
+        NoteCreatorId creatorId = this.creators.newCreatorId();
+        Note note = this.notes.createNote(creatorId);
+        this.deleteNoteService.delete(note.id(), creatorId);
+
+        NoteUpdate update = this.updateNoteStorage.update(note);
+
+        assertThat(update).isEqualTo(NoteUpdate.OUTDATED);
+        assertThat(this.readNoteStorage.readById(note.id())).isEmpty();
+    }
+
+    @Test
+    void noteOfAnotherUserIsNotDeleted() {
+        NoteCreatorId creatorId = this.creators.newCreatorId();
+        NoteCreatorId otherCreatorId = this.creators.newCreatorId();
+        Note note = this.notes.createNote(creatorId);
+
+        Optional<Note> deletedNote = this.deleteNoteService.delete(note.id(), otherCreatorId);
+
+        assertThat(deletedNote).isEmpty();
+        assertThat(this.readNoteStorage.readById(note.id())).contains(note);
     }
 }

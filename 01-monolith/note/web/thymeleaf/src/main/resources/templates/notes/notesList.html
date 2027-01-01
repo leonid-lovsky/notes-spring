@@ -2,7 +2,9 @@
 <html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, 'notes')}">
 <body>
 <!--/*@thymesVar id="notes" type="java.util.List<com.example.notes.note.domain.Note>"*/-->
+<!--/*@thymesVar id="message" type="java.lang.String"*/-->
 <h2 th:text="#{notes.title}">My notes</h2>
+<div class="alert alert-success" role="alert" id="success-message" th:if="${message}" th:text="#{${message}}">Note deleted</div>
 <p th:if="${notes.isEmpty()}" th:text="#{notes.empty}">You have no notes yet</p>
 <div class="list-group mb-3" th:unless="${notes.isEmpty()}">
     <!--/*@thymesVar id="note" type="com.example.notes.note.domain.Note"*/-->
@@ -12,5 +14,14 @@
     </a>
 </div>
 <a class="btn btn-primary" th:href="@{/notes/new}" th:text="#{notes.new}">New note</a>
+<script>
+    function hideMessages() {
+        setTimeout(function () {
+            document.getElementById("success-message")?.style.setProperty("display", "none");
+        }, 3000);
+    }
+
+    hideMessages();
+</script>
 </body>
 </html>

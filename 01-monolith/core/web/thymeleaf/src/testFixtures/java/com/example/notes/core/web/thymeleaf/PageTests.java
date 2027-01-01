@@ -38,6 +38,8 @@ public abstract class PageTests {
     private static final String NOTE = ".list-group-item span";
     private static final String NOTE_LINK = ".list-group-item";
     private static final String NOTE_CONTENT = "#content";
+    private static final String DELETE_LINK = "a[href$='/delete']";
+    private static final String DELETE_BUTTON = ".btn-danger";
     private static final String EDIT_LINK = "a[href$='/edit']";
     private static final String PASSWORD = "correct horse";
     private static final String OTHER_PASSWORD = "wrong horse";
@@ -309,6 +311,21 @@ public abstract class PageTests {
         assertThat(form.getWebResponse().getStatusCode()).isEqualTo(NOT_FOUND);
         assertThat(page.getWebResponse().getStatusCode()).isEqualTo(NOT_FOUND);
         assertThat(textsOf(notePage, NOTE_CONTENT)).containsExactly(CONTENT);
+    }
+
+    @Test
+    void noteIsDeletedFromItsPage() throws IOException {
+        signUpAndSignIn();
+        createNote(OTHER_CONTENT);
+        HtmlPage notePage = createNote(CONTENT);
+
+        HtmlElement link = notePage.querySelector(DELETE_LINK);
+        HtmlPage question = link.click();
+        HtmlElement button = question.querySelector(DELETE_BUTTON);
+        HtmlPage page = button.click();
+
+        assertThat(pathOf(page)).isEqualTo(NOTES_URL);
+        assertThat(textsOf(page, NOTE)).containsExactly(OTHER_CONTENT);
     }
 
     @Test
