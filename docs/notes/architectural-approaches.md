@@ -554,6 +554,35 @@ user/                   domain/  service/  storage/  security/
 note/                   domain/  service/  storage/
 ```
 
+The blueprint of a modular hexagonal application, brought by the author on the same day and compared in [How an entity holds its own fields](entity-attributes.md#a-blueprint-compared-with-the-project), has the same order. This is how its parts are called here:
+
+| Blueprint | Here | Difference |
+|---|---|---|
+| `kernel/ddd` | `core/domain` | none; the types of jMolecules take its place in 04 |
+| `kernel/shared` | `ValidationException` in `core/domain` | only what both functions use already |
+| `user/domain` with `UserRepository` and `PasswordHasher` | `user/domain`, `user/storage`, `user/security` | what is needed from outside stands apart, so a page cannot reach for it |
+| `application/port/in` | `user/service` | a word that is clear without knowing the approach |
+| `application/service` | `user/service/spring` | a class for each action; the core holds no list of steps |
+| `application/dto` | none | a service takes and returns values of the domain |
+| `adapter/out/persistence/jpa` | `user/storage/jpa` | the adapter stands under what it carries out, without the levels `adapter` and `out` |
+| `adapter/out/security/springsecurity` | `user/security/spring` | the same |
+| `adapter/in/springweb` of each function | `spring-web/thymeleaf` | one site for all functions |
+| `bootstrap/spring` | `spring-application/jpa`, `/jdbc`, `/mongodb` | one for each technology of storage |
+| `jdkhttp`, `inmemory`, `simple`, `purejava` | none | first versions to be deleted later; those with Spring exist |
+| a package that is deleted to change an adapter | a module of Gradle that a starting point does not name | the others stay and are tested |
+
+Proposed on the same day and not decided: the shared modules lose the prefix `spring-`, so that the path of every module is its package. The packages and the profiles have these names already, `web.thymeleaf` and `web-thymeleaf`, `storage.jpa` and `storage-jpa`, `database.mysql` and `database-mysql`.
+
+| Now | Proposed |
+|---|---|
+| `spring-web/thymeleaf` | `web/thymeleaf` |
+| `spring-service/configuration` | `service/configuration` |
+| `spring-storage/{jpa,jdbc,mongodb}` | `storage/{jpa,jdbc,mongodb}` |
+| `spring-database/{mysql,postgresql,mongodb}` | `database/{mysql,postgresql,mongodb}` |
+| `spring-application/{jpa,jdbc,mongodb}` | `application/{jpa,jdbc,mongodb}` |
+
+The price is that the author asked for the prefix on 25 December 2026, so that a name says what depends on Spring; after the change the place says it: everything outside `core`, `user` and `note` does.
+
 The path of a module is now its package, a function stands in one directory, and a later service takes this directory. The packages, the classes and the dependencies between the modules are the same as before, so only paths changed. The price is that a list sorted by name no longer shows at once which modules know no technology: it is every module without `spring` or a technology of storage in its path. On the same day the services followed, `spring-service/note` with the package `service.note` became `note/service/spring` with `note.service.spring`; of `spring-service` only `configuration` is left, because both functions use it. The storages came next, `spring-storage/jpa` with the package `storage.jpa.note` became `note/storage/jpa` with `note.storage.jpa`, and the same for JDBC, MongoDB and a user; `spring-storage` keeps what both functions share, the names of the columns, the converters of MySQL and the settings. The price is six small modules in place of a part of three. The last was `spring-security`, now `user/security/spring` with the package `user.security.spring`: all of its classes serve the user, and none knows a note. The table above names the modules as they were called then.
 
 No function of a note touched a module of the user, and `core` changed only where the application learned something new. The price is seen as well: what the storage has to do is written three times, nearly alike. The first change of a stored record confirmed both: no module of the user and no setting changed, and the method `update` is nearly the same in the three storages.

@@ -78,7 +78,7 @@ By default every package directly under `com.example.notes` is a module, and eve
 
 There is no circle and no real breach of a boundary. The open packages were named by one class in the tests, an `ApplicationModuleDetectionStrategy` with `NamedInterfaces.builder(...).recursive().matching(...)`, registered in `META-INF/spring.factories`, so `core` needs no annotation of Spring Modulith. The abilities that work in the running application, such as the endpoint of 27, need this class in the application itself, as the documentation says.
 
-The start of the application with the new packages and the starting points for JDBC and MongoDB were tried on 1 January 2027, as the section about the adapters says. Not tried: a test of one module.
+The start of the application with the new packages and the starting points for JDBC and MongoDB were tried on 1 January 2027, as the section about the adapters says. A test of one module was tried on the same day, as "One application, not one module of Gradle" says.
 
 ## The names of the packages
 
@@ -92,6 +92,26 @@ In 01 the carrying out of a note stood in `service.note` and its storage in `sto
 The services got these names on 1 January 2027, in `user/service/spring` and `note/service/spring`, and the storages as well, in `user/storage/jpa` and its like. The modules of Gradle did not have to change for it: a module of Gradle is a technology, which can be replaced, and a package is a function. What several functions share keeps a package of its own: `storage.jpa` with the names of the columns, `service.configuration` and `web.thymeleaf`; `security` was one of them until 1 January 2027 and is `user.security.spring` now. To be considered in 05: whether the pages of a note belong to its module as well, and whether these shared packages are modules.
 
 The full name of a mapped class stands in every document of MongoDB, in the field `_class`; an earlier trial showed that a document with a former name is still read.
+
+## One application, not one module of Gradle
+
+On 1 January 2027 the author doubted whether Spring Modulith works where every adapter is a module of Gradle, because it is usually shown in an application that lives in one module and is divided into packages. The usual picture is right, but it is no condition. What Spring Modulith needs is one application: the [documentation](https://docs.spring.io/spring-modulith/reference/fundamentals.html) starts from the class with `@SpringBootApplication` and says that "by default, each direct sub-package of the main package is considered an application module package". It reads the compiled classes on the classpath, and a jar of another module of Gradle stands there like the classes of the application itself. The word module has two meanings here: one of Gradle is a unit of the build, one of Spring Modulith is a package.
+
+Tried on a copy of the code after the move of the security, in the starting point for JPA:
+
+| Trial | Outcome |
+|---|---|
+| from which jars the classes of a module come | `note` from five jars, `note/domain`, `/service`, `/service/spring`, `/storage` and `/storage/jpa`; `user` from seven; each is one module for Spring Modulith |
+| the verification | a breach is found across the jars: `NoteStorageTests` of a note reaches for `CreateUserStorage` of the user, as before |
+| `@ApplicationModuleTest` in the package `note` | only the services and the storage of a note start, no bean of the user and no page |
+| the same without the shared modules | fails: a note needs `service.configuration` for its identifiers and the time, and `database` for the container of the test, so both are named in `extraIncludes` |
+
+The limits that follow:
+
+- it sees only what the starting point brings, so the verification runs in each of them, or the adapters for JDBC and MongoDB are not checked;
+- its tests stand in a starting point, because a module such as `note/domain` has no class with `@SpringBootApplication`;
+- a part of its work is done by Gradle already, as the section about the sequence says; what it adds is the view of whole functions, the diagrams, the start of one function and the events;
+- between services it sees nothing: after 64 it looks inside each service only.
 
 ## The adapters as modules of Gradle
 
