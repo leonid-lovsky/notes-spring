@@ -1,0 +1,59 @@
+package com.example.notes.user.service.spring;
+
+import com.example.notes.user.domain.NormalizedUsername;
+import com.example.notes.user.domain.Password;
+import com.example.notes.user.domain.PasswordHash;
+import com.example.notes.user.domain.User;
+import com.example.notes.user.domain.UserId;
+import com.example.notes.user.domain.Username;
+import com.example.notes.user.service.CreateUserService;
+import com.example.notes.user.service.UsernameTakenException;
+import com.example.notes.user.storage.CreateUserStorage;
+import com.example.notes.user.security.PasswordHasher;
+import com.example.notes.user.storage.ReadUserStorage;
+import com.example.notes.user.storage.UserCreation;
+import com.example.notes.user.domain.UserCreatedAt;
+import org.springframework.stereotype.Service;
+import org.springframework.util.IdGenerator;
+
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.UUID;
+
+@Service
+public class SpringCreateUserService implements CreateUserService {
+
+    private final CreateUserStorage createUserStorage;
+    private final ReadUserStorage readUserStorage;
+    private final PasswordHasher passwordHasher;
+    private final IdGenerator idGenerator;
+    private final InstantSource instantSource;
+
+    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
+    public SpringCreateUserService(CreateUserStorage createUserStorage, ReadUserStorage readUserStorage, PasswordHasher passwordHasher, IdGenerator idGenerator, InstantSource instantSource) {
+        this.createUserStorage = createUserStorage;
+        this.readUserStorage = readUserStorage;
+        this.passwordHasher = passwordHasher;
+        this.idGenerator = idGenerator;
+        this.instantSource = instantSource;
+    }
+
+    @Override
+    public User create(Username username, Password password) {
+        NormalizedUsername normalizedUsername = username.normalized();
+        if (this.readUserStorage.existsByNormalizedUsername(normalizedUsername)) {
+            throw new UsernameTakenException(username);
+        }
+        PasswordHash passwordHash = this.passwordHasher.hash(password);
+        UUID userUUID = this.idGenerator.generateId();
+        UserId userId = new UserId(userUUID);
+        Instant now = this.instantSource.instant();
+        UserCreatedAt createdAt = new UserCreatedAt(now);
+        User user = new User(userId, username, createdAt);
+        UserCreation creation = this.createUserStorage.create(user, passwordHash);
+        if (creation == UserCreation.USERNAME_TAKEN) {
+            throw new UsernameTakenException(username);
+        }
+        return user;
+    }
+}
