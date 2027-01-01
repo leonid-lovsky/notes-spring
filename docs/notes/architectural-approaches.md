@@ -695,7 +695,7 @@ The author wants the strictest rules of architecture, patterns and structure tha
 | Level | Rule | Who notices a breach now | Found |
 |---|---|---|---|
 | modules | `core` knows no function, `user` and `note` do not know each other, a page reaches no storage | the compiler | no breach |
-| dependencies | a module declares what it imports, and passes nothing on | the compiler, since the change below | 24 uses of `api`, 2 of them needed; corrected |
+| dependencies | a module declares what it imports, and passes nothing on | the compiler, since the change below | 22 uses of `api`, 2 of them needed; corrected |
 | visibility | public is only what another package uses | nobody | 9 classes of Spring were open; corrected |
 | layers inside the core of the application | no library, no clock, `domain` knows no other layer | the compiler for libraries; nobody for `Instant.now()` | no breach |
 | values and entities | records, checked in the constructor | the compiler for a wrong type; nobody for a forgotten check | no breach; two values accept too much, see below |
