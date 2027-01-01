@@ -31,6 +31,8 @@ subprojects {
         }
         dependencies {
             dependency 'com.tngtech.archunit:archunit-junit6:1.5.1'
+            dependency 'io.rest-assured:json-path-gpath:7.0.1'
+            dependency 'io.rest-assured:rest-assured:7.0.1'
             dependency 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1'
         }
     }

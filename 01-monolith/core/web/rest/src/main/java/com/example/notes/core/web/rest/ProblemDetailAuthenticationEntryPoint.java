@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 
 @Component
-class ProblemDetailAuthenticationEntryPoint implements AuthenticationEntryPoint {
+public class ProblemDetailAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     private static final String BASIC = "Basic realm=\"notes\"";
 

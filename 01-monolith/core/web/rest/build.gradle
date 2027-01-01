@@ -9,5 +9,7 @@ dependencies {
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui'
     runtimeOnly project(':core-web-messages')
     testFixturesImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testFixturesImplementation 'io.rest-assured:rest-assured'
+    testFixturesRuntimeOnly 'io.rest-assured:json-path-gpath'
     testFixturesImplementation 'org.htmlunit:htmlunit'
 }

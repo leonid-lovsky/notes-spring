@@ -2,4 +2,10 @@ dependencies {
     implementation project(':note-domain')
     implementation project(':note-storage')
     implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
+    testImplementation testFixtures(project(':core-database-postgresql'))
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jdbc-test'
+    testRuntimeOnly project(':core-storage-jdbc')
+    testRuntimeOnly project(':core-database-postgresql')
+    testRuntimeOnly project(':note-database-postgresql')
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

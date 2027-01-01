@@ -2,4 +2,10 @@ dependencies {
     implementation project(':note-domain')
     implementation project(':note-storage')
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    testImplementation testFixtures(project(':core-database-mysql'))
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+    testRuntimeOnly project(':core-storage-jpa')
+    testRuntimeOnly project(':core-database-mysql')
+    testRuntimeOnly project(':note-database-mysql')
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
