@@ -325,6 +325,14 @@ Asked by the author on 1 January 2027 and measured:
 | compiling everything | 3 s |
 | the tests of the pages without a database | 5 s |
 
-Three things cost more than the machine: a check with ArchUnit, Spring Modulith or NullAway needs a copy of the project, a build file and the rules written anew each time; `clean` makes Gradle forget what has not changed; and there were twice as many commits of documentation as of code, because one decision is written in several files. Recommended and not decided: the three tools enter the project now; the build runs without `clean`, except before a stage is finished; and a decision is written in full in one place and only linked from the others.
+Three things cost more than the machine: a check with ArchUnit, Spring Modulith or NullAway needs a copy of the project, a build file and the rules written anew each time; `clean` makes Gradle forget what has not changed; and there were twice as many commits of documentation as of code, because one decision is written in several files. Done on the same day at the word of the author: the tools are in the project; the build runs without `clean`; `gradle.properties` switches on the parallel build, the cache of the results and the cache of the configuration; and the tests of the storages share the application and the server of the DBMS with those of the pages. Measured after it: 0.6 s without a change, 4 s for a clean build of unchanged code, 44 s for everything from the beginning. Still open: a decision is written in full in one place and only linked from the others.
 
 One commit of the day, `cfee48ba`, does not build by itself: a file moved for the next commit went into it. The one after it, `2f73f58a`, does. Before a commit that holds a part of the changes the list of the files is read, and not only its length.
+
+Conclusions of the day:
+
+| What happened | Why | What follows |
+|---|---|---|
+| the same checks were written on a copy several times before they entered the project | the plan put the tools into later stages, and nobody asked what their absence costs | a check that is used a second time belongs in the project |
+| ArchUnit reported three private constructors that nobody had written | the compiler writes them for an enum | a rule is run against the code as it is before it is called a rule |
+| the wishes "improve", "follow all conventions" and "make the recommended changes" came within one day | the first two name no step, the third names those recommended last | the last list of recommendations is kept short and exact, so that one word is enough to start it |

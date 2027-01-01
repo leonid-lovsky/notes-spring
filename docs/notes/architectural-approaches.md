@@ -711,7 +711,18 @@ The author wants the strictest rules of architecture, patterns and structure tha
 2. `NoteVersion` and `UserVersion` accept every number, and `NoteController` uses this: `-1` stands for "no version was sent". `PasswordHash` accepts an empty text. A value that means "nothing" is no value of its type.
 3. Corrected on the same day: `NoteStorageTests` created its user through the storage of users; `TestNoteCreators` does it through `CreateUserService` now, and `TwiceAtOnce`, which both functions use, stands in the test fixtures of `core/service/spring`.
 4. `UserStorageTests` and `NoteStorageTests` also test the rules of the services.
-5. Nobody notices a public class, a forgotten check, `Instant.now()` or a `null` but a review. This is what NullAway, ArchUnit, jMolecules and Spring Modulith are for, which 01 gets since the decision of the same day, and the trial shows that the code is ready for them: each of the four tools passes, and since the correction of the third point Spring Modulith verifies all three starting points without a remark.
+5. Settled on the same day: a public implementation, `Instant.now()` in the core, a private method, a `null` and a circle stop the build now. What nobody notices still is a value without its checks and a `switch`.
+
+**What notices a breach since 1 January 2027.** Each was seen failing on a copy with a planted mistake, except the rules marked with a star, which were not tried:
+
+| Tool | Where | Notices |
+|---|---|---|
+| NullAway | every compilation | a `null` where none is allowed |
+| ArchUnit, `core/archunit` | `ArchitectureTests` of each starting point | a clock or a random identifier in the core of the application, a model that is no record, a public implementation, a private method; a library in the core\*, `domain` that knows another layer\*, a page that reaches a storage\*, `user` and `note` that know each other\*, a field that is injected\*, a private constructor\*, a circle of packages\* |
+| jMolecules, its rules for ArchUnit | the same | a value that refers to an entity, seen on an earlier copy |
+| Spring Modulith, `core/modulith` | `ModularityTests` of each starting point | a function that reaches past `domain` and `service` of another one, also in the tests |
+
+The rule about private constructors leaves out the enums, because the compiler writes such a constructor for each. The rules read the code of the application and not the tests, which have private methods.
 
 ### The strict project: the review of the rules
 

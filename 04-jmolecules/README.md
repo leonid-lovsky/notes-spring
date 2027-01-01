@@ -1,6 +1,6 @@
 # 04 · jMolecules
 
-Level: junior. Status: its step is built in [01](../01-monolith/README.md#order-of-work), as decided on 1 January 2027; what becomes of this directory is an open question of [ADR 0001](../docs/adr/0001-evolution-in-stages.md).
+Level: junior. Status: done on 1 January 2027 in [01](../01-monolith/README.md#order-of-work), as decided on 1 January 2027; what becomes of this directory is an open question of [ADR 0001](../docs/adr/0001-evolution-in-stages.md).
 
 ## Change
 
