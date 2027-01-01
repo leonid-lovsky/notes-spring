@@ -20,6 +20,8 @@ include 'user-storage-jdbc'
 include 'user-storage-mongodb'
 include 'user-security'
 include 'user-security-spring'
+include 'user-database-mysql'
+include 'user-database-postgresql'
 include 'user-web-thymeleaf'
 
 include 'note-domain'
@@ -29,6 +31,8 @@ include 'note-storage'
 include 'note-storage-jpa'
 include 'note-storage-jdbc'
 include 'note-storage-mongodb'
+include 'note-database-mysql'
+include 'note-database-postgresql'
 include 'note-web-thymeleaf'
 
 include 'core-application-jpa'
@@ -55,6 +59,8 @@ project(':user-storage-jdbc').projectDir = file('user/storage/jdbc')
 project(':user-storage-mongodb').projectDir = file('user/storage/mongodb')
 project(':user-security').projectDir = file('user/security')
 project(':user-security-spring').projectDir = file('user/security/spring')
+project(':user-database-mysql').projectDir = file('user/database/mysql')
+project(':user-database-postgresql').projectDir = file('user/database/postgresql')
 project(':user-web-thymeleaf').projectDir = file('user/web/thymeleaf')
 
 project(':note-domain').projectDir = file('note/domain')
@@ -64,6 +70,8 @@ project(':note-storage').projectDir = file('note/storage')
 project(':note-storage-jpa').projectDir = file('note/storage/jpa')
 project(':note-storage-jdbc').projectDir = file('note/storage/jdbc')
 project(':note-storage-mongodb').projectDir = file('note/storage/mongodb')
+project(':note-database-mysql').projectDir = file('note/database/mysql')
+project(':note-database-postgresql').projectDir = file('note/database/postgresql')
 project(':note-web-thymeleaf').projectDir = file('note/web/thymeleaf')
 
 project(':core-application-jpa').projectDir = file('core/application/jpa')
