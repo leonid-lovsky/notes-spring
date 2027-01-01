@@ -1,6 +1,6 @@
 package com.example.notes.note.domain;
 
-import com.example.notes.core.domain.ValidationException;
+import com.example.notes.core.exception.ValidationException;
 import com.example.notes.core.domain.ValueObject;
 
 import java.util.Objects;

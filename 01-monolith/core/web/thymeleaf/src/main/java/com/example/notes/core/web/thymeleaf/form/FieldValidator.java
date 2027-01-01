@@ -1,6 +1,6 @@
 package com.example.notes.core.web.thymeleaf.form;
 
-import com.example.notes.core.domain.ValidationException;
+import com.example.notes.core.exception.ValidationException;
 import com.example.notes.core.domain.ValueObject;
 import org.springframework.validation.Errors;
 

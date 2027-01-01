@@ -1,4 +1,4 @@
-package com.example.notes.core.domain;
+package com.example.notes.core.exception;
 
 public class ValidationException extends RuntimeException {
 
