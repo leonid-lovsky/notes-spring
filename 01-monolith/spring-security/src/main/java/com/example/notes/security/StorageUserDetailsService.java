@@ -1,8 +1,8 @@
 package com.example.notes.security;
 
-import com.example.notes.user.model.NormalizedUsername;
-import com.example.notes.user.model.PasswordHash;
-import com.example.notes.user.model.User;
+import com.example.notes.user.domain.NormalizedUsername;
+import com.example.notes.user.domain.PasswordHash;
+import com.example.notes.user.domain.User;
 import com.example.notes.user.storage.ReadPasswordHashStorage;
 import com.example.notes.user.storage.ReadUserStorage;
 import org.springframework.security.core.userdetails.UserDetails;

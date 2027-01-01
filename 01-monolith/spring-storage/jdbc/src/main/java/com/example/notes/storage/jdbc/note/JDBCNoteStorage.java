@@ -1,8 +1,8 @@
 package com.example.notes.storage.jdbc.note;
 
-import com.example.notes.note.model.NoteCreatorId;
-import com.example.notes.note.model.Note;
-import com.example.notes.note.model.NoteId;
+import com.example.notes.note.domain.NoteCreatorId;
+import com.example.notes.note.domain.Note;
+import com.example.notes.note.domain.NoteId;
 import com.example.notes.note.storage.CreateNoteStorage;
 import com.example.notes.note.storage.NoteCreation;
 import com.example.notes.note.storage.NoteUpdate;

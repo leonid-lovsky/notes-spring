@@ -1,7 +1,7 @@
 package com.example.notes.service.note;
 
-import com.example.notes.note.model.NoteCreatedAt;
-import com.example.notes.note.model.NoteContent;
+import com.example.notes.note.domain.NoteCreatedAt;
+import com.example.notes.note.domain.NoteContent;
 
 import java.time.Instant;
 

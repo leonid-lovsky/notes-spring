@@ -1,8 +1,8 @@
 package com.example.notes.user.service;
 
-import com.example.notes.user.model.Password;
-import com.example.notes.user.model.User;
-import com.example.notes.user.model.Username;
+import com.example.notes.user.domain.Password;
+import com.example.notes.user.domain.User;
+import com.example.notes.user.domain.Username;
 
 public interface CreateUserService {
 

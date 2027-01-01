@@ -1,9 +1,9 @@
 package com.example.notes.service.note;
 
-import com.example.notes.note.model.NoteUpdatedAt;
-import com.example.notes.note.model.Note;
-import com.example.notes.note.model.NoteContent;
-import com.example.notes.note.model.NoteCreatorId;
+import com.example.notes.note.domain.NoteUpdatedAt;
+import com.example.notes.note.domain.Note;
+import com.example.notes.note.domain.NoteContent;
+import com.example.notes.note.domain.NoteCreatorId;
 import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
 import com.example.notes.note.storage.CreateNoteStorage;
@@ -14,7 +14,7 @@ import com.example.notes.note.storage.ReadNotesStorage;
 import com.example.notes.note.storage.UpdateNoteStorage;
 import com.example.notes.service.user.TestUsers;
 import com.example.notes.service.user.TwiceAtOnce;
-import com.example.notes.user.model.User;
+import com.example.notes.user.domain.User;
 import com.example.notes.user.storage.CreateUserStorage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

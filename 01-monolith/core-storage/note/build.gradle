@@ -1,5 +1,5 @@
 dependencies {
-    api project(':core-model:common')
-    api project(':core-model:note')
+    api project(':core:domain')
+    api project(':note:domain')
     api 'org.jspecify:jspecify'
 }

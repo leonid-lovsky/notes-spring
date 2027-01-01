@@ -1,7 +1,7 @@
 package com.example.notes.service.note;
 
-import com.example.notes.note.model.NoteCreatorId;
-import com.example.notes.note.model.Note;
+import com.example.notes.note.domain.NoteCreatorId;
+import com.example.notes.note.domain.Note;
 import com.example.notes.note.service.ReadNotesService;
 import com.example.notes.note.storage.ReadNotesStorage;
 import org.springframework.stereotype.Service;

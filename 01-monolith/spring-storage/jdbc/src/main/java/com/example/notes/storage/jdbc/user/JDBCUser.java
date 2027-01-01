@@ -1,13 +1,13 @@
 package com.example.notes.storage.jdbc.user;
 
-import com.example.notes.user.model.PasswordHash;
-import com.example.notes.user.model.User;
-import com.example.notes.user.model.UserId;
-import com.example.notes.user.model.Username;
+import com.example.notes.user.domain.PasswordHash;
+import com.example.notes.user.domain.User;
+import com.example.notes.user.domain.UserId;
+import com.example.notes.user.domain.Username;
 import com.example.notes.storage.jdbc.JDBCConstants;
-import com.example.notes.user.model.UserCreatedAt;
-import com.example.notes.user.model.UserUpdatedAt;
-import com.example.notes.user.model.UserVersion;
+import com.example.notes.user.domain.UserCreatedAt;
+import com.example.notes.user.domain.UserUpdatedAt;
+import com.example.notes.user.domain.UserVersion;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;

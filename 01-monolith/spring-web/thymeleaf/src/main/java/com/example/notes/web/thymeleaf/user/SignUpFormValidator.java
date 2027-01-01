@@ -1,15 +1,15 @@
 package com.example.notes.web.thymeleaf.user;
 
-import com.example.notes.user.model.Password;
-import com.example.notes.user.model.Username;
-import com.example.notes.web.thymeleaf.form.FieldRules;
+import com.example.notes.user.domain.Password;
+import com.example.notes.user.domain.Username;
+import com.example.notes.web.thymeleaf.form.FieldValidator;
 import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;
 
 public class SignUpFormValidator implements Validator {
 
-    private final FieldRules usernameRules = new FieldRules("username", Username.RULES);
-    private final FieldRules passwordRules = new FieldRules("password", Password.RULES);
+    private final FieldValidator usernameValidator = new FieldValidator("username", Username::new);
+    private final FieldValidator passwordValidator = new FieldValidator("password", Password::new);
 
     @Override
     public boolean supports(Class<?> type) {
@@ -18,7 +18,7 @@ public class SignUpFormValidator implements Validator {
 
     @Override
     public void validate(Object form, Errors errors) {
-        this.usernameRules.check(errors);
-        this.passwordRules.check(errors);
+        this.usernameValidator.validate(errors);
+        this.passwordValidator.validate(errors);
     }
 }

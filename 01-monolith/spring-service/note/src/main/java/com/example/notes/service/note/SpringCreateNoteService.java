@@ -1,14 +1,14 @@
 package com.example.notes.service.note;
 
-import com.example.notes.note.model.NoteCreatorId;
-import com.example.notes.note.model.Note;
-import com.example.notes.note.model.NoteContent;
-import com.example.notes.note.model.NoteId;
+import com.example.notes.note.domain.NoteCreatorId;
+import com.example.notes.note.domain.Note;
+import com.example.notes.note.domain.NoteContent;
+import com.example.notes.note.domain.NoteId;
 import com.example.notes.note.service.CreateNoteService;
 import com.example.notes.note.storage.CreateNoteStorage;
 import com.example.notes.note.storage.NoteCreation;
 import com.example.notes.note.storage.ReadNoteStorage;
-import com.example.notes.note.model.NoteCreatedAt;
+import com.example.notes.note.domain.NoteCreatedAt;
 import org.springframework.stereotype.Service;
 import org.springframework.util.IdGenerator;
 

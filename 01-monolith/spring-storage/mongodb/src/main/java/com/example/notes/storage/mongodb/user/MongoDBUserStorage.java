@@ -1,9 +1,9 @@
 package com.example.notes.storage.mongodb.user;
 
-import com.example.notes.user.model.NormalizedUsername;
-import com.example.notes.user.model.PasswordHash;
-import com.example.notes.user.model.User;
-import com.example.notes.user.model.UserId;
+import com.example.notes.user.domain.NormalizedUsername;
+import com.example.notes.user.domain.PasswordHash;
+import com.example.notes.user.domain.User;
+import com.example.notes.user.domain.UserId;
 import com.example.notes.user.storage.CreateUserStorage;
 import com.example.notes.user.storage.ReadPasswordHashStorage;
 import com.example.notes.user.storage.ReadUserStorage;

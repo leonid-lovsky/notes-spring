@@ -1,9 +1,8 @@
 rootProject.name = 'notes'
 
-include 'core-validation'
-include 'core-model:common'
-include 'core-model:user'
-include 'core-model:note'
+include 'core:domain'
+include 'user:domain'
+include 'note:domain'
 include 'core-service:user'
 include 'core-service:note'
 include 'core-storage:user'

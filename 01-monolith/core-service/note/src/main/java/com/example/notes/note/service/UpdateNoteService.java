@@ -1,9 +1,9 @@
 package com.example.notes.note.service;
 
-import com.example.notes.note.model.NoteCreatorId;
-import com.example.notes.note.model.NoteContent;
-import com.example.notes.note.model.NoteId;
-import com.example.notes.note.model.NoteVersion;
+import com.example.notes.note.domain.NoteCreatorId;
+import com.example.notes.note.domain.NoteContent;
+import com.example.notes.note.domain.NoteId;
+import com.example.notes.note.domain.NoteVersion;
 
 public interface UpdateNoteService {
 

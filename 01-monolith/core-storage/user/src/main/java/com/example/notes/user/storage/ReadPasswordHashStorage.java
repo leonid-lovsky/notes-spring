@@ -1,7 +1,7 @@
 package com.example.notes.user.storage;
 
-import com.example.notes.user.model.PasswordHash;
-import com.example.notes.user.model.UserId;
+import com.example.notes.user.domain.PasswordHash;
+import com.example.notes.user.domain.UserId;
 
 import java.util.Optional;
 

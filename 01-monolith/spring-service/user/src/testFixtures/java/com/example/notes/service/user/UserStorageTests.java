@@ -1,9 +1,9 @@
 package com.example.notes.service.user;
 
-import com.example.notes.user.model.User;
-import com.example.notes.user.model.Password;
-import com.example.notes.user.model.PasswordHash;
-import com.example.notes.user.model.Username;
+import com.example.notes.user.domain.User;
+import com.example.notes.user.domain.Password;
+import com.example.notes.user.domain.PasswordHash;
+import com.example.notes.user.domain.Username;
 import com.example.notes.user.service.CreateUserService;
 import com.example.notes.user.service.UsernameTakenException;
 import com.example.notes.user.storage.CreateUserStorage;

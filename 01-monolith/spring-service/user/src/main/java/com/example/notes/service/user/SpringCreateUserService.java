@@ -1,18 +1,18 @@
 package com.example.notes.service.user;
 
-import com.example.notes.user.model.NormalizedUsername;
-import com.example.notes.user.model.Password;
-import com.example.notes.user.model.PasswordHash;
-import com.example.notes.user.model.User;
-import com.example.notes.user.model.UserId;
-import com.example.notes.user.model.Username;
+import com.example.notes.user.domain.NormalizedUsername;
+import com.example.notes.user.domain.Password;
+import com.example.notes.user.domain.PasswordHash;
+import com.example.notes.user.domain.User;
+import com.example.notes.user.domain.UserId;
+import com.example.notes.user.domain.Username;
 import com.example.notes.user.service.CreateUserService;
 import com.example.notes.user.service.UsernameTakenException;
 import com.example.notes.user.storage.CreateUserStorage;
 import com.example.notes.user.security.PasswordHasher;
 import com.example.notes.user.storage.ReadUserStorage;
 import com.example.notes.user.storage.UserCreation;
-import com.example.notes.user.model.UserCreatedAt;
+import com.example.notes.user.domain.UserCreatedAt;
 import org.springframework.stereotype.Service;
 import org.springframework.util.IdGenerator;
 

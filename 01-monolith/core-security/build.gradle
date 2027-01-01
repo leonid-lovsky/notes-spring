@@ -1,4 +1,4 @@
 dependencies {
-    api project(':core-model:user')
+    api project(':user:domain')
     api 'org.jspecify:jspecify'
 }

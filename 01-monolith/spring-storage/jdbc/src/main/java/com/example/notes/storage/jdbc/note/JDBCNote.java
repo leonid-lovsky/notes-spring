@@ -1,13 +1,13 @@
 package com.example.notes.storage.jdbc.note;
 
-import com.example.notes.note.model.NoteCreatorId;
-import com.example.notes.note.model.Note;
-import com.example.notes.note.model.NoteContent;
-import com.example.notes.note.model.NoteId;
+import com.example.notes.note.domain.NoteCreatorId;
+import com.example.notes.note.domain.Note;
+import com.example.notes.note.domain.NoteContent;
+import com.example.notes.note.domain.NoteId;
 import com.example.notes.storage.jdbc.JDBCConstants;
-import com.example.notes.note.model.NoteCreatedAt;
-import com.example.notes.note.model.NoteUpdatedAt;
-import com.example.notes.note.model.NoteVersion;
+import com.example.notes.note.domain.NoteCreatedAt;
+import com.example.notes.note.domain.NoteUpdatedAt;
+import com.example.notes.note.domain.NoteVersion;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;

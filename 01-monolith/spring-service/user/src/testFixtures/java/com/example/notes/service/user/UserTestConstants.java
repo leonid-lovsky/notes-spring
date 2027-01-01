@@ -1,7 +1,7 @@
 package com.example.notes.service.user;
 
-import com.example.notes.user.model.UserCreatedAt;
-import com.example.notes.user.model.PasswordHash;
+import com.example.notes.user.domain.UserCreatedAt;
+import com.example.notes.user.domain.PasswordHash;
 
 import java.time.Instant;
 

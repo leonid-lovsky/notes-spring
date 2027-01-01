@@ -1,16 +1,16 @@
 package com.example.notes.service.note;
 
-import com.example.notes.note.model.NoteCreatorId;
-import com.example.notes.note.model.Note;
-import com.example.notes.note.model.NoteContent;
-import com.example.notes.note.model.NoteId;
+import com.example.notes.note.domain.NoteCreatorId;
+import com.example.notes.note.domain.Note;
+import com.example.notes.note.domain.NoteContent;
+import com.example.notes.note.domain.NoteId;
 import com.example.notes.note.service.ReadNoteService;
 import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
 import com.example.notes.note.storage.NoteUpdate;
 import com.example.notes.note.storage.UpdateNoteStorage;
-import com.example.notes.note.model.NoteUpdatedAt;
-import com.example.notes.note.model.NoteVersion;
+import com.example.notes.note.domain.NoteUpdatedAt;
+import com.example.notes.note.domain.NoteVersion;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;

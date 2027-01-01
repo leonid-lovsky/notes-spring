@@ -1,13 +1,13 @@
 package com.example.notes.web.thymeleaf.note;
 
-import com.example.notes.note.model.NoteContent;
-import com.example.notes.web.thymeleaf.form.FieldRules;
+import com.example.notes.note.domain.NoteContent;
+import com.example.notes.web.thymeleaf.form.FieldValidator;
 import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;
 
 public class NoteFormValidator implements Validator {
 
-    private final FieldRules contentRules = new FieldRules("content", NoteContent.RULES);
+    private final FieldValidator contentValidator = new FieldValidator("content", NoteContent::new);
 
     @Override
     public boolean supports(Class<?> type) {
@@ -16,6 +16,6 @@ public class NoteFormValidator implements Validator {
 
     @Override
     public void validate(Object form, Errors errors) {
-        this.contentRules.check(errors);
+        this.contentValidator.validate(errors);
     }
 }

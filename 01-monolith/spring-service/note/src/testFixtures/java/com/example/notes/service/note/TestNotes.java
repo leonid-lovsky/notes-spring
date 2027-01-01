@@ -1,11 +1,11 @@
 package com.example.notes.service.note;
 
-import com.example.notes.note.model.Note;
-import com.example.notes.note.model.NoteCreatorId;
-import com.example.notes.note.model.NoteId;
+import com.example.notes.note.domain.Note;
+import com.example.notes.note.domain.NoteCreatorId;
+import com.example.notes.note.domain.NoteId;
 import com.example.notes.note.storage.CreateNoteStorage;
 import com.example.notes.note.storage.ReadNoteStorage;
-import com.example.notes.user.model.User;
+import com.example.notes.user.domain.User;
 
 import java.util.UUID;
 

@@ -1,7 +1,7 @@
 package com.example.notes.note.service;
 
-import com.example.notes.note.model.NoteCreatorId;
-import com.example.notes.note.model.Note;
+import com.example.notes.note.domain.NoteCreatorId;
+import com.example.notes.note.domain.Note;
 
 import java.util.List;
 
