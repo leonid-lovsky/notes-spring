@@ -1073,6 +1073,43 @@ The author asked on 25 December 2026 what else can be said of anti-patterns, sme
 
 **Opinion of the assistant.** Object-oriented and functional programming do not exclude each other: Martin calls them [orthogonal](https://blog.cleancoder.com/uncle-bob/2018/04/13/FPvsOO.html), the first giving calls that do not depend on what is called, the second functions that always give the same answer, and the project uses the first at its boundaries and the second in its centre. The strongest part of the project is what the compiler guards, the types and the direction of the dependencies; the weakest is the number of parts and of documents beside few functions. A further principle would add little now. The rules of access in 08 will be the first real load for all of them, so the best trial of the architecture is the next function, and not the next principle.
 
+### Every approach in its extreme form, the tests included
+
+The author asked on 1 January 2027 which approaches, principles and patterns can still be applied, the tests included, and named the measure: the project is an exercise, an experiment with the most radical interpretations, up to the extreme ones. What follows are observations and recommendations of the assistant; nothing is decided and no code was changed. The approaches in general are compared in the section above; here each is taken to its end, and the question is what the code still lacks.
+
+| Approach | Its extreme form | 01 today | What is missing |
+|---|---|---|---|
+| ports and adapters | the application works "without either a UI or a database"; a test and a storage in memory are adapters like any other, and the one in memory is the "most" important of them, in the words of [Cockburn](https://alistair.cockburn.us/hexagonal-architecture/) | three storages, all of which need a server | a storage in memory; the services are tested with Mockito instead |
+| functional core, imperative shell | the shell holds no decision: it reads, asks the core and writes, a [Humble Object](https://martinfowler.com/bliki/HumbleObject.html) | `SpringUpdateNoteService` has four `if`, and that an outdated edit becomes a note of its own is a rule of the domain that stands only there; `user/service/spring` has nine more | the decisions in `domain`, as functions without a port |
+| illegal states cannot be expressed | a note that somebody may not change cannot be passed to the storage, because the right is a type | `UpdateNoteStorage` accepts any `Note`, and the check is a line in `SpringReadNoteService` | the type that exists only after the check, recommended since 26 December 2026 |
+| readiness for microservices | a function knows no other one, its tests included | the common tests of the notes create a real user through `CreateUserService` | nothing but the removal, below |
+| the structure is checked | the rules hold for the tests as well, and each rule has an example that breaks it | `ApplicationCode` leaves the tests and the test fixtures out, so nobody noticed the row above; that a rule fails was tried by hand on a copy | rules for the tests, and a test of the rules |
+| DRY as one place for each piece of knowledge | a rule is described once and carried out through every interface and every storage | that an edit over an older version becomes a new note is written in four tests: of the service, of the storages, of the API and of the pages | one specification with a driver for each interface, below |
+| command-query separation | a command returns nothing | the actions return the changed record | belongs to 07 |
+| object calisthenics, nine rules of Jeff Bay, read in the [summary of William Durand](https://williamdurand.fr/2013/06/03/object-calisthenics/) | no `else`, every primitive and every collection in a type of its own, two fields in a class, no getters | no `else` and no bare primitive in the model; nine classes have three to five fields, and the lists are `List<Note>` | a type for the notes of a user, when it gets behaviour; "no getters" contradicts records and is not recommended |
+
+**The tests as a hexagon.** Dave Farley divides [acceptance tests](https://continuous-delivery.co.uk/downloads/ATDD%20Guide%2026-03-21.pdf) into four layers: the cases, a language of the domain, a driver for each channel, and the system. A case says "the user edits an older version" and never "fill in this field". Applied here in the extreme form, the cases are written once, and the drivers are the services, the pages and the API, each over every storage. The required identity of the interfaces would then no longer be confirmed by four similar tests that somebody keeps alike, but by one text that all of them carry out. What belongs to one interface alone stays in its own tests: the text kept in a refused form, the statuses, the fields of JSON. It departs from the rule that the tests of the web follow the Spring PetClinic; the reason would be a requirement that the PetClinic does not have, and the author has to decide it. `acceptance-tests` of 03 knows only the public API, so it would be one more driver and not a replacement.
+
+**What was tried on a copy on 1 January 2027:**
+
+| Trial | Result |
+|---|---|
+| the common tests of the notes with a random `NoteCreatorId` and without `user-domain` and `user-service` among their dependencies | 15 of 15 pass in all five combinations. The user was needed while the schema had a foreign key, which went on the same day; since then the dependency is a remainder |
+| a storage of the notes in memory, about 50 lines, under the same `NoteStorageTests`, the simultaneous changes included | 15 of 15 pass in one second, without Docker. So a substitute can be held to the contract of the real storages, which an answer written for Mockito never is |
+| mutation testing with PIT 1.31.1, its plugin for JUnit 5 1.2.3 and the Gradle plugin 1.19.0, over `note/service/spring` with only the tests in memory and `SpringUpdateNoteServiceTests` | works with JUnit 6, 12 seconds, 25 changes of the code: 16 noticed, 2 not noticed, 7 in lines that these two classes do not reach. The two: `SpringUpdateNoteService` and `SpringDeleteNoteService` may answer with an empty `Optional` where a note is expected. The tests of the pages and of the API were left out of the trial and may notice both |
+
+**Not recommended.** [jqwik](https://github.com/jqwik-team/jqwik), the library for tests with generated values: it calls itself in "pure maintenance mode", and since 1.10 it has an "Anti-AI Usage Clause", while the assistant writes a part of this project. Parameterized tests of JUnit stay in its place. The modules of the Java platform, `module-info.java`, were not tried; the modules of Gradle already keep a wrong dependency from compiling.
+
+**Recommended order**, each an experiment of its own, with the expectation written down before it and the price after it:
+
+1. the tests of the notes without the users, because this is a breach of the foundation and not an experiment;
+2. the storage in memory, for the tests alone, so that the rule of the real DBMS for the running application stays;
+3. the decisions and the right to a note in `domain`, so that no service holds an `if` about a rule; the largest gain, because a forgotten check then no longer compiles;
+4. one specification with drivers for the services, the pages and the API;
+5. PIT as the measure of the four, started by hand and not in every build.
+
+Where the extreme may break: in 3, whether a beginner still reads the way of an edit without an explanation; in 4, whether the common language hides too much of what a page does. Both are seen only in code.
+
 ### What the core gives to later technologies
 
 Weighed on 24 December 2026 by the assistant against the technologies of the plan; recommendations, not tried in code. The common gain is one: a new interface translates the same operations and the same outcomes and brings no rules of its own. With an outcome that the compiler requires to be answered, whether by a method for each case or by a `switch` without a `default` branch, a new outcome stops the compilation of every interface that does not answer it yet, so no interface forgets it.

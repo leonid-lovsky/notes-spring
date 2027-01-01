@@ -316,6 +316,7 @@ Rules in a text are read by the assistant but not enforced. If a check of the li
 | a check with Spring Modulith reported forty breaches, and all but one came from the settings of the check itself | the shared part had not been opened to the functions | a surprising number is first looked for in the check and then in the code |
 | "does the project work" was answered by the tests and then by starting it against real servers in all five combinations | the tests passed before, but the modules and the names of the jars were new | after a change of the structure the application is started as a user starts it, and its path is walked through |
 | forty-three names were changed to the style of Spring and changed back within the hour | a general wish, to follow the known conventions, was taken for the answer to a question about one rule of the author | a recorded rule of the author is given up only by words about this rule; a general wish fills what the rules leave open |
+| the common tests of the notes went on creating a user for hours after the foreign key that needed one had gone | the reviews and the rules of ArchUnit look at `src/main` and leave the test fixtures out | when a reason disappears, what it held is looked for in the tests and their dependencies as well |
 
 ### What slows the work
 
