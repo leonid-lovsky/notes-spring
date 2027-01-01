@@ -1,0 +1,7 @@
+dependencies {
+    implementation project(':core:domain')
+    implementation project(':note:domain')
+    implementation project(':note:storage')
+    implementation project(':spring-storage:jdbc')
+    implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
+}

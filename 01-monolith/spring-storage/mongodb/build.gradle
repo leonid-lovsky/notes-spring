@@ -1,8 +1,4 @@
 dependencies {
-    implementation project(':core:domain')
-    implementation project(':user:domain')
-    implementation project(':note:domain')
-    implementation project(':user:storage')
-    implementation project(':note:storage')
-    implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
+    implementation 'org.jspecify:jspecify'
+    runtimeOnly 'org.springframework.boot:spring-boot-starter-data-mongodb'
 }

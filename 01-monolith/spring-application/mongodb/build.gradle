@@ -17,6 +17,8 @@ dependencies {
     runtimeOnly project(':spring-service:configuration')
     runtimeOnly project(':spring-web:thymeleaf')
     runtimeOnly project(':spring-security')
+    runtimeOnly project(':user:storage:mongodb')
+    runtimeOnly project(':note:storage:mongodb')
     runtimeOnly project(':spring-storage:mongodb')
     runtimeOnly project(':spring-database:mongodb')
     testImplementation testFixtures(project(':user:service:spring'))

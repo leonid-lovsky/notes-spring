@@ -17,6 +17,8 @@ dependencies {
     runtimeOnly project(':spring-service:configuration')
     runtimeOnly project(':spring-web:thymeleaf')
     runtimeOnly project(':spring-security')
+    runtimeOnly project(':user:storage:jpa')
+    runtimeOnly project(':note:storage:jpa')
     runtimeOnly project(':spring-storage:jpa')
     runtimeOnly project(':spring-database:postgresql')
     runtimeOnly project(':spring-database:mysql')
