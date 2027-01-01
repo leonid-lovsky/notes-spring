@@ -89,7 +89,7 @@ In 01 the carrying out of a note stood in `service.note` and its storage in `sto
 | the names stay, `service` and `storage` are modules | no change | the modules are layers, and testing one function by itself is impossible |
 | the packages begin with the function: `note.service.spring`, `note.storage.jpa`; chosen | the module `note` holds all of its classes, and a later service takes one package whole | the classes move, and the rule that a module of Spring begins with its subject is given up |
 
-The modules of Gradle do not change: a module of Gradle is a technology, which can be replaced, and a package is a function. What several functions share keeps a package of its own: `storage.jpa` with the names of the columns, `service.configuration`, `security` and `web.thymeleaf`. To be considered in 05: whether the pages of a note belong to its module as well, and whether these shared packages are modules.
+The services got these names on 1 January 2027, in `user/service/spring` and `note/service/spring`; the storages have the former ones still. The modules of Gradle did not have to change for it: a module of Gradle is a technology, which can be replaced, and a package is a function. What several functions share keeps a package of its own: `storage.jpa` with the names of the columns, `service.configuration`, `security` and `web.thymeleaf`. To be considered in 05: whether the pages of a note belong to its module as well, and whether these shared packages are modules.
 
 The full name of a mapped class stands in every document of MongoDB, in the field `_class`; an earlier trial showed that a document with a former name is still read.
 
