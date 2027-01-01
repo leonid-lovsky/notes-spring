@@ -16,7 +16,7 @@ The author named the foundation of the project on 1 January 2027: hexagonal arch
 
 1. **Hexagonal architecture: the core does not know the world around it.** The core says what there is, what can be done and what is needed from outside. Everything outside, a page, an API, a storage or a library, is an adapter that depends on the core, never the other way round.
 2. **Ready for microservices: each function is whole and independent.** `user` and `note` do not know each other and refer to each other only by an identifier. The application starts as one process, a modular monolith, and a function becomes a service in 60 and 64, when there is a reason. What is required from 01 on is that this needs a new starting point and no rewriting of the function.
-3. **Every adapter is a Gradle module** of one function and one technology, such as `note/storage/jpa`. A starting point puts an application together by naming its modules, so an adapter is added, replaced or removed there and nowhere else, and a wrong dependency does not compile.
+3. **Every adapter is a Gradle module** of one function and one technology, such as `note/storage/jpa`, which Gradle calls `note-storage-jpa`. A starting point puts an application together by naming its modules, so an adapter is added, replaced or removed there and nowhere else, and a wrong dependency does not compile.
 
 **What checks it**
 
