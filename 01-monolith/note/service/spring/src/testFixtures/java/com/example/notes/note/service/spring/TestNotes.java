@@ -16,6 +16,11 @@ record TestNotes(CreateNoteStorage createNoteStorage, ReadNoteStorage readNoteSt
     private static final NoteContent CONTENT = new NoteContent("Купить молоко 😀");
     private static final NoteCreatedAt CREATED_AT = new NoteCreatedAt(Instant.parse("2026-12-19T10:15:30.123Z"));
 
+    NoteCreatorId newCreatorId() {
+        UUID creatorUUID = UUID.randomUUID();
+        return new NoteCreatorId(creatorUUID);
+    }
+
     Note newNote(NoteCreatorId creatorId) {
         UUID noteUUID = UUID.randomUUID();
         NoteId noteId = new NoteId(noteUUID);

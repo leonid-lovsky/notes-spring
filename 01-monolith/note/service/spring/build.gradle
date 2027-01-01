@@ -9,10 +9,8 @@ dependencies {
     implementation 'org.springframework:spring-context'
     testFixturesImplementation 'org.springframework.boot:spring-boot-starter-test'
     testFixturesImplementation project(':note-domain')
-    testFixturesImplementation project(':user-domain')
     testFixturesImplementation project(':note-service')
     testFixturesImplementation project(':note-storage')
-    testFixturesImplementation project(':user-service')
     testFixturesImplementation testFixtures(project(':core-service-spring'))
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

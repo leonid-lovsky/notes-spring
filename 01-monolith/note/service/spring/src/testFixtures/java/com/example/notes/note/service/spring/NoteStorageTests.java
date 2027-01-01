@@ -14,7 +14,6 @@ import com.example.notes.note.storage.NoteUpdate;
 import com.example.notes.note.storage.ReadNoteStorage;
 import com.example.notes.note.storage.ReadNotesStorage;
 import com.example.notes.note.storage.UpdateNoteStorage;
-import com.example.notes.user.service.CreateUserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,19 +52,16 @@ public abstract class NoteStorageTests {
     @Autowired
     private DeleteNoteService deleteNoteService;
 
-    private TestNoteCreators creators;
-
     private TestNotes notes;
 
     @BeforeEach
-    void prepareCreatorsAndNotes(@Autowired CreateUserService createUserService) {
-        this.creators = new TestNoteCreators(createUserService);
+    void prepareNotes() {
         this.notes = new TestNotes(this.createNoteStorage, this.readNoteStorage);
     }
 
     @Test
     void noteIsReadAsItWasCreated() {
-        NoteCreatorId creatorId = this.creators.newCreatorId();
+        NoteCreatorId creatorId = this.notes.newCreatorId();
         Note note = this.notes.createNote(creatorId);
 
         Optional<Note> found = this.readNoteStorage.readById(note.id());
@@ -75,7 +71,7 @@ public abstract class NoteStorageTests {
 
     @Test
     void onlyOneOfTwoSimultaneousNotesIsCreated() throws Exception {
-        NoteCreatorId creatorId = this.creators.newCreatorId();
+        NoteCreatorId creatorId = this.notes.newCreatorId();
         for (int round = 0; round < ROUNDS; round++) {
             Note note = this.notes.newNote(creatorId);
 
@@ -88,8 +84,8 @@ public abstract class NoteStorageTests {
 
     @Test
     void onlyNotesOfTheCreatorAreFound() {
-        NoteCreatorId creatorId = this.creators.newCreatorId();
-        NoteCreatorId otherCreatorId = this.creators.newCreatorId();
+        NoteCreatorId creatorId = this.notes.newCreatorId();
+        NoteCreatorId otherCreatorId = this.notes.newCreatorId();
         Note note = this.notes.createNote(creatorId);
         this.notes.createNote(otherCreatorId);
 
@@ -100,7 +96,7 @@ public abstract class NoteStorageTests {
 
     @Test
     void creationNeverOverwritesANote() {
-        NoteCreatorId creatorId = this.creators.newCreatorId();
+        NoteCreatorId creatorId = this.notes.newCreatorId();
         Note note = this.notes.createNote(creatorId);
         Note sameNote = new Note(note.id(), OTHER_CONTENT, note.creatorId(), note.createdAt());
 
@@ -113,7 +109,7 @@ public abstract class NoteStorageTests {
 
     @Test
     void noteIsReadAsItWasUpdated() {
-        NoteCreatorId creatorId = this.creators.newCreatorId();
+        NoteCreatorId creatorId = this.notes.newCreatorId();
         Note note = this.notes.createNote(creatorId);
         Note updatedNote = note.withContent(OTHER_CONTENT, NOTE_UPDATED_AT);
 
@@ -127,7 +123,7 @@ public abstract class NoteStorageTests {
 
     @Test
     void outdatedNoteReplacesNothing() {
-        NoteCreatorId creatorId = this.creators.newCreatorId();
+        NoteCreatorId creatorId = this.notes.newCreatorId();
         Note note = this.notes.createNote(creatorId);
         Note newerNote = note.withContent(OTHER_CONTENT, NOTE_UPDATED_AT);
         this.updateNoteStorage.update(newerNote);
@@ -142,7 +138,7 @@ public abstract class NoteStorageTests {
 
     @Test
     void updateNeverCreatesANote() {
-        NoteCreatorId creatorId = this.creators.newCreatorId();
+        NoteCreatorId creatorId = this.notes.newCreatorId();
         Note missingNote = this.notes.newNote(creatorId);
 
         NoteUpdate update = this.updateNoteStorage.update(missingNote);
@@ -153,7 +149,7 @@ public abstract class NoteStorageTests {
 
     @Test
     void onlyOneOfTwoSimultaneousUpdatesIsStored() throws Exception {
-        NoteCreatorId creatorId = this.creators.newCreatorId();
+        NoteCreatorId creatorId = this.notes.newCreatorId();
         for (int round = 0; round < ROUNDS; round++) {
             Note note = this.notes.createNote(creatorId);
             Note updatedNote = note.withContent(OTHER_CONTENT, NOTE_UPDATED_AT);
@@ -167,7 +163,7 @@ public abstract class NoteStorageTests {
 
     @Test
     void onlyTheVersionThatWasSeenIsUpdated() {
-        NoteCreatorId creatorId = this.creators.newCreatorId();
+        NoteCreatorId creatorId = this.notes.newCreatorId();
         Note note = this.notes.createNote(creatorId);
 
         Note first = this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, note.creatorId()).orElseThrow();
@@ -182,7 +178,7 @@ public abstract class NoteStorageTests {
 
     @Test
     void sameTextSentTwiceAtOnceIsSavedOnce() throws Exception {
-        NoteCreatorId creatorId = this.creators.newCreatorId();
+        NoteCreatorId creatorId = this.notes.newCreatorId();
         for (int round = 0; round < ROUNDS; round++) {
             Note note = this.notes.createNote(creatorId);
 
@@ -196,8 +192,8 @@ public abstract class NoteStorageTests {
 
     @Test
     void noteOfAnotherUserIsNotUpdated() {
-        NoteCreatorId creatorId = this.creators.newCreatorId();
-        NoteCreatorId otherCreatorId = this.creators.newCreatorId();
+        NoteCreatorId creatorId = this.notes.newCreatorId();
+        NoteCreatorId otherCreatorId = this.notes.newCreatorId();
         Note note = this.notes.createNote(creatorId);
 
         Optional<Note> savedNote = this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, otherCreatorId);
@@ -209,7 +205,7 @@ public abstract class NoteStorageTests {
 
     @Test
     void onlyTheDeletedNoteIsGone() {
-        NoteCreatorId creatorId = this.creators.newCreatorId();
+        NoteCreatorId creatorId = this.notes.newCreatorId();
         Note note = this.notes.createNote(creatorId);
         Note otherNote = this.notes.createNote(creatorId);
 
@@ -220,7 +216,7 @@ public abstract class NoteStorageTests {
 
     @Test
     void noteDeletedTwiceAtOnceIsGone() throws Exception {
-        NoteCreatorId creatorId = this.creators.newCreatorId();
+        NoteCreatorId creatorId = this.notes.newCreatorId();
         for (int round = 0; round < ROUNDS; round++) {
             Note note = this.notes.createNote(creatorId);
 
@@ -233,7 +229,7 @@ public abstract class NoteStorageTests {
 
     @Test
     void deletedNoteIsNotCreatedAgainByAnUpdate() {
-        NoteCreatorId creatorId = this.creators.newCreatorId();
+        NoteCreatorId creatorId = this.notes.newCreatorId();
         Note note = this.notes.createNote(creatorId);
         this.deleteNoteService.delete(note.id(), creatorId);
 
@@ -245,8 +241,8 @@ public abstract class NoteStorageTests {
 
     @Test
     void noteOfAnotherUserIsNotDeleted() {
-        NoteCreatorId creatorId = this.creators.newCreatorId();
-        NoteCreatorId otherCreatorId = this.creators.newCreatorId();
+        NoteCreatorId creatorId = this.notes.newCreatorId();
+        NoteCreatorId otherCreatorId = this.notes.newCreatorId();
         Note note = this.notes.createNote(creatorId);
 
         Optional<Note> deletedNote = this.deleteNoteService.delete(note.id(), otherCreatorId);

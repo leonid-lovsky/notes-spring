@@ -216,6 +216,5 @@ Later stages add interfaces, clients on other platforms, storages, brokers and a
 |---|---|
 | `core/web/thymeleaf` | the layout, the texts and the open addresses in `SecurityConfiguration` name pages of both functions |
 | `note/listener/spring` | the only place of the code where a function knows another one |
-| the test fixtures of `note/service/spring` | they depend on `user`, because `TestNoteCreators` signs up a user, although no foreign key asks for one; the rules of ArchUnit do not look at fixtures. The remedy is the first step of [the extreme form](docs/notes/architectural-approaches.md#every-approach-in-its-extreme-form-the-tests-included) |
 
 These are the places where the structure departs from the foundation. Mistakes that were found and questions that wait for a decision are in the open questions of [01-monolith/README.md](01-monolith/README.md#open-questions).
