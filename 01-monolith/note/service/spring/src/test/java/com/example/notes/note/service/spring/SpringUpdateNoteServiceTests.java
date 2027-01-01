@@ -31,7 +31,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-@SpringJUnitConfig({SpringUpdateNoteService.class, SpringReadNoteService.class, SpringCreateNoteService.class})
+@SpringJUnitConfig({SpringUpdateNoteService.class, SpringReadNoteService.class, SpringCreateNoteService.class, SpringCreateNoteWithNewIdService.class})
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class SpringUpdateNoteServiceTests {
 
@@ -57,11 +57,11 @@ class SpringUpdateNoteServiceTests {
     private UpdateNoteStorage updateNoteStorage;
 
     @TestBean
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings({"NullAway.Init", "unused"})
     private InstantSource instantSource;
 
     @TestBean
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings({"NullAway.Init", "unused"})
     private IdGenerator idGenerator;
 
     SpringUpdateNoteServiceTests(UpdateNoteService updateNoteService) {

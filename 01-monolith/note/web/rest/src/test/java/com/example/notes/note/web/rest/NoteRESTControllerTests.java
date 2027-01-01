@@ -9,7 +9,7 @@ import com.example.notes.note.domain.NoteCreatedAt;
 import com.example.notes.note.domain.NoteCreatorId;
 import com.example.notes.note.domain.NoteId;
 import com.example.notes.note.domain.NoteVersion;
-import com.example.notes.note.service.CreateNoteService;
+import com.example.notes.note.service.CreateNoteWithNewIdService;
 import com.example.notes.note.service.DeleteNoteService;
 import com.example.notes.note.service.ReadNoteService;
 import com.example.notes.note.service.ReadNotesService;
@@ -23,7 +23,6 @@ import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.util.IdGenerator;
 
 import java.time.Instant;
 import java.util.List;
@@ -59,7 +58,7 @@ class NoteRESTControllerTests {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private CreateNoteService createNoteService;
+    private CreateNoteWithNewIdService createNoteWithNewIdService;
 
     @MockitoBean
     private ReadNoteService readNoteService;
@@ -72,9 +71,6 @@ class NoteRESTControllerTests {
 
     @MockitoBean
     private DeleteNoteService deleteNoteService;
-
-    @MockitoBean
-    private IdGenerator idGenerator;
 
     @Test
     void listNotes() throws Exception {
@@ -96,8 +92,7 @@ class NoteRESTControllerTests {
 
     @Test
     void addNoteSuccess() throws Exception {
-        given(this.idGenerator.generateId()).willReturn(TEST_NOTE_ID);
-        given(this.createNoteService.create(NOTE_ID, CONTENT, CREATOR_ID)).willReturn(NOTE);
+        given(this.createNoteWithNewIdService.create(CONTENT, CREATOR_ID)).willReturn(NOTE);
 
         this.mockMvc.perform(post("/api/notes").contentType(MediaType.APPLICATION_JSON).content("{\"content\":\"Buy milk\"}"))
             .andExpect(status().isCreated())
@@ -110,7 +105,7 @@ class NoteRESTControllerTests {
         this.mockMvc.perform(post("/api/notes").contentType(MediaType.APPLICATION_JSON).content("{}"))
             .andExpect(status().isBadRequest());
 
-        verifyNoInteractions(this.createNoteService);
+        verifyNoInteractions(this.createNoteWithNewIdService);
     }
 
     @Test

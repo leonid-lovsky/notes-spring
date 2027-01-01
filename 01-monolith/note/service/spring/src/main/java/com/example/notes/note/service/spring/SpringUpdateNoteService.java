@@ -5,35 +5,31 @@ import com.example.notes.note.domain.Note;
 import com.example.notes.note.domain.NoteContent;
 import com.example.notes.note.domain.NoteId;
 import com.example.notes.note.service.ReadNoteService;
-import com.example.notes.note.service.CreateNoteService;
+import com.example.notes.note.service.CreateNoteWithNewIdService;
 import com.example.notes.note.service.UpdateNoteService;
 import com.example.notes.note.storage.NoteUpdate;
 import com.example.notes.note.storage.UpdateNoteStorage;
 import com.example.notes.note.domain.NoteUpdatedAt;
 import com.example.notes.note.domain.NoteVersion;
 import org.springframework.stereotype.Service;
-import org.springframework.util.IdGenerator;
 
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 class SpringUpdateNoteService implements UpdateNoteService {
 
     private final ReadNoteService readNoteService;
-    private final CreateNoteService createNoteService;
+    private final CreateNoteWithNewIdService createNoteWithNewIdService;
     private final UpdateNoteStorage updateNoteStorage;
-    private final IdGenerator idGenerator;
     private final InstantSource instantSource;
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    SpringUpdateNoteService(ReadNoteService readNoteService, CreateNoteService createNoteService, UpdateNoteStorage updateNoteStorage, IdGenerator idGenerator, InstantSource instantSource) {
+    SpringUpdateNoteService(ReadNoteService readNoteService, CreateNoteWithNewIdService createNoteWithNewIdService, UpdateNoteStorage updateNoteStorage, InstantSource instantSource) {
         this.readNoteService = readNoteService;
-        this.createNoteService = createNoteService;
+        this.createNoteWithNewIdService = createNoteWithNewIdService;
         this.updateNoteStorage = updateNoteStorage;
-        this.idGenerator = idGenerator;
         this.instantSource = instantSource;
     }
 
@@ -49,9 +45,7 @@ class SpringUpdateNoteService implements UpdateNoteService {
             return found;
         }
         if (outdated) {
-            UUID separateNoteUUID = this.idGenerator.generateId();
-            NoteId separateNoteId = new NoteId(separateNoteUUID);
-            Note separateNote = this.createNoteService.create(separateNoteId, content, creatorId);
+            Note separateNote = this.createNoteWithNewIdService.create(content, creatorId);
             return Optional.of(separateNote);
         }
         Instant now = this.instantSource.instant();
