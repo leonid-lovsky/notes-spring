@@ -169,7 +169,7 @@ Two parts of the architecture are untried, and a serious mistake is possible onl
 - **The change of a note with the expected version.** Done on 25 December 2026 with the `@Version` of each library, without a query of the project. In JPA the adapter saves a detached object that carries the version, which Hibernate compares with the stored one when it merges. The same tests pass in all five combinations: an outdated note, a missing one, and two changes at the same moment, of which one is stored in each of 20 attempts. Two differences are left that no caller can meet: Hibernate does not write a note in which nothing has changed, not even its date, and MongoDB replaces the whole document, while JPA and JDBC never write the creator and the date of creation again; `Note` offers no way to change either.
 - **An action on several records**, such as deleting a user with their notes. One operation of the storage changes one record, and nothing joins several of them, so a failure in the middle would leave a part of the data. MongoDB has no foreign keys either, and its documentation says that "standalone deployments do not support transactions", while the server of 01 is a standalone one, in the local container as well as in the command of the `README.md`. A common transaction would therefore need a replica set. To be decided before step 9.4 of 01.
 
-Accepted compromises: a new field changes `core`, three adapters and two schemas, as the dates have shown. `core` depends on no framework since 25 December 2026. The `UserDetailsService`, an adapter of sign-in, left `core` on 25 December 2026 for the module `spring-security`, which the pages and the REST API share until sign-in moves to `auth-server` in 43. The structure is reviewed again with the REST API, the second interface over the same services. Its comparison with the main architectural approaches and its evaluation are in [architectural-approaches.md](architectural-approaches.md).
+Accepted compromises: a new field changes `core`, three adapters and two schemas, as the dates have shown. `core` depends on no framework since 25 December 2026. The `UserDetailsService`, an adapter of sign-in, left `core` on 25 December 2026 for the module `spring-security`, which the pages and the REST API share until sign-in moves to `auth-server` in 46. The structure is reviewed again with the REST API, the second interface over the same services. Its comparison with the main architectural approaches and its evaluation are in [architectural-approaches.md](architectural-approaches.md).
 
 ### Proposed improvements
 
@@ -178,12 +178,12 @@ The structure needs no larger change: more modules or layers would only add code
 | | Proposal | What it gives | Price |
 |---|---|---|---|
 | 1 | a rule for the content of a note in `core`, a value object like `Username`: no character with the code zero and a maximum length that every store accepts | removes the only known difference between the stores | small; the length has to be chosen |
-| 2 | a check of `null` in the build, such as NullAway | the compiler finds a whole class of mistakes; the packages are `@NullMarked` already | a dependency of the build and perhaps corrections of the code |
+| 2 | a check of `null` in the build, such as NullAway; planned for 02 | the compiler finds a whole class of mistakes; the packages are `@NullMarked` already | a dependency of the build and perhaps corrections of the code |
 | 3 | an adapter that refuses to work inside a foreign transaction | a `@Transactional` added to a service by mistake fails at once and in every store, not only in PostgreSQL with a taken username | small, but an action on several records will need an exception |
 
 Recommended first is the rule of the content, before notes are created on a page. The tightest limit of its length is set by MongoDB, whose document may take [16 mebibytes](https://www.mongodb.com/docs/manual/reference/limits/) with all its fields, counted in bytes rather than characters.
 
-Types of their own for the username and the hash, put off to 76 at that time, and modules by function, put off to the stage of Spring Modulith, were both made in 01 since. Not recommended now is a common transaction prepared in advance, whose form only the deletion of an account will show.
+Types of their own for the username and the hash, put off to 79 at that time, and modules by function, put off to the stage of Spring Modulith, were both made in 01 since. Not recommended now is a common transaction prepared in advance, whose form only the deletion of an account will show.
 
 ## Checks on every layer
 
@@ -375,7 +375,7 @@ Part 2 added three more:
 - **A change with an expected version needs no query of its own in Spring Data JDBC.** Saving a mapped class whose version is the expected one updates the row only where the version matches, writes the version increased by one and otherwise throws `OptimisticLockingFailureException`, which the adapter reports as outdated. So the adapter has no SQL with the quotes of one DBMS. That the creator does not change is ensured by `@InsertOnlyProperty`, the counterpart of `updatable = false` in JPA.
 - **The setting of the time zone of MySQL is not needed**, as the section on [dates](#dates-in-universal-time) describes.
 
-The Gradle module that keeps JPA out of the domain and the services, and the check of `null` in the build, have not been tried, on the copy; 01 has the module now, while NullAway is still untried.
+The Gradle module that keeps JPA out of the domain and the services, and the check of `null` in the build, have not been tried, on the copy; 01 has the module now, and NullAway was tried later, as [Architectural approaches](architectural-approaches.md) says, and comes in 02.
 
 ## When the store is chosen
 
@@ -555,7 +555,7 @@ The author asked on 25 December 2026 to keep to the approach of both projects in
 | After a saved form | a redirect to the page of the record | the same |
 | Button for a change | a link on the page of the record | the same |
 | Data of the REST API | classes of their own, `OwnerDto` to answer and `OwnerFieldsDto` to receive, converted by a mapper | the same is meant for the REST API; an entity never goes into an answer |
-| Errors of the REST API | one `@ControllerAdvice` with `ProblemDetail` | `ProblemDetail` is planned for 20 |
+| Errors of the REST API | one `@ControllerAdvice` with `ProblemDetail` | `ProblemDetail` is planned for 23 |
 | A missing record | the PetClinic throws `IllegalArgumentException`, which it does not turn into `404` | `404` |
 | Interfaces in Java | `ClinicService` for all the entities, a repository for each entity | an interface for each action and each operation |
 | Saving | `save` creates or changes, by whether there is a number `id` | `Create` and `Update` apart, because the application gives the UUID, so its presence does not say whether the record is stored |
@@ -572,11 +572,11 @@ The author extended this on 25 December 2026 to the whole of `spring-web` and it
 | an identifier in the form that differs from the address is refused with a redirect | the address alone decides | the redirect would lose the typed text |
 | no protection against a newer change | the typed text becomes a new note, confirmed like any other | a decision of the author: no text is lost and no question is asked |
 | `CrashController` with `/oups` and its item in the menu | left out | it only shows what an error looks like, and nobody who writes notes needs it |
-| `CacheConfiguration`, the classes for native images | left out | the cache comes in 34, native images in 75 |
+| `CacheConfiguration`, the classes for native images | left out | the cache comes in 37, native images in 78 |
 | a logo and `petclinic.css` | Bootstrap and the icons of Font Awesome from WebJars | a decision of the author: no style sheet of the project; the look follows this application |
 | the message of the exception on the page of errors | left out | it shows a stranger the inside of the application |
 | the form of a record has no `action` and returns to its own address | the address stands in `th:action` | Thymeleaf adds the token against CSRF only to a form with `th:action`, and the PetClinic has no Spring Security |
-| a list is a table, and its rows are read in pages | a list of links, without pages | a note has one field to show; pages come in 04 |
+| a list is a table, and its rows are read in pages | a list of links, without pages | a note has one field to show; pages come in 07 |
 | no sign-in | pages of sign-up, sign-in and sign-out | they follow the documentation of Spring Security |
 | integration tests ask for a page with `RestClient` | `PageTests` works as a user in a browser with HtmlUnit, in every combination of storage and DBMS | identical behaviour with every storage is a requirement of the application |
 
@@ -592,11 +592,11 @@ The author then asked for a comparison of the whole application, which was made 
 | Transactions | those of Spring Data, `@Transactional` on two methods of reading | `@Transactional` on the methods of the service | those of Spring Data | an action writes one record, and a surrounding transaction would break the answer to a taken username in PostgreSQL |
 | Choice of the storage | JPA alone | a profile: `jdbc`, `jpa` or `spring-data-jpa` | a starting point for each | auto-configuration sees one storage only |
 | Choice of the DBMS | a profile, H2 by default | the same | a profile, MySQL by default | the application runs against a real server; H2 is an open question |
-| Connection | `${MYSQL_URL:…}` in the file of the profile, Docker Compose | the same | fixed values in the file of the profile; `SPRING_DATASOURCE_URL` replaces them without a placeholder | Docker Compose comes in 27, the environment in 28 |
+| Connection | `${MYSQL_URL:…}` in the file of the profile, Docker Compose | the same | fixed values in the file of the profile; `SPRING_DATASOURCE_URL` replaces them without a placeholder | Docker Compose comes in 30, the environment in 31 |
 | Schema | `schema.sql` for each DBMS, run at every start, with an index on the columns that are searched, such as `pets.owner_id` | the same | the same; `note.creator_uuid` is written as an index in PostgreSQL only, because MySQL creates one for a foreign key by itself | no example data, because users sign up themselves |
 | Sign-in | none | HTTP Basic with BCrypt, switched off by default, protection against CSRF off | a form, always on, protection against CSRF on, `DelegatingPasswordEncoder` | notes are private |
 | Tests of the storage | integration tests with MySQL and PostgreSQL | an abstract class with a subclass for each storage, H2 and HSQLDB in memory | an abstract class for each function with a subclass for each storage and DBMS | real servers of every DBMS |
-| Tools | Actuator, a cache, DevTools, a formatter, Checkstyle, JaCoCo | OpenAPI Generator, MapStruct, Swagger UI | none yet | Actuator comes in 24, the cache in 34, OpenAPI in 23; the formatter has no stage yet; DevTools and JaCoCo are to be considered |
+| Tools | Actuator, a cache, DevTools, a formatter, Checkstyle, JaCoCo | OpenAPI Generator, MapStruct, Swagger UI | none yet | Actuator comes in 27, the cache in 37, OpenAPI in 26; the formatter has no stage yet; DevTools and JaCoCo are to be considered |
 
 Beyond the parts of the table, these places would surprise a developer who knows the PetClinic or the common practice of Spring:
 
@@ -613,7 +613,7 @@ The PetClinic REST has changed as well: its controllers stand in packages by ver
 
 The interfaces of Java are the one place where the approach of the PetClinic REST contradicts an earlier decision of the author, SOLID on every level. `ClinicService` gives every controller the operations on every entity, and a later microservice would have to divide it. The author took the recommendation on 25 December 2026: the path of a request and the replaceable storage follow the REST project, and the interfaces stay divided by action.
 
-The REST project generates the interfaces of its controllers and the classes of its data from `openapi.yml`, with the OpenAPI Generator, and its mappers with MapStruct. Whether the description or the code comes first is open; it belongs to the REST API and to 23.
+The REST project generates the interfaces of its controllers and the classes of its data from `openapi.yml`, with the OpenAPI Generator, and its mappers with MapStruct. Whether the description or the code comes first is open; it belongs to the REST API and to 26.
 
 ## Sources
 

@@ -6,13 +6,13 @@ Spring Modulith treats the functions of one application as modules: it verifies 
 
 | Ability | What it needs | Stage |
 |---|---|---|
-| verification: no circles between modules, no access to the inside of another one | packages by function | 02 |
-| diagrams and tables of the modules, drawn from the code | the same | 02 |
-| `@ApplicationModuleTest`, which starts one module, and `Scenario`, which follows an event | events between two modules | 08 |
-| the event publication registry, which keeps an event until its listener succeeds | a listener after the commit, a transaction | 09 |
-| an endpoint that shows the modules | Spring Boot Actuator | 24 |
-| externalization, which sends chosen events to a broker | RabbitMQ, Apache Kafka | 57, 58 |
-| observability of the calls between modules | tracing | 59 |
+| verification: no circles between modules, no access to the inside of another one | packages by function | 05 |
+| diagrams and tables of the modules, drawn from the code | the same | 05 |
+| `@ApplicationModuleTest`, which starts one module, and `Scenario`, which follows an event | events between two modules | 11 |
+| the event publication registry, which keeps an event until its listener succeeds | a listener after the commit, a transaction | 12 |
+| an endpoint that shows the modules | Spring Boot Actuator | 27 |
+| externalization, which sends chosen events to a broker | RabbitMQ, Apache Kafka | 60, 61 |
+| observability of the calls between modules | tracing | 62 |
 
 Two abilities have no place yet, because no function asks for them: `Moments`, events for the passing of an hour or a day, and `ApplicationModuleInitializer`, code that a module runs at the start.
 
@@ -31,9 +31,40 @@ Until 31 December 2026 Spring Modulith was one stage, 39, as the last step befor
 | the registry after the emails, the verification in 39; recommended first | each stage answers one problem | the verification is tried late |
 | every ability where it has something to work on; chosen | all of Spring Modulith is tried, and as early as possible | a technology that is usually learnt later stands among the junior stages |
 
-The third option was withdrawn when the author asked to try as much of Spring Modulith as early as possible. The notifications moved from 12 to 08 for the same reason, right after the sharing of notes in 07, which is the first event that another user has to hear of.
+The third option was withdrawn when the author asked to try as much of Spring Modulith as early as possible. For the same reason the notifications moved forward to 11, right after the sharing of notes in 10, which is the first event that another user has to hear of.
 
-In 02 the verification finds hardly anything, because Gradle keeps the boundaries. Its use there is the diagrams and the guard over every later stage. jMolecules and ArchUnit have no place yet, but the neighbourhood of 02 suits them, because Spring Modulith is built on ArchUnit and runs the rules of jMolecules if they are present.
+In 05 the verification finds hardly anything, because Gradle keeps the boundaries. Its use there is the diagrams and the guard over every later stage.
+
+## The tools before it
+
+On 1 January 2027 the author asked to try the other tools of this family as well, together with Spring Modulith or before it. Each got a stage of its own before it, in the order in which they build on each other:
+
+| Stage | Tool | What it finds that the stage before it does not |
+|---|---|---|
+| 02 | Error Prone with NullAway | a `null` where none is allowed, when the code is compiled; the packages are `@NullMarked` already, and only the editor reads it |
+| 03 | ArchUnit | a breach of a rule of the project, such as a nested class or `Instant.now()` in `core` |
+| 04 | jMolecules with its rules for ArchUnit | a mistake in the model, such as a value that refers to an entity |
+| 05 | Spring Modulith | a circle between the functions and an access to the inside of one; it is built on ArchUnit and runs the rules of jMolecules by itself |
+
+One stage for all four was rejected, because a stage that does several things is split. The places after Spring Modulith, recommended by the assistant first, were rejected by the author.
+
+Tried on a copy of `09ad4768` whose base classes implement the interfaces of jMolecules 2.1.0, with its rules for ArchUnit in the version of the BOM 2026.0.0 and the starting point for JPA: the rules of jMolecules, five rules of our own and the verification of Spring Modulith find nothing in the code. A field of the type `Entity<Note, NoteId>` was then put into `NoteContent`: it compiled, the rules of jMolecules reported it, and so did Spring Modulith without being told of them. `Documenter` drew a diagram and a table for each module.
+
+The preparation for 04 goes on in 01 already: the author gives `core-model/common` interfaces with the names and the form of those of jMolecules.
+
+jMolecules itself has no logic. It is a vocabulary, and only what reads it is of use; its tools look for the types of `org.jmolecules`, so interfaces of the project with the same names are not seen by them. Two of its integrations are left out: the plugin for Byte Buddy, which turns the classes of the model into classes of JPA, against the separation of the model from the storage, and the module for Jackson, because the answers of the API get models of their own. Byte Buddy and Jackson themselves are in the application already, brought by Hibernate and by the starters of Spring Boot, and need no stage.
+
+Other tools of the family, looked at on the same day:
+
+| Task | Tools | Recommended |
+|---|---|---|
+| quality of the tests | JaCoCo, PIT | both, once the tests are complete; PIT changes the code and sees whether a test notices it |
+| quality of the code | SonarQube, PMD, SpotBugs | SonarQube alone, with the pipelines |
+| form of the code | Checkstyle, Spotless | one of them, in the stage that `CLAUDE.md` names and that has no place yet |
+| change of the code for a new version | OpenRewrite | when a stage moves to a new version of Spring Boot |
+| diagrams | PlantUML, Structurizr | PlantUML, whose format Spring Modulith writes |
+| generated code | Lombok, MapStruct | neither: records and plain conversions are enough |
+| the architecture as a graph | jQAssistant | not taken: it is little known, and ArchUnit does the same here |
 
 ## How it sees the code of 01
 
@@ -45,7 +76,7 @@ By default every package directly under `com.example.notes` is a module, and eve
 | the packages `model`, `service`, `storage` and `security` are open | 10, all about injection into the fields of the common tests of the storages |
 | the same, and the packages of the adapters begin with the function | 1, of the same kind |
 
-There is no circle and no real breach of a boundary. The open packages were named by one class in the tests, an `ApplicationModuleDetectionStrategy` with `NamedInterfaces.builder(...).recursive().matching(...)`, registered in `META-INF/spring.factories`, so `core` needs no annotation of Spring Modulith. The abilities that work in the running application, such as the endpoint of 24, need this class in the application itself, as the documentation says.
+There is no circle and no real breach of a boundary. The open packages were named by one class in the tests, an `ApplicationModuleDetectionStrategy` with `NamedInterfaces.builder(...).recursive().matching(...)`, registered in `META-INF/spring.factories`, so `core` needs no annotation of Spring Modulith. The abilities that work in the running application, such as the endpoint of 27, need this class in the application itself, as the documentation says.
 
 Not tried: the start of the application with the new packages, the starting points for JDBC and MongoDB, and a test of one module.
 
@@ -58,13 +89,13 @@ In 01 the carrying out of a note stood in `service.note` and its storage in `sto
 | the names stay, `service` and `storage` are modules | no change | the modules are layers, and testing one function by itself is impossible |
 | the packages begin with the function: `note.service.spring`, `note.storage.jpa`; chosen | the module `note` holds all of its classes, and a later service takes one package whole | the classes move, and the rule that a module of Spring begins with its subject is given up |
 
-The modules of Gradle do not change: a module of Gradle is a technology, which can be replaced, and a package is a function. What several functions share keeps a package of its own: `storage.jpa` with the names of the columns, `service.configuration`, `security` and `web.thymeleaf`. To be considered in 02: whether the pages of a note belong to its module as well, and whether these shared packages are modules.
+The modules of Gradle do not change: a module of Gradle is a technology, which can be replaced, and a package is a function. What several functions share keeps a package of its own: `storage.jpa` with the names of the columns, `service.configuration`, `security` and `web.thymeleaf`. To be considered in 05: whether the pages of a note belong to its module as well, and whether these shared packages are modules.
 
 The full name of a mapped class stands in every document of MongoDB, in the field `_class`; an earlier trial showed that a document with a former name is still read.
 
 ## What to watch
 
-- A listener with `@TransactionalEventListener` is [not invoked at all](https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html) without a transaction, unless `fallbackExecution` is set. The code of 01 declares no transaction, so 08 brings the first one.
-- MongoDB has transactions only as a replica set, and the registry says the same of its setting `spring.modulith.events.mongodb.transaction-management.enabled`. The server of MongoDB is started as one from 08 on, also in the tests.
+- A listener with `@TransactionalEventListener` is [not invoked at all](https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html) without a transaction, unless `fallbackExecution` is set. The code of 01 declares no transaction, so 11 brings the first one.
+- MongoDB has transactions only as a replica set, and the registry says the same of its setting `spring.modulith.events.mongodb.transaction-management.enabled`. The server of MongoDB is started as one from 11 on, also in the tests.
 - An event can be delivered twice, so a listener has to give the same result the second time.
-- The documentation calls the externalization of Spring Modulith a simple solution that lacks features of a real outbox; this is to be weighed in 57.
+- The documentation calls the externalization of Spring Modulith a simple solution that lacks features of a real outbox; this is to be weighed in 60.

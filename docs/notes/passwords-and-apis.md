@@ -23,7 +23,7 @@ What it costs, and why it does not stay:
 - a second factor and passkeys do not work with it;
 - BCrypt is slow on purpose, and the password is checked at every request, so each call pays for it. How much is to be measured.
 
-To be reconsidered, at the latest before a client that is not the project's own uses the API and before the API is reachable from the internet: the safer ways are described under "What is passed instead" and "What the standards define for the API", and the plan brings tokens in 43.
+To be reconsidered, at the latest before a client that is not the project's own uses the API and before the API is reachable from the internet: the safer ways are described under "What is passed instead" and "What the standards define for the API", and the plan brings tokens in 46.
 
 ## The rule
 
@@ -59,7 +59,7 @@ The mobile application of a bank asks for the password in its own window, which 
 - RFC 9700, section 2.4, forbids the exchange of a password for a token, "even if the client is benign".
 - "OAuth 2.0 for First-Party Applications" is written for this very case: an own application shows the sign-in itself and talks to a separate endpoint of the authorization server, not to the API of the data, and the server must verify that the application is its own. On 13 December 2026 it is a draft of the IETF, version 04, and not a standard.
 
-The project follows the published standards: the mobile client of 55 signs in through the browser, and the draft is not used while it is a draft.
+The project follows the published standards: the mobile client of 58 signs in through the browser, and the draft is not used while it is a draft.
 
 ## What is passed instead
 
@@ -126,13 +126,13 @@ The limit of the protection: a program can still ask a person for the password a
 
 ## What follows for the plan
 
-- 01 brings the REST API with HTTP Basic, as the exception allows; what remains of 19 is open.
-- 21 gives the acceptance tests the username and the password of a test user, which suits HTTP Basic.
-- 43 replaces HTTP Basic with tokens, the single change of the authentication method of the API. `acceptance-tests/README.md` obtains a token with the password grant, which RFC 9700 forbids and Spring Security 7 has removed, so the tests need another way from 43 on.
+- 01 brings the REST API with HTTP Basic, as the exception allows; what remains of 22 is open.
+- 24 gives the acceptance tests the username and the password of a test user, which suits HTTP Basic.
+- 46 replaces HTTP Basic with tokens, the single change of the authentication method of the API. `acceptance-tests/README.md` obtains a token with the password grant, which RFC 9700 forbids and Spring Security 7 has removed, so the tests need another way from 46 on.
 
 Open:
 
-1. When the password leaves the API: with the authorization server in 43 or earlier. An earlier option is Spring Authorization Server inside the application itself, moved out into `auth-server` in 43.
+1. When the password leaves the API: with the authorization server in 46 or earlier. An earlier option is Spring Authorization Server inside the application itself, moved out into `auth-server` in 46.
 2. How the acceptance tests get the token of a user: by signing in through the page as a person does, or by receiving a ready token from outside.
 
 Personal access tokens, which a user creates on a page and gives to a client, as GitHub offers, are an alternative to the authorization server. They keep the password out of the API too, and the client sends them as simply as a password, but their storage, page and revocation would be code of the project that OAuth 2.0 later replaces.
@@ -141,7 +141,7 @@ Personal access tokens, which a user creates on a page and gives to a client, as
 
 1. The user asked whether the REST API should be built at once, to have something against which the data of the public API and the models of the pages can be told apart. The assistant advised against it in 01, because there are no notes to serve yet, and proposed an earlier place in the plan.
 2. The user pointed out that sign-in, sign-up and sign-out should already be prepared for a public API, one of the most important parts of a public application. The code was read with this question; the findings are above.
-3. The user asked whether third-party applications should be kept from using passwords although many examples do so. The sources confirmed it. The assistant at first wanted to keep HTTP Basic for own clients and tests until 43.
+3. The user asked whether third-party applications should be kept from using passwords although many examples do so. The sources confirmed it. The assistant at first wanted to keep HTTP Basic for own clients and tests until 46.
 4. The user decided that the API gets no passwords at all. The assistant named the contradictions with the plan.
 5. The user noted that sign-in through Google or GitHub never lets an application see the password, and that a client application may record it; that leaving passwords out also prevents opening them to third parties by accident.
 6. The user extended the rule to every API and to internal needs. No objection was left, and the rule holds without exceptions.
