@@ -11,11 +11,6 @@ subprojects {
 
     version = '0.0.1-SNAPSHOT'
 
-    def uniqueModuleName = path.substring(1).replace(':', '-')
-    base {
-        archivesName = uniqueModuleName
-    }
-
     java {
         toolchain {
             languageVersion = JavaLanguageVersion.of(25)

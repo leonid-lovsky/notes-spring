@@ -1,6 +1,6 @@
 dependencies {
-    implementation project(':note:domain')
-    implementation project(':note:storage')
-    implementation project(':core:storage:jpa')
+    implementation project(':note-domain')
+    implementation project(':note-storage')
+    implementation project(':core-storage-jpa')
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 }

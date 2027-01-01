@@ -1,34 +1,71 @@
 rootProject.name = 'notes'
 
-include 'core:domain'
-include 'core:exception'
-include 'core:service:spring'
-include 'core:storage:jpa'
-include 'core:storage:jdbc'
-include 'core:storage:mongodb'
-include 'core:database:mysql'
-include 'core:database:postgresql'
-include 'core:database:mongodb'
-include 'core:web:thymeleaf'
-include 'user:domain'
-include 'user:service'
-include 'user:service:spring'
-include 'user:storage'
-include 'user:storage:jpa'
-include 'user:storage:jdbc'
-include 'user:storage:mongodb'
-include 'user:security'
-include 'user:security:spring'
-include 'user:web:thymeleaf'
-include 'note:domain'
-include 'note:service'
-include 'note:service:spring'
-include 'note:storage'
-include 'note:storage:jpa'
-include 'note:storage:jdbc'
-include 'note:storage:mongodb'
-include 'note:web:thymeleaf'
+include 'core-domain'
+include 'core-exception'
+include 'core-service-spring'
+include 'core-storage-jpa'
+include 'core-storage-jdbc'
+include 'core-storage-mongodb'
+include 'core-database-mysql'
+include 'core-database-postgresql'
+include 'core-database-mongodb'
+include 'core-web-thymeleaf'
 
-include 'core:application:jpa'
-include 'core:application:jdbc'
-include 'core:application:mongodb'
+include 'user-domain'
+include 'user-service'
+include 'user-service-spring'
+include 'user-storage'
+include 'user-storage-jpa'
+include 'user-storage-jdbc'
+include 'user-storage-mongodb'
+include 'user-security'
+include 'user-security-spring'
+include 'user-web-thymeleaf'
+
+include 'note-domain'
+include 'note-service'
+include 'note-service-spring'
+include 'note-storage'
+include 'note-storage-jpa'
+include 'note-storage-jdbc'
+include 'note-storage-mongodb'
+include 'note-web-thymeleaf'
+
+include 'core-application-jpa'
+include 'core-application-jdbc'
+include 'core-application-mongodb'
+
+project(':core-domain').projectDir = file('core/domain')
+project(':core-exception').projectDir = file('core/exception')
+project(':core-service-spring').projectDir = file('core/service/spring')
+project(':core-storage-jpa').projectDir = file('core/storage/jpa')
+project(':core-storage-jdbc').projectDir = file('core/storage/jdbc')
+project(':core-storage-mongodb').projectDir = file('core/storage/mongodb')
+project(':core-database-mysql').projectDir = file('core/database/mysql')
+project(':core-database-postgresql').projectDir = file('core/database/postgresql')
+project(':core-database-mongodb').projectDir = file('core/database/mongodb')
+project(':core-web-thymeleaf').projectDir = file('core/web/thymeleaf')
+
+project(':user-domain').projectDir = file('user/domain')
+project(':user-service').projectDir = file('user/service')
+project(':user-service-spring').projectDir = file('user/service/spring')
+project(':user-storage').projectDir = file('user/storage')
+project(':user-storage-jpa').projectDir = file('user/storage/jpa')
+project(':user-storage-jdbc').projectDir = file('user/storage/jdbc')
+project(':user-storage-mongodb').projectDir = file('user/storage/mongodb')
+project(':user-security').projectDir = file('user/security')
+project(':user-security-spring').projectDir = file('user/security/spring')
+project(':user-web-thymeleaf').projectDir = file('user/web/thymeleaf')
+
+project(':note-domain').projectDir = file('note/domain')
+project(':note-service').projectDir = file('note/service')
+project(':note-service-spring').projectDir = file('note/service/spring')
+project(':note-storage').projectDir = file('note/storage')
+project(':note-storage-jpa').projectDir = file('note/storage/jpa')
+project(':note-storage-jdbc').projectDir = file('note/storage/jdbc')
+project(':note-storage-mongodb').projectDir = file('note/storage/mongodb')
+project(':note-web-thymeleaf').projectDir = file('note/web/thymeleaf')
+
+project(':core-application-jpa').projectDir = file('core/application/jpa')
+project(':core-application-jdbc').projectDir = file('core/application/jdbc')
+project(':core-application-mongodb').projectDir = file('core/application/mongodb')
