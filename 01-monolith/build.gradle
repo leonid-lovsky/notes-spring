@@ -3,11 +3,13 @@ import org.springframework.boot.gradle.plugin.SpringBootPlugin
 plugins {
     id 'org.springframework.boot' version '4.2.0' apply false
     id 'io.spring.dependency-management' version '1.1.7' apply false
+    id 'net.ltgt.errorprone' version '5.2.0' apply false
 }
 
 subprojects {
     apply plugin: 'java-library'
     apply plugin: 'io.spring.dependency-management'
+    apply plugin: 'net.ltgt.errorprone'
 
     version = '0.0.1-SNAPSHOT'
 
@@ -27,6 +29,11 @@ subprojects {
         }
     }
 
+    dependencies {
+        errorprone 'com.google.errorprone:error_prone_core:2.54.0'
+        errorprone 'com.uber.nullaway:nullaway:0.14.4'
+    }
+
     tasks.withType(Test).configureEach {
         useJUnitPlatform()
     }
@@ -34,5 +41,10 @@ subprojects {
     def keepParameterNames = '-parameters'
     tasks.withType(JavaCompile).configureEach {
         options.compilerArgs.add(keepParameterNames)
+        options.errorprone {
+            error('NullAway')
+            option('NullAway:OnlyNullMarked', 'true')
+            option('NullAway:CustomContractAnnotations', 'org.springframework.lang.Contract')
+        }
     }
 }
