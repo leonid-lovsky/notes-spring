@@ -9,7 +9,6 @@ import com.example.notes.note.domain.NoteId;
 import com.example.notes.note.service.CreateNoteService;
 import com.example.notes.note.service.ReadNoteService;
 import com.example.notes.note.service.ReadNotesService;
-import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
 import com.example.notes.core.web.thymeleaf.security.SecurityConfiguration;
 import org.junit.jupiter.api.BeforeEach;
@@ -161,7 +160,7 @@ class NoteControllerTests {
 
     @Test
     void processUpdateFormSuccess() throws Exception {
-        given(this.updateNoteService.update(NOTE_ID, NoteVersion.INITIAL, CONTENT, CREATOR_ID)).willReturn(UpdateNoteOutcome.UPDATED);
+        given(this.updateNoteService.update(NOTE_ID, NoteVersion.INITIAL, CONTENT, CREATOR_ID)).willReturn(Optional.of(milk(NOTE_ID)));
 
         this.mockMvc.perform(post("/notes/{noteId}/edit", TEST_NOTE_ID).with(csrf()).param("version", "0").param("content", "Buy milk"))
             .andExpect(redirectedUrl("/notes/" + TEST_NOTE_ID))
@@ -183,8 +182,7 @@ class NoteControllerTests {
     @Test
     void processUpdateFormOutdated() throws Exception {
         NoteId otherNoteId = new NoteId(OTHER_NOTE_ID);
-        given(this.updateNoteService.update(NOTE_ID, NoteVersion.INITIAL, CONTENT, CREATOR_ID)).willReturn(UpdateNoteOutcome.OUTDATED);
-        given(this.createNoteService.create(otherNoteId, CONTENT, CREATOR_ID)).willReturn(milk(otherNoteId));
+        given(this.updateNoteService.update(NOTE_ID, NoteVersion.INITIAL, CONTENT, CREATOR_ID)).willReturn(Optional.of(milk(otherNoteId)));
 
         this.mockMvc.perform(post("/notes/{noteId}/edit", TEST_NOTE_ID).with(csrf()).param("version", "0").param("content", "Buy milk"))
             .andExpect(redirectedUrl("/notes/" + OTHER_NOTE_ID))
@@ -193,7 +191,7 @@ class NoteControllerTests {
 
     @Test
     void processUpdateFormNotFound() throws Exception {
-        given(this.updateNoteService.update(NOTE_ID, NoteVersion.INITIAL, CONTENT, CREATOR_ID)).willReturn(UpdateNoteOutcome.NOT_FOUND);
+        given(this.updateNoteService.update(NOTE_ID, NoteVersion.INITIAL, CONTENT, CREATOR_ID)).willReturn(Optional.empty());
 
         this.mockMvc.perform(post("/notes/{noteId}/edit", TEST_NOTE_ID).with(csrf()).param("version", "0").param("content", "Buy milk"))
             .andExpect(status().isNotFound());

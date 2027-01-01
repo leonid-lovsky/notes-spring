@@ -7,7 +7,6 @@ import com.example.notes.note.domain.NoteId;
 import com.example.notes.note.service.CreateNoteService;
 import com.example.notes.note.service.ReadNoteService;
 import com.example.notes.note.service.ReadNotesService;
-import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
 import com.example.notes.note.domain.NoteVersion;
 import org.springframework.http.HttpStatus;
@@ -122,18 +121,11 @@ class NoteController {
         Long seenVersionNumber = Objects.requireNonNullElse(noteForm.getVersion(), UNKNOWN_VERSION);
         NoteVersion seenVersion = new NoteVersion(seenVersionNumber);
         NoteId noteId = new NoteId(noteUUID);
-        UpdateNoteOutcome outcome = this.updateNoteService.update(noteId, seenVersion, content, creatorId);
-        if (outcome == UpdateNoteOutcome.NOT_FOUND) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
-        if (outcome == UpdateNoteOutcome.OUTDATED) {
-            UUID separateNoteUUID = this.idGenerator.generateId();
-            NoteId separateNoteId = new NoteId(separateNoteUUID);
-            Note separateNote = this.createNoteService.create(separateNoteId, content, creatorId);
-            redirectAttributes.addFlashAttribute("message", "note.created");
-            return "redirect:/notes/" + separateNote.id().value();
-        }
-        redirectAttributes.addFlashAttribute("message", "note.updated");
-        return "redirect:/notes/{noteId}";
+        Note savedNote = this.updateNoteService.update(noteId, seenVersion, content, creatorId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        boolean sameNote = savedNote.id().equals(noteId);
+        String message = sameNote ? "note.updated" : "note.created";
+        redirectAttributes.addFlashAttribute("message", message);
+        return "redirect:/notes/" + savedNote.id().value();
     }
 }

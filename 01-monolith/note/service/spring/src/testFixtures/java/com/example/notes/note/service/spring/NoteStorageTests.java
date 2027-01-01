@@ -4,7 +4,6 @@ import com.example.notes.note.domain.NoteUpdatedAt;
 import com.example.notes.note.domain.Note;
 import com.example.notes.note.domain.NoteContent;
 import com.example.notes.note.domain.NoteCreatorId;
-import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
 import com.example.notes.note.storage.CreateNoteStorage;
 import com.example.notes.note.storage.NoteCreation;
@@ -168,11 +167,13 @@ public abstract class NoteStorageTests {
         User creator = this.users.createUser();
         Note note = this.notes.createNote(creator);
 
-        UpdateNoteOutcome first = this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, note.creatorId());
-        UpdateNoteOutcome second = this.updateNoteService.update(note.id(), note.version(), note.content(), note.creatorId());
+        Note first = this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, note.creatorId()).orElseThrow();
+        Note second = this.updateNoteService.update(note.id(), note.version(), note.content(), note.creatorId()).orElseThrow();
 
-        assertThat(first).isEqualTo(UpdateNoteOutcome.UPDATED);
-        assertThat(second).isEqualTo(UpdateNoteOutcome.OUTDATED);
+        assertThat(first.id()).isEqualTo(note.id());
+        assertThat(first.version()).isEqualTo(this.notes.storedNote(note).version());
+        assertThat(second.id()).isNotEqualTo(note.id());
+        assertThat(this.notes.storedNote(second).content()).isEqualTo(note.content());
         assertThat(this.notes.storedNote(note).content()).isEqualTo(OTHER_CONTENT);
     }
 
@@ -182,10 +183,10 @@ public abstract class NoteStorageTests {
         for (int round = 0; round < ROUNDS; round++) {
             Note note = this.notes.createNote(creator);
 
-            TwiceAtOnce<UpdateNoteOutcome> twiceAtOnce = new TwiceAtOnce<>(() -> this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, note.creatorId()));
-            List<UpdateNoteOutcome> outcomes = twiceAtOnce.outcomes();
+            TwiceAtOnce<Optional<Note>> twiceAtOnce = new TwiceAtOnce<>(() -> this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, note.creatorId()));
+            List<Optional<Note>> savedNotes = twiceAtOnce.outcomes();
 
-            assertThat(outcomes).containsExactly(UpdateNoteOutcome.UPDATED, UpdateNoteOutcome.UPDATED);
+            assertThat(savedNotes).containsExactly(Optional.of(note), Optional.of(note));
             assertThat(this.notes.storedNote(note).content()).isEqualTo(OTHER_CONTENT);
         }
     }
@@ -197,10 +198,10 @@ public abstract class NoteStorageTests {
         Note note = this.notes.createNote(creator);
         NoteCreatorId otherCreatorId = new NoteCreatorId(otherUser.id().value());
 
-        UpdateNoteOutcome outcome = this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, otherCreatorId);
+        Optional<Note> savedNote = this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, otherCreatorId);
 
         Note sameNote = this.notes.storedNote(note);
-        assertThat(outcome).isEqualTo(UpdateNoteOutcome.NOT_FOUND);
+        assertThat(savedNote).isEmpty();
         assertThat(sameNote).usingRecursiveComparison().isEqualTo(note);
     }
 }
