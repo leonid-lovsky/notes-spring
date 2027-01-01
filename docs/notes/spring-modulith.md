@@ -124,7 +124,7 @@ Two technologies in one application were tried afterwards, the users with JPA in
 
 ## One structure for the four aims
 
-On 1 January 2027 the author asked how the blueprint that they had brought, compared in [How an entity holds its own fields](entity-attributes.md#a-blueprint-compared-with-the-project), can prepare the project for Spring Modulith, for jMolecules with ArchUnit, for microservices and for adapters as modules of Gradle. One rule serves all four: the function comes first, then the layer, then the technology, and the path of a module is its package. The blueprint has the same order; its `application/port/in` is `service` here, its `adapter/out/persistence/jpa` is `storage/jpa`, and its directory to be deleted is a line in a starting point.
+On 1 January 2027 the author asked how the blueprint that they had brought, compared in [How an entity holds its own fields](entity-attributes.md#a-blueprint-compared-with-the-project), can prepare the project for Spring Modulith, for jMolecules with ArchUnit, for microservices and for adapters as modules of Gradle. The author made these aims, with hexagonal architecture, the foundation of the project on the same day, described in [CLAUDE.md](../../CLAUDE.md#the-foundation). One rule serves all four: the function comes first, then the layer, then the technology, and the path of a module is its package. The blueprint has the same order; its `application/port/in` is `service` here, its `adapter/out/persistence/jpa` is `storage/jpa`, and its directory to be deleted is a line in a starting point.
 
 | Aim | What it asks for | State on 1 January 2027 |
 |---|---|---|

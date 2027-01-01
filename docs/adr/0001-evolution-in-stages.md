@@ -8,6 +8,8 @@ The goal is to learn Spring technologies and to demonstrate them to employers on
 
 ## Decision
 
+The structure of every stage rests on the five points of "The foundation" in [CLAUDE.md](../../CLAUDE.md#the-foundation), named by the author on 1 January 2027: hexagonal architecture, functions ready to become microservices, every adapter a Gradle module, jMolecules with ArchUnit, and Spring Modulith. The functions stay in one process until 60, because a service costs the network, its failures and the common transaction, while a boundary inside one process costs nothing of this.
+
 The project is a sequence of independent applications in one repository, built strictly one after another. The first is an elementary monolith with server-rendered pages; each following stage starts as a copy of the previous one and adds one atomic step — a technology, a pattern or a function — motivated by a problem of the previous stage. Every requirement of the application is a visible stage of its own.
 
 The REST API appears in 01, gets its error format in 23 and is fixed by the acceptance tests in 24. From then on it grows only by addition; only the authentication method changes once, in 46, and GraphQL in 73 adds a second API without changing the REST API. One black-box suite in `acceptance-tests/` runs against every stage from 24 over HTTP only and knows nothing about the implementation.

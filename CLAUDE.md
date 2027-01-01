@@ -8,6 +8,46 @@ The application is the same in every stage: notes written in Markdown, users wit
 
 The code and the documentation of the previous attempt of the project are kept under the tag `legacy-2026-11` and serve as a reference only.
 
+## The foundation
+
+The author named the foundation of the project on 1 January 2027: hexagonal architecture, readiness for microservices, every adapter a Gradle module, jMolecules with ArchUnit, and Spring Modulith. Every other decision about the structure is measured by it. The first three say how the application is built, the last two check that it stays so.
+
+**How it is built**
+
+1. **Hexagonal architecture: the core does not know the world around it.** The core says what there is, what can be done and what is needed from outside. Everything outside, a page, an API, a storage or a library, is an adapter that depends on the core, never the other way round.
+2. **Ready for microservices: each function is whole and independent.** `user` and `note` do not know each other and refer to each other only by an identifier. The application starts as one process, a modular monolith, and a function becomes a service in 60 and 64, when there is a reason. What is required from 01 on is that this needs a new starting point and no rewriting of the function.
+3. **Every adapter is a Gradle module** of one function and one technology, such as `note/storage/jpa`. A starting point puts an application together by naming its modules, so an adapter is added, replaced or removed there and nowhere else, and a wrong dependency does not compile.
+
+**What checks it**
+
+4. **jMolecules names, ArchUnit checks.** jMolecules gives the names of domain-driven design, aggregate, value and identifier, to the types of the model; ArchUnit checks the rules about them and the rules of the project that the compiler cannot see.
+5. **Spring Modulith looks at the functions.** It checks that they meet only through `domain` and `service`, draws them, tests one at a time and carries the events between them.
+
+One rule of the structure serves all five: the function first, then the layer, then the technology, and the path of a module is its package.
+
+```
+note/                       the function
+    domain/                 what a note is
+    service/                what can be done with it
+        spring/             how it is done
+    storage/                what is needed of a storage
+        jpa/  jdbc/  mongodb/
+```
+
+Each point has a question that is answered by a trial and not by an opinion:
+
+| Point | Question |
+|---|---|
+| hexagonal architecture | does a new technology leave every file of the core as it is? |
+| microservices | does an application start with one function alone? |
+| adapters | does replacing one change only the list of modules and the settings of a starting point? |
+| jMolecules, ArchUnit | does a test fail when a rule is broken on purpose? |
+| Spring Modulith | does the verification find no circle and no access to the inside of a function? |
+
+What follows from the order: the structure has to hold without the tools, so the checks may be removed and the application stays as it is. The tools come in 03 to 05, and the structure is prepared for them in 01. The modules that are no adapter of one function are named as such: `core/domain`, which every function uses; `spring-storage`, `spring-service/configuration` and `spring-database`, which adapters share; `spring-web/thymeleaf`, one site for all functions; and the starting points. When two points pull apart, the independence of the core comes first and that of the functions second, and the price is written down.
+
+Not reached yet: one schema with a foreign key from a note to its user ties the two functions in the database, `spring-security` is not under its function, and the place of the controllers of the REST API is open. The trials behind this section are in `docs/notes/spring-modulith.md`, "One structure for the four aims".
+
 ## Stages
 
 Every stage is a standalone application in its own directory. The first stage is always `01-monolith`; every following stage starts as a copy of the previous one and adds one key step, motivated by a problem of the previous stage. A directory is named after the full official name of the key technology of its stage, in lower case with hyphens and without abbreviations (`docker-compose`, `spring-boot-actuator`, `spring-cloud-gateway`); a stage whose step is a pattern or a function is named after the full name of that pattern or function (`command-query-separation`, `saga`, `in-app-notifications`, `email-verification`); only `monolith` names the baseline. Patterns and supporting practices — contract tests, failure tests, page tests — belong to the stage of the step that introduces them. The number of stages is not limited, and the levels may have different numbers of stages. The order of the stages that are not yet built is flexible: an argument about a stage is weighed on its merits, and a better order changes the plan rather than being rejected because of the current one. Each stage is described in its `README.md`; the reasoning behind the whole sequence is in `docs/adr/0001-evolution-in-stages.md`.

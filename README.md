@@ -4,13 +4,21 @@ One application — notes in Markdown with users, sharing, collaborative editing
 
 The REST API belongs to 01 as well, which the table below does not show yet, next to JPA, JDBC and MongoDB: what remains of 22, 80 and 81 is an open question of ADR 0001. The REST API is fixed by the acceptance tests in 24; from then on it grows only by addition, and only the authentication method changes once, in 46. Until then the API uses HTTP Basic, a temporary exception from the rule that the password of a user never passes through an API ([docs/notes/passwords-and-apis.md](docs/notes/passwords-and-apis.md)). From 36 every stage is ready to be deployed on Amazon Web Services, with the deployment switched off until it is needed.
 
+The structure rests on five points, described in [CLAUDE.md](CLAUDE.md#the-foundation):
+
+- hexagonal architecture: the core does not know the technologies around it;
+- each function, such as users or notes, is whole and independent, so that it can become a microservice later;
+- every adapter is a Gradle module, and a starting point chooses the modules of an application;
+- jMolecules names the concepts of the domain, and ArchUnit checks the rules, from 03 and 04 on;
+- Spring Modulith checks the boundaries between the functions, from 05 on.
+
 The code follows the principles of object-oriented programming, SOLID, KISS and DRY, the security follows OWASP ASVS 5.0.0, and the way the system is built and run reaches The Twelve-Factor App in 31.
 
 Status: the plan is complete; work on 01 is in progress.
 
 | # | Project | Change | Level |
 |---|---|---|---|
-| 01 | [monolith](01-monolith) | notes and accounts in the browser, each managed only by its owner, the user model with its rules, sign-up and sign-in through a form, form validation, pages in English and Russian: Gradle, Spring MVC, Thymeleaf, Jakarta Validation, Spring Security, a storage port with Spring Data JPA on Hibernate, Spring Data JDBC and Spring Data MongoDB, each in a Gradle module, on PostgreSQL, MySQL or MongoDB, with a starting point for each technology of storage and the DBMS chosen at the start, MySQL by default, the server in a Docker container, the schema from `schema-postgresql.sql` or `schema-mysql.sql`; tests with every storage with Testcontainers | junior |
+| 01 | [monolith](01-monolith) | notes and accounts in the browser, each managed only by its owner, the user model with its rules, sign-up and sign-in through a form, form validation, pages in English and Russian: Gradle, Spring MVC, Thymeleaf, Spring Security, a storage port with Spring Data JPA on Hibernate, Spring Data JDBC and Spring Data MongoDB, each in a Gradle module, on PostgreSQL, MySQL or MongoDB, with a starting point for each technology of storage and the DBMS chosen at the start, MySQL by default, the server in a Docker container, the schema from `schema-postgresql.sql` or `schema-mysql.sql`; tests with every storage with Testcontainers | junior |
 | 02 | [nullaway](02-nullaway) | `null` checked by the compiler in every package, with Error Prone and NullAway | junior |
 | 03 | [archunit](03-archunit) | the rules of the architecture of the project checked by tests | junior |
 | 04 | [jmolecules](04-jmolecules) | the concepts of domain-driven design named in the code, their rules checked by ArchUnit | junior |
