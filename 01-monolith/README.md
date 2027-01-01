@@ -10,7 +10,7 @@ The state of the work, updated when a step begins and when it is finished. The a
 |---|---|
 | Milestone | 1, the application grows |
 | Function | the minimum viable product is built: [what it includes](../CLAUDE.md#the-minimum-viable-product) |
-| In progress | nothing. On 1 January 2027 the structure was finished, NullAway, ArchUnit, jMolecules and Spring Modulith were added, and after them deleting a note, the account and the REST API, each tested in all five combinations. On the evening of the same day every kind of test of Spring that the stage can use was added |
+| In progress | nothing. On 1 January 2027 the structure was finished, NullAway, ArchUnit, jMolecules and Spring Modulith were added, and after them deleting a note, the account and the REST API, each tested in all five combinations. On the evening of the same day every kind of test of Spring that the stage can use was added, the update of a note was divided into two actions, and the records of the API hide their content |
 | Next action | the author reads the new code, from the deletion of a note through the account to the REST API, and asks about every line that is not clear. It was written by the assistant in one go, and nothing enters the project for good that the author cannot explain |
 | Whose action | the author reads; the assistant explains, simplifies or removes |
 | Done when | the author can say of each part why it is needed |

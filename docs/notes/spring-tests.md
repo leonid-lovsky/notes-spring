@@ -22,7 +22,7 @@ Every combination of a storage and a DBMS that exists is tested through the whol
 | one function by itself: `UserFunctionTests`, `NoteFunctionTests` | no, 4 | yes | no, 4 | no, 4 | no, 4 |
 | mock environment, form sign-in and sign-out | no, 5 | no, 5 | no, 5 | no, 5 | yes |
 | started by `main` | no, 5 | no, 5 | no, 5 | no, 5 | yes |
-| boundaries and rules: `ModularityTests`, `ArchitectureTests` | once for JPA | – | once for JDBC | – | yes |
+| boundaries: `ModularityTests`; rules: `ArchitectureRules`, run by `JPAArchitectureTests`, `JDBCArchitectureTests`, `MongoDBArchitectureTests` | once for JPA | – | once for JDBC | – | yes |
 
 1. The slice shows that a storage works without the rest of the application, and one DBMS is enough for that; the other one is reached by `NoteStorageTests` and `UserStorageTests`.
 2. The schema does not know which technology reads it, so it is tested once for each DBMS, in `user/database` and `note/database`.
@@ -54,7 +54,7 @@ Every module with its own tests. A module whose tests stand elsewhere names the 
 | `core/application/jpa`, `jdbc`, `mongodb` | the combinations of the table above | – |
 | `core/service/spring`, `core/storage/jpa`, `core/storage/mongodb`, `core/database/*`, `core/web/messages` | none: only settings, containers and texts | every test of a combination that uses them |
 | `core/exception`, `user/service`, `note/service`, `user/storage`, `note/storage`, `user/security` | none: interfaces, exceptions and the values that they pass | their implementations |
-| `core/archunit`, `core/modulith` | none: they are checks themselves | `ModularityTests`, `ArchitectureTests` |
+| `core/archunit`, `core/modulith` | none: they are checks themselves | the starting points, which run them |
 
 ## Slices of Spring Boot
 
