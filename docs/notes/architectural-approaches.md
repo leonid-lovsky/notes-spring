@@ -415,7 +415,7 @@ Observations of the assistant after the change:
 
 **A private main constructor of `Entity`.** Asked by the author on 27 December 2026, while `Entity` was an abstract class, and tried on a copy: it does not compile, because `Note` and `User` pass the four stored fields to it, and a class cannot reach a private constructor of its ancestor. `protected` already lets only the heirs in. A closed constructor would protect against wrong data, and the constructor refuses them itself; it would also be the private constructor that the project avoids.
 
-**Other projects and the sources, compared for `common`.** Opened on 27 December 2026 at the wish of the author:
+**Other projects and the sources, compared for `common`.** Opened on 27 December 2026 at the wish of the author; the column "Here" describes the base before 1 January 2027, when [interfaces after jMolecules](entity-attributes.md#on-the-way-to-the-types-of-jmolecules) took its place:
 
 | Question | What was found | Here |
 |---|---|---|

@@ -18,7 +18,7 @@ Since 31 December 2026 the author prepares `core` for the migration to jMolecule
 | the version, the two dates and their order | `NoteVersion`, `NoteCreatedAt`, `NoteUpdatedAt`, the same three for a user, and the constructors of `Note` and `User` | the same three types and the same checks stand twice |
 | a change keeps the identifier, the creator, the version and the date of creation | `Note.withContent(content, updatedAt)` | each later change writes it again |
 
-What was gained: a note is a `Note` and not an `Entity<Note, NoteId>`, its fields are read without `attributes()`, and 04 changes the imports only. `getId()` of jMolecules stands beside `id()` of the record. Left over, for the author to decide: `Validatable` of `core-validation` and the dependency of `common` on `core-validation` are used by nothing.
+What was gained: a note is a `Note` and not an `Entity<Note, NoteId>`, its fields are read without `attributes()`, and 04 changes the imports only. `getId()` of jMolecules stands beside `id()` of the record. `Validatable` is gone, because a record checks itself in its constructor, and `common` depends on `core-validation` no more.
 
 These repetitions have one cause: the interfaces took the place of the classes that hold the checks, although jMolecules asks for no such exchange. An interface of jMolecules says what a class is, and a class can say it and check itself as well. Tried on 31 December 2026 on a copy of `09ad4768` with `jmolecules-ddd` 2.1.0:
 
@@ -32,9 +32,39 @@ public record Entity<T extends Record & Validatable, ID extends EntityId>(...) i
 
 | Option | Gain | Price |
 |---|---|---|
-| interfaces in place of the classes, as begun | `common` is short and reads like jMolecules | every guarantee of the list above needs a new place, and a record has to remember to call its rules, which the project does not rely on |
-| the former classes, which implement the interfaces of jMolecules when the library comes; recommended, not decided | all guarantees stay, three declarations and one method are the whole migration, and nothing has to be prepared now | the simple names are the same, so the interfaces are written with their package; `core` gets a second library beside JSpecify |
+| interfaces in place of the classes, as begun; in the code since 1 January 2027 | `common` is short and reads like jMolecules | every guarantee of the list above needs a new place, and a record has to remember to call its rules, which the project does not rely on |
+| the former classes, which implement the interfaces of jMolecules when the library comes; recommended before the change, not chosen | all guarantees stay, three declarations and one method are the whole migration, and nothing has to be prepared now | the simple names are the same, so the interfaces are written with their package; `core` gets a second library beside JSpecify |
 | the former classes, which implement interfaces of the project's own until then | the words of jMolecules are in the code before the library | four empty files that say nothing new, and other names for them or for the classes |
+
+### Where domain-driven design puts the check
+
+Asked by the author on 1 January 2027: whether the check belongs in the constructor. What is asked for is the outcome, an object that breaks its own rules does not exist; the constructor is the plainest way, because nobody can pass it by.
+
+- The [reference of Eric Evans](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf) wants the invariants of an aggregate defined as a whole and gives their enforcement to "the root or some designated framework mechanism"; of factories it says "Create an entire aggregate as a piece, enforcing its invariants". It does not name the constructor there.
+- Vladimir Khorikov, [Always-Valid Domain Model](https://enterprisecraftsmanship.com/posts/always-valid-domain-model/): the invariants define the class, so the class itself checks them and nobody has to remember it; the same rules are seen as invariants by the domain and as validation of the input by the application.
+
+| Rule | Place |
+|---|---|
+| of one value | the constructor of the value |
+| of several fields of one entity | the constructor of the entity, through which every change goes as well |
+| of other records, such as a taken username | the service and the schema, because a constructor does not see the store |
+| of what a person typed | the form, by the same `RULES`, so that all broken rules are shown |
+
+### A blueprint compared with the project
+
+On 1 January 2027 the author brought a blueprint of a modular hexagonal application in pure Java, with the same interfaces after jMolecules and with records as aggregates. Its base was compiled, and after the change of the imports with jMolecules 2.1.0 as well. It was not taken as a whole.
+
+| Part of the blueprint | Outcome |
+|---|---|
+| a record that is an aggregate root itself, values that check themselves in their constructors | the form of the code since the same day |
+| `AuditableAggregateRoot`, an interface between the base and the entities, whose `getId()` returns `id()` | not taken: it saves two short methods and adds a type that jMolecules does not have; to be considered by the author |
+| a core without frameworks, functions that do not know each other, an identifier of the author of a note of its own | in the project already; the boundaries are modules of Gradle and not only packages |
+| the version only in the adapter of the storage | not taken: a save from an outdated page would silently replace a newer text |
+| values and entities as plain records | not taken as they are: the hash of a password stands in `toString`, and a note with another text is another note; both tried |
+| `trim()` and a limit of 10,000 characters for a note, a username stored in lower case | not taken: they change what the user typed, and a note has no limit |
+| a raw password as a `String` | not taken: no rule of a password would stand in the core |
+| `DomainAssertions`, which throw at the first mistake | not taken: a form shows every broken rule, and the class has a private constructor |
+| one service for all actions of a function | not taken: an action is an interface and a class of its own |
 
 ## What the form is for
 

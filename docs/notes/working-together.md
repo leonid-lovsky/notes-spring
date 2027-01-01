@@ -265,7 +265,7 @@ Asked by the author on 25 December 2026 for every "выводы", "фиксир�
 | the classes with the same name, and the parts with like content | nothing is written twice, and like parts have a like structure and visibility |
 | the changed files in the inspections of the editor | no warnings caused by the project |
 | the local variables beside the fields of their class | none has the name of a field; the inspections that the assistant can start do not report it |
-| the constants | each is used, stands in the file of the module that uses it, or, if several modules use it, of the one to which its meaning belongs, and is public only if another package needs it; `Entity` and `ValueObject` hold the messages of their own fields |
+| the constants | each is used, stands in the file of the module that uses it, or, if several modules use it, of the one to which its meaning belongs, and is public only if another package needs it; `Entity` and `ValueObject` held the messages of their own fields until 1 January 2027 |
 | the limits and lengths | each passes [the questions to a limit](architectural-approaches.md#questions-to-a-limit) |
 | private constructors, private methods and `switch`, searched for in every file of Java and every template | none; those that remain stand in [the table of the places](architectural-approaches.md#patterns-in-place-of-switch-and-private-methods) with their reason; the report says what was found |
 | the files of `spring-web` and the tests of the web beside the matching files of the Spring PetClinic and the Spring PetClinic REST | done in the same way, even against the rules of the other parts of the project; each departure stands with its reason in [Implementation and interfaces as in the Spring PetClinic](one-application-several-stores.md#implementation-and-interfaces-as-in-the-spring-petclinic); the report says whether the rule is kept |
@@ -296,3 +296,12 @@ Rules in a text are read by the assistant but not enforced. If a check of the li
 | the name `core-entity` was carried through the whole project and taken back within the hour | the assistant named its two weaknesses only in the report about the finished work | a disagreement with a name is said in one line before the work, and the command is carried out all the same |
 | a commit was pushed in which two builds still had the old name, and the next commit had to correct it | `git grep` does not see files that were moved and not yet added, and the commit was in the same command as the check, so its failure stopped nothing | after a move the names are searched for in the files and not in the index, and a commit is made only after the result of the check has been read |
 | the author began to replace the classes of `common` by interfaces for jMolecules, and the assistant listed what was lost and tried the library itself only at the end | the change was taken as given | when a library is prepared for, it is first tried on a copy with the code as it is |
+
+## Lessons of 1 January 2027
+
+| What happened | Why | What follows |
+|---|---|---|
+| jMolecules was called of little use, and a trial an hour later showed a mistake that only its rules found | the answer came from its documentation and a comparison in thought | the use of a tool is judged after a trial with a mistake planted in the code |
+| the first text of stage 04 took the form of `common` recommended by the assistant for granted | the recommendation was written down while the author was making another choice | a text about a part that the author is changing says only what the author has done |
+| the author gave the word to make the project compile with `core-model/common` untouched, and the whole change went through in one step | the command named the aim and the limit | a command of this kind is enough: the assistant names afterwards what the change costs and does not reopen the choice |
+| "commit my intermediate edits" came while changes of the assistant were still being built | both stood in one working copy | the edits of the author are committed at once and alone, and those of the assistant after their build |

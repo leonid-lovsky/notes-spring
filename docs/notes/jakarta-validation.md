@@ -37,6 +37,19 @@ Two consequences follow from the proxy. A call from inside the same class goes t
 
 `@Validated` appeared in Spring 3.1, its Javadoc calling it a "Variant of JSR-303's `Valid`, supporting the specification of validation groups"; method validation came to the specification only with Bean Validation 1.1, released on 2013-04-10.
 
+### A constraint does not check at the creation of an object
+
+An annotation on a field or on a parameter of a constructor does not make the constructor check anything. Section 6.4 of the [specification 3.1](https://jakarta.ee/specifications/bean-validation/3.1/jakarta-validation-spec-3.1.html) says that it "doesn't trigger the evaluation of method constraints", and the same of constructors, fields and properties; an interceptor has to do so, and Spring does not intercept `new`. Tried on 1 January 2027 with Hibernate Validator 9.1.6: `new Username("")` of `record Username(@NotBlank @Size(max = 3) String value)` creates the object, and only `validator.validate(...)` or `validateConstructorParameters(...)` finds the mistake.
+
+| | Check in the constructor | Jakarta Validation |
+|---|---|---|
+| an invalid object | cannot exist | exists until somebody checks it |
+| a forgotten check | impossible in this class | passes unnoticed |
+| the outcome | an exception | the list of all violations |
+| where it fits | the values of the model | a form, which keeps the typed text and shows every error at its field |
+
+A constructor could call a `Validator` itself; the guarantee would be back, and `core` would depend on Jakarta Validation again. A method such as `validate()` in an interface has the same weakness: nobody calls it unless a constructor does.
+
 ## Composition
 
 A constraint annotation may carry other constraints, which makes it a composed constraint. The section "Constraint composition" of the specification: "each constraint annotation hosted on a constraint annotation is applied to the target element and this is done recursively". Every composing constraint applies, so composition joins rules by "and": a composed constraint can only narrow the values that its parts accept, never widen them, and Java has no inheritance of annotations that could relax a rule.

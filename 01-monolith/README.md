@@ -64,8 +64,8 @@ Every later stage is measured against a working, tested, conventional Spring app
 
     | Module | Content | Depends on |
     |---|---|---|
-    | `core-validation` | what a rule of a text is, and which rules a text breaks; `Validatable`, which nothing uses at present | – |
-    | `core-model/common` | the words of jMolecules as interfaces without logic: `AggregateRoot`, `Entity`, `Identifiable`, `Identifier`, `ValueObject` and `Repository` | `core-validation`, which none of its code uses at present |
+    | `core-validation` | what a rule of a text is, and which rules a text breaks | – |
+    | `core-model/common` | the words of jMolecules as interfaces without logic: `AggregateRoot`, `Entity`, `Identifiable`, `Identifier`, `ValueObject` and `Repository` | – |
     | `core-model/user`, `core-model/note` | what there is: the user and the note, their values and the rules of these | `core-validation`, `core-model/common` |
     | `core-service/user`, `core-service/note` | what can be done | the model of the function |
     | `core-storage/user`, `core-storage/note` | what the application needs of a storage | the model of the function |
@@ -108,7 +108,7 @@ Every later stage is measured against a working, tested, conventional Spring app
     | `user.storage`, `note.storage` of `core-storage` | what the application needs of a storage |
     | `user.security` of `core-security` | that a password is hashed |
     | `service.user`, `service.note` of `spring-service`, to become `user.service.spring`, `note.service.spring` | how the actions are carried out |
-    | `validation` of `core-validation` | what a rule of a text is, and which rules a text breaks; `Validatable`, which nothing uses at present |
+    | `validation` of `core-validation` | what a rule of a text is, and which rules a text breaks |
     | `security` | how Spring Security finds a user and hashes a password; the module `spring-security` |
     | `web.thymeleaf` | what every page shares, and the home page |
     | `web.thymeleaf.user` | signing up, in and out |
