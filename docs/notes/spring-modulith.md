@@ -89,7 +89,7 @@ In 01 the carrying out of a note stood in `service.note` and its storage in `sto
 | the names stay, `service` and `storage` are modules | no change | the modules are layers, and testing one function by itself is impossible |
 | the packages begin with the function: `note.service.spring`, `note.storage.jpa`; chosen | the module `note` holds all of its classes, and a later service takes one package whole | the classes move, and the rule that a module of Spring begins with its subject is given up |
 
-The services got these names on 1 January 2027, in `user/service/spring` and `note/service/spring`, and the storages as well, in `user/storage/jpa` and its like. The modules of Gradle did not have to change for it: a module of Gradle is a technology, which can be replaced, and a package is a function. What several functions share keeps a package of its own: `storage.jpa` with the names of the columns, `service.configuration`, `security` and `web.thymeleaf`. To be considered in 05: whether the pages of a note belong to its module as well, and whether these shared packages are modules.
+The services got these names on 1 January 2027, in `user/service/spring` and `note/service/spring`, and the storages as well, in `user/storage/jpa` and its like. The modules of Gradle did not have to change for it: a module of Gradle is a technology, which can be replaced, and a package is a function. What several functions share keeps a package of its own: `storage.jpa` with the names of the columns, `service.configuration` and `web.thymeleaf`; `security` was one of them until 1 January 2027 and is `user.security.spring` now. To be considered in 05: whether the pages of a note belong to its module as well, and whether these shared packages are modules.
 
 The full name of a mapped class stands in every document of MongoDB, in the field `_class`; an earlier trial showed that a document with a former name is still read.
 
@@ -128,7 +128,7 @@ On 1 January 2027 the author asked how the blueprint that they had brought, comp
 
 | Aim | What it asks for | State on 1 January 2027 |
 |---|---|---|
-| Spring Modulith | every class of a function under one package; only `domain` and `service` open to the others | the security is not there yet |
+| Spring Modulith | every class of a function under one package; only `domain` and `service` open to the others | done on the same day |
 | jMolecules, ArchUnit | the models implement the types of the library; the packages say the layer, so that a rule can name it | ready but for the imports, in 04 |
 | microservices | no function knows another one, a starting point with one function starts | the code is ready, the schema is not |
 | adapters in Gradle | a module for each function and technology, chosen by the starting point | done: the storages are divided since the same day |
@@ -139,7 +139,7 @@ All four were tried together on a copy: the structure above, `user/security/spri
 - With only `domain` and `service` open, Spring Modulith found one breach, in the tests: `NoteStorageTests` creates a user through `CreateUserStorage`. It needs the user because of the foreign key, the same obstacle as for a separate service. The storages can therefore be closed once this test gets its user in another way.
 - jMolecules has annotations for the layers of a hexagonal architecture as well. They are not recommended here: the packages and the modules of Gradle say the same, and the rules can name the packages.
 
-Recommended order: the storages by function, done on the same day at the word of the author; the rest is not decided: `user/security/spring`; the user of `NoteStorageTests`; then the schema, a file for each function, and the foreign key, which are decided before 60. Open is the place of the pages: they are one site with a common layout and are recommended to stay together in `spring-web/thymeleaf`, while the controllers of the REST API go to their function, because a service takes its API with it.
+Recommended order: the storages by function, done on the same day at the word of the author; then `user/security/spring`, done as well; the rest is not decided: the user of `NoteStorageTests`; then the schema, a file for each function, and the foreign key, which are decided before 60. Open is the place of the pages: they are one site with a common layout and are recommended to stay together in `spring-web/thymeleaf`, while the controllers of the REST API go to their function, because a service takes its API with it.
 
 ## What to watch
 
