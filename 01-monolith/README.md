@@ -346,7 +346,7 @@ The author asked on 25 December 2026 to record everything that the application d
 | The same text is sent again from the same form | nothing is created, the page of the note opens | a message; a second note |
 | Another text is sent from a form used before | a new note, with the message of a new note | a change of the first note |
 | The form names the identifier of a note of another user | the text becomes a new note, the other one is untouched | a refusal |
-| Where is a note edited and deleted? | addresses of their own, `/notes/{noteId}/edit` and, not built yet, `/notes/{noteId}/delete` | `PUT` and `DELETE` through the hidden method filter |
+| Where is a note edited and deleted? | addresses of their own, `/notes/{noteId}/edit` and `/notes/{noteId}/delete` | `PUT` and `DELETE` through the hidden method filter |
 | The note was changed since its form was opened | the typed text becomes a new note, with the message of a new note, and the newer text stays | a refusal with a message; the last text wins |
 | The form for editing is sent twice with the same text | the note is changed once, and no copy is made | a superfluous copy for every further request, the first variant; a button switched off by JavaScript |
 | What does the list show? | the beginning of each text in one line, "Empty note" for an empty one | the whole texts; a title |

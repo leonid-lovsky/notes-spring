@@ -14,7 +14,7 @@ The structure rests on five points, described in [CLAUDE.md](CLAUDE.md#the-found
 
 The code follows the principles of object-oriented programming, SOLID, KISS and DRY, the security follows OWASP ASVS 5.0.0, and the way the system is built and run reaches The Twelve-Factor App in 24.
 
-Status: the plan is complete; work on 01 is in progress.
+Status: the minimum viable product is built in 01, which is being read and settled; the stages after it are planned.
 
 | # | Project | Change | Level |
 |---|---|---|---|
