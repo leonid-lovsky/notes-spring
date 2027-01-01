@@ -32,11 +32,12 @@ core/                       what every function shares
     service/spring/         the time and the identifiers
     storage/                what the adapters of a technology share
         jpa/  jdbc/  mongodb/
-    database/               the connection and the schema
+    database/               the connection
         mysql/  postgresql/  mongodb/
     web/thymeleaf/          the frame of the site
     application/            what is started
         jpa/  jdbc/  mongodb/
+    modulith/               the check of the boundaries
 user/
 note/                       a function
     domain/                 what a note is
@@ -44,6 +45,8 @@ note/                       a function
         spring/             how it is done
     storage/                what is needed of a storage
         jpa/  jdbc/  mongodb/
+    database/               its table
+        mysql/  postgresql/
     web/thymeleaf/          its pages
 ```
 
@@ -61,7 +64,7 @@ Each point has a question that is answered by a trial and not by an opinion:
 
 What follows from the order: the structure has to hold without the tools, so the checks may be removed and the application stays as it is. The tools are added in 01 as well, each in a step of its own. The modules that are no adapter of one function stand in `core`, which depends on no function; only the starting points in `core/application` name the functions, because they put an application together. When two points pull apart, the independence of the core comes first and that of the functions second, and the price is written down.
 
-Not reached yet: one schema with a foreign key from a note to its user ties the two functions in the database; the layout, the texts and the open addresses of the site name pages of both functions in `core/web/thymeleaf`; and the place of the controllers of the REST API is open, recommended beside the pages of their function. The trials behind this section are in `docs/notes/spring-modulith.md`, "One structure for the four aims".
+Not reached yet: the layout, the texts and the open addresses of the site name pages of both functions in `core/web/thymeleaf`; and the place of the controllers of the REST API is open, recommended beside the pages of their function. The trials behind this section are in `docs/notes/spring-modulith.md`, "One structure for the four aims".
 
 ## The minimum viable product
 
@@ -75,7 +78,7 @@ The author decided on 1 January 2027 that the minimum viable product is as broad
 | REST API | as in the Spring PetClinic REST: HTTP Basic, errors as `ProblemDetail`, models of its own for the answers, a description with OpenAPI | open |
 | Security | Spring Security for both interfaces | the pages |
 | `null` | JSpecify in every package, checked by NullAway with Error Prone | the annotations |
-| Rules | ArchUnit, jMolecules in place of `core/domain`, Spring Modulith | tried on copies |
+| Rules | ArchUnit, jMolecules in place of `core/domain`, Spring Modulith | Spring Modulith; the others tried on copies |
 | Functions | notes: create, read, edit, delete; account: sign up, in and out, change the username and the password, delete | deleting a note and the changes of the account are open |
 | Tests | every combination of a technology and a DBMS through the pages, through the API and across the two | the pages |
 

@@ -57,7 +57,7 @@ In the order of importance:
 
 1. **The hash of the password reached the web layer.** Corrected on 25 December 2026: `User` holds no hash. `CreateUserStorage.create` takes it beside the user, so that one record is still written at once, and only sign-in reads it, through `ReadPasswordHashStorage`, at the price of one more query at sign-in. The data of sign-in are thereby separate from those of the application, as the move to an identity provider needs.
 2. **A controller could pass by a service**, until 25 December 2026. The interfaces of the storage stood in the same modules as the actions, so the pages saw them, and once the services hold the rules of access to a note, a bypass would be a problem of security. They are now in the modules `storage` of each function, which the pages do not depend on, so such a call does not compile. A first form of this protection, modules for the ports inside each function, had been given up a few hours earlier because of its nesting; as a layer of its own, beside the use cases, it needs no deeper nesting than they do.
-3. **A note was tied to a user in JPA and JDBC**, by a `@ManyToOne` and an `AggregateReference`. Since 25 December 2026 all three storages keep the plain UUID. What is left is the foreign key in the schemas, to be reconsidered when functions become services in 64.
+3. **A note was tied to a user in JPA and JDBC**, by a `@ManyToOne` and an `AggregateReference`. Since 25 December 2026 all three storages keep the plain UUID. The foreign key in the schemas went on 1 January 2027.
 4. **The model has almost no behaviour.** Since 24 December 2026 the username, the password, its hash and the content of a note are value objects, so an entity with an invalid value cannot be created. The methods that change an entity come with the functions that need them.
 5. **`core` contained an adapter of sign-in.** `StorageUserDetailsService` implements an interface of Spring Security. Resolved on 25 December 2026: it stands in the module `user/security/spring`, `spring-security` until 1 January 2027, and `core` keeps only the interface `PasswordHasher`.
 
@@ -654,7 +654,7 @@ What is uneven, in the order in which the assistant recommends to take it; none 
 | one type is mistaken for the other in the code | nothing, it does not compile | the types |
 | one of them gets another representation, such as a text | an error of every page of notes | the page tests, which sign in and create a note |
 | the name of the principal becomes the subject of an identity provider, in 46 or 50, and this is a UUID as well | **no error: the text is read as a `NoteCreatorId`, no note has it, and the list is empty** | nothing yet |
-| a user is deleted and the notes stay | notes without a user | the foreign key in PostgreSQL and MySQL, nothing in MongoDB; decided with step 9.4 |
+| a user is deleted and the notes stay | notes without a user | nothing since 1 January 2027, when the foreign key went; decided with step 9.4 |
 | a note is handed over, in 18 | the creator is no longer the one who may change it | an owner of its own beside the creator, as planned; what this asks of the present code is described below |
 
 The third row is the only silent one. Its remedy is one place that finds the user of the application from the signed-in principal, in place of the six that read the name now. Recommended and not decided: before the REST API, which would add more such places, and in any case before 46. One common type for both was rejected again: the notes would need the model of the users.
@@ -700,7 +700,7 @@ The author wants the strictest rules of architecture, patterns and structure tha
 | layers inside the core of the application | no library, no clock, `domain` knows no other layer | the compiler for libraries; nobody for `Instant.now()` | no breach |
 | values and entities | records, checked in the constructor | the compiler for a wrong type; nobody for a forgotten check | no breach; two values accept too much, see below |
 | `null` | every package is `@NullMarked` | the editor only | one place, `FieldValidator`; corrected |
-| schema | `not null`, `unique`, the lengths, the foreign key | PostgreSQL and MySQL, and Hibernate at the start; in MongoDB only the unique index and the model | as known |
+| schema | `not null`, `unique`, the lengths | PostgreSQL and MySQL, and Hibernate at the start; in MongoDB only the unique index and the model | as known |
 | functions | they meet through `domain` and `service` | nobody | one breach, in the tests |
 
 **`api`.** With no `api` at all the code does not compile: `cannot access AggregateRoot`, in every module that uses a `Note`. With `api` for `core/domain` in the two domains everything compiles and all 217 tests pass. The [documentation of Gradle](https://docs.gradle.org/current/userguide/java_library_plugin.html) says "Prefer the implementation configuration over api when possible" and lists the types of public methods as `api`; where every module names its imports by itself, this second advice only hides a missing line.
@@ -761,9 +761,9 @@ The second row led to a breach of a rule: `NoteController` decides what happens 
 
 ### The schema divided by function
 
-`core` depends on no function in its code, but `schema-mysql.sql` and `schema-postgresql.sql` in `core/database` create the tables of both. This is the last place where `core` knows what its functions store. Tried on a copy on 1 January 2027: each function has its own file, `user/database/mysql` and `note/database/mysql` and the same for PostgreSQL. No setting is needed, because Spring Boot looks for `schema-mysql.sql` in every module on the class path. All tests pass.
+`core` depends on no function in its code, but `schema-mysql.sql` and `schema-postgresql.sql` in `core/database` created the tables of both until 1 January 2027, the last place where `core` knew what its functions store. Each function has its own file since that day, at the word of the author: `user/database/mysql` and `note/database/mysql` and the same for PostgreSQL. No setting was needed, because Spring Boot looks for `schema-mysql.sql` in every module on the class path. All tests pass.
 
-It works only without the foreign key from a note to its user, because the files are run in the order of their names, the one of `note` first. What speaks for giving the key up: MongoDB never had it, so all five combinations would behave alike; the notes and the users can then stand in two databases, which 64 needs; and a note refers to its creator by an identifier alone in the code already. What is given up: PostgreSQL and MySQL no longer refuse a note whose user does not exist, and they no longer stop the deletion of a user who still has notes, which the service then has to take care of by itself. Recommended and not decided; it is to be decided before the deletion of an account.
+The foreign key from a note to its user had to go, because the files are run in the order of their names, the one of `note` first. On MySQL the key had brought an index for `creator_uuid` with it, so the file names this index now, as the one for PostgreSQL did before. A database that exists already keeps its old key until its tables are dropped. What speaks for giving the key up: MongoDB never had it, so all five combinations would behave alike; the notes and the users can then stand in two databases, which 64 needs; and a note refers to its creator by an identifier alone in the code already. What is given up: PostgreSQL and MySQL no longer refuse a note whose user does not exist, and they no longer stop the deletion of a user who still has notes, which the service now has to take care of by itself, when the deletion of an account is built.
 
 ### Where a constant belongs
 

@@ -136,7 +136,7 @@ What does not divide by itself and has to be decided before 60 and 64:
 | Place | Why |
 |---|---|
 | `core/storage/jpa`, `/jdbc`, `/mongodb`, what both functions share: the names of the columns, the converters for MySQL, the settings | a service takes them as a library or gets a copy |
-| the schema, one file with both tables and a foreign key from a note to its user | each service owns its database, so the file is divided and the key goes |
+| the schema, until 1 January 2027 one file with both tables and a foreign key | done: each function brings its table, and the key is gone |
 | the common tests of a note, which create a user first | because of the same key |
 | the pages and the security, which know both functions | they go to the gateway or to a client |
 
@@ -160,6 +160,17 @@ All four were tried together on a copy: the structure above, `user/security/spri
 - jMolecules has annotations for the layers of a hexagonal architecture as well. They are not recommended here: the packages and the modules of Gradle say the same, and the rules can name the packages.
 
 Recommended order: the storages by function, done on the same day at the word of the author; then `user/security/spring`, done as well; the rest is not decided: the user of `NoteStorageTests`; then the schema, a file for each function, and the foreign key, which are decided before 60. The place of the pages was open, and the assistant had recommended to keep them together; the author decided on the same day for three directories, `core`, `user` and `note`, so they are divided by function, and only the frame of the site is shared. Verified again on the same day: Spring Modulith sees `core`, `user` and `note` and nothing else. `core` has to be opened to the functions, its `domain`, `exception`, `form` and the shared parts of the storages; the only breach is the known one of `NoteStorageTests`.
+
+## In the project
+
+Spring Modulith is a part of 01 since 1 January 2027, earlier than planned, so that a check of the boundaries no longer needs a copy of the project. The module `core/modulith` holds two classes:
+
+- `FunctionDetectionStrategy` says what is open: of a function its `domain` and `service`, of `core` everything, because it is made for all functions. It is registered in `META-INF/spring.factories`, so neither the functions nor the settings of the application know of it. The documentation names the property `spring.modulith.detection-strategy` for this; in the tests it would need an `application.properties`, which would hide the one of the starting point.
+- `ModularityTests` verifies the boundaries and draws the functions. Each starting point has an heir, such as `JPAModularityTests`, because only it knows its adapters.
+
+The verification reads the common tests as well, because the one breach that there was stood in them. The drawing leaves them out: with them a note depended on a user, which is true of the data of the tests only. In the drawing of the application both functions depend on `core` and not on each other.
+
+Seen failing on a copy: a class of `note/service/spring` that takes `ReadUserStorage` is reported after five seconds. One thing the verification does not report is a note that uses `user/domain`, because it is open; this does not compile, as the module of Gradle does not name it.
 
 ## What to watch
 
