@@ -78,7 +78,7 @@ By default every package directly under `com.example.notes` is a module, and eve
 
 There is no circle and no real breach of a boundary. The open packages were named by one class in the tests, an `ApplicationModuleDetectionStrategy` with `NamedInterfaces.builder(...).recursive().matching(...)`, registered in `META-INF/spring.factories`, so `core` needs no annotation of Spring Modulith. The abilities that work in the running application, such as the endpoint of 27, need this class in the application itself, as the documentation says.
 
-Not tried: the start of the application with the new packages, the starting points for JDBC and MongoDB, and a test of one module.
+The start of the application with the new packages and the starting points for JDBC and MongoDB were tried on 1 January 2027, as the section about the adapters says. Not tried: a test of one module.
 
 ## The names of the packages
 
@@ -92,6 +92,35 @@ In 01 the carrying out of a note stood in `service.note` and its storage in `sto
 The modules of Gradle do not change: a module of Gradle is a technology, which can be replaced, and a package is a function. What several functions share keeps a package of its own: `storage.jpa` with the names of the columns, `service.configuration`, `security` and `web.thymeleaf`. To be considered in 05: whether the pages of a note belong to its module as well, and whether these shared packages are modules.
 
 The full name of a mapped class stands in every document of MongoDB, in the field `_class`; an earlier trial showed that a document with a former name is still read.
+
+## The adapters as modules of Gradle
+
+On 1 January 2027 the author asked whether an adapter can still be put in as a module of Gradle with the proposed structure, Spring Modulith and the later microservices. It can, because the three answer different questions:
+
+| Level | Question | Unit |
+|---|---|---|
+| Gradle | what is put into this application | a directory with a `build.gradle`, such as `note/storage/jpa` |
+| Spring Modulith | which function does a class belong to | a package, `note` with everything under it |
+| a microservice | what is started by itself | a starting point with its list of modules |
+
+Spring Modulith reads the packages of the classes that the starting point brings, from whatever module of Gradle they come, so `note` is one module for it and several for Gradle.
+
+Tried on a copy with the whole proposed structure: `note/service/spring`, `note/storage/{jpa,jdbc,mongodb}` and the same for a user, the packages `note.service.spring` and `note.storage.jpa`, and one starting point for each storage as now.
+
+- All tests passed with the three storages. Each starting point names its own adapters and no others.
+- The verification of Spring Modulith gave the same result in each: the modules `user` and `note`, no circle, no breach of a boundary, and one remark about a field injected in the common tests of the storages.
+- A fourth starting point with the modules of a note alone, on JPA and MySQL, started, and no class of a user was in it. It is the first form of a service of notes: a list of modules, without a change of a class.
+
+What does not divide by itself and has to be decided before 60 and 64:
+
+| Place | Why |
+|---|---|
+| `spring-storage/jpa`, `/jdbc`, `/mongodb`, what both functions share: the names of the columns, the converters for MySQL, the settings | a service takes them as a library or gets a copy |
+| the schema, one file with both tables and a foreign key from a note to its user | each service owns its database, so the file is divided and the key goes |
+| the common tests of a note, which create a user first | because of the same key |
+| the pages and the security, which know both functions | they go to the gateway or to a client |
+
+Not tried: two technologies in one application, such as the users with JPA and the notes with MongoDB. The divided modules allow it in Gradle; whether the auto-configuration of Spring Data accepts it has to be seen.
 
 ## What to watch
 

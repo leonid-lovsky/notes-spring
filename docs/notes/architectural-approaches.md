@@ -7,7 +7,7 @@ This note compares the architecture of `01-monolith` with the main architectural
 The application is a monolith with a hexagonal architecture, ports and adapters, on the side of the storage and a classic layered one on the side of the pages:
 
 ```
-spring-web/thymeleaf ──> core-service <── spring-service ──> core-storage <── spring-storage/jpa | spring-storage/jdbc | spring-storage/mongodb
+spring-web/thymeleaf ──> user|note/service <── spring-service ──> user|note/storage <── spring-storage/jpa | spring-storage/jdbc | spring-storage/mongodb
 ```
 
 The choice fits the main requirement, identical behaviour with every store: three technologies of storage stand behind the same ports, so the abstraction serves a present need. Its price is complexity: nine modules for two entities at the time of the evaluation; since then three starting points have replaced the module `application` and `spring-security`, `spring-service` and the tests of the storages have left `core`, `core` has been divided into eight and `spring-service` into two, and there are twenty-three. Without the requirement of several stores a plain layered application would be enough, which has to be said to a reader who expects a first application of a junior.
@@ -56,7 +56,7 @@ The overall mark is 8 of 10. It is to be reviewed after the two operations of th
 In the order of importance:
 
 1. **The hash of the password reached the web layer.** Corrected on 25 December 2026: `User` holds no hash. `CreateUserStorage.create` takes it beside the user, so that one record is still written at once, and only sign-in reads it, through `ReadPasswordHashStorage`, at the price of one more query at sign-in. The data of sign-in are thereby separate from those of the application, as the move to an identity provider needs.
-2. **A controller could pass by a service**, until 25 December 2026. The interfaces of the storage stood in the same modules as the actions, so `spring-web/thymeleaf` saw them, and once the services hold the rules of access to a note, a bypass would be a problem of security. They are now in `core-storage`, which the pages do not depend on, so such a call does not compile. A first form of this protection, modules for the ports inside each function, had been given up a few hours earlier because of its nesting; as a layer of its own, beside the use cases, it needs no deeper nesting than they do.
+2. **A controller could pass by a service**, until 25 December 2026. The interfaces of the storage stood in the same modules as the actions, so `spring-web/thymeleaf` saw them, and once the services hold the rules of access to a note, a bypass would be a problem of security. They are now in the modules `storage` of each function, which the pages do not depend on, so such a call does not compile. A first form of this protection, modules for the ports inside each function, had been given up a few hours earlier because of its nesting; as a layer of its own, beside the use cases, it needs no deeper nesting than they do.
 3. **A note was tied to a user in JPA and JDBC**, by a `@ManyToOne` and an `AggregateReference`. Since 25 December 2026 all three storages keep the plain UUID. What is left is the foreign key in the schemas, to be reconsidered when functions become services in 64.
 4. **The model has almost no behaviour.** Since 24 December 2026 the username, the password, its hash and the content of a note are value objects, so an entity with an invalid value cannot be created. The methods that change an entity come with the functions that need them.
 5. **`core` contained an adapter of sign-in.** `StorageUserDetailsService` implements an interface of Spring Security. Resolved on 25 December 2026: it stands in the module `spring-security`, and `core` keeps only the interface `PasswordHasher`.
@@ -273,7 +273,7 @@ Whether the core has arrived is checked by three questions: does it import nothi
 | Place | What it is | Recommended | Step |
 |---|---|---|---|
 | `UserId.parse`, `UserId.asText`, `NoteCreatorId.parse` | the form of a UUID in a session | move to the one place that finds the signed-in user; they were to disappear with an identifier that holds a text, which was withdrawn | with that place |
-| `USERNAME_TAKEN_MESSAGE`, `USER_NOT_FOUND_MESSAGE` | texts for a reader of a log or an exception | each stands beside its only user: the first in `UserServiceConstants` of `core-service`, until its exception leaves, the second in `SecurityConstants` of `spring-security` | done on 25 December 2026; the exception with 5 |
+| `USERNAME_TAKEN_MESSAGE`, `USER_NOT_FOUND_MESSAGE` | texts for a reader of a log or an exception | each stands beside its only user: the first in `UserServiceConstants` of `user/service`, until its exception leaves, the second in `SecurityConstants` of `spring-security` | done on 25 December 2026; the exception with 5 |
 | `PASSWORD_HASH_MAX_CHARACTERS` | the length of a column, used by `JPAUser` alone | moved to `JPAConstants` in the storage with JPA | done on 25 December 2026 |
 | the constructors of the values | an exception for an invalid value, so the function has no answer for some arguments | both forms tried on 25 December 2026: the exception is taken, as the one that a beginner reads without an explanation; the form asks `RULES.brokenBy(text)` first, which is pure and answers for every text | 6, done |
 
@@ -317,7 +317,7 @@ The ports and the interfaces of the services stay: a declaration carries nothing
 | declarative | rules as lists | none |
 | layered | – | in its classic form the domain depends on the storage below it, which is the opposite of the common rule; only its order of the layers is kept |
 
-Every field is a value object since 25 December 2026: the version, the date of creation, the date of the last change and `NormalizedUsername` joined the others. No field of a model, no action of `core-service` and no operation of `core-storage` names a type of the JDK any more; `UUID`, `Instant`, `Long` and `String` stand only inside a value, so a move to another language replaces them there. What still takes a text are `UserId.parse`, `UserId.asText` and `NoteCreatorId.parse`, the form of an identifier in a session, and the rules, which are about texts. A note and a user have an identifier of their own, `NoteId` and `UserId`, and share the types of the version and the dates, as described below. An interface for each field is not: a field has one meaning and one implementation, its type already hides the representation, and a reader would open two files in place of one.
+Every field is a value object since 25 December 2026: the version, the date of creation, the date of the last change and `NormalizedUsername` joined the others. No field of a model, no action of a service and no operation of a storage in `core` names a type of the JDK any more; `UUID`, `Instant`, `Long` and `String` stand only inside a value, so a move to another language replaces them there. What still takes a text are `UserId.parse`, `UserId.asText` and `NoteCreatorId.parse`, the form of an identifier in a session, and the rules, which are about texts. A note and a user have an identifier of their own, `NoteId` and `UserId`, and share the types of the version and the dates, as described below. An interface for each field is not: a field has one meaning and one implementation, its type already hides the representation, and a reader would open two files in place of one.
 
 **Where the constants of a model stand.** The author asked on 25 December 2026 why `Note` went down into `model.entity` while `NoteConstants` stood above it in `model`. The cause was technical: the values use the constants and the entity uses the values, so with the entity and the constants together in `model` the packages would refer to each other in a circle. The result was the wrong way round for a reader, who opened the package of a note and found messages and lengths first and the note one level deeper.
 
@@ -360,7 +360,7 @@ SonarQube, whose rules were read in its source, reports the interface by [S1214]
 
 The advice against such an interface has two reasons. The first is a class that implements it in order to write the names of the constants without their source: the constants become a part of what the class offers to others, which the documentation of Java calls [the Constant Interface Antipattern](https://docs.oracle.com/javase/8/docs/technotes/guides/language/static-import.html). It does not concern the project, where no class implements such a file. The second is the meaning of the word: an interface says what can be done, and a list of values says nothing of the kind. This one stays true and is the price of the form, because Java has no form for a named place of constants.
 
-**In which file a constant stands.** Decided by the author on 25 December 2026: in the constants file of the module that uses it, and, if several modules use it, of the module to which its meaning belongs. `USERNAME_MAX_CHARACTERS` is a rule of the username and stays in `UserConstants`, from which `JPAUser` takes it, while the length of the column for the hash is a matter of the storage and stands in `JPAConstants`. A file that everyone may read invites what does not belong there: three of the ten constants of `UserConstants` were used by no class of the model. The files of `core-service` and `spring-security` are visible in their package only. The price is two files with one constant each.
+**In which file a constant stands.** Decided by the author on 25 December 2026: in the constants file of the module that uses it, and, if several modules use it, of the module to which its meaning belongs. `USERNAME_MAX_CHARACTERS` is a rule of the username and stays in `UserConstants`, from which `JPAUser` takes it, while the length of the column for the hash is a matter of the storage and stands in `JPAConstants`. A file that everyone may read invites what does not belong there: three of the ten constants of `UserConstants` were used by no class of the model. The files of `user/service` and `spring-security` are visible in their package only. The price is two files with one constant each.
 
 Declined: each constant in the type that it describes, tried on a copy for the whole of `core`, because the constants are then searched for in several classes, and one that several classes share, such as `ID_NULL_MESSAGE` with its five, would be repeated or taken from a class that it does not belong to; and a record without components, which can be created and usually holds data. The first of the two is open again since 26 December 2026, when the author asked for it: `Entity` and `ValueObject` can own the shared messages, which was not considered at the first trial, so the second reason against it has gone, while the first one stays. The author decided it for these two classes on 27 December 2026, and `CommonConstants` is gone; for the constants of a function it stays open; see [code-smells.md](code-smells.md#smells-that-seem-to-forbid-every-form).
 
@@ -508,7 +508,7 @@ The limit is the one of the atoms: a part with one reason to change is not divid
 | `PasswordHasher` | that it is a port | kept is recommended: the name says what it does, and `HashPasswordPort` would bring back a word that is not clear to everybody |
 | `UserCreation`, `NoteCreation`, `NoteUpdate`, while the service of a change answers `UpdateNoteOutcome` | that it is an outcome | not decided; goes with the step of the outcome |
 
-The structure since 25 December 2026:
+The structure from 25 December 2026 until 1 January 2027; what came after it stands below:
 
 ```
 core-validation/        what a rule is                              no technology
@@ -546,6 +546,16 @@ The dependencies go one way, from the modules of Spring to those of `core`. Ther
 | a stored note is changed, without a page yet | `core-model/note`, `core-storage/note`, `core-service/note`, `spring-service/note`, the three storages |
 | a note is edited on its page | the pages |
 
+**The function first, then the layer.** On 1 January 2027 the modules without technologies were turned round at the word of the author, and `core-validation` was dissolved into the constructors of the values:
+
+```
+core/domain/            what an entity and a value are              no technology
+user/                   domain/  service/  storage/  security/
+note/                   domain/  service/  storage/
+```
+
+The path of a module is now its package, a function stands in one directory, and a later service takes this directory. The packages, the classes and the dependencies between the modules are the same as before, so only paths changed. The price is that a list sorted by name no longer shows at once which modules know no technology: it is every module whose name does not begin with `spring-`. The table above names the modules as they were called then.
+
 No function of a note touched a module of the user, and `core` changed only where the application learned something new. The price is seen as well: what the storage has to do is written three times, nearly alike. The first change of a stored record confirmed both: no module of the user and no setting changed, and the method `update` is nearly the same in the three storages.
 
 **The packages `service` and `storage`** were named `port.in` and `port.out` until 25 December 2026, when the author noticed that these names pass the check of this section badly: "in" and "out" do not say of what, the package repeats what `...UseCase` and `...Port` already say, and `port` is a level that holds nothing else. They are in use, but there is no common word. Of the twelve Java repositories with the most stars that GitHub finds for "hexagonal architecture", looked through on that day, two have `port/in` and `port/out`, [buckpal](https://github.com/thombergs/buckpal), the example of a book, and the one of [Woltmann](https://github.com/SvenWoltmann/hexagonal-architecture-java); others say `ports/inbound`, `port/input` or `ports/driving`, and [one](https://github.com/AlicanAkkus/Modular-Architecture-Hexagonal-Demo-Project) has `usecase` and `port` side by side in each function. That pair was tried first, and `port` failed the same check: a developer who does not know the approach thinks of a network port, and the author asked at once how `usecase` differs from `port`. The package is therefore named after what the application needs, as the author proposed: `storage`, and a package of its own for `PasswordHasher`, which stores nothing, now `user.security`. A later need gets a package of its own name, so that the tree lists the needs.
@@ -554,9 +564,9 @@ No function of a note touched a module of the user, and `core` changed only wher
 
 | Promised in `core` | Carried out with Spring |
 |---|---|
-| `core-service`, `note.service`, `CreateNoteService` | `spring-service`, `note.service.spring`, `SpringCreateNoteService` |
-| `core-storage`, `note.storage`, `CreateNoteStorage` | `spring-storage`, `note.storage.jpa`, `JPANoteStorage` |
-| `core-security`, `user.security`, `PasswordHasher` | `spring-security`, `security`, `SpringSecurityPasswordHasher` |
+| `note/service`, `note.service`, `CreateNoteService` | `spring-service`, `note.service.spring`, `SpringCreateNoteService` |
+| `note/storage`, `note.storage`, `CreateNoteStorage` | `spring-storage`, `note.storage.jpa`, `JPANoteStorage` |
+| `user/security`, `user.security`, `PasswordHasher` | `spring-security`, `security`, `SpringSecurityPasswordHasher` |
 
 `PasswordHasher` is the one interface without the word of its layer: the name says exactly what it does, and `Security` at its end would add nothing. A package begins with the function, in `core` and, decided on 31 December 2026, in the services and the storages of Spring as well: `note.service.spring`, `note.storage.jpa`. Until then a module of Spring began with its subject, `service.note` and `storage.jpa.note`; the reason for the change is in [spring-modulith.md](spring-modulith.md#the-names-of-the-packages). The names before were `core-use-case`, `CreateNoteUseCase` and `CreateNotePort`, the usual words of clean and hexagonal architecture: a service of `core` is a use case, or an entry port, and an interface of the storage an exit port. The price is that these words are lost in the code, that "use case" says more exactly what the module holds, and that from 60 on a service is also a separate application.
 
@@ -576,7 +586,7 @@ A list of all the classes with their modules and packages was compared with the 
 
 The seventh question was added on 25 December 2026 by the case of `service` and `storage`, then `usecase` and `storage`. By the sixth one they had been left in one module, because a new action mostly changes both. The imports say otherwise: the pages use only `service`, JPA, JDBC and MongoDB only `storage`, and the services both. `core-storage` became a module on the same day, on the proposal of the author.
 
-**What is needed beside how it is done.** With that division the modules stand in pairs, `core-storage` and `spring-storage`, `core-security` and `spring-security`, `core-service` and `spring-service`: the first says what is promised, the second carries it out. An observation that follows from it: a new technology adds a module on the right side only, and a new function adds to both.
+**What is needed beside how it is done.** With that division the modules stand in pairs, `note/storage` and `spring-storage`, `user/security` and `spring-security`, `note/service` and `spring-service`: the first says what is promised, the second carries it out. An observation that follows from it: a new technology adds a module on the right side only, and a new function adds to both.
 
 **The application as a construction set.** The view of the author of 25 December 2026: the more the application is divided into atoms, from classes and packages to modules and later microservices, the closer it is to the ideal architecture. The assistant adds a limit that agrees with the rule of atomicity in `CLAUDE.md`: an atom can be named without "and", understood by itself and changed by itself, and a part that is always changed together with another one is a splinter. The price of dividing grows with the level: a class costs a file, a module a build file and dependencies, a microservice the network, its failures and the loss of a common transaction. A service is therefore not a cleaner module but a module that has to live separately, and good atoms make it easy to take out in 60 and 64.
 
@@ -887,8 +897,8 @@ The author asked on 25 December 2026 what else can be said of anti-patterns, sme
 | Low Coupling, High Cohesion | measured by the lists of imports |
 | Polymorphism | the three storages |
 | Pure Fabrication: a class that the domain does not know | the services and the storages |
-| Indirection | the interfaces of `core-storage` |
-| Protected Variations | `core-storage`, `core-security`, `InstantSource`, `IdGenerator` |
+| Indirection | the interfaces of `user/storage` and `note/storage` |
+| Protected Variations | `user/storage`, `note/storage`, `user/security`, `InstantSource`, `IdGenerator` |
 
 **What the comparison has shown in the code:**
 
