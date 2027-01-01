@@ -15,8 +15,8 @@ public record TestUsers(CreateUserStorage createUserStorage) {
     }
 
     User newUser(Username username) {
-        UUID userUuid = UUID.randomUUID();
-        UserId userId = new UserId(userUuid);
+        UUID userUUID = UUID.randomUUID();
+        UserId userId = new UserId(userUUID);
         return new User(userId, username, UserTestConstants.USER_CREATED_AT);
     }
 

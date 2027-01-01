@@ -26,7 +26,7 @@ record MongoDBNote(
     @Field(MongoDBConstants.CREATED_AT) Instant createdAt,
     @Field(MongoDBConstants.UPDATED_AT) Instant updatedAt,
     @Field(MongoDBNoteConstants.CONTENT) String content,
-    @Indexed @Field(MongoDBNoteConstants.CREATOR_UUID) UUID creatorUuid
+    @Indexed @Field(MongoDBNoteConstants.CREATOR_UUID) UUID creatorUUID
 ) {
 
     static MongoDBNote forInsert(Note note) {
@@ -44,7 +44,7 @@ record MongoDBNote(
         NoteCreatedAt storedCreatedAt = new NoteCreatedAt(this.createdAt);
         NoteUpdatedAt storedUpdatedAt = new NoteUpdatedAt(this.updatedAt);
         NoteContent storedContent = new NoteContent(this.content);
-        NoteCreatorId creatorId = new NoteCreatorId(this.creatorUuid);
+        NoteCreatorId creatorId = new NoteCreatorId(this.creatorUUID);
         NoteId storedId = new NoteId(this.uuid);
         return new Note(storedId, storedContent, creatorId, storedVersion, storedCreatedAt, storedUpdatedAt);
     }

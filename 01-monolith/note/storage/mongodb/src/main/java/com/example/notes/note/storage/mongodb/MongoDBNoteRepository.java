@@ -7,5 +7,5 @@ import java.util.UUID;
 
 interface MongoDBNoteRepository extends MongoRepository<MongoDBNote, UUID> {
 
-    List<MongoDBNote> findByCreatorUuid(UUID creatorUuid);
+    List<MongoDBNote> findByCreatorUUID(UUID creatorUUID);
 }

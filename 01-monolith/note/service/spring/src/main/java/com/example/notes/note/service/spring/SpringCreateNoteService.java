@@ -48,8 +48,8 @@ class SpringCreateNoteService implements CreateNoteService {
         if (sentBefore.isPresent()) {
             return sentBefore.get();
         }
-        UUID otherUuid = this.idGenerator.generateId();
-        NoteId otherId = new NoteId(otherUuid);
+        UUID otherUUID = this.idGenerator.generateId();
+        NoteId otherId = new NoteId(otherUUID);
         return this.create(otherId, content, creatorId);
     }
 }
