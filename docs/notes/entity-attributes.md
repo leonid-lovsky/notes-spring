@@ -50,6 +50,16 @@ Asked by the author on 1 January 2027: whether the check belongs in the construc
 | of other records, such as a taken username | the service and the schema, because a constructor does not see the store |
 | of what a person typed | the form, by the same `RULES`, so that all broken rules are shown |
 
+**Decided by the author on 1 January 2027, not in the code yet:** the model protects itself, an entity and a value alike, and the check stands in the constructor and nowhere else. The lists `RULES` go, and with them `Rule`, `Rules`, `RuleConstants`, `Characters` and the package `validation`. The last row of the table changes with them: a form tries to create the value and shows the error that the constructor reports. The way there:
+
+| Option | Outcome |
+|---|---|
+| the rules move as they are into the module of the base | withdrawn: the form would still check past the constructor |
+| a private list `RULES`, whose constructor reports all broken rules in one exception | rejected by the author: no `RULES` at all |
+| plain conditions in the constructor, each of which throws an exception with the key of its message | follows from the decision; the code is proposed and waits for a command |
+
+**To be considered later:** a constructor stops at the first broken rule, so a field of a form shows one error at a time, while now it shows all of them; the errors of two different fields still appear together. The author accepts this for the beginning and wants it looked at again. One possible way without lists is a constructor that collects its broken rules before it throws.
+
 ### A blueprint compared with the project
 
 On 1 January 2027 the author brought a blueprint of a modular hexagonal application in pure Java, with the same interfaces after jMolecules and with records as aggregates. Its base was compiled, and after the change of the imports with jMolecules 2.1.0 as well. It was not taken as a whole.
