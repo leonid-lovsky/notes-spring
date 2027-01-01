@@ -89,7 +89,7 @@ In 01 the carrying out of a note stood in `service.note` and its storage in `sto
 | the names stay, `service` and `storage` are modules | no change | the modules are layers, and testing one function by itself is impossible |
 | the packages begin with the function: `note.service.spring`, `note.storage.jpa`; chosen | the module `note` holds all of its classes, and a later service takes one package whole | the classes move, and the rule that a module of Spring begins with its subject is given up |
 
-The services got these names on 1 January 2027, in `user/service/spring` and `note/service/spring`, and the storages as well, in `user/storage/jpa` and its like. The modules of Gradle did not have to change for it: a module of Gradle is a technology, which can be replaced, and a package is a function. What several functions share keeps a package of its own: `storage.jpa` with the names of the columns, `service.configuration` and `web.thymeleaf`; `security` was one of them until 1 January 2027 and is `user.security.spring` now. To be considered in 05: whether the pages of a note belong to its module as well, and whether these shared packages are modules.
+The services got these names on 1 January 2027, in `user/service/spring` and `note/service/spring`, and the storages as well, in `user/storage/jpa` and its like. The modules of Gradle did not have to change for it: a module of Gradle is a technology, which can be replaced, and a package is a function. What several functions share keeps a package of its own: since 1 January 2027 it is `core`, such as `core.storage.jpa` and `core.web.thymeleaf`; before it there were `storage.jpa`, `service.configuration`, `web.thymeleaf` and `security`. To be considered in 05: whether the pages of a note belong to its module as well, and whether these shared packages are modules.
 
 The full name of a mapped class stands in every document of MongoDB, in the field `_class`; an earlier trial showed that a document with a former name is still read.
 
@@ -135,7 +135,7 @@ What does not divide by itself and has to be decided before 60 and 64:
 
 | Place | Why |
 |---|---|
-| `spring-storage/jpa`, `/jdbc`, `/mongodb`, what both functions share: the names of the columns, the converters for MySQL, the settings | a service takes them as a library or gets a copy |
+| `core/storage/jpa`, `/jdbc`, `/mongodb`, what both functions share: the names of the columns, the converters for MySQL, the settings | a service takes them as a library or gets a copy |
 | the schema, one file with both tables and a foreign key from a note to its user | each service owns its database, so the file is divided and the key goes |
 | the common tests of a note, which create a user first | because of the same key |
 | the pages and the security, which know both functions | they go to the gateway or to a client |
@@ -159,7 +159,7 @@ All four were tried together on a copy: the structure above, `user/security/spri
 - With only `domain` and `service` open, Spring Modulith found one breach, in the tests: `NoteStorageTests` creates a user through `CreateUserStorage`. It needs the user because of the foreign key, the same obstacle as for a separate service. The storages can therefore be closed once this test gets its user in another way.
 - jMolecules has annotations for the layers of a hexagonal architecture as well. They are not recommended here: the packages and the modules of Gradle say the same, and the rules can name the packages.
 
-Recommended order: the storages by function, done on the same day at the word of the author; then `user/security/spring`, done as well; the rest is not decided: the user of `NoteStorageTests`; then the schema, a file for each function, and the foreign key, which are decided before 60. Open is the place of the pages: they are one site with a common layout and are recommended to stay together in `spring-web/thymeleaf`, while the controllers of the REST API go to their function, because a service takes its API with it.
+Recommended order: the storages by function, done on the same day at the word of the author; then `user/security/spring`, done as well; the rest is not decided: the user of `NoteStorageTests`; then the schema, a file for each function, and the foreign key, which are decided before 60. The place of the pages was open, and the assistant had recommended to keep them together; the author decided on the same day for three directories, `core`, `user` and `note`, so they are divided by function, and only the frame of the site is shared. Not tried again with this structure: the verification of Spring Modulith, which now sees `core`, `user` and `note` and nothing else.
 
 ## What to watch
 

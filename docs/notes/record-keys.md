@@ -110,7 +110,7 @@ Asked by the author on 25 December 2026. Three changes have to be kept apart:
 
 | Change | What it touches now |
 |---|---|
-| another generator of UUIDs, such as version 7 | one line of `IdentifierConfiguration` in `spring-service/configuration`; no table and no old record changes (a generator of version 7 was tried on a copy) |
+| another generator of UUIDs, such as version 7 | one line of `IdentifierConfiguration` in `core/service/spring`; no table and no old record changes (a generator of version 7 was tried on a copy) |
 | a store without a type for a UUID | the adapter of this store alone, which writes the 16 bytes or the 36 characters. It is so already: MySQL has no such type, Hibernate converts to `binary(16)` by itself, and Spring Data JDBC through `MySQLJDBCConfiguration` |
 | an identifier that is no UUID, such as a number of the store | the type inside `NoteId`, `UserId` and `NoteCreatorId`, the forms, the mapped classes, the schemas and every stored record |
 

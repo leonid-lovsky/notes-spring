@@ -35,13 +35,53 @@ The others are not added in advance, as recommended: nobody would call them, a c
 
 The first candidate for `cause` is `UserId.parse`: `UUID.fromString` throws an `IllegalArgumentException` for a text that is no UUID. Today the text comes from the session and is no input of a user, so nothing is caught.
 
+## The place and the name of `ValidationException`
+
+Asked by the author on 1 January 2027. The place follows from a condition of the author of the same day: jMolecules replaces `core/domain` completely in 04, so nothing that has to stay after it may stand there. `ValidationException` has to stay, so it has to leave.
+
+| Place | Gain | Price |
+|---|---|---|
+| a module of its own, `core/exception`; recommended | one type for every function, `core/domain` can be deleted whole; eShop keeps its exception in a directory `Exceptions` as well | a module with one class |
+| an exception in `user/domain` and one in `note/domain` | each function is whole | the same class twice, and `FieldValidator` in `core` cannot know them, because `core` depends on no function |
+| `core/validation` | the word is exact | the author gave up a package of this name, and it promises rules, which stand in the values |
+| `core/domain`, where it is | no change | it stands in the way of 04; the assistant recommended this before it knew the condition, and the recommendation is withdrawn |
+
+`DomainException` is the name of a family and `ValidationException` of one member. The first says where an error comes from: the domain refuses. The second says what has happened: a value breaks a rule. A taken username is a refusal of the domain too, and no broken rule of a value: `Bob` is a valid name.
+
+| Name | Gain | Price |
+|---|---|---|
+| `ValidationException` alone; recommended | says what has happened | the same name as in `jakarta.validation`, told apart by the import |
+| `DomainException` in its place | one class for everything | a form could no longer tell a broken rule from a taken name without reading a text |
+| `DomainException` as the ancestor of both | one `catch` for all refusals | nobody catches all of them in one way: a broken rule goes to a field, a taken name to a message with the name, and a REST API answers them with different statuses; to be added with the first code that needs it |
+
+## How known projects do it
+
+Their files were opened on 1 January 2027.
+
+| Project | A broken rule | A refusal because of the state |
+|---|---|---|
+| [modular-monolith-with-ddd](https://github.com/kgrzybek/modular-monolith-with-ddd) | `BusinessRuleValidationException` for the domain, `InvalidCommandException` with a list for the input | the first as well |
+| [eShop](https://github.com/dotnet/eShop) | one `OrderingDomainException` for the function | the same |
+| [dddsample](https://github.com/citerus/dddsample-core) | – | an exception for each case, such as `UnknownCargoException`, under a common `CannotCreateHandlingEventException` |
+| [buckpal](https://github.com/thombergs/buckpal) | – | an exception for each case, `ThresholdExceededException`, beside the service |
+| [library](https://github.com/ddd-by-examples/library) | – | a value: `Result`, `EitherResult` |
+| [Spring PetClinic REST](https://github.com/spring-petclinic/spring-petclinic-rest) | the exceptions of Spring | translated in one class, `ExceptionControllerAdvice`, into `ProblemDetail` |
+
+Most of them throw, and one class at the edge translates. The same is recommended here, as three parts of which each does one thing:
+
+1. the domain and the services refuse with an exception whose name says what has happened, without a status of HTTP and without a text for the user;
+2. one class for each interface translates: `FieldValidator` for the forms, a class with `@RestControllerAdvice` for the REST API in its time;
+3. nobody in between catches anything.
+
+A value in place of an exception stays right where the refusal is an ordinary answer that the caller goes on with: `UpdateNoteOutcome.OUTDATED` leads to a separate note and not to an error. So the earlier recommendation, one form of a value for every refusal, is withdrawn: it would need a type with several forms for the creation of a user, which returns the user, and that is harder to read than `UsernameTakenException`. The question that decides: does the caller go on, or does it stop? None of this is decided by the author.
+
 ## To be considered
 
 - **Several errors at once.** A field shows its first broken rule. A constructor can collect its broken rules and throw them together; `ValidationException` then holds a list of keys. Wanted by the author later.
 - **The limits in the texts.** A number such as 32 stands in `UserConstants` and in both files of messages, and nothing notices a difference. The exception can carry the limit again, when it becomes richer, or a test can compare them.
 - **The key as the message.** `getMessage()` answers `username.required`, which a log shows without a sentence. It is short and enough for now; a field of its own for the key would leave the message to the reader of the log.
 - **The name.** Jakarta Validation has a `ValidationException` too, in `jakarta.validation`. The package tells them apart, and an import of the wrong one compiles without a warning.
-- **An exception or a value for a refusal.** A taken username is an exception, an outdated note a value. One form for both is recommended and not chosen; the options are in [Architectural approaches](architectural-approaches.md#patterns-in-place-of-switch-and-private-methods), "The outcome of an operation".
+- **An exception or a value for a refusal.** A taken username is an exception, an outdated note a value. The recommendation has changed on 1 January 2027, as the section above says; the options are in [Architectural approaches](architectural-approaches.md#patterns-in-place-of-switch-and-private-methods), "The outcome of an operation".
 - **A typing error as an exception.** An exception for an ordinary input is accepted, because the constructor is the only place that knows the rules. What it costs is the stack trace, which is not measured and is not expected to matter for a form.
 - **One place that translates.** The pages translate in `FieldValidator`. The REST API needs the same for its answers, and in 23 as `ProblemDetail`; the domain keeps its exceptions free of statuses of HTTP, so that every interface translates in its own way.
 - **A failure of the store.** A note that the store refuses loses its typed text today; the options are in [Architectural approaches](architectural-approaches.md#a-note-without-a-limit-of-its-own).
