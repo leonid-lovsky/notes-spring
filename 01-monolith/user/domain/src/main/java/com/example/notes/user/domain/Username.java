@@ -13,7 +13,7 @@ public record Username(String value) implements ValueObject {
             throw new ValidationException("username.required");
         }
         if (value.codePoints().count() > UserConstants.USERNAME_MAX_CHARACTERS) {
-            throw new ValidationException("username.too-long", UserConstants.USERNAME_MAX_CHARACTERS);
+            throw new ValidationException("username.too-long");
         }
         if (!value.matches(UserConstants.USERNAME_CHARACTERS)) {
             throw new ValidationException("username.characters");

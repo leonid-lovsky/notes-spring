@@ -16,8 +16,7 @@ public record FieldValidator(String field, Function<String, ValueObject> valueCo
             this.valueConstructor.apply(typedText);
         } catch (ValidationException exception) {
             String messageKey = exception.getMessage();
-            Object[] messageArguments = exception.limits().toArray();
-            errors.rejectValue(this.field, messageKey, messageArguments, messageKey);
+            errors.rejectValue(this.field, messageKey, messageKey);
         }
     }
 }
