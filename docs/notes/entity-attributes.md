@@ -6,21 +6,21 @@ This note keeps the whole way to this form on 27 December 2026: the options, the
 
 ## On the way to the types of jMolecules
 
-Since 31 December 2026 the author prepares `core` for a later migration to jMolecules, whose place in the sequence is still open. The change is in progress and the stage does not compile; the rest of this note describes the form before it, whose last commit is `09ad4768`.
+Since 31 December 2026 the author prepares `core` for the migration to jMolecules, whose library comes in 04. The rest of this note describes the form before it, whose last commit is `09ad4768`.
 
-`Entity<ID>`, `Identifiable<ID>`, `Identifier` and `ValueObject` in `core-model/common` are interfaces with the names of jMolecules. They differ from it in two places: `Entity` has no parameter for the aggregate, so the circle between `Entity` and `AggregateRoot` is not taken over, and `Identifiable` accepts only an `Identifier`. An entity that moves to jMolecules therefore changes its declaration, to `AggregateRoot<Note, NoteId>`, and not only its import.
+`core-model/common` holds interfaces with the names and the form of jMolecules, and the circle between `Entity` and `AggregateRoot` is taken over with them. One difference is left: `Entity` and `Identifiable` accept only an `Identifier`. On 1 January 2027 the other modules followed, without a change of `common` and of the behaviour, and the 213 tests pass with every storage. An interface names and does not check, so what the former classes guaranteed went into each record:
 
-An interface names and does not check, so what the former classes guaranteed is without a place for now. To be considered before the stage builds again:
+| What the former base guaranteed | Where it is now | What has to be given up |
+|---|---|---|
+| a value keeps its rules and is not `null` | the constructor of each value | a new value compiles without the call; the rules of another value are refused by nobody |
+| an entity equals another one by its identifier | `equals` and `hashCode` of `Note` and of `User` | written twice; a new entity that forgets them is compared by all its fields |
+| the content of a value is hidden in `toString` | `Username`, `NormalizedUsername`, `Password`, `PasswordHash` and `NoteContent` | a new value shows its content unless it hides it |
+| the version, the two dates and their order | `NoteVersion`, `NoteCreatedAt`, `NoteUpdatedAt`, the same three for a user, and the constructors of `Note` and `User` | the same three types and the same checks stand twice |
+| a change keeps the identifier, the creator, the version and the date of creation | `Note.withContent(content, updatedAt)` | each later change writes it again |
 
-- a value is checked by its rules when it is created, and does not accept the rules of another value;
-- `equals` and `hashCode` of a value by its content, and of an entity by its identifier;
-- the content of a value is hidden in `toString`. A record prints its fields, so a `Password` or a `PasswordHash` that becomes a record shows its content in a log unless it writes its own `toString`;
-- the version and the two dates, their types and the check of their order: `EntityVersion`, `EntityCreatedAt` and `EntityUpdatedAt` are removed;
-- `EntityId`, the ancestor of `NoteId`, `NoteCreatorId` and `UserId`, is removed;
-- `Validatable` stands twice, in `core-validation` and in `core-model/common`, and the second one carries a comment, which the code is not to have;
-- `getId()` is the name in jMolecules, while the models of `core` are read by methods named after their fields, such as `id()`, so a record needs both or the rule changes.
+What was gained: a note is a `Note` and not an `Entity<Note, NoteId>`, its fields are read without `attributes()`, and 04 changes the imports only. `getId()` of jMolecules stands beside `id()` of the record. Left over, for the author to decide: `Validatable` of `core-validation` and the dependency of `common` on `core-validation` are used by nothing.
 
-All these questions have one cause: the interfaces took the place of the classes that hold the checks, although jMolecules asks for no such exchange. An interface of jMolecules says what a class is, and a class can say it and check itself as well. Tried on 31 December 2026 on a copy of `09ad4768` with `jmolecules-ddd` 2.1.0:
+These repetitions have one cause: the interfaces took the place of the classes that hold the checks, although jMolecules asks for no such exchange. An interface of jMolecules says what a class is, and a class can say it and check itself as well. Tried on 31 December 2026 on a copy of `09ad4768` with `jmolecules-ddd` 2.1.0:
 
 ```java
 public abstract class ValueObject<T> implements org.jmolecules.ddd.types.ValueObject
