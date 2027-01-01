@@ -36,6 +36,16 @@ public record Entity<T extends Record & Validatable, ID extends EntityId>(...) i
 | the former classes, which implement the interfaces of jMolecules when the library comes; recommended before the change, not chosen | all guarantees stay, three declarations and one method are the whole migration, and nothing has to be prepared now | the simple names are the same, so the interfaces are written with their package; `core` gets a second library beside JSpecify |
 | the former classes, which implement interfaces of the project's own until then | the words of jMolecules are in the code before the library | four empty files that say nothing new, and other names for them or for the classes |
 
+**Whether `core/domain` can go altogether,** asked by the author on 1 January 2027. Tried on a copy: the six interfaces were deleted, their imports changed to `org.jmolecules.ddd.types`, and everything compiled; the 108 tests of `spring-web/thymeleaf` and of the starting point for JPA passed. Only `ValidationException` was left, because jMolecules checks nothing and has no such class. Its place then, to be considered in 04:
+
+| Option | Gain | Price |
+|---|---|---|
+| `core/domain` stays with `ValidationException` alone; recommended | one type for every function, and a form catches one | a module with one class |
+| an exception for each function, such as one of a user and one of a note | `core/domain` is gone, and a later service takes its function whole | the same class twice, and a form has to know both |
+| `IllegalArgumentException` of the JDK | no class at all | a mistake in the code looks like an error of the input and would be shown to the user |
+
+The price of the whole step is that `core` depends on a library for its words. Its types are empty but for `getId()`, so the way back is the same change of the imports.
+
 ### Where domain-driven design puts the check
 
 Asked by the author on 1 January 2027: whether the check belongs in the constructor. What is asked for is the outcome, an object that breaks its own rules does not exist; the constructor is the plainest way, because nobody can pass it by.
