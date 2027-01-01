@@ -238,7 +238,7 @@ The outcome calls the method that fits it, `outcome.answer(answers)`, and every 
 | the storage throws `UsernameTakenException` | the fewest classes | the refusal is not visible in the type, and the compiler does not notice a forgotten case |
 | a `sealed` interface and a `switch` without `default` | the compiler notices a forgotten case; the whole choice stands in one place | a `switch` in every interface, which the author prefers to avoid |
 
-None of them is tried in code. The choice belongs to the fifth step of the scheme of the core, and whether a beginner reads the first option without an explanation decides about it.
+Since 1 January 2027 the second row is the rule where the caller stops, and a plain enum where it goes on, as [Errors, validation and exceptions](errors-and-exceptions.md#how-known-projects-do-it) explains; the recommendation of the first row is withdrawn, because it is the hardest to read. What follows is the state before. None of them is tried in code. The choice belongs to the fifth step of the scheme of the core, and whether a beginner reads the first option without an explanation decides about it.
 
 ### A core that is read without knowing a technology
 
@@ -285,7 +285,7 @@ The ports and the interfaces of the services stay: a declaration carries nothing
 |---|---|---|
 | one interface of a storage for all operations (done on 25 December 2026) | search in Elasticsearch, 44; separate models for reading and writing, 82 | an interface for each operation, as in buckpal; one adapter may implement several |
 | `User` holds the hash of the password (done on 25 December 2026) | an identity provider keeps the password, 46 and 50 | the hash leaves `User` and is passed to the storage beside it, so that one record is still written at once |
-| the outcome of a creation: an enum in the storages, for a note since 25 December 2026, and an exception in the service of a user | the REST API, GraphQL, gRPC, a broker, each with its own form of a refusal | an outcome as a value, of one form for every creation |
+| the outcome of a creation: an enum in the storages, for a note since 25 December 2026, and an exception in the service of a user | the REST API, GraphQL, gRPC, a broker, each with its own form of a refusal | an outcome as a value, of one form for every creation; withdrawn on 1 January 2027, an exception with a name of its own stays |
 | users and notes in one module, and `UserId` inside a note (done on 25 December 2026) | separate services, 60 and 64 | modules by function, and `NoteCreatorId` in a note |
 | `NoteId.random` and `UserId.random` created the UUID in `core`, and `NoteController` once more by itself (done on 25 December 2026) | another generator, such as one of version 7 | the methods left `core`, and the services and the pages take `IdGenerator` of Spring; the identifiers go on holding a UUID, as [record-keys.md](record-keys.md#another-generator-or-a-store-without-uuids) explains |
 | `CurrentTime` in `spring-service`, there twice, once for each function (done on 25 December 2026) | another source of the time | `InstantSource` of the JDK, taken by the services |
@@ -438,7 +438,7 @@ Observations of the assistant after the change:
 |---|---|---|
 | a type for each state, so that a wrong action does not compile | library: `Patron.placeOnHold` takes an `AvailableBook`, `checkOut` a `BookOnHold`, and `FindBookOnHold` alone finds the second | the right to a note, open before step 8: a type that exists only after the right has been checked |
 | a rule about several objects has a name and a class of its own | modular-monolith-with-ddd: `MeetingCommentCanBeEditedOnlyByAuthorRule`; library: `PlacingOnHoldPolicy`, whose rules stand in a list and answer with a refusal and its reason | the rules of access, once there are several, from 10 on; one comparison with the creator does not need it |
-| an expected refusal is an answer and no exception | library: `Either<BookHoldFailed, BookPlacedOnHoldEvents>` | `UpdateNoteOutcome` does so already; one form for all services is open |
+| an expected refusal is an answer and no exception | library: `Either<BookHoldFailed, BookPlacedOnHoldEvents>` | `UpdateNoteOutcome` does so, because the caller goes on; where it stops, an exception is the rule since 1 January 2027 |
 | an entity says to which aggregate it belongs | jMolecules: `Entity<Customer, AddressId>` | the first nested entity, perhaps a version of a note in 16 |
 | an entity collects its events | eShop, modular-monolith-with-ddd, domain-driven-hexagon | 11, which brings events |
 
@@ -640,7 +640,7 @@ What is uneven, in the order in which the assistant recommends to take it; none 
 
 | Place | What is uneven | Recommended |
 |---|---|---|
-| refusals of the services | a change of a note answers with a value, `UpdateNoteOutcome`, a taken username with an exception, `UsernameTakenException` | a value in both, before step 9 adds a third refusal |
+| refusals of the services | a change of a note answers with a value, `UpdateNoteOutcome`, a taken username with an exception, `UsernameTakenException` | settled on 1 January 2027: both stay, and the question whether the caller goes on decides |
 | names of the outcomes | `NoteCreation`, `NoteUpdate` and `UserCreation` in the storage, `UpdateNoteOutcome` in the service; the first ones do not say that they are outcomes | one ending, chosen together with the row above |
 | the parameter `creatorId` of the actions | it means the one who asks, and not the creator of the note | a type of its own, together with one place for the signed-in user, described below |
 | visibility | the storages are hidden in their packages, while the controllers, the services and the classes of `user/security/spring` are `public`, although no other package uses them | hidden as well, as the controllers of the PetClinic are; the form objects stay `public`, because Spring reads them |
@@ -686,7 +686,7 @@ Tried on copies: with a finer time than milliseconds `timeOfTheServiceIsStoredWi
 
 For the signed-in user the PetClinic shows the way: a method with `@ModelAttribute`, as its `findOwner`, called before every handler of the controller. To be tried on a copy before it is taken: a model attribute can also be filled from the parameters of a request, and a foreign identifier must never enter in this way; an argument resolver of Spring MVC is the alternative without this risk.
 
-Recommended order: the signed-in user next, then one form of a refusal.
+Recommended next: the signed-in user. The form of a refusal was settled on 1 January 2027.
 
 ### The functional paradigm
 
@@ -701,7 +701,7 @@ The rules of a username are declarative already, a list of what a username is. S
 What the move to another language asks of `core`, recommended:
 
 - a port takes and gives only texts, moments, numbers and sets of them, so that a small module can pass a call on to a program in any language;
-- an expected refusal is a value and not an exception of Java;
+- an expected refusal is a value and not an exception of Java; since 1 January 2027 only where the caller goes on;
 - a port does not count on a common transaction with the core;
 - Jakarta Validation leaves the core, because another language does not have it;
 - a rule does not lean on a habit of Java: `length()` counts most emoji as two, while Python counts one, so a limit of length would differ, and since 25 December 2026 the rules count the code points of Unicode with `codePoints().count()`; the regular expressions with a lookahead do not work in the standard library of Go;
@@ -853,7 +853,7 @@ What is worth taking, recommended and not decided:
 | a pure function never calls an impure one, so whether the core is functional can be checked and not only felt | Seemann | no function of `core` calls a port, the clock or a random generator; Java does not enforce it, while the boundary of the module does it in part, because a library that is not among the dependencies cannot be called | 5 |
 | a scenario reads, calculates and writes, and the answer of the writing is translated at the end | Seemann | the module of steps has this one form for every scenario of a user and of a note | 5 |
 | only what is impure or has several implementations needs an abstraction; a single pure function is called directly | Wlaschin | ports for the hash, the identifier and the time; none for the rules, which are pure | 1, 2, 3, 6 |
-| an expected refusal is a value, a mistake of a programmer or a failure of a DBMS stays an exception | Wlaschin | a taken username becomes an outcome in place of `UsernameTakenException`; a broken connection does not | 5 |
+| an expected refusal is a value, a mistake of a programmer or a failure of a DBMS stays an exception | Wlaschin | not followed for a taken username since 1 January 2027: `UsernameTakenException` is easier to read than a type with two forms | 5 |
 | an outcome is a `sealed` interface with records, and a `switch` over it does not compile while a case is missing | Goetz, Parlog | the outcome of signing up carries the user or the taken username, which the enum `UserCreation` cannot; the `switch` gives way to a pattern with the same check by the compiler, if the option recommended in [Patterns in place of `switch` and private methods](#patterns-in-place-of-switch-and-private-methods) is chosen | 5 |
 | the type of an argument is made stricter rather than the check repeated | King, Wlaschin | `ReadUserStorage` takes a `NormalizedUsername`, whose constructor makes the lowercase form, so a name that was not normalized cannot be passed | done on 25 December 2026 |
 | a type that only wraps a value is a name; it protects when its constructor is the only way in and checks, or when it keeps two values from being mixed up | King | `Username`, `UserId` and `NoteId` pass this test. The types of the two dates pass it as well, because they keep the creation and the last change from being mixed up in a constructor; the version is a name, wanted so that the model speaks one language | done on 25 December 2026 |

@@ -258,8 +258,8 @@ Asked by the author on 25 December 2026 for every "выводы", "фиксир�
 
 | List | Rule |
 |---|---|
-| the imports between the packages of the project | no two packages know each other, directly or through others; every dependency points to `core`; `user` and `note` do not know each other |
-| the imports of `core` | only the JDK and JSpecify |
+| the imports between the packages of the project | no two packages know each other, directly or through others; `core` knows neither `user` nor `note`, except in `core/application`, and these do not know each other |
+| the imports of `core/domain`, `core/exception` and of `domain`, `service`, `storage` and `security` of each function | only the JDK, JSpecify and each other |
 | the dependencies of each `build.gradle` beside the imports of its classes | the kind is right, and nothing is declared that is not used |
 | the classes with their modules and packages | one word for a layer in the module, the package and the ending of the interface; a part is in the place that its name promises; no package in two modules |
 | the classes with the same name, and the parts with like content | nothing is written twice, and like parts have a like structure and visibility |
@@ -305,3 +305,7 @@ Rules in a text are read by the assistant but not enforced. If a check of the li
 | the first text of stage 04 took the form of `common` recommended by the assistant for granted | the recommendation was written down while the author was making another choice | a text about a part that the author is changing says only what the author has done |
 | the author gave the word to make the project compile with `core-model/common` untouched, and the whole change went through in one step | the command named the aim and the limit | a command of this kind is enough: the assistant names afterwards what the change costs and does not reopen the choice |
 | "commit my intermediate edits" came while changes of the assistant were still being built | both stood in one working copy | the edits of the author are committed at once and alone, and those of the assistant after their build |
+| the author asked about Spring Modulith and modules, and the answer explained that the word has two meanings | the assistant took the word in the sense of the tool and not in that of the author | the words of the author are taken in the sense in which the author uses them; a module is one of Gradle |
+| the assistant recommended to keep `ValidationException` in `core/domain` and took it back when the author said that the directory is to be deleted | what becomes of a place later was not asked before something was put there | before a thing gets a place, the plan for this place is read |
+| the moves of the structure came one by one, with five renamings of the same documents, before the author drew the three directories | the assistant proposed the next small step each time and did not ask how the whole should look at the end | when a structure is changed in several steps, the picture of the end is agreed first |
+| thirteen modules declared `core/domain` without importing it, and no check before had named it | the list of the dependencies was compared by eye | the list is made from the imports by a script at every review |

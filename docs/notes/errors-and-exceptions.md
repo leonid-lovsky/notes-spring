@@ -1,6 +1,6 @@
 # Errors, validation and exceptions
 
-What can go wrong in the application, who notices it, in which form it travels and who shows it to the user. The note gathers the thoughts about this topic; most of them are open, and what is decided is named as such. Why the check of a value stands in its constructor is in [How an entity holds its own fields](entity-attributes.md#where-domain-driven-design-puts-the-check), and how Jakarta Validation differs from it in [Jakarta Validation](jakarta-validation.md#a-constraint-does-not-check-at-the-creation-of-an-object).
+What can go wrong in the application, who notices it, in which form it travels and who shows it to the user. The note gathers the thoughts about this topic; the rules of the project that came out of it stand in [CLAUDE.md](../../CLAUDE.md#decision-priorities), accepted by the author on 1 January 2027 and open to revision; what is still open is named as such. Why the check of a value stands in its constructor is in [How an entity holds its own fields](entity-attributes.md#where-domain-driven-design-puts-the-check), and how Jakarta Validation differs from it in [Jakarta Validation](jakarta-validation.md#a-constraint-does-not-check-at-the-creation-of-an-object).
 
 ## Kinds of errors
 
@@ -52,7 +52,7 @@ Asked by the author on 1 January 2027. The place follows from a condition of the
 |---|---|---|
 | `ValidationException` alone; kept | says what has happened | the same name as in `jakarta.validation`, told apart by the import |
 | `DomainException` in its place | one class for everything | a form could no longer tell a broken rule from a taken name without reading a text |
-| `DomainException` as the ancestor of both | one `catch` for all refusals | nobody catches all of them in one way: a broken rule goes to a field, a taken name to a message with the name, and a REST API answers them with different statuses; to be added with the first code that needs it |
+| `DomainException` as the ancestor of both; not now | one `catch` for all refusals | nobody catches all of them in one way: a broken rule goes to a field, a taken name to a message with the name, and a REST API answers them with different statuses; to be added with the first code that needs it |
 
 ## How known projects do it
 
@@ -67,13 +67,13 @@ Their files were opened on 1 January 2027.
 | [library](https://github.com/ddd-by-examples/library) | – | a value: `Result`, `EitherResult` |
 | [Spring PetClinic REST](https://github.com/spring-petclinic/spring-petclinic-rest) | the exceptions of Spring | translated in one class, `ExceptionControllerAdvice`, into `ProblemDetail` |
 
-Most of them throw, and one class at the edge translates. The same is recommended here, as three parts of which each does one thing:
+Most of them throw, and the one with a REST API translates in one class at the edge. The same is the rule here, as three parts of which each does one thing:
 
 1. the domain and the services refuse with an exception whose name says what has happened, without a status of HTTP and without a text for the user;
-2. one class for each interface translates: `FieldValidator` for the forms, a class with `@RestControllerAdvice` for the REST API in its time;
-3. nobody in between catches anything.
+2. each interface translates at its edge: a broken rule in `FieldValidator`, a taken username in `SignUpController`, which knows the field and the typed name, and for the REST API a class with `@RestControllerAdvice` in its time;
+3. nothing in between catches an exception only to pass it on. A service may turn a refusal of the storage into its own, as `SpringCreateUserService` does.
 
-A value in place of an exception stays right where the refusal is an ordinary answer that the caller goes on with: `UpdateNoteOutcome.OUTDATED` leads to a separate note and not to an error. So the earlier recommendation, one form of a value for every refusal, is withdrawn: it would need a type with several forms for the creation of a user, which returns the user, and that is harder to read than `UsernameTakenException`. The question that decides: does the caller go on, or does it stop? None of this is decided by the author.
+A value in place of an exception stays right where the refusal is an ordinary answer that the caller goes on with: `UpdateNoteOutcome.OUTDATED` leads to a separate note and not to an error. So the earlier recommendation, one form of a value for every refusal, is withdrawn: it would need a type with several forms for the creation of a user, which returns the user, and that is harder to read than `UsernameTakenException`. The question that decides: does the caller go on, or does it stop? `UpdateNoteOutcome.NOT_FOUND` stops the caller and stands in the enum all the same, because one method with one kind of answer is simpler than an enum and an exception side by side.
 
 ## To be considered
 
@@ -81,7 +81,7 @@ A value in place of an exception stays right where the refusal is an ordinary an
 - **The limits in the texts.** A number such as 32 stands in `UserConstants` and in both files of messages, and nothing notices a difference. The exception can carry the limit again, when it becomes richer, or a test can compare them.
 - **The key as the message.** `getMessage()` answers `username.required`, which a log shows without a sentence. It is short and enough for now; a field of its own for the key would leave the message to the reader of the log.
 - **The name.** Jakarta Validation has a `ValidationException` too, in `jakarta.validation`. The package tells them apart, and an import of the wrong one compiles without a warning.
-- **An exception or a value for a refusal.** A taken username is an exception, an outdated note a value. The recommendation has changed on 1 January 2027, as the section above says; the options are in [Architectural approaches](architectural-approaches.md#patterns-in-place-of-switch-and-private-methods), "The outcome of an operation".
+- **An exception or a value for a refusal.** Settled on 1 January 2027 by the question of the section above; the options that were weighed before are in [Architectural approaches](architectural-approaches.md#patterns-in-place-of-switch-and-private-methods), "The outcome of an operation".
 - **A typing error as an exception.** An exception for an ordinary input is accepted, because the constructor is the only place that knows the rules. What it costs is the stack trace, which is not measured and is not expected to matter for a form.
 - **One place that translates.** The pages translate in `FieldValidator`. The REST API needs the same for its answers, and in 23 as `ProblemDetail`; the domain keeps its exceptions free of statuses of HTTP, so that every interface translates in its own way.
 - **A failure of the store.** A note that the store refuses loses its typed text today; the options are in [Architectural approaches](architectural-approaches.md#a-note-without-a-limit-of-its-own).
