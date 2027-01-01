@@ -1,0 +1,65 @@
+package com.example.notes.note.storage.jdbc;
+
+import com.example.notes.note.domain.NoteCreatorId;
+import com.example.notes.note.domain.Note;
+import com.example.notes.note.domain.NoteId;
+import com.example.notes.note.storage.CreateNoteStorage;
+import com.example.notes.note.storage.NoteCreation;
+import com.example.notes.note.storage.NoteUpdate;
+import com.example.notes.note.storage.ReadNoteStorage;
+import com.example.notes.note.storage.ReadNotesStorage;
+import com.example.notes.note.storage.UpdateNoteStorage;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+class JdbcNoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNotesStorage, UpdateNoteStorage {
+
+    private final JdbcNoteRepository noteRepository;
+
+    JdbcNoteStorage(JdbcNoteRepository noteRepository) {
+        this.noteRepository = noteRepository;
+    }
+
+    @Override
+    public NoteCreation create(Note note) {
+        JdbcNote newNote = JdbcNote.forInsert(note);
+        try {
+            this.noteRepository.save(newNote);
+            return NoteCreation.CREATED;
+        } catch (DataIntegrityViolationException exception) {
+            if (this.noteRepository.existsById(note.id().value())) {
+                return NoteCreation.ID_TAKEN;
+            }
+            throw exception;
+        }
+    }
+
+    @Override
+    public Optional<Note> readById(NoteId id) {
+        return this.noteRepository.findById(id.value())
+            .map(JdbcNote::toNote);
+    }
+
+    @Override
+    public List<Note> readByCreatorId(NoteCreatorId creatorId) {
+        return this.noteRepository.findByCreatorUuid(creatorId.value()).stream()
+            .map(JdbcNote::toNote)
+            .toList();
+    }
+
+    @Override
+    public NoteUpdate update(Note note) {
+        JdbcNote updatedNote = JdbcNote.forUpdate(note);
+        try {
+            this.noteRepository.save(updatedNote);
+            return NoteUpdate.UPDATED;
+        } catch (OptimisticLockingFailureException exception) {
+            return NoteUpdate.OUTDATED;
+        }
+    }
+}

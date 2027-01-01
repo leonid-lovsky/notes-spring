@@ -47,7 +47,7 @@ class MongoDBNoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNote
 
     @Override
     public List<Note> readByCreatorId(NoteCreatorId creatorId) {
-        return this.noteRepository.findByCreatorUUID(creatorId.value()).stream()
+        return this.noteRepository.findByCreatorUuid(creatorId.value()).stream()
             .map(MongoDBNote::toNote)
             .toList();
     }

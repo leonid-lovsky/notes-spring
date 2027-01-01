@@ -12,8 +12,8 @@ import java.util.UUID;
 record TestNotes(CreateNoteStorage createNoteStorage, ReadNoteStorage readNoteStorage) {
 
     Note newNote(User creator) {
-        UUID noteUUID = UUID.randomUUID();
-        NoteId noteId = new NoteId(noteUUID);
+        UUID noteUuid = UUID.randomUUID();
+        NoteId noteId = new NoteId(noteUuid);
         NoteCreatorId creatorId = new NoteCreatorId(creator.id().value());
         return new Note(noteId, NoteTestConstants.CONTENT, creatorId, NoteTestConstants.NOTE_CREATED_AT);
     }

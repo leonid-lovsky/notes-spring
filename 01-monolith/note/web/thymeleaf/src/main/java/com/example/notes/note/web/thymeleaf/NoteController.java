@@ -65,9 +65,9 @@ class NoteController {
     }
 
     @GetMapping("/notes/{noteId}")
-    public ModelAndView showNote(@PathVariable("noteId") UUID noteUUID, Principal principal) {
+    public ModelAndView showNote(@PathVariable("noteId") UUID noteUuid, Principal principal) {
         ModelAndView modelAndView = new ModelAndView("notes/noteDetails");
-        NoteId noteId = new NoteId(noteUUID);
+        NoteId noteId = new NoteId(noteUuid);
         NoteCreatorId creatorId = NoteCreatorId.parse(principal.getName());
         Note note = this.readNoteService.readById(noteId, creatorId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -77,9 +77,9 @@ class NoteController {
 
     @GetMapping("/notes/new")
     public String initCreationForm(Model model) {
-        UUID noteUUID = this.idGenerator.generateId();
+        UUID noteUuid = this.idGenerator.generateId();
         NoteForm noteForm = new NoteForm();
-        noteForm.setNoteId(noteUUID);
+        noteForm.setNoteId(noteUuid);
         model.addAttribute("noteForm", noteForm);
         return VIEWS_NOTE_CREATE_OR_UPDATE_FORM;
     }
@@ -91,21 +91,21 @@ class NoteController {
         }
         NoteContent content = noteForm.toNoteContent();
         NoteCreatorId creatorId = NoteCreatorId.parse(principal.getName());
-        UUID noteUUID = Objects.requireNonNullElseGet(noteForm.getNoteId(), this.idGenerator::generateId);
-        NoteId noteId = new NoteId(noteUUID);
+        UUID noteUuid = Objects.requireNonNullElseGet(noteForm.getNoteId(), this.idGenerator::generateId);
+        NoteId noteId = new NoteId(noteUuid);
         Note note = this.createNoteService.create(noteId, content, creatorId);
         redirectAttributes.addFlashAttribute("message", "note.created");
         return "redirect:/notes/" + note.id().value();
     }
 
     @GetMapping("/notes/{noteId}/edit")
-    public String initUpdateForm(@PathVariable("noteId") UUID noteUUID, Principal principal, Model model) {
-        NoteId noteId = new NoteId(noteUUID);
+    public String initUpdateForm(@PathVariable("noteId") UUID noteUuid, Principal principal, Model model) {
+        NoteId noteId = new NoteId(noteUuid);
         NoteCreatorId creatorId = NoteCreatorId.parse(principal.getName());
         Note note = this.readNoteService.readById(noteId, creatorId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         NoteForm noteForm = new NoteForm();
-        noteForm.setNoteId(noteUUID);
+        noteForm.setNoteId(noteUuid);
         noteForm.setVersion(note.version().value());
         noteForm.setContent(note.content().value());
         model.addAttribute("noteForm", noteForm);
@@ -113,7 +113,7 @@ class NoteController {
     }
 
     @PostMapping("/notes/{noteId}/edit")
-    public String processUpdateForm(@PathVariable("noteId") UUID noteUUID, @Valid NoteForm noteForm, BindingResult bindingResult, Principal principal, RedirectAttributes redirectAttributes) {
+    public String processUpdateForm(@PathVariable("noteId") UUID noteUuid, @Valid NoteForm noteForm, BindingResult bindingResult, Principal principal, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             return VIEWS_NOTE_CREATE_OR_UPDATE_FORM;
         }
@@ -121,14 +121,14 @@ class NoteController {
         NoteCreatorId creatorId = NoteCreatorId.parse(principal.getName());
         Long seenVersionNumber = Objects.requireNonNullElse(noteForm.getVersion(), UNKNOWN_VERSION);
         NoteVersion seenVersion = new NoteVersion(seenVersionNumber);
-        NoteId noteId = new NoteId(noteUUID);
+        NoteId noteId = new NoteId(noteUuid);
         UpdateNoteOutcome outcome = this.updateNoteService.update(noteId, seenVersion, content, creatorId);
         if (outcome == UpdateNoteOutcome.NOT_FOUND) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         if (outcome == UpdateNoteOutcome.OUTDATED) {
-            UUID separateNoteUUID = this.idGenerator.generateId();
-            NoteId separateNoteId = new NoteId(separateNoteUUID);
+            UUID separateNoteUuid = this.idGenerator.generateId();
+            NoteId separateNoteId = new NoteId(separateNoteUuid);
             Note separateNote = this.createNoteService.create(separateNoteId, content, creatorId);
             redirectAttributes.addFlashAttribute("message", "note.created");
             return "redirect:/notes/" + separateNote.id().value();

@@ -45,8 +45,8 @@ class SpringCreateUserService implements CreateUserService {
             throw new UsernameTakenException(username);
         }
         PasswordHash passwordHash = this.passwordHasher.hash(password);
-        UUID userUUID = this.idGenerator.generateId();
-        UserId userId = new UserId(userUUID);
+        UUID userUuid = this.idGenerator.generateId();
+        UserId userId = new UserId(userUuid);
         Instant now = this.instantSource.instant();
         UserCreatedAt createdAt = new UserCreatedAt(now);
         User user = new User(userId, username, createdAt);
