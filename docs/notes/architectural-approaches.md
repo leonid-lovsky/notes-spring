@@ -713,27 +713,27 @@ The author wants the strictest rules of architecture, patterns and structure tha
 4. `UserStorageTests` and `NoteStorageTests` also test the rules of the services.
 5. Nobody notices a public class, a forgotten check, `Instant.now()` or a `null` but a review. This is what NullAway, ArchUnit, jMolecules and Spring Modulith are for, which 01 gets since the decision of the same day, and the trial shows that the code is ready for them: each of the four tools passes, apart from the third point.
 
-### Known conventions and the departures from them
+### The strict project: the review of the rules
 
-The author wants the application to follow all known conventions. What was compared on 1 January 2027, with the pages opened on that day:
+On 1 January 2027 the author decided that the project is strict, as if the word stood on it: it follows every known convention, standard and specification in all of its parts, with one departure, abbreviations in capitals, `JPANoteStorage` where Spring writes `JpaRepository`. Everything else is reviewed. The rules of `CLAUDE.md` were compared with their sources and the code was measured on that day.
 
-| Convention | Source | Here |
-|---|---|---|
-| the class with `main` in a root package above the others | [Spring Boot](https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html) | followed |
-| packages by function, controllers beside their function, a `Validator` for a form, messages and templates in directories | Spring PetClinic | followed |
-| the source divided into modules, none in the root project | [Gradle](https://docs.gradle.org/current/userguide/best_practices_structuring_builds.html) | followed |
-| standard directories, `Tests` at the end of a test class, Conventional Commits, `.editorconfig` | common practice | followed |
+**What contradicts a source and is recommended to change.** None of it is changed yet.
 
-The departures, the most visible to another developer first; the decisions are the author's:
+| | Now | The source says | Extent | What is given up |
+|---|---|---|---|---|
+| 1 | no comments and no Javadoc | the [style of Google](https://google.github.io/styleguide/javaguide.html#s7.3-javadoc-where-required): Javadoc "for every visible class, member, or record component", optional for self-explanatory members; the PetClinic describes its classes | 58 public types of the main code | the rule of 25 December 2026; comments inside a method stay out, and a Javadoc says what the name cannot |
+| 2 | constants in an interface | "Effective Java" and S1214 of SonarQube: a class that cannot be created, `final` with a private constructor | 15 files, each with a warning switched off | the ban on private constructors |
+| 3 | `api` in two places | the [documentation of Gradle](https://docs.gradle.org/current/userguide/java_library_plugin.html): a type in a public method, a superclass or a public annotation is `api`, everything else `implementation`; [JSpecify](https://jspecify.dev/docs/using/) asks for `api` as well | about 20 lines, removed on the same day | the strictest possible hiding; that every module declares what it imports stays beside it |
+| 4 | Gradle projects without code, such as `user` | [Gradle](https://docs.gradle.org/current/userguide/best_practices_structuring_builds.html) advises to avoid them | 10 projects | one line for a module in `settings.gradle` becomes two |
+| 5 | no limit for the length of a line, the longest has 194 characters | the style of Google: 100 | 89 lines | – |
+| 6 | the pages name no language, all have one title, and the fields of the sign-in say nothing of their purpose | [WCAG 2.2](https://www.w3.org/TR/WCAG22/): 3.1.1 and 2.4.2 at level A, 1.3.5 at level AA | the layout and two forms | the likeness to the PetClinic in this place, because a standard stands above it |
+| 7 | the compiler warns of nothing | strictness is what stops the build: `-Xlint:all` with `-Werror`, NullAway as an error | two exceptions without `serialVersionUID` | a few lines in the root `build.gradle` |
 
-| Departure | Convention | Recommended |
-|---|---|---|
-| abbreviations in capitals, `JPANoteStorage`, `JDBCUser`, `UUIDToBytesConverter` | Spring writes `JpaRepository` and `JdbcTemplate`, and the [style of Google](https://google.github.io/styleguide/javaguide.html#s5.3-camel-case) `XmlHttpRequest` and not `XMLHTTPRequest`; the name of a product keeps its form, so `MySQL` and `MongoDB` stay | keep: a rule of the author, confirmed on 1 January 2027 after the names had been changed for an hour and changed back |
-| empty Gradle projects, such as `user` and `core:storage` for the directories | Gradle advises to avoid them | follow it; the remedy was tried on 25 December 2026 and costs two lines for a module in `settings.gradle` |
-| an interface that holds constants only | "Effective Java" and rule S1214 of SonarQube | keep: the usual form needs a private constructor, which the project avoids |
-| `api` only where the compiler asks for it | Gradle lists every type of a public method | keep: stricter, and every module declares what it imports |
-| no comments and no Javadoc | libraries describe their public classes | keep: an application and not a library |
-| no private methods, an interface for each action | usual code has both | keep: rules of the project, with their reasons in this note |
+**What is stricter than the conventions and stays:** no field injection, no wildcard imports, records for the model, `this.` before a field, an interface for each action, no `switch`, no private methods and no nested classes, no library in the core of the application, the smallest visibility. No source asks for the bans on `switch`, private methods and nested classes, and none forbids them; they are preferences of the project and are not called violations elsewhere.
+
+**What already agrees:** the class with `main` above all packages, as [Spring Boot](https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html) recommends, packages by function and a `Validator` for a form as in the PetClinic, the standard directories, `Tests` at the end of a test class, Conventional Commits, `.editorconfig`.
+
+**What is known and put off, each with its date:** the credentials in the files of the modules of the DBMS, against factor III of The Twelve-Factor App, until 31; the password in the API and the rest of ASVS, until the minimum viable product is done; the `LICENSE` and the placeholder `com.example`, until the publication.
 
 ### The functional paradigm
 
