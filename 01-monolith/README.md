@@ -15,7 +15,7 @@ The state of the work, updated when a step begins and when it is finished. The a
 | Whose action | the author decides; the assistant shows the options |
 | Done when | the decisions are recorded, and the page of a note has a button that deletes it |
 | After it | the account. The improvements of the core wait beside them and are taken when a function needs them: the narrow interfaces of reading, in `docs/notes/architectural-approaches.md`, "The measure of the core" and "SOLID on every level" |
-| How far it is | a visitor signs up, signs in, creates, reads and edits notes and signs out, checked in all five combinations on 1 January 2027. In the judgement of the assistant a minimum viable product, which is whole with fewer functions, still needs two things: deleting a note, without which the application looks unfinished, and changing the password, which ASVS asks for at level 1. The rest of the account and the REST API belong to the end of the stage |
+| How far it is | a visitor signs up, signs in, creates, reads and edits notes and signs out, checked in all five combinations on 1 January 2027. What the minimum viable product includes and what is missing stands in [CLAUDE.md](../CLAUDE.md#the-minimum-viable-product): in this stage above all the REST API, and, as recommended, deleting a note and changing the password |
 | Decision needed before the function | how a note is deleted, at once or after a question. Recommended: a page of its own, `/notes/{noteId}/delete`, that asks once, because a deleted note cannot be restored yet and `/logout` asks in the same way. And what happens to a text typed in the form of a note that was deleted in the meantime |
 
 ## Road to publication

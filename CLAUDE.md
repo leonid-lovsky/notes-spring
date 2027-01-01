@@ -63,6 +63,29 @@ What follows from the order: the structure has to hold without the tools, so the
 
 Not reached yet: one schema with a foreign key from a note to its user ties the two functions in the database; the layout, the texts and the open addresses of the site name pages of both functions in `core/web/thymeleaf`; and the place of the controllers of the REST API is open, recommended beside the pages of their function. The trials behind this section are in `docs/notes/spring-modulith.md`, "One structure for the four aims".
 
+## The minimum viable product
+
+The author named on 1 January 2027 what the minimum viable product of the project includes. It is both the smallest whole application and the foundation above, proved in code.
+
+| Part | Included | State |
+|---|---|---|
+| Structure | ports and adapters, every adapter a Gradle module | done |
+| Storage | Spring Data with JPA, JDBC and MongoDB; MySQL, PostgreSQL and MongoDB | done |
+| Web | Spring MVC; the pages with Thymeleaf, as in the Spring PetClinic; the REST API, as in the Spring PetClinic REST | the pages; the API is open |
+| Security | Spring Security | sign-in on the pages; the API is open |
+| `null` | JSpecify in every package, checked by NullAway | the annotations; the check comes in 02 |
+| Rules | ArchUnit, jMolecules, Spring Modulith | prepared and tried on copies; 03, 04, 05 |
+
+Added by the assistant on the question of the author what is missing; recommended and not decided:
+
+- functions: deleting a note and changing the password, on the pages and through the API;
+- the REST API: HTTP Basic, errors as `ProblemDetail` and models of its own for the answers, as the Spring PetClinic REST has them; whether its OpenAPI description and the version in its addresses are taken over as well is to be decided with the API;
+- the check of a new password against common passwords, which ASVS asks for at level 1;
+- the tests of every combination through both interfaces, and across the two;
+- what is there already and belongs to it: Spring Boot, Java 25, Testcontainers, the forms with their errors, English and Russian, Bootstrap, and the start by one command after the `README.md`.
+
+Not included: everything from 06 on, such as Markdown, sharing and notifications. NullAway, ArchUnit, jMolecules and Spring Modulith are stages of their own, so the minimum viable product is reached at the end of 05 and not of 01; recommended is to keep it so, because each of these stages shows one step.
+
 ## Stages
 
 Every stage is a standalone application in its own directory. The first stage is always `01-monolith`; every following stage starts as a copy of the previous one and adds one key step, motivated by a problem of the previous stage. A directory is named after the full official name of the key technology of its stage, in lower case with hyphens and without abbreviations (`docker-compose`, `spring-boot-actuator`, `spring-cloud-gateway`); a stage whose step is a pattern or a function is named after the full name of that pattern or function (`command-query-separation`, `saga`, `in-app-notifications`, `email-verification`); only `monolith` names the baseline. Patterns and supporting practices — contract tests, failure tests, page tests — belong to the stage of the step that introduces them. The number of stages is not limited, and the levels may have different numbers of stages. The order of the stages that are not yet built is flexible: an argument about a stage is weighed on its merits, and a better order changes the plan rather than being rejected because of the current one. Each stage is described in its `README.md`; the reasoning behind the whole sequence is in `docs/adr/0001-evolution-in-stages.md`.
