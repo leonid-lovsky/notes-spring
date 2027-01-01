@@ -120,7 +120,26 @@ What does not divide by itself and has to be decided before 60 and 64:
 | the common tests of a note, which create a user first | because of the same key |
 | the pages and the security, which know both functions | they go to the gateway or to a client |
 
-Not tried: two technologies in one application, such as the users with JPA and the notes with MongoDB. The divided modules allow it in Gradle; whether the auto-configuration of Spring Data accepts it has to be seen.
+Two technologies in one application were tried afterwards, the users with JPA in MySQL and the notes in MongoDB: the 35 tests of the storages and the pages passed, and only the list of modules and the profiles of the starting point were different.
+
+## One structure for the four aims
+
+On 1 January 2027 the author asked how the blueprint that they had brought, compared in [How an entity holds its own fields](entity-attributes.md#a-blueprint-compared-with-the-project), can prepare the project for Spring Modulith, for jMolecules with ArchUnit, for microservices and for adapters as modules of Gradle. One rule serves all four: the function comes first, then the layer, then the technology, and the path of a module is its package. The blueprint has the same order; its `application/port/in` is `service` here, its `adapter/out/persistence/jpa` is `storage/jpa`, and its directory to be deleted is a line in a starting point.
+
+| Aim | What it asks for | State on 1 January 2027 |
+|---|---|---|
+| Spring Modulith | every class of a function under one package; only `domain` and `service` open to the others | the storages and the security are not there yet |
+| jMolecules, ArchUnit | the models implement the types of the library; the packages say the layer, so that a rule can name it | ready but for the imports, in 04 |
+| microservices | no function knows another one, a starting point with one function starts | the code is ready, the schema is not |
+| adapters in Gradle | a module for each function and technology, chosen by the starting point | the storages serve both functions in one module |
+
+All four were tried together on a copy: the structure above, `user/security/spring` in place of `spring-security`, and jMolecules 2.1.0 in place of the six interfaces of `core/domain`. All tests passed.
+
+- The rules of jMolecules and six rules of our own found nothing in the code: the core uses no library, `domain` knows no layer, `user` and `note` do not know each other, the pages reach for no storage, there is no circle. A value of a note with a field of the type `User` was then added; the rules of jMolecules and the rule about the functions reported it. The other rules were not seen failing, which 03 has to do for each.
+- With only `domain` and `service` open, Spring Modulith found one breach, in the tests: `NoteStorageTests` creates a user through `CreateUserStorage`. It needs the user because of the foreign key, the same obstacle as for a separate service. The storages can therefore be closed once this test gets its user in another way.
+- jMolecules has annotations for the layers of a hexagonal architecture as well. They are not recommended here: the packages and the modules of Gradle say the same, and the rules can name the packages.
+
+Recommended order, none of it decided: the storages by function; `user/security/spring`; the user of `NoteStorageTests`; then the schema, a file for each function, and the foreign key, which are decided before 60. Open is the place of the pages: they are one site with a common layout and are recommended to stay together in `spring-web/thymeleaf`, while the controllers of the REST API go to their function, because a service takes its API with it.
 
 ## What to watch
 
