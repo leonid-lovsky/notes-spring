@@ -13,12 +13,12 @@ interface JPANoteRepository extends JpaRepository<JPANote, UUID> {
     List<JPANote> findByCreatorUUID(UUID creatorUUID);
 
     @Transactional
-    @Modifying
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from JPANote note where note.uuid = :uuid")
     void deleteByUUID(UUID uuid);
 
     @Transactional
-    @Modifying
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from JPANote note where note.creatorUUID = :creatorUUID")
     void deleteByCreatorUUID(UUID creatorUUID);
 }

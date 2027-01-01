@@ -15,7 +15,7 @@ interface JPAUserRepository extends JpaRepository<JPAUser, UUID> {
     Optional<JPAUser> findByNormalizedUsername(String normalizedUsername);
 
     @Transactional
-    @Modifying
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from JPAUser user where user.uuid = :uuid")
     void deleteByUUID(UUID uuid);
 }
