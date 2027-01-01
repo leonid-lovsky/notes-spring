@@ -6,6 +6,7 @@ dependencies {
     implementation project(':core-exception')
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    runtimeOnly project(':core-web-messages')
     runtimeOnly 'org.springframework.boot:spring-boot-starter-thymeleaf'
     runtimeOnly 'org.webjars:webjars-locator-lite'
     runtimeOnly 'org.webjars.npm:bootstrap:5.3.9'

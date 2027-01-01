@@ -1,0 +1,13 @@
+plugins {
+    id 'java-test-fixtures'
+}
+
+dependencies {
+    implementation project(':core-exception')
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui'
+    runtimeOnly project(':core-web-messages')
+    testFixturesImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testFixturesImplementation 'org.htmlunit:htmlunit'
+}
