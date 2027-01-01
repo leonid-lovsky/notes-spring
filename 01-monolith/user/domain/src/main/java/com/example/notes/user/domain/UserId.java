@@ -8,7 +8,7 @@ import java.util.UUID;
 public record UserId(UUID value) implements Identifier {
 
     public UserId {
-        Objects.requireNonNull(value, UserConstants.VALUE_NULL_MESSAGE);
+        Objects.requireNonNull(value, "value");
     }
 
     public static UserId parse(String text) {

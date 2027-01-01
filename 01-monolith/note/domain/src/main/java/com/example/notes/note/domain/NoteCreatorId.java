@@ -8,7 +8,7 @@ import java.util.UUID;
 public record NoteCreatorId(UUID value) implements Identifier {
 
     public NoteCreatorId {
-        Objects.requireNonNull(value, NoteConstants.VALUE_NULL_MESSAGE);
+        Objects.requireNonNull(value, "value");
     }
 
     public static NoteCreatorId parse(String text) {

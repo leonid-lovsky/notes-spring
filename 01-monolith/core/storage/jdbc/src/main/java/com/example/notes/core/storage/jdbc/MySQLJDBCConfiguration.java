@@ -16,7 +16,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 
-@Profile(JDBCConstants.MYSQL_PROFILE)
+@Profile("database-mysql")
 @Configuration(proxyBeanMethods = false)
 class MySQLJDBCConfiguration {
 

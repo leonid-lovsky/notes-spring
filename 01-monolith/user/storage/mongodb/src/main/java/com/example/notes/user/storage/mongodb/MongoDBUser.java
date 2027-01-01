@@ -4,7 +4,6 @@ import com.example.notes.user.domain.PasswordHash;
 import com.example.notes.user.domain.User;
 import com.example.notes.user.domain.UserId;
 import com.example.notes.user.domain.Username;
-import com.example.notes.core.storage.mongodb.MongoDBConstants;
 import com.example.notes.user.domain.UserCreatedAt;
 import com.example.notes.user.domain.UserUpdatedAt;
 import com.example.notes.user.domain.UserVersion;
@@ -19,15 +18,15 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-@Document(MongoDBUserConstants.USER)
+@Document("user")
 record MongoDBUser(
     @Id UUID uuid,
-    @Nullable @Version @Field(MongoDBConstants.VERSION) Long version,
-    @Field(MongoDBConstants.CREATED_AT) Instant createdAt,
-    @Field(MongoDBConstants.UPDATED_AT) Instant updatedAt,
-    @Field(MongoDBUserConstants.USERNAME) String username,
-    @Indexed(unique = true) @Field(MongoDBUserConstants.NORMALIZED_USERNAME) String normalizedUsername,
-    @Field(MongoDBUserConstants.PASSWORD_HASH) String passwordHash
+    @Nullable @Version @Field("version") Long version,
+    @Field("created_at") Instant createdAt,
+    @Field("updated_at") Instant updatedAt,
+    @Field("username") String username,
+    @Indexed(unique = true) @Field("normalized_username") String normalizedUsername,
+    @Field("password_hash") String passwordHash
 ) {
 
     static MongoDBUser from(User user, PasswordHash passwordHash) {

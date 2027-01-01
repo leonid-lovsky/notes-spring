@@ -4,7 +4,6 @@ import com.example.notes.user.domain.PasswordHash;
 import com.example.notes.user.domain.User;
 import com.example.notes.user.domain.UserId;
 import com.example.notes.user.domain.Username;
-import com.example.notes.core.storage.jdbc.JDBCConstants;
 import com.example.notes.user.domain.UserCreatedAt;
 import com.example.notes.user.domain.UserUpdatedAt;
 import com.example.notes.user.domain.UserVersion;
@@ -19,15 +18,15 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-@Table(JDBCUserConstants.USER)
+@Table("user")
 record JDBCUser(
-    @Id @Column(JDBCConstants.UUID) UUID uuid,
-    @Nullable @Version @Column(JDBCConstants.VERSION) Long version,
-    @InsertOnlyProperty @Column(JDBCConstants.CREATED_AT) Instant createdAt,
-    @Column(JDBCConstants.UPDATED_AT) Instant updatedAt,
-    @Column(JDBCUserConstants.USERNAME) String username,
-    @Column(JDBCUserConstants.NORMALIZED_USERNAME) String normalizedUsername,
-    @Column(JDBCUserConstants.PASSWORD_HASH) String passwordHash
+    @Id @Column("uuid") UUID uuid,
+    @Nullable @Version @Column("version") Long version,
+    @InsertOnlyProperty @Column("created_at") Instant createdAt,
+    @Column("updated_at") Instant updatedAt,
+    @Column("username") String username,
+    @Column("normalized_username") String normalizedUsername,
+    @Column("password_hash") String passwordHash
 ) {
 
     static JDBCUser from(User user, PasswordHash passwordHash) {

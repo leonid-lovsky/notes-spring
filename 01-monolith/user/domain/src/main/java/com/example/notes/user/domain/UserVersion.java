@@ -9,6 +9,6 @@ public record UserVersion(Long value) implements ValueObject {
     public static final UserVersion INITIAL = new UserVersion(0L);
 
     public UserVersion {
-        Objects.requireNonNull(value, UserConstants.VALUE_NULL_MESSAGE);
+        Objects.requireNonNull(value, "value");
     }
 }

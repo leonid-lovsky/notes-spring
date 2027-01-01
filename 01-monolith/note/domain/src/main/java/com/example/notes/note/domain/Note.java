@@ -8,14 +8,14 @@ import java.util.Objects;
 public record Note(NoteId id, NoteContent content, NoteCreatorId creatorId, NoteVersion version, NoteCreatedAt createdAt, NoteUpdatedAt updatedAt) implements AggregateRoot<Note, NoteId> {
 
     public Note {
-        Objects.requireNonNull(id, NoteConstants.ID_NULL_MESSAGE);
-        Objects.requireNonNull(content, NoteConstants.CONTENT_NULL_MESSAGE);
-        Objects.requireNonNull(creatorId, NoteConstants.CREATOR_NULL_MESSAGE);
-        Objects.requireNonNull(version, NoteConstants.VERSION_NULL_MESSAGE);
-        Objects.requireNonNull(createdAt, NoteConstants.CREATED_AT_NULL_MESSAGE);
-        Objects.requireNonNull(updatedAt, NoteConstants.UPDATED_AT_NULL_MESSAGE);
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(content, "content");
+        Objects.requireNonNull(creatorId, "creatorId");
+        Objects.requireNonNull(version, "version");
+        Objects.requireNonNull(createdAt, "createdAt");
+        Objects.requireNonNull(updatedAt, "updatedAt");
         if (updatedAt.isBefore(createdAt)) {
-            throw new IllegalArgumentException(NoteConstants.UPDATED_BEFORE_CREATED_MESSAGE.formatted(updatedAt.value(), createdAt.value()));
+            throw new IllegalArgumentException("updatedAt %s must not be before createdAt %s".formatted(updatedAt.value(), createdAt.value()));
         }
     }
 

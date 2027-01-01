@@ -4,7 +4,6 @@ import com.example.notes.note.domain.NoteCreatorId;
 import com.example.notes.note.domain.Note;
 import com.example.notes.note.domain.NoteContent;
 import com.example.notes.note.domain.NoteId;
-import com.example.notes.core.storage.jpa.JPAConstants;
 import com.example.notes.note.domain.NoteCreatedAt;
 import com.example.notes.note.domain.NoteUpdatedAt;
 import com.example.notes.note.domain.NoteVersion;
@@ -20,28 +19,30 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
-@Table(name = JPANoteConstants.NOTE)
+@Table(name = "note")
 class JPANote {
 
+    private static final int MILLISECOND_PRECISION = 3;
+
     @Id
-    @Column(name = JPAConstants.UUID, nullable = false, updatable = false)
+    @Column(name = "uuid", nullable = false, updatable = false)
     private UUID uuid;
 
     @Nullable
     @Version
-    @Column(name = JPAConstants.VERSION, nullable = false)
+    @Column(name = "version", nullable = false)
     private Long version;
 
-    @Column(name = JPAConstants.CREATED_AT, nullable = false, updatable = false, secondPrecision = JPAConstants.MILLISECOND_PRECISION)
+    @Column(name = "created_at", nullable = false, updatable = false, secondPrecision = MILLISECOND_PRECISION)
     private Instant createdAt;
 
-    @Column(name = JPAConstants.UPDATED_AT, nullable = false, secondPrecision = JPAConstants.MILLISECOND_PRECISION)
+    @Column(name = "updated_at", nullable = false, secondPrecision = MILLISECOND_PRECISION)
     private Instant updatedAt;
 
-    @Column(name = JPANoteConstants.CONTENT, nullable = false, length = Integer.MAX_VALUE)
+    @Column(name = "content", nullable = false, length = Integer.MAX_VALUE)
     private String content;
 
-    @Column(name = JPANoteConstants.CREATOR_UUID, nullable = false, updatable = false)
+    @Column(name = "creator_uuid", nullable = false, updatable = false)
     private UUID creatorUUID;
 
     protected JPANote() {

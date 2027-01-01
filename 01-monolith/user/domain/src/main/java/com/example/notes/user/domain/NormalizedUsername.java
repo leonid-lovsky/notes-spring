@@ -8,12 +8,12 @@ import java.util.Objects;
 public record NormalizedUsername(String value) implements ValueObject {
 
     public NormalizedUsername {
-        Objects.requireNonNull(value, UserConstants.VALUE_NULL_MESSAGE);
+        Objects.requireNonNull(value, "value");
         value = value.toLowerCase(Locale.ROOT);
     }
 
     @Override
     public String toString() {
-        return UserConstants.HIDDEN_NORMALIZED_USERNAME;
+        return "NormalizedUsername[hidden]";
     }
 }

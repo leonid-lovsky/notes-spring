@@ -8,6 +8,6 @@ import java.util.Objects;
 public record UserCreatedAt(Instant value) implements ValueObject {
 
     public UserCreatedAt {
-        Objects.requireNonNull(value, UserConstants.VALUE_NULL_MESSAGE);
+        Objects.requireNonNull(value, "value");
     }
 }

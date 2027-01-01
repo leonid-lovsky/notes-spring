@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 @Service
 class StorageUserDetailsService implements UserDetailsService {
 
+    private static final String USER_NOT_FOUND_MESSAGE = "User %s not found";
+
     private final ReadUserStorage readUserStorage;
     private final ReadPasswordHashStorage readPasswordHashStorage;
 
@@ -26,9 +28,9 @@ class StorageUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) {
         NormalizedUsername normalizedUsername = new NormalizedUsername(username);
         User account = this.readUserStorage.readByNormalizedUsername(normalizedUsername)
-            .orElseThrow(() -> new UsernameNotFoundException(SecurityConstants.USER_NOT_FOUND_MESSAGE.formatted(username)));
+            .orElseThrow(() -> new UsernameNotFoundException(USER_NOT_FOUND_MESSAGE.formatted(username)));
         PasswordHash passwordHash = this.readPasswordHashStorage.readByUserId(account.id())
-            .orElseThrow(() -> new UsernameNotFoundException(SecurityConstants.USER_NOT_FOUND_MESSAGE.formatted(username)));
+            .orElseThrow(() -> new UsernameNotFoundException(USER_NOT_FOUND_MESSAGE.formatted(username)));
         String userId = account.id().asText();
         return org.springframework.security.core.userdetails.User.withUsername(userId)
             .password(passwordHash.value())

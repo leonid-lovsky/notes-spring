@@ -4,7 +4,6 @@ import com.example.notes.note.domain.NoteCreatorId;
 import com.example.notes.note.domain.Note;
 import com.example.notes.note.domain.NoteContent;
 import com.example.notes.note.domain.NoteId;
-import com.example.notes.core.storage.jdbc.JDBCConstants;
 import com.example.notes.note.domain.NoteCreatedAt;
 import com.example.notes.note.domain.NoteUpdatedAt;
 import com.example.notes.note.domain.NoteVersion;
@@ -19,14 +18,14 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-@Table(JDBCNoteConstants.NOTE)
+@Table("note")
 record JDBCNote(
-    @Id @Column(JDBCConstants.UUID) UUID uuid,
-    @Nullable @Version @Column(JDBCConstants.VERSION) Long version,
-    @InsertOnlyProperty @Column(JDBCConstants.CREATED_AT) Instant createdAt,
-    @Column(JDBCConstants.UPDATED_AT) Instant updatedAt,
-    @Column(JDBCNoteConstants.CONTENT) String content,
-    @InsertOnlyProperty @Column(JDBCNoteConstants.CREATOR_UUID) UUID creatorUUID
+    @Id @Column("uuid") UUID uuid,
+    @Nullable @Version @Column("version") Long version,
+    @InsertOnlyProperty @Column("created_at") Instant createdAt,
+    @Column("updated_at") Instant updatedAt,
+    @Column("content") String content,
+    @InsertOnlyProperty @Column("creator_uuid") UUID creatorUUID
 ) {
 
     static JDBCNote forInsert(Note note) {

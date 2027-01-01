@@ -2,10 +2,8 @@ package com.example.notes.user.storage.jpa;
 
 import com.example.notes.user.domain.PasswordHash;
 import com.example.notes.user.domain.User;
-import com.example.notes.user.domain.UserConstants;
 import com.example.notes.user.domain.UserId;
 import com.example.notes.user.domain.Username;
-import com.example.notes.core.storage.jpa.JPAConstants;
 import com.example.notes.user.domain.UserCreatedAt;
 import com.example.notes.user.domain.UserUpdatedAt;
 import com.example.notes.user.domain.UserVersion;
@@ -21,31 +19,34 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
-@Table(name = JPAUserConstants.USER)
+@Table(name = "user")
 class JPAUser {
 
+    private static final int PASSWORD_HASH_MAX_CHARACTERS = 500;
+    private static final int MILLISECOND_PRECISION = 3;
+
     @Id
-    @Column(name = JPAConstants.UUID, nullable = false, updatable = false)
+    @Column(name = "uuid", nullable = false, updatable = false)
     private UUID uuid;
 
     @Nullable
     @Version
-    @Column(name = JPAConstants.VERSION, nullable = false)
+    @Column(name = "version", nullable = false)
     private Long version;
 
-    @Column(name = JPAConstants.CREATED_AT, nullable = false, updatable = false, secondPrecision = JPAConstants.MILLISECOND_PRECISION)
+    @Column(name = "created_at", nullable = false, updatable = false, secondPrecision = MILLISECOND_PRECISION)
     private Instant createdAt;
 
-    @Column(name = JPAConstants.UPDATED_AT, nullable = false, secondPrecision = JPAConstants.MILLISECOND_PRECISION)
+    @Column(name = "updated_at", nullable = false, secondPrecision = MILLISECOND_PRECISION)
     private Instant updatedAt;
 
-    @Column(name = JPAUserConstants.USERNAME, nullable = false, length = UserConstants.USERNAME_MAX_CHARACTERS)
+    @Column(name = "username", nullable = false, length = Username.MAX_CHARACTERS)
     private String username;
 
-    @Column(name = JPAUserConstants.NORMALIZED_USERNAME, unique = true, nullable = false, length = UserConstants.USERNAME_MAX_CHARACTERS)
+    @Column(name = "normalized_username", unique = true, nullable = false, length = Username.MAX_CHARACTERS)
     private String normalizedUsername;
 
-    @Column(name = JPAUserConstants.PASSWORD_HASH, nullable = false, length = JPAUserConstants.PASSWORD_HASH_MAX_CHARACTERS)
+    @Column(name = "password_hash", nullable = false, length = PASSWORD_HASH_MAX_CHARACTERS)
     private String passwordHash;
 
     protected JPAUser() {

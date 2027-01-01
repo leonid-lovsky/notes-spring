@@ -8,6 +8,6 @@ import java.util.UUID;
 public record NoteId(UUID value) implements Identifier {
 
     public NoteId {
-        Objects.requireNonNull(value, NoteConstants.VALUE_NULL_MESSAGE);
+        Objects.requireNonNull(value, "value");
     }
 }

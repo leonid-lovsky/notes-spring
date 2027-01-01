@@ -7,24 +7,28 @@ import java.util.Objects;
 
 public record Password(String value) implements ValueObject {
 
+    private static final int MIN_CHARACTERS = 8;
+    private static final int MAX_CHARACTERS = 64;
+    private static final String CHARACTERS = "[A-Za-z0-9\\p{Punct} ]+";
+
     public Password {
-        Objects.requireNonNull(value, UserConstants.VALUE_NULL_MESSAGE);
+        Objects.requireNonNull(value, "value");
         if (value.isBlank()) {
             throw new ValidationException("password.required");
         }
-        if (value.codePoints().count() < UserConstants.PASSWORD_MIN_CHARACTERS) {
+        if (value.codePoints().count() < MIN_CHARACTERS) {
             throw new ValidationException("password.too-short");
         }
-        if (value.codePoints().count() > UserConstants.PASSWORD_MAX_CHARACTERS) {
+        if (value.codePoints().count() > MAX_CHARACTERS) {
             throw new ValidationException("password.too-long");
         }
-        if (!value.matches(UserConstants.PASSWORD_CHARACTERS)) {
+        if (!value.matches(CHARACTERS)) {
             throw new ValidationException("password.characters");
         }
     }
 
     @Override
     public String toString() {
-        return UserConstants.HIDDEN_PASSWORD;
+        return "Password[hidden]";
     }
 }

@@ -56,7 +56,7 @@ public abstract class UserStorageTests {
 
         assertThat(foundById).get().usingRecursiveComparison().isEqualTo(user);
         assertThat(foundByUsername).get().usingRecursiveComparison().isEqualTo(user);
-        assertThat(foundPasswordHash).contains(UserTestConstants.PASSWORD_HASH);
+        assertThat(foundPasswordHash).contains(TestUsers.PASSWORD_HASH);
     }
 
     @Test
@@ -93,7 +93,7 @@ public abstract class UserStorageTests {
         Username sameUsername = new Username(user.normalizedUsername().value());
         User sameUser = this.users.newUser(sameUsername);
 
-        UserCreation creation = this.createUserStorage.create(sameUser, UserTestConstants.PASSWORD_HASH);
+        UserCreation creation = this.createUserStorage.create(sameUser, TestUsers.PASSWORD_HASH);
 
         assertThat(creation).isEqualTo(UserCreation.USERNAME_TAKEN);
         assertThatThrownBy(() -> this.createUserService.create(sameUsername, PASSWORD)).isInstanceOf(UsernameTakenException.class);
@@ -106,7 +106,7 @@ public abstract class UserStorageTests {
 
             TwiceAtOnce<UserCreation> twiceAtOnce = new TwiceAtOnce<>(() -> {
                 User user = this.users.newUser(username);
-                return this.createUserStorage.create(user, UserTestConstants.PASSWORD_HASH);
+                return this.createUserStorage.create(user, TestUsers.PASSWORD_HASH);
             });
             List<UserCreation> creations = twiceAtOnce.outcomes();
 

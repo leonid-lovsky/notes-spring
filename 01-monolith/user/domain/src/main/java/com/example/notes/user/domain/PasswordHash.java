@@ -7,11 +7,11 @@ import java.util.Objects;
 public record PasswordHash(String value) implements ValueObject {
 
     public PasswordHash {
-        Objects.requireNonNull(value, UserConstants.VALUE_NULL_MESSAGE);
+        Objects.requireNonNull(value, "value");
     }
 
     @Override
     public String toString() {
-        return UserConstants.HIDDEN_PASSWORD_HASH;
+        return "PasswordHash[hidden]";
     }
 }

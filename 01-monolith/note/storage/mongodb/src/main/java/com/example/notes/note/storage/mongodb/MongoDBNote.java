@@ -4,7 +4,6 @@ import com.example.notes.note.domain.NoteCreatorId;
 import com.example.notes.note.domain.Note;
 import com.example.notes.note.domain.NoteContent;
 import com.example.notes.note.domain.NoteId;
-import com.example.notes.core.storage.mongodb.MongoDBConstants;
 import com.example.notes.note.domain.NoteCreatedAt;
 import com.example.notes.note.domain.NoteUpdatedAt;
 import com.example.notes.note.domain.NoteVersion;
@@ -19,14 +18,14 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-@Document(MongoDBNoteConstants.NOTE)
+@Document("note")
 record MongoDBNote(
     @Id UUID uuid,
-    @Nullable @Version @Field(MongoDBConstants.VERSION) Long version,
-    @Field(MongoDBConstants.CREATED_AT) Instant createdAt,
-    @Field(MongoDBConstants.UPDATED_AT) Instant updatedAt,
-    @Field(MongoDBNoteConstants.CONTENT) String content,
-    @Indexed @Field(MongoDBNoteConstants.CREATOR_UUID) UUID creatorUUID
+    @Nullable @Version @Field("version") Long version,
+    @Field("created_at") Instant createdAt,
+    @Field("updated_at") Instant updatedAt,
+    @Field("content") String content,
+    @Indexed @Field("creator_uuid") UUID creatorUUID
 ) {
 
     static MongoDBNote forInsert(Note note) {

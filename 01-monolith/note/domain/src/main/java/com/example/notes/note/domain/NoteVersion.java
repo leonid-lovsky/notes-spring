@@ -9,6 +9,6 @@ public record NoteVersion(Long value) implements ValueObject {
     public static final NoteVersion INITIAL = new NoteVersion(0L);
 
     public NoteVersion {
-        Objects.requireNonNull(value, NoteConstants.VALUE_NULL_MESSAGE);
+        Objects.requireNonNull(value, "value");
     }
 }

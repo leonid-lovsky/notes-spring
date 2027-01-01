@@ -8,7 +8,7 @@ import java.util.Objects;
 public record NoteUpdatedAt(Instant value) implements ValueObject {
 
     public NoteUpdatedAt {
-        Objects.requireNonNull(value, NoteConstants.VALUE_NULL_MESSAGE);
+        Objects.requireNonNull(value, "value");
     }
 
     public NoteUpdatedAt(NoteCreatedAt createdAt) {

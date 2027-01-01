@@ -7,9 +7,11 @@ import java.util.Objects;
 
 public record NoteContent(String value) implements ValueObject {
 
+    private static final String CHARACTERS = "[^\\x00\\p{Cs}]*";
+
     public NoteContent {
-        Objects.requireNonNull(value, NoteConstants.VALUE_NULL_MESSAGE);
-        if (!value.matches(NoteConstants.TEXT_CHARACTERS)) {
+        Objects.requireNonNull(value, "value");
+        if (!value.matches(CHARACTERS)) {
             throw new ValidationException("note.content.characters");
         }
     }
@@ -20,6 +22,6 @@ public record NoteContent(String value) implements ValueObject {
 
     @Override
     public String toString() {
-        return NoteConstants.HIDDEN_CONTENT;
+        return "NoteContent[hidden]";
     }
 }

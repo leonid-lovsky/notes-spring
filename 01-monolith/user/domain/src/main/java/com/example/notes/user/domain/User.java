@@ -8,13 +8,13 @@ import java.util.Objects;
 public record User(UserId id, Username username, UserVersion version, UserCreatedAt createdAt, UserUpdatedAt updatedAt) implements AggregateRoot<User, UserId> {
 
     public User {
-        Objects.requireNonNull(id, UserConstants.ID_NULL_MESSAGE);
-        Objects.requireNonNull(username, UserConstants.USERNAME_NULL_MESSAGE);
-        Objects.requireNonNull(version, UserConstants.VERSION_NULL_MESSAGE);
-        Objects.requireNonNull(createdAt, UserConstants.CREATED_AT_NULL_MESSAGE);
-        Objects.requireNonNull(updatedAt, UserConstants.UPDATED_AT_NULL_MESSAGE);
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(username, "username");
+        Objects.requireNonNull(version, "version");
+        Objects.requireNonNull(createdAt, "createdAt");
+        Objects.requireNonNull(updatedAt, "updatedAt");
         if (updatedAt.isBefore(createdAt)) {
-            throw new IllegalArgumentException(UserConstants.UPDATED_BEFORE_CREATED_MESSAGE.formatted(updatedAt.value(), createdAt.value()));
+            throw new IllegalArgumentException("updatedAt %s must not be before createdAt %s".formatted(updatedAt.value(), createdAt.value()));
         }
     }
 
