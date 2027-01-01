@@ -46,4 +46,15 @@ class NoteJSONTests {
 
         assertThat(this.requests.parse("{\"version\":3,\"content\":\"Buy milk\"}")).isEqualTo(expected);
     }
+
+    @Test
+    void contentIsHidden() {
+        NoteResponse response = new NoteResponse(NOTE_ID, 0L, "Buy milk", CREATED_AT, CREATED_AT);
+        CreateNoteRequest createRequest = new CreateNoteRequest("Buy milk");
+        UpdateNoteRequest updateRequest = new UpdateNoteRequest(3L, "Buy milk");
+
+        assertThat(response.toString()).doesNotContain("milk");
+        assertThat(createRequest.toString()).doesNotContain("milk");
+        assertThat(updateRequest.toString()).doesNotContain("milk");
+    }
 }

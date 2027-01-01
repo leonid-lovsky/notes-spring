@@ -10,4 +10,9 @@ record NoteResponse(UUID id, Long version, String content, Instant createdAt, In
     static NoteResponse from(Note note) {
         return new NoteResponse(note.id().value(), note.version().value(), note.content().value(), note.createdAt().value(), note.updatedAt().value());
     }
+
+    @Override
+    public String toString() {
+        return "NoteResponse[hidden]";
+    }
 }
