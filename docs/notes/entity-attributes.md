@@ -153,7 +153,7 @@ The same mistakes were written against the form with inheritance and against the
 ## What it costs
 
 - The signatures are longer: `Optional<Entity<Note, NoteId>>` in place of `Optional<Note>`, and `note.attributes().content()` in place of `note.content()`. This is the price in clarity, and the first point to look at if the form is reconsidered.
-- `Entity` has the name of the annotation of Jakarta Persistence, so `JPANote` and `JPAUser` write `@jakarta.persistence.Entity` in full.
+- `Entity` has the name of the annotation of Jakarta Persistence, so `JpaNote` and `JpaUser` write `@jakarta.persistence.Entity` in full.
 - The name of an object in the model of a page can no longer be derived from its class, so `NoteController` writes `addObject("note", note)`, where the PetClinic writes `addObject(owner)`.
 - 38 classes outside the model changed at once. A later entity has no such price.
 - The editor did not see `isBlank()` through the generic types in the templates; `NoteContent.isBlank()` answers the question now, which belongs to the content anyway.

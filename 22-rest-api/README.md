@@ -16,7 +16,7 @@ In 21 only a browser can use the application.
 
 ## Tools
 
-`@RestController` with records, a second `SecurityFilterChain` for `/api/**` with HTTP Basic and without a session. The API has controllers of its own next to those of the pages, over the same services: `NoteController` keeps serving the pages under `/notes`, and `NoteRESTController` serves the API under `/api/notes`, so the bean names and the mappings do not collide. The version of a note from 01 is its `ETag`, and a change requires `If-Match` (RFC 9110), so a change over a newer one is refused with `412 Precondition Failed`.
+`@RestController` with records, a second `SecurityFilterChain` for `/api/**` with HTTP Basic and without a session. The API has controllers of its own next to those of the pages, over the same services: `NoteController` keeps serving the pages under `/notes`, and `NoteRestController` serves the API under `/api/notes`, so the bean names and the mappings do not collide. The version of a note from 01 is its `ETag`, and a change requires `If-Match` (RFC 9110), so a change over a newer one is refused with `412 Precondition Failed`.
 
 ## Proof
 
