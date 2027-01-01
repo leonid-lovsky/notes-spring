@@ -9,7 +9,7 @@ Four kinds differ in who can do something about them:
 | Kind | Example | Form in 01 | Who can act |
 |---|---|---|---|
 | a broken rule of the model | a username with a space | `ValidationException` from the constructor | the user, who corrects the text |
-| a refusal because of the present state | a taken username, a note changed meanwhile | `UsernameTakenException`; `UpdateNoteOutcome` for a note | the user or the application |
+| a refusal because of the present state | a taken username, a note changed meanwhile | `UsernameTakenException`; for an outdated note no error at all, see below | the user or the application |
 | a mistake in the code | `null` in place of an identifier, a date of change before the date of creation | `NullPointerException`, `IllegalArgumentException` | the developer |
 | a failure of something outside | the DBMS does not answer | an exception of Spring, such as `DataAccessException` | the operator, or a new attempt |
 
@@ -73,7 +73,7 @@ Most of them throw, and the one with a REST API translates in one class at the e
 2. each interface translates at its edge: a broken rule in `FieldValidator`, a taken username in `SignUpController`, which knows the field and the typed name, and for the REST API a class with `@RestControllerAdvice` in its time;
 3. nothing in between catches an exception only to pass it on. A service may turn a refusal of the storage into its own, as `SpringCreateUserService` does.
 
-A value in place of an exception stays right where the refusal is an ordinary answer that the caller goes on with: `UpdateNoteOutcome.OUTDATED` leads to a separate note and not to an error. So the earlier recommendation, one form of a value for every refusal, is withdrawn: it would need a type with several forms for the creation of a user, which returns the user, and that is harder to read than `UsernameTakenException`. The question that decides: does the caller go on, or does it stop? `UpdateNoteOutcome.NOT_FOUND` stops the caller and stands in the enum all the same, because one method with one kind of answer is simpler than an enum and an exception side by side.
+A value in place of an exception stays right where the refusal is an ordinary answer that the caller goes on with: an outdated edit leads to a separate note and not to an error, and `UpdateNoteService` answers with this note. So the earlier recommendation, one form of a value for every refusal, is withdrawn: it would need a type with several forms for the creation of a user, which returns the user, and that is harder to read than `UsernameTakenException`. The question that decides: does the caller go on, or does it stop? A note that is missing is an empty `Optional`, as in reading. Until later on the same day an enum, `UpdateNoteOutcome`, said both and left the decision about the separate note to the controller.
 
 ## To be considered
 

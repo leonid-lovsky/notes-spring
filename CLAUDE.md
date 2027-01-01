@@ -231,7 +231,7 @@ A message to the user contains the data it is about, such as `Username Bob is al
 Errors follow five rules, accepted by the author on 1 January 2027 and open to revision like every rule of the project; the options behind them are in `docs/notes/errors-and-exceptions.md`.
 
 - Each kind of refusal is an exception of its own, whose name says what has happened: `ValidationException` in `core/exception` when a value breaks a rule, `UsernameTakenException` beside the service when the state does not allow the action. It knows no status of HTTP and no text for the user, and never holds a secret.
-- A service returns a value in place of an exception where the work goes on after the answer, as `UpdateNoteOutcome.OUTDATED` leads to a separate note. The question that decides: does the caller go on, or does it stop?
+- A service returns a value in place of an exception where the work goes on after the answer: an outdated edit becomes a separate note, and `UpdateNoteService` answers with this note; what is missing is an empty `Optional`. The question that decides: does the caller go on, or does it stop?
 - Each interface translates the refusals for its client at its own edge: a broken rule in `FieldValidator`, a taken username in its controller, and for the REST API one class in its time. Nothing in between catches an exception only to pass it on.
 - A mistake in the code stays an exception of the JDK, such as `NullPointerException`, and is never shown to the user as an error of the input.
 - A common ancestor such as `DomainException`, further constructors and a list of errors are added with the first code that needs them.

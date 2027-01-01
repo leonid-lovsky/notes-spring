@@ -313,3 +313,18 @@ Rules in a text are read by the assistant but not enforced. If a check of the li
 | a check with Spring Modulith reported forty breaches, and all but one came from the settings of the check itself | the shared part had not been opened to the functions | a surprising number is first looked for in the check and then in the code |
 | "does the project work" was answered by the tests and then by starting it against real servers in all five combinations | the tests passed before, but the modules and the names of the jars were new | after a change of the structure the application is started as a user starts it, and its path is walked through |
 | forty-three names were changed to the style of Spring and changed back within the hour | a general wish, to follow the known conventions, was taken for the answer to a question about one rule of the author | a recorded rule of the author is given up only by words about this rule; a general wish fills what the rules leave open |
+
+### What slows the work
+
+Asked by the author on 1 January 2027 and measured:
+
+| What | Time |
+|---|---|
+| `./gradlew clean build` | 51 s, nearly all of it the tests against the databases |
+| the same without `clean`, nothing changed | 2 s |
+| compiling everything | 3 s |
+| the tests of the pages without a database | 5 s |
+
+Three things cost more than the machine: a check with ArchUnit, Spring Modulith or NullAway needs a copy of the project, a build file and the rules written anew each time; `clean` makes Gradle forget what has not changed; and there were twice as many commits of documentation as of code, because one decision is written in several files. Recommended and not decided: the three tools enter the project now; the build runs without `clean`, except before a stage is finished; and a decision is written in full in one place and only linked from the others.
+
+One commit of the day, `cfee48ba`, does not build by itself: a file moved for the next commit went into it. The one after it, `2f73f58a`, does. Before a commit that holds a part of the changes the list of the files is read, and not only its length.

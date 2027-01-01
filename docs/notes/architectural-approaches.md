@@ -709,9 +709,9 @@ The author wants the strictest rules of architecture, patterns and structure tha
 
 1. `NoteCreatorId` stands for the creator and for the one who asks, and the signed-in user is read from `Principal` in several places; described below as `RequesterId`.
 2. `NoteVersion` and `UserVersion` accept every number, and `NoteController` uses this: `-1` stands for "no version was sent". `PasswordHash` accepts an empty text. A value that means "nothing" is no value of its type.
-3. `NoteStorageTests` creates its user through the storage of users, because of the foreign key.
+3. Corrected on the same day: `NoteStorageTests` created its user through the storage of users; `TestNoteCreators` does it through `CreateUserService` now, and `TwiceAtOnce`, which both functions use, stands in the test fixtures of `core/service/spring`.
 4. `UserStorageTests` and `NoteStorageTests` also test the rules of the services.
-5. Nobody notices a public class, a forgotten check, `Instant.now()` or a `null` but a review. This is what NullAway, ArchUnit, jMolecules and Spring Modulith are for, which 01 gets since the decision of the same day, and the trial shows that the code is ready for them: each of the four tools passes, apart from the third point.
+5. Nobody notices a public class, a forgotten check, `Instant.now()` or a `null` but a review. This is what NullAway, ArchUnit, jMolecules and Spring Modulith are for, which 01 gets since the decision of the same day, and the trial shows that the code is ready for them: each of the four tools passes, and since the correction of the third point Spring Modulith verifies all three starting points without a remark.
 
 ### The strict project: the review of the rules
 
@@ -749,7 +749,7 @@ On 1 January 2027 the author decided that the project is strict, as if the word 
 | `@Column` with its attributes | 4 | the mapping repeats the schema on purpose |
 | an exception with its message | 4 | the message is a constant of a file |
 
-The second row led to a breach of a rule: `NoteController` decides what happens to an outdated edit and creates the separate note itself, while the rules of the application belong to the services. The REST API would have to repeat this decision. Recommended: the service saves the text as a note of its own and answers with it, and the controller loses a service and the generator of identifiers in this place. Not decided.
+The second row led to a breach of a rule: `NoteController` decides what happens to an outdated edit and creates the separate note itself, while the rules of the application belong to the services. The REST API would have had to repeat this decision. Corrected on the same day: `UpdateNoteService` saves the text as a note of its own and answers with the note in which the text stands, or with nothing if there is no such note, as reading does; `UpdateNoteOutcome` is gone. The price is five dependencies of the service in place of three, and one more reading after a change, which gives the new version that an API needs. The constructor of the controller stays as long as it was, because the page of a new note needs the same services.
 
 **The empty projects.** `include 'note:web:thymeleaf'` names a path, and Gradle makes a project of every part of it, also of `note` and `note:web`, which are only directories. There were ten: `core`, `core:application`, `core:database`, `core:service`, `core:storage`, `core:web`, `note`, `note:web`, `user` and `user:web`, beside the 31 modules. Each built an empty jar and stood in the list of the editor. Since the same day every module has a flat name, `note-web-thymeleaf`, and its directory stands beside it in `settings.gradle`. The price is two lines for a module in place of one. A loop over the directories would need one line, but it would be logic of the project's own in the build, so the form of the documentation was taken.
 
@@ -758,6 +758,12 @@ The second row led to a breach of a rule: `NoteController` decides what happens 
 **What already agrees:** the class with `main` above all packages, as [Spring Boot](https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html) recommends, packages by function and a `Validator` for a form as in the PetClinic, the standard directories, `Tests` at the end of a test class, Conventional Commits, `.editorconfig`.
 
 **What is known and put off, each with its date:** the credentials in the files of the modules of the DBMS, against factor III of The Twelve-Factor App, until 31; the password in the API and the rest of ASVS, until the minimum viable product is done; the `LICENSE` and the placeholder `com.example`, until the publication.
+
+### The schema divided by function
+
+`core` depends on no function in its code, but `schema-mysql.sql` and `schema-postgresql.sql` in `core/database` create the tables of both. This is the last place where `core` knows what its functions store. Tried on a copy on 1 January 2027: each function has its own file, `user/database/mysql` and `note/database/mysql` and the same for PostgreSQL. No setting is needed, because Spring Boot looks for `schema-mysql.sql` in every module on the class path. All tests pass.
+
+It works only without the foreign key from a note to its user, because the files are run in the order of their names, the one of `note` first. What speaks for giving the key up: MongoDB never had it, so all five combinations would behave alike; the notes and the users can then stand in two databases, which 64 needs; and a note refers to its creator by an identifier alone in the code already. What is given up: PostgreSQL and MySQL no longer refuse a note whose user does not exist, and they no longer stop the deletion of a user who still has notes, which the service then has to take care of by itself. Recommended and not decided; it is to be decided before the deletion of an account.
 
 ### Where a constant belongs
 
