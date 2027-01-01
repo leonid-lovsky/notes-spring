@@ -1,6 +1,7 @@
 package com.example.notes.note.service.spring;
 
 import com.example.notes.note.domain.NoteUpdatedAt;
+import com.example.notes.core.service.spring.TwiceAtOnce;
 import com.example.notes.note.domain.Note;
 import com.example.notes.note.domain.NoteContent;
 import com.example.notes.note.domain.NoteCreatorId;
@@ -11,10 +12,7 @@ import com.example.notes.note.storage.NoteUpdate;
 import com.example.notes.note.storage.ReadNoteStorage;
 import com.example.notes.note.storage.ReadNotesStorage;
 import com.example.notes.note.storage.UpdateNoteStorage;
-import com.example.notes.user.service.spring.TestUsers;
-import com.example.notes.user.service.spring.TwiceAtOnce;
-import com.example.notes.user.domain.User;
-import com.example.notes.user.storage.CreateUserStorage;
+import com.example.notes.user.service.CreateUserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,9 +31,6 @@ public abstract class NoteStorageTests {
     private static final int ROUNDS = 20;
 
     @Autowired
-    private CreateUserStorage createUserStorage;
-
-    @Autowired
     private CreateNoteStorage createNoteStorage;
 
     @Autowired
@@ -50,20 +45,20 @@ public abstract class NoteStorageTests {
     @Autowired
     private UpdateNoteService updateNoteService;
 
-    private TestUsers users;
+    private TestNoteCreators creators;
 
     private TestNotes notes;
 
     @BeforeEach
-    void prepareUsersAndNotes() {
-        this.users = new TestUsers(this.createUserStorage);
+    void prepareCreatorsAndNotes(@Autowired CreateUserService createUserService) {
+        this.creators = new TestNoteCreators(createUserService);
         this.notes = new TestNotes(this.createNoteStorage, this.readNoteStorage);
     }
 
     @Test
     void noteIsReadAsItWasCreated() {
-        User creator = this.users.createUser();
-        Note note = this.notes.createNote(creator);
+        NoteCreatorId creatorId = this.creators.newCreatorId();
+        Note note = this.notes.createNote(creatorId);
 
         Optional<Note> found = this.readNoteStorage.readById(note.id());
 
@@ -72,9 +67,9 @@ public abstract class NoteStorageTests {
 
     @Test
     void onlyOneOfTwoSimultaneousNotesIsCreated() throws Exception {
-        User creator = this.users.createUser();
+        NoteCreatorId creatorId = this.creators.newCreatorId();
         for (int round = 0; round < ROUNDS; round++) {
-            Note note = this.notes.newNote(creator);
+            Note note = this.notes.newNote(creatorId);
 
             TwiceAtOnce<NoteCreation> twiceAtOnce = new TwiceAtOnce<>(() -> this.createNoteStorage.create(note));
             List<NoteCreation> creations = twiceAtOnce.outcomes();
@@ -85,10 +80,10 @@ public abstract class NoteStorageTests {
 
     @Test
     void onlyNotesOfTheCreatorAreFound() {
-        User creator = this.users.createUser();
-        User otherUser = this.users.createUser();
-        Note note = this.notes.createNote(creator);
-        this.notes.createNote(otherUser);
+        NoteCreatorId creatorId = this.creators.newCreatorId();
+        NoteCreatorId otherCreatorId = this.creators.newCreatorId();
+        Note note = this.notes.createNote(creatorId);
+        this.notes.createNote(otherCreatorId);
 
         List<Note> found = this.readNotesStorage.readByCreatorId(note.creatorId());
 
@@ -97,8 +92,8 @@ public abstract class NoteStorageTests {
 
     @Test
     void creationNeverOverwritesANote() {
-        User creator = this.users.createUser();
-        Note note = this.notes.createNote(creator);
+        NoteCreatorId creatorId = this.creators.newCreatorId();
+        Note note = this.notes.createNote(creatorId);
         Note sameNote = new Note(note.id(), OTHER_CONTENT, note.creatorId(), note.createdAt());
 
         NoteCreation creation = this.createNoteStorage.create(sameNote);
@@ -110,8 +105,8 @@ public abstract class NoteStorageTests {
 
     @Test
     void noteIsReadAsItWasUpdated() {
-        User creator = this.users.createUser();
-        Note note = this.notes.createNote(creator);
+        NoteCreatorId creatorId = this.creators.newCreatorId();
+        Note note = this.notes.createNote(creatorId);
         Note updatedNote = note.withContent(OTHER_CONTENT, NOTE_UPDATED_AT);
 
         NoteUpdate update = this.updateNoteStorage.update(updatedNote);
@@ -124,8 +119,8 @@ public abstract class NoteStorageTests {
 
     @Test
     void outdatedNoteReplacesNothing() {
-        User creator = this.users.createUser();
-        Note note = this.notes.createNote(creator);
+        NoteCreatorId creatorId = this.creators.newCreatorId();
+        Note note = this.notes.createNote(creatorId);
         Note newerNote = note.withContent(OTHER_CONTENT, NOTE_UPDATED_AT);
         this.updateNoteStorage.update(newerNote);
         Note storedNote = this.notes.storedNote(note);
@@ -139,8 +134,8 @@ public abstract class NoteStorageTests {
 
     @Test
     void updateNeverCreatesANote() {
-        User creator = this.users.createUser();
-        Note missingNote = this.notes.newNote(creator);
+        NoteCreatorId creatorId = this.creators.newCreatorId();
+        Note missingNote = this.notes.newNote(creatorId);
 
         NoteUpdate update = this.updateNoteStorage.update(missingNote);
 
@@ -150,9 +145,9 @@ public abstract class NoteStorageTests {
 
     @Test
     void onlyOneOfTwoSimultaneousUpdatesIsStored() throws Exception {
-        User creator = this.users.createUser();
+        NoteCreatorId creatorId = this.creators.newCreatorId();
         for (int round = 0; round < ROUNDS; round++) {
-            Note note = this.notes.createNote(creator);
+            Note note = this.notes.createNote(creatorId);
             Note updatedNote = note.withContent(OTHER_CONTENT, NOTE_UPDATED_AT);
 
             TwiceAtOnce<NoteUpdate> twiceAtOnce = new TwiceAtOnce<>(() -> this.updateNoteStorage.update(updatedNote));
@@ -164,8 +159,8 @@ public abstract class NoteStorageTests {
 
     @Test
     void onlyTheVersionThatWasSeenIsUpdated() {
-        User creator = this.users.createUser();
-        Note note = this.notes.createNote(creator);
+        NoteCreatorId creatorId = this.creators.newCreatorId();
+        Note note = this.notes.createNote(creatorId);
 
         Note first = this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, note.creatorId()).orElseThrow();
         Note second = this.updateNoteService.update(note.id(), note.version(), note.content(), note.creatorId()).orElseThrow();
@@ -179,9 +174,9 @@ public abstract class NoteStorageTests {
 
     @Test
     void sameTextSentTwiceAtOnceIsSavedOnce() throws Exception {
-        User creator = this.users.createUser();
+        NoteCreatorId creatorId = this.creators.newCreatorId();
         for (int round = 0; round < ROUNDS; round++) {
-            Note note = this.notes.createNote(creator);
+            Note note = this.notes.createNote(creatorId);
 
             TwiceAtOnce<Optional<Note>> twiceAtOnce = new TwiceAtOnce<>(() -> this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, note.creatorId()));
             List<Optional<Note>> savedNotes = twiceAtOnce.outcomes();
@@ -193,10 +188,9 @@ public abstract class NoteStorageTests {
 
     @Test
     void noteOfAnotherUserIsNotUpdated() {
-        User creator = this.users.createUser();
-        User otherUser = this.users.createUser();
-        Note note = this.notes.createNote(creator);
-        NoteCreatorId otherCreatorId = new NoteCreatorId(otherUser.id().value());
+        NoteCreatorId creatorId = this.creators.newCreatorId();
+        NoteCreatorId otherCreatorId = this.creators.newCreatorId();
+        Note note = this.notes.createNote(creatorId);
 
         Optional<Note> savedNote = this.updateNoteService.update(note.id(), note.version(), OTHER_CONTENT, otherCreatorId);
 

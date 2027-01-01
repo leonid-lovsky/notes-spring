@@ -1,5 +1,6 @@
 package com.example.notes.user.service.spring;
 
+import com.example.notes.core.service.spring.TwiceAtOnce;
 import com.example.notes.user.domain.User;
 import com.example.notes.user.domain.Password;
 import com.example.notes.user.domain.PasswordHash;

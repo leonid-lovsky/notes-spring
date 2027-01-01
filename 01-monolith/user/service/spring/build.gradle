@@ -12,4 +12,5 @@ dependencies {
     testFixturesImplementation project(':user-domain')
     testFixturesImplementation project(':user-storage')
     testFixturesImplementation project(':user-service')
+    testFixturesImplementation testFixtures(project(':core-service-spring'))
 }

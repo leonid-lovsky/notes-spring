@@ -1,4 +1,4 @@
-package com.example.notes.user.service.spring;
+package com.example.notes.core.service.spring;
 
 import java.util.List;
 import java.util.concurrent.Callable;
