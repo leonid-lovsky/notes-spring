@@ -73,7 +73,7 @@ Data may be sent to a client in two ways:
 1. The model of the interface itself: the server sends the title, the messages and the fields, and the client only draws them. This is server-driven UI. A new screen needs no new version of the client, but the API is tied to the screens.
 2. The data of the domain: the server sends a note, and the client builds the model of its screen itself. The API does not depend on screens and serves any client, but every client repeats a part of the work.
 
-The REST API of 01 follows the second way in the present plan, and its contract is fixed in 24. The two ways can live side by side, as an API of the data and another one of the screens. The choice is not made now; both stay open as long as the services return plain data without anything of a page.
+The REST API of 01 follows the second way in the present plan, and its contract is fixed in 02. The two ways can live side by side, as an API of the data and another one of the screens. The choice is not made now; both stay open as long as the services return plain data without anything of a page.
 
 ## A model for a client
 
@@ -111,7 +111,7 @@ A representation, in the broad sense that REST gives the word, is the form in wh
 
 The password of a user is in no representation, as explained in [passwords-and-apis.md](passwords-and-apis.md).
 
-In the plan the public model is the REST API of 01 with its contract fixed in 24, and GraphQL in 73 lets a client choose the fields; between own services stand the events of 60 and 61, the contracts of 66 and gRPC in 74.
+In the plan the public model is the REST API of 01 with its contract fixed in 02, and GraphQL in 66 lets a client choose the fields; between own services stand the events of 53 and 54, the contracts of 59 and gRPC in 67.
 
 ## Where an error is shown
 
@@ -139,7 +139,7 @@ An unknown username and a wrong password are not told apart on the page, because
 | HtmlFlow, HTML described in Java | not tried: maintained, with the release 5.2.2 of November 2026 and a PetClinic of its own on Spring, but hardly used |
 | kotlinx.html, HTML described in Kotlin | not tried: a second language in the first stage, and the form support has to be written by hand |
 | Vaadin, whose screens are written in Java | hides the Spring MVC that the first stage is to show, keeps the state of the screens on the server and sends no content in its first answer; the section below weighs it |
-| React and similar libraries | need a client application and an API, and a server of their own to send finished HTML; React comes in 54 as a stage of its own |
+| React and similar libraries | need a client application and an API, and a server of their own to send finished HTML; React comes in 47 as a stage of its own |
 | Spring HATEOAS, whose `PropertyUtils` reads a class with its constraints and whose `@InputType` names the kind of a field | tried and works, but it is the wrong tool: it describes the actions of a REST API to a client program, and a whole library would serve one side function |
 | annotations on the fields, such as `@Order`, read through reflection | more machinery than a method that returns a list |
 | building the form from the JPA entity | the entity holds what is stored, such as a hash, rather than what is typed, and the interface would depend on the database |
@@ -185,24 +185,24 @@ Two tools in one application meet them together, because search engines matter o
 | Pages | Tool |
 |---|---|
 | home, sign-up, sign-in | Thymeleaf |
-| a note opened by a link (14) | Thymeleaf: it opens at once and keeps no state on the server |
+| a note opened by a link (12) | Thymeleaf: it opens at once and keeps no state on the server |
 | the notes and everything else behind sign-in | Vaadin |
 
 The stage 01 would stay with Thymeleaf and show Spring MVC, and a stage of its own right after it would bring Vaadin, as the project introduces an external technology after the way of Spring. The price:
 
-- Vaadin updates an open screen from the server itself, so Server-Sent Events (19), WebSocket (20) and Redis Pub/Sub (40) have to be reconsidered for the pages;
-- several instances (39) need sticky sessions, and a common session in Redis alone is not enough for the state of the screens;
+- Vaadin updates an open screen from the server itself, so Server-Sent Events (17), WebSocket (18) and Redis Pub/Sub (33) have to be reconsidered for the pages;
+- several instances (32) need sticky sessions, and a common session in Redis alone is not enough for the state of the screens;
 - every finished stage with Vaadin needs a new minor version about every three months to keep receiving free fixes;
-- React (54) later replaces these screens as a whole.
+- React (47) later replaces these screens as a whole.
 
 A progressive web application is no reason against Vaadin, by its documentation:
 
 | Function | Vaadin |
 |---|---|
-| installation (33) | yes: the annotation `@PWA` creates the manifest, the service worker and the icons |
-| a page for a missing connection (33) | yes, by `offlinePath` |
-| Web Push (57) | yes, by the module `flow-webpush`, so it would be possible before React |
-| reading and editing without a connection (56) | not with views in Java, only with views in TypeScript or React; 56 comes after React in any case |
+| installation (26) | yes: the annotation `@PWA` creates the manifest, the service worker and the icons |
+| a page for a missing connection (26) | yes, by `offlinePath` |
+| Web Push (50) | yes, by the module `flow-webpush`, so it would be possible before React |
+| reading and editing without a connection (49) | not with views in Java, only with views in TypeScript or React; 49 comes after React in any case |
 
 If the owner of a note can publish it for search engines, which is an open question of ADR 0001, the published page needs finished HTML. It would be built with Thymeleaf, while the note is edited in Vaadin; Vaadin alone for the whole application is then excluded.
 
@@ -238,8 +238,8 @@ The page "When to Use Vaadin" of the documentation, read on 2026-12-14, describe
 | Requirement | In this project |
 |---|---|
 | ranking in search engines: Vaadin "doesn't render pages to HTML on the server for search engines", neither its views in Java (Flow) nor those in React | wanted of the pages |
-| use without a connection, or mainly on a phone | 56; 33 and 58 |
-| an immediate answer to every keystroke, such as an editor in real time | 55 |
+| use without a connection, or mainly on a phone | 49; 26 and 51 |
+| an immediate answer to every keystroke, such as an editor in real time | 48 |
 | a public API for mobile applications and partners, with which the benefit of having no API mostly disappears | from 01 |
 | large volumes of anonymous visitors, or an interface designed in every detail | not a requirement now |
 
@@ -269,7 +269,7 @@ It was tried on a copy of `01-monolith` with Spring Boot 4.2.0 and PostgreSQL, w
 
 Not tried: MySQL, the error page, the tests of the pages and the support of the editor.
 
-It is not used yet, because there is no release, its authors announce that the interface will change, and a finished stage has to build at any time. Spring promises nothing: the post says that the integration will be considered for Spring Framework once Compose HTML is a stable module, and the issue about it is assigned to 7.x without a date. JetBrains called its own article of August 2026 "an exploration instead of an official commitment". If no release comes, the interface in code still arrives with React in 54.
+It is not used yet, because there is no release, its authors announce that the interface will change, and a finished stage has to build at any time. Spring promises nothing: the post says that the integration will be considered for Spring Framework once Compose HTML is a stable module, and the issue about it is assigned to 7.x without a date. JetBrains called its own article of August 2026 "an exploration instead of an official commitment". If no release comes, the interface in code still arrives with React in 47.
 
 ### Groovy Markup Templates on trial
 

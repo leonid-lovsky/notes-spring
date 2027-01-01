@@ -6,13 +6,13 @@ Spring Modulith treats the functions of one application as modules: it verifies 
 
 | Ability | What it needs | Stage |
 |---|---|---|
-| verification: no circles between modules, no access to the inside of another one | packages by function | 05 |
-| diagrams and tables of the modules, drawn from the code | the same | 05 |
-| `@ApplicationModuleTest`, which starts one module, and `Scenario`, which follows an event | events between two modules | 11 |
-| the event publication registry, which keeps an event until its listener succeeds | a listener after the commit, a transaction | 12 |
-| an endpoint that shows the modules | Spring Boot Actuator | 27 |
-| externalization, which sends chosen events to a broker | RabbitMQ, Apache Kafka | 60, 61 |
-| observability of the calls between modules | tracing | 62 |
+| verification: no circles between modules, no access to the inside of another one | packages by function | 01 |
+| diagrams and tables of the modules, drawn from the code | the same | 01 |
+| `@ApplicationModuleTest`, which starts one module, and `Scenario`, which follows an event | events between two modules | 09 |
+| the event publication registry, which keeps an event until its listener succeeds | a listener after the commit, a transaction | 10 |
+| an endpoint that shows the modules | Spring Boot Actuator | 20 |
+| externalization, which sends chosen events to a broker | RabbitMQ, Apache Kafka | 53, 54 |
+| observability of the calls between modules | tracing | 55 |
 
 Two abilities have no place yet, because no function asks for them: `Moments`, events for the passing of an hour or a day, and `ApplicationModuleInitializer`, code that a module runs at the start.
 
@@ -46,7 +46,7 @@ On 1 January 2027 the author asked to try the other tools of this family as well
 | 04 | jMolecules with its rules for ArchUnit | a mistake in the model, such as a value that refers to an entity |
 | 05 | Spring Modulith | a circle between the functions and an access to the inside of one; it is built on ArchUnit and runs the rules of jMolecules by itself |
 
-On 1 January 2027 the author decided later in the day that all four are added in 01, each as a step of its own in this order; the numbers of the stages in this note are those of the plan before. One stage for all four had been rejected, because a stage that does several things is split. The places after Spring Modulith, recommended by the assistant first, were rejected by the author.
+On 1 January 2027 the author decided later in the day that all four are added in 01, each as a step of its own in this order; the numbers of the stages in this and the former section are those of the plan before. One stage for all four had been rejected, because a stage that does several things is split. The places after Spring Modulith, recommended by the assistant first, were rejected by the author.
 
 Tried on a copy of `09ad4768` whose base classes implement the interfaces of jMolecules 2.1.0, with its rules for ArchUnit in the version of the BOM 2026.0.0 and the starting point for JPA: the rules of jMolecules, five rules of our own and the verification of Spring Modulith find nothing in the code. A field of the type `Entity<Note, NoteId>` was then put into `NoteContent`: it compiled, the rules of jMolecules reported it, and so did Spring Modulith without being told of them. `Documenter` drew a diagram and a table for each module.
 
@@ -76,7 +76,7 @@ By default every package directly under `com.example.notes` is a module, and eve
 | the packages `model`, `service`, `storage` and `security` are open | 10, all about injection into the fields of the common tests of the storages |
 | the same, and the packages of the adapters begin with the function | 1, of the same kind |
 
-There is no circle and no real breach of a boundary. The open packages were named by one class in the tests, an `ApplicationModuleDetectionStrategy` with `NamedInterfaces.builder(...).recursive().matching(...)`, registered in `META-INF/spring.factories`, so `core` needs no annotation of Spring Modulith. The abilities that work in the running application, such as the endpoint of 27, need this class in the application itself, as the documentation says.
+There is no circle and no real breach of a boundary. The open packages were named by one class in the tests, an `ApplicationModuleDetectionStrategy` with `NamedInterfaces.builder(...).recursive().matching(...)`, registered in `META-INF/spring.factories`, so `core` needs no annotation of Spring Modulith. The abilities that work in the running application, such as the endpoint of 20, need this class in the application itself, as the documentation says.
 
 The start of the application with the new packages and the starting points for JDBC and MongoDB were tried on 1 January 2027, as the section about the adapters says. A test of one module was tried on the same day, as "One application, not one module of Gradle" says.
 
@@ -111,7 +111,7 @@ The limits that follow:
 - it sees only what the starting point brings, so the verification runs in each of them, or the adapters for JDBC and MongoDB are not checked;
 - its tests stand in a starting point, because a module such as `note/domain` has no class with `@SpringBootApplication`;
 - a part of its work is done by Gradle already, as the section about the sequence says; what it adds is the view of whole functions, the diagrams, the start of one function and the events;
-- between services it sees nothing: after 64 it looks inside each service only.
+- between services it sees nothing: after 57 it looks inside each service only.
 
 ## The adapters as modules of Gradle
 
@@ -131,7 +131,7 @@ Tried on a copy with the whole proposed structure: `note/service/spring`, `note/
 - The verification of Spring Modulith gave the same result in each: the modules `user` and `note`, no circle, no breach of a boundary, and one remark about a field injected in the common tests of the storages.
 - A fourth starting point with the modules of a note alone, on JPA and MySQL, started, and no class of a user was in it. It is the first form of a service of notes: a list of modules, without a change of a class.
 
-What does not divide by itself and has to be decided before 60 and 64:
+What does not divide by itself and has to be decided before 53 and 64:
 
 | Place | Why |
 |---|---|
@@ -149,17 +149,17 @@ On 1 January 2027 the author asked how the blueprint that they had brought, comp
 | Aim | What it asks for | State on 1 January 2027 |
 |---|---|---|
 | Spring Modulith | every class of a function under one package; only `domain` and `service` open to the others | done on the same day |
-| jMolecules, ArchUnit | the models implement the types of the library; the packages say the layer, so that a rule can name it | ready but for the imports, in 04 |
+| jMolecules, ArchUnit | the models implement the types of the library; the packages say the layer, so that a rule can name it | ready but for the imports, in 01 |
 | microservices | no function knows another one, a starting point with one function starts | the code is ready, the schema is not |
 | adapters in Gradle | a module for each function and technology, chosen by the starting point | done: the storages are divided since the same day |
 
 All four were tried together on a copy: the structure above, `user/security/spring` in place of `spring-security`, and jMolecules 2.1.0 in place of the six interfaces of `core/domain`. All tests passed.
 
-- The rules of jMolecules and six rules of our own found nothing in the code: the core uses no library, `domain` knows no layer, `user` and `note` do not know each other, the pages reach for no storage, there is no circle. A value of a note with a field of the type `User` was then added; the rules of jMolecules and the rule about the functions reported it. The other rules were not seen failing, which 03 has to do for each.
+- The rules of jMolecules and six rules of our own found nothing in the code: the core uses no library, `domain` knows no layer, `user` and `note` do not know each other, the pages reach for no storage, there is no circle. A value of a note with a field of the type `User` was then added; the rules of jMolecules and the rule about the functions reported it. The other rules were not seen failing, which 01 has to do for each.
 - With only `domain` and `service` open, Spring Modulith found one breach, in the tests: `NoteStorageTests` creates a user through `CreateUserStorage`. It needs the user because of the foreign key, the same obstacle as for a separate service. The storages can therefore be closed once this test gets its user in another way.
 - jMolecules has annotations for the layers of a hexagonal architecture as well. They are not recommended here: the packages and the modules of Gradle say the same, and the rules can name the packages.
 
-Recommended order: the storages by function, done on the same day at the word of the author; then `user/security/spring`, done as well; the rest is not decided: the user of `NoteStorageTests`; then the schema, a file for each function, and the foreign key, which are decided before 60. The place of the pages was open, and the assistant had recommended to keep them together; the author decided on the same day for three directories, `core`, `user` and `note`, so they are divided by function, and only the frame of the site is shared. Verified again on the same day: Spring Modulith sees `core`, `user` and `note` and nothing else. `core` has to be opened to the functions, its `domain`, `exception`, `form` and the shared parts of the storages; the only breach is the known one of `NoteStorageTests`.
+Recommended order: the storages by function, done on the same day at the word of the author; then `user/security/spring`, done as well; the rest is not decided: the user of `NoteStorageTests`; then the schema, a file for each function, and the foreign key, which are decided before 53. The place of the pages was open, and the assistant had recommended to keep them together; the author decided on the same day for three directories, `core`, `user` and `note`, so they are divided by function, and only the frame of the site is shared. Verified again on the same day: Spring Modulith sees `core`, `user` and `note` and nothing else. `core` has to be opened to the functions, its `domain`, `exception`, `form` and the shared parts of the storages; the only breach is the known one of `NoteStorageTests`.
 
 ## In the project
 
@@ -168,13 +168,13 @@ Spring Modulith is a part of 01 since 1 January 2027, earlier than planned, so t
 - `FunctionDetectionStrategy` says what is open: of a function its `domain` and `service`, of `core` everything, because it is made for all functions. It is registered in `META-INF/spring.factories`, so neither the functions nor the settings of the application know of it. The documentation names the property `spring.modulith.detection-strategy` for this; in the tests it would need an `application.properties`, which would hide the one of the starting point.
 - `ModularityTests` verifies the boundaries and draws the functions. Each starting point has an heir, such as `JPAModularityTests`, because only it knows its adapters.
 
-The verification reads the common tests as well, because the one breach that there was stood in them. The drawing leaves them out: with them a note depended on a user, which is true of the data of the tests only. In the drawing of the application both functions depend on `core` and not on each other.
+The verification reads the common tests as well, because the one breach that there was stood in them. The drawing leaves them out: with them a note depended on a user, which is true of the data of the tests only. In the drawing of the application `user` depends on `core` alone, and `note` on `core` and, since a deleted user takes the notes along, on `user` through its event.
 
 Seen failing on a copy: a class of `note/service/spring` that takes `ReadUserStorage` is reported after five seconds. One thing the verification does not report is a note that uses `user/domain`, because it is open; this does not compile, as the module of Gradle does not name it.
 
 ## What to watch
 
-- A listener with `@TransactionalEventListener` is [not invoked at all](https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html) without a transaction, unless `fallbackExecution` is set. The code of 01 declares no transaction, so 11 brings the first one.
-- MongoDB has transactions only as a replica set, and the registry says the same of its setting `spring.modulith.events.mongodb.transaction-management.enabled`. The server of MongoDB is started as one from 11 on, also in the tests.
+- A listener with `@TransactionalEventListener` is [not invoked at all](https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html) without a transaction, unless `fallbackExecution` is set. The code of 01 declares no transaction, so 09 brings the first one.
+- MongoDB has transactions only as a replica set, and the registry says the same of its setting `spring.modulith.events.mongodb.transaction-management.enabled`. The server of MongoDB is started as one from 09 on, also in the tests.
 - An event can be delivered twice, so a listener has to give the same result the second time.
-- The documentation calls the externalization of Spring Modulith a simple solution that lacks features of a real outbox; this is to be weighed in 60.
+- The documentation calls the externalization of Spring Modulith a simple solution that lacks features of a real outbox; this is to be weighed in 53.

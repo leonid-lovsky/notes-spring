@@ -66,6 +66,8 @@ The author should not have to inspect what the assistant can check itself:
 
 The report then has at most four parts: what was done, how it was checked, what is not certain, what is needed from the author.
 
+The numbers of the stages in the lessons are those of the plan of their day; the plan was renumbered on 1 January 2027.
+
 ## Lessons of 19 December 2026
 
 | What happened | Why | What follows |
@@ -336,3 +338,5 @@ Conclusions of the day:
 | the same checks were written on a copy several times before they entered the project | the plan put the tools into later stages, and nobody asked what their absence costs | a check that is used a second time belongs in the project |
 | ArchUnit reported three private constructors that nobody had written | the compiler writes them for an enum | a rule is run against the code as it is before it is called a rule |
 | the wishes "improve", "follow all conventions" and "make the recommended changes" came within one day | the first two name no step, the third names those recommended last | the last list of recommendations is kept short and exact, so that one word is enough to start it |
+| the minimum viable product was finished in one go, about 130 files, while a step should be read in 10 to 15 minutes | the author asked for the whole | the reading comes next, function by function, before anything is added; "Now" in the README of 01 says so |
+| two commits of the day do not build by themselves, `cfee48ba` and `1da1d737` | the check and the commit stood in one command, so the commit did not wait for the result | the result of the build is read first, and the commit is a command of its own; the same lesson was written down on 31 December and not kept |

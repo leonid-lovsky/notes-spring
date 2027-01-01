@@ -37,14 +37,14 @@ The first candidate for `cause` is `UserId.parse`: `UUID.fromString` throws an `
 
 ## The place and the name of `ValidationException`
 
-Asked by the author on 1 January 2027. The place follows from a condition of the author of the same day: jMolecules replaces `core/domain` completely in 04, so nothing that has to stay after it may stand there. `ValidationException` has to stay, so it had to leave.
+Asked by the author on 1 January 2027. The place follows from a condition of the author of the same day: jMolecules replaces `core/domain` completely in 01, so nothing that has to stay after it may stand there. `ValidationException` has to stay, so it had to leave.
 
 | Place | Gain | Price |
 |---|---|---|
 | a module of its own, `core/exception`; chosen and done on the same day | one type for every function, `core/domain` can be deleted whole; eShop keeps its exception in a directory `Exceptions` as well | a module with one class |
 | an exception in `user/domain` and one in `note/domain` | each function is whole | the same class twice, and `FieldValidator` in `core` cannot know them, because `core` depends on no function |
 | `core/validation` | the word is exact | the author gave up a package of this name, and it promises rules, which stand in the values |
-| `core/domain`, where it was | no change | it stands in the way of 04; the assistant recommended this before it knew the condition, and the recommendation is withdrawn |
+| `core/domain`, where it was | no change | it stands in the way of 01; the assistant recommended this before it knew the condition, and the recommendation is withdrawn |
 
 `DomainException` is the name of a family and `ValidationException` of one member. The first says where an error comes from: the domain refuses. The second says what has happened: a value breaks a rule. A taken username is a refusal of the domain too, and no broken rule of a value: `Bob` is a valid name.
 
@@ -83,7 +83,7 @@ A value in place of an exception stays right where the refusal is an ordinary an
 - **The name.** Jakarta Validation has a `ValidationException` too, in `jakarta.validation`. The package tells them apart, and an import of the wrong one compiles without a warning.
 - **An exception or a value for a refusal.** Settled on 1 January 2027 by the question of the section above; the options that were weighed before are in [Architectural approaches](architectural-approaches.md#patterns-in-place-of-switch-and-private-methods), "The outcome of an operation".
 - **A typing error as an exception.** An exception for an ordinary input is accepted, because the constructor is the only place that knows the rules. What it costs is the stack trace, which is not measured and is not expected to matter for a form.
-- **One place that translates.** The pages translate in `FieldValidator`. The REST API needs the same for its answers, and in 23 as `ProblemDetail`; the domain keeps its exceptions free of statuses of HTTP, so that every interface translates in its own way.
+- **One place that translates.** The pages translate in `FieldValidator`. The REST API needs the same for its answers, and in 01 as `ProblemDetail`; the domain keeps its exceptions free of statuses of HTTP, so that every interface translates in its own way.
 - **A failure of the store.** A note that the store refuses loses its typed text today; the options are in [Architectural approaches](architectural-approaches.md#a-note-without-a-limit-of-its-own).
 - **Checked exceptions.** All exceptions of the project are unchecked, as those of Spring are: a caller that can do nothing is not forced to write a `catch`. The price is that the compiler does not remind a caller that can.
 - **What a log holds.** An exception names the rule and never the value, and a value with a secret hides itself in `toString`; a later stage with structured logs has to keep both.
