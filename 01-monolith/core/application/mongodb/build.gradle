@@ -28,5 +28,6 @@ dependencies {
     testImplementation testFixtures(project(':note:service:spring'))
     testImplementation testFixtures(project(':core:web:thymeleaf'))
     testImplementation testFixtures(project(':core:database:mongodb'))
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

@@ -21,7 +21,7 @@ import java.time.InstantSource;
 import java.util.UUID;
 
 @Service
-public class SpringCreateUserService implements CreateUserService {
+class SpringCreateUserService implements CreateUserService {
 
     private final CreateUserStorage createUserStorage;
     private final ReadUserStorage readUserStorage;
@@ -30,7 +30,7 @@ public class SpringCreateUserService implements CreateUserService {
     private final InstantSource instantSource;
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public SpringCreateUserService(CreateUserStorage createUserStorage, ReadUserStorage readUserStorage, PasswordHasher passwordHasher, IdGenerator idGenerator, InstantSource instantSource) {
+    SpringCreateUserService(CreateUserStorage createUserStorage, ReadUserStorage readUserStorage, PasswordHasher passwordHasher, IdGenerator idGenerator, InstantSource instantSource) {
         this.createUserStorage = createUserStorage;
         this.readUserStorage = readUserStorage;
         this.passwordHasher = passwordHasher;

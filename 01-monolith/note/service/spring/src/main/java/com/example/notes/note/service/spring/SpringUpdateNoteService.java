@@ -18,14 +18,14 @@ import java.time.InstantSource;
 import java.util.Optional;
 
 @Service
-public class SpringUpdateNoteService implements UpdateNoteService {
+class SpringUpdateNoteService implements UpdateNoteService {
 
     private final ReadNoteService readNoteService;
     private final UpdateNoteStorage updateNoteStorage;
     private final InstantSource instantSource;
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public SpringUpdateNoteService(ReadNoteService readNoteService, UpdateNoteStorage updateNoteStorage, InstantSource instantSource) {
+    SpringUpdateNoteService(ReadNoteService readNoteService, UpdateNoteStorage updateNoteStorage, InstantSource instantSource) {
         this.readNoteService = readNoteService;
         this.updateNoteStorage = updateNoteStorage;
         this.instantSource = instantSource;

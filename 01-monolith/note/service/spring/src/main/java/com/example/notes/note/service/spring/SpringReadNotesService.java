@@ -9,12 +9,12 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class SpringReadNotesService implements ReadNotesService {
+class SpringReadNotesService implements ReadNotesService {
 
     private final ReadNotesStorage readNotesStorage;
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public SpringReadNotesService(ReadNotesStorage readNotesStorage) {
+    SpringReadNotesService(ReadNotesStorage readNotesStorage) {
         this.readNotesStorage = readNotesStorage;
     }
 

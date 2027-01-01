@@ -9,12 +9,12 @@ import org.springframework.stereotype.Service;
 import java.util.Optional;
 
 @Service
-public class SpringReadUserService implements ReadUserService {
+class SpringReadUserService implements ReadUserService {
 
     private final ReadUserStorage readUserStorage;
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public SpringReadUserService(ReadUserStorage readUserStorage) {
+    SpringReadUserService(ReadUserStorage readUserStorage) {
         this.readUserStorage = readUserStorage;
     }
 

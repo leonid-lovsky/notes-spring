@@ -1,5 +1,5 @@
 dependencies {
     api project(':core:domain')
     implementation project(':core:exception')
-    api 'org.jspecify:jspecify'
+    implementation 'org.jspecify:jspecify'
 }

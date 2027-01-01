@@ -7,7 +7,7 @@ dependencies {
     implementation project(':note:service')
     implementation project(':note:storage')
     implementation 'org.springframework:spring-context'
-    testFixturesApi 'org.springframework.boot:spring-boot-starter-test'
+    testFixturesImplementation 'org.springframework.boot:spring-boot-starter-test'
     testFixturesImplementation project(':note:domain')
     testFixturesImplementation project(':user:domain')
     testFixturesImplementation project(':note:service')

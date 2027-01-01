@@ -18,7 +18,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
-public class SpringCreateNoteService implements CreateNoteService {
+class SpringCreateNoteService implements CreateNoteService {
 
     private final CreateNoteStorage createNoteStorage;
     private final ReadNoteStorage readNoteStorage;
@@ -26,7 +26,7 @@ public class SpringCreateNoteService implements CreateNoteService {
     private final InstantSource instantSource;
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public SpringCreateNoteService(CreateNoteStorage createNoteStorage, ReadNoteStorage readNoteStorage, IdGenerator idGenerator, InstantSource instantSource) {
+    SpringCreateNoteService(CreateNoteStorage createNoteStorage, ReadNoteStorage readNoteStorage, IdGenerator idGenerator, InstantSource instantSource) {
         this.createNoteStorage = createNoteStorage;
         this.readNoteStorage = readNoteStorage;
         this.idGenerator = idGenerator;

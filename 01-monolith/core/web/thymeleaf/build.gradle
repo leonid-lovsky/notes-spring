@@ -3,7 +3,6 @@ plugins {
 }
 
 dependencies {
-    api project(':core:domain')
     implementation project(':core:exception')
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
@@ -13,7 +12,7 @@ dependencies {
     runtimeOnly 'org.webjars.npm:font-awesome:4.7.0'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
-    testFixturesApi 'org.springframework.boot:spring-boot-starter-test'
+    testFixturesImplementation 'org.springframework.boot:spring-boot-starter-test'
     testFixturesImplementation 'org.htmlunit:htmlunit'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

@@ -30,5 +30,6 @@ dependencies {
     testImplementation testFixtures(project(':core:web:thymeleaf'))
     testImplementation testFixtures(project(':core:database:postgresql'))
     testImplementation testFixtures(project(':core:database:mysql'))
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

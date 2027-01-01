@@ -8,8 +8,8 @@ dependencies {
     implementation project(':user:storage')
     implementation project(':user:security')
     implementation 'org.springframework:spring-context'
-    testFixturesApi 'org.springframework.boot:spring-boot-starter-test'
-    testFixturesApi project(':user:domain')
-    testFixturesApi project(':user:storage')
+    testFixturesImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testFixturesImplementation project(':user:domain')
+    testFixturesImplementation project(':user:storage')
     testFixturesImplementation project(':user:service')
 }
