@@ -7,16 +7,10 @@ import com.example.notes.note.domain.NoteCreatorId;
 import com.example.notes.note.domain.NoteId;
 import com.example.notes.note.domain.NoteVersion;
 import com.example.notes.note.service.UpdateNoteService;
-import com.example.notes.note.storage.CreateNoteStorage;
-import com.example.notes.note.storage.NoteCreation;
-import com.example.notes.note.storage.NoteUpdate;
-import com.example.notes.note.storage.ReadNoteStorage;
-import com.example.notes.note.storage.UpdateNoteStorage;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.springframework.test.context.TestConstructor;
 import org.springframework.test.context.bean.override.convention.TestBean;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import org.springframework.util.IdGenerator;
 
@@ -26,12 +20,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 
-@SpringJUnitConfig({SpringUpdateNoteService.class, SpringReadNoteService.class, SpringCreateNoteService.class, SpringCreateNoteWithNewIdService.class})
+@SpringJUnitConfig({InMemoryNoteStorage.class, SpringUpdateNoteService.class, SpringReadNoteService.class, SpringCreateNoteService.class, SpringCreateNoteWithNewIdService.class})
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class SpringUpdateNoteServiceTests {
 
@@ -46,15 +36,7 @@ class SpringUpdateNoteServiceTests {
     private static final Note NOTE = new Note(NOTE_ID, CONTENT, CREATOR_ID, new NoteCreatedAt(CREATED));
 
     private final UpdateNoteService updateNoteService;
-
-    @MockitoBean
-    private CreateNoteStorage createNoteStorage;
-
-    @MockitoBean
-    private ReadNoteStorage readNoteStorage;
-
-    @MockitoBean
-    private UpdateNoteStorage updateNoteStorage;
+    private final InMemoryNoteStorage noteStorage;
 
     @TestBean
     @SuppressWarnings({"NullAway.Init", "unused"})
@@ -64,8 +46,9 @@ class SpringUpdateNoteServiceTests {
     @SuppressWarnings({"NullAway.Init", "unused"})
     private IdGenerator idGenerator;
 
-    SpringUpdateNoteServiceTests(UpdateNoteService updateNoteService) {
+    SpringUpdateNoteServiceTests(UpdateNoteService updateNoteService, InMemoryNoteStorage noteStorage) {
         this.updateNoteService = updateNoteService;
+        this.noteStorage = noteStorage;
     }
 
     static InstantSource instantSource() {
@@ -76,39 +59,36 @@ class SpringUpdateNoteServiceTests {
         return () -> NEW_ID;
     }
 
+    @BeforeEach
+    void storeOnlyTheNote() {
+        this.noteStorage.deleteByCreatorId(CREATOR_ID);
+        this.noteStorage.create(NOTE);
+    }
+
     @Test
     void noteIsUpdatedAtThisMoment() {
-        given(this.readNoteStorage.readById(NOTE_ID)).willReturn(Optional.of(NOTE));
-        given(this.updateNoteStorage.update(any())).willReturn(NoteUpdate.UPDATED);
-
         this.updateNoteService.update(NOTE_ID, NOTE.version(), OTHER_CONTENT, CREATOR_ID);
 
-        ArgumentCaptor<Note> updatedNote = ArgumentCaptor.forClass(Note.class);
-        verify(this.updateNoteStorage).update(updatedNote.capture());
-        assertThat(updatedNote.getValue().content()).isEqualTo(OTHER_CONTENT);
-        assertThat(updatedNote.getValue().updatedAt().value()).isEqualTo(NOW);
+        Note storedNote = this.noteStorage.readById(NOTE_ID).orElseThrow();
+        assertThat(storedNote.content()).isEqualTo(OTHER_CONTENT);
+        assertThat(storedNote.updatedAt().value()).isEqualTo(NOW);
     }
 
     @Test
     void outdatedEditBecomesANoteOfItsOwn() {
-        given(this.readNoteStorage.readById(NOTE_ID)).willReturn(Optional.of(NOTE));
-        given(this.createNoteStorage.create(any())).willReturn(NoteCreation.CREATED);
-
         Note savedNote = this.updateNoteService.update(NOTE_ID, OLDER_VERSION, OTHER_CONTENT, CREATOR_ID).orElseThrow();
 
+        Note storedNote = this.noteStorage.readById(NOTE_ID).orElseThrow();
         assertThat(savedNote.id().value()).isEqualTo(NEW_ID);
         assertThat(savedNote.content()).isEqualTo(OTHER_CONTENT);
-        verify(this.updateNoteStorage, never()).update(any());
+        assertThat(storedNote).usingRecursiveComparison().isEqualTo(NOTE);
     }
 
     @Test
     void sameTextSentAgainChangesNothing() {
-        given(this.readNoteStorage.readById(NOTE_ID)).willReturn(Optional.of(NOTE));
-
         Optional<Note> savedNote = this.updateNoteService.update(NOTE_ID, OLDER_VERSION, CONTENT, CREATOR_ID);
 
         assertThat(savedNote).contains(NOTE);
-        verify(this.updateNoteStorage, never()).update(any());
-        verify(this.createNoteStorage, never()).create(any());
+        assertThat(this.noteStorage.readByCreatorId(CREATOR_ID)).usingRecursiveFieldByFieldElementComparator().containsExactly(NOTE);
     }
 }

@@ -37,7 +37,7 @@ Every module with its own tests. A module whose tests stand elsewhere names the 
 | `user/domain` | `UsernameTests`, `PasswordTests`, `NormalizedUsernameTests`, `UserTests` | everything |
 | `note/domain` | `NoteContentTests`, `NoteTests` | everything |
 | `user/service/spring` | `SpringDeleteUserServiceTests` | `UserStorageTests`, which calls the services |
-| `note/service/spring` | `SpringUpdateNoteServiceTests` | `NoteStorageTests`, which calls the services |
+| `note/service/spring` | `SpringUpdateNoteServiceTests`, `InMemoryNoteStorageTests` | `NoteStorageTests`, which calls the services |
 | `user/security/spring` | `StorageUserDetailsServiceTests` | `PageTests`, `APITests` |
 | `note/listener/spring` | none | `NoteFunctionTests`, which publishes the event |
 | `user/storage/jpa`, `jdbc`, `mongodb` | `JPAUserStorageTests`, `JDBCUserStorageTests`, `MongoDBUserStorageTests` | `UserStorageTests` |
@@ -86,7 +86,7 @@ Every module with its own tests. A module whose tests stand elsewhere names the 
 | `useMainMethod` | yes: `MongoDBMainMethodTests` |
 | `args`, `properties` | no: the application has no arguments, and a test that changes a setting does not test what runs |
 | `ApplicationContextRunner` | yes: `MySQLJDBCConfigurationTests` |
-| `@SpringJUnitConfig` | yes: `SpringUpdateNoteServiceTests`, `SpringDeleteUserServiceTests`, `StorageUserDetailsServiceTests` |
+| `@SpringJUnitConfig` | yes: `SpringUpdateNoteServiceTests`, `InMemoryNoteStorageTests`, `SpringDeleteUserServiceTests`, `StorageUserDetailsServiceTests` |
 | `@SpringJUnitWebConfig`, which includes `@WebAppConfiguration` | yes: `WebConfigurationTests` |
 | `@ApplicationModuleTest` of Spring Modulith | yes: `NoteFunctionTests`, `UserFunctionTests` |
 | without Spring | yes: the values and the entities of `user/domain` and `note/domain`, the validators |
@@ -136,10 +136,10 @@ Every module with its own tests. A module whose tests stand elsewhere names the 
 
 | Means | State |
 |---|---|
-| `@MockitoBean` | yes: the controllers and the services |
+| `@MockitoBean` | yes: the controllers, `SpringDeleteUserServiceTests`, `StorageUserDetailsServiceTests` |
 | `@MockitoBeans`, `@MockitoSpyBeans`, `@BeanOverride` | no: the first two only collect repeated annotations, the third makes an annotation of one's own |
 | `@MockitoSpyBean` | yes: `SpringDeleteUserServiceTests` |
-| `@TestBean` | yes: `SpringUpdateNoteServiceTests`, for the time and the identifiers |
+| `@TestBean` | yes: `SpringUpdateNoteServiceTests`, for the time and the identifiers; `InMemoryNoteStorageTests`, for the time |
 | `@TestConfiguration` | yes: the containers, `WebMvcTestConfiguration` |
 | `@TestComponent` | no: no test has a component of its own |
 | `@TypeExcludeFilters`, `@OverrideAutoConfiguration`, `@PropertyMapping`, `@ConditionalOnJsonTesters` | no: they serve to build a slice of one's own |
@@ -209,4 +209,4 @@ The new kinds are not there for their number only. `@DataJpaTest` found a real m
 
 Each kind has one place where it is at home, and the same is not tested twice in two ways only to fill a row. That is why some rows say no although the means would work.
 
-The author prefers few substitutes. The tests of the services use them only where the situation is hard to cause for real, such as an edit over an older version at a fixed moment.
+The author prefers few substitutes. The services of the notes are therefore tested over `InMemoryNoteStorage`, a storage in the tests of `note/service/spring` that keeps the notes in a `Map`. It differs from a substitute of Mockito in one thing: it has to pass the same `NoteStorageTests` as the real storages, so a test of a service does not rest on an assumption about a storage that nobody has checked. It stands beside the five combinations and replaces none of them. What it does not prove is its own protection against two changes at once: without `synchronized` its tests still passed, on a copy on 1 January 2027, because the moment between reading and writing is too short. That an update is atomic is proved only by the real DBMS.

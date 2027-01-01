@@ -102,7 +102,7 @@ Every stage is a Gradle build of its own, in the Groovy DSL that Spring Initiali
 - The tests are as varied as possible, as the author asked on 1 January 2027: plain JUnit, the slices of Spring, MockMvc, HtmlUnit, `RestTestClient`, REST Assured and Testcontainers stand side by side, and every kind of test of Spring is used or has a reason why not.
 - The table in [spring-tests.md](notes/spring-tests.md) names every kind, adapter and combination. It is brought up to date with every test, adapter or technology that is added, changed or removed.
 - A suite such as `NoteStorageTests` states what every storage promises and stands in the test fixtures; each of the five combinations has a class that extends it.
-- A substitute is used only where a case is hard to bring about for real, because such a test proves only what the substitute was told.
+- A substitute is used only where a case is hard to bring about for real, because such a test proves only what the substitute was told. Where a storage has an implementation in memory that passes the common suite, such as `InMemoryNoteStorage`, a test of a service uses it instead. It is never a reason to leave out a DBMS.
 - The data are the same everywhere unless a test is built on a different one. A test stays on one level of abstraction, comparing objects rather than strings of JSON, and names its values after their role, such as `requestBody`, `responseBody` and `expected`.
 - A new test is tried against the mistake that it is to find.
 
