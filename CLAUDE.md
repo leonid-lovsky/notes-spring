@@ -101,10 +101,11 @@ The modules are in `01-monolith`.
 ## Work with the author
 
 - Answers are in Russian, literary and brief: the recommendation first, then the thought in plain words, an example from the code, and only then the term. The repository is in English.
-- **Code is changed only on an exact instruction that names the action.** A question, an observation, an agreement with an idea or an emotion is answered and changes nothing. "Делай" after a named step means exactly that step: code, test, build, documentation, commit.
+- **Code is changed only on an exact instruction that names the action, or on the word "рекомендации".** A question, an observation, an agreement with an idea or an emotion is answered and changes nothing. "Делай" after a named step means exactly that step: code, test, build, documentation, commit.
 - A step can be read in 10 to 15 minutes and holds one kind of change. The next step is neither started nor proposed without a command.
 - "Что дальше?" is answered with one action from "Now", the options and a recommendation, without a plan and without a change.
 - "Проверь" means the whole project by the lists of `docs/notes/working-together.md`: breaches of recorded rules are corrected, decisions are asked.
+- "Рекомендации" means: look through the project, its tests included, for an architecture and a structure that would improve it, apply them one commit at a time, then do the sequence of the next line. A change of the foundation, of a recorded rule or of the behaviour, a new function or technology is only named. The order of the steps is in `docs/notes/working-together.md`, "The improvements".
 - "Выводы", "фиксируй", "подумай", "до завтра" and the like mean one sequence: think the open questions through, review the repository, correct the documentation, write down the conclusions and the lessons, correct the memory, build, commit, push, report in a few lines.
 - A finished step is committed and pushed at once, on the branch `auth`, with Conventional Commits in English. What does not build is named and not committed.
 - Changes that the assistant did not make are never reverted, and are committed only at the word of the author. `.idea/`, `.claude/` and secrets are never committed.
