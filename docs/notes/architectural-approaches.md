@@ -1075,40 +1075,49 @@ The author asked on 25 December 2026 what else can be said of anti-patterns, sme
 
 ### Every approach in its extreme form, the tests included
 
-The author asked on 1 January 2027 which approaches, principles and patterns can still be applied, the tests included, and named the measure: the project is an exercise, an experiment with the most radical interpretations, up to the extreme ones. What follows are observations and recommendations of the assistant; nothing is decided and no code was changed. The approaches in general are compared in the section above; here each is taken to its end, and the question is what the code still lacks.
+The author asked on 1 January 2027 which approaches, principles and patterns can still be applied, the tests included, and named the measure: the project is an experiment with their most radical interpretations. Most of the known approaches are in the code already. This section takes each of them to its end and names what is still missing. These are observations and recommendations of the assistant; nothing is decided and no code was changed.
 
-| Approach | Its extreme form | 01 today | What is missing |
-|---|---|---|---|
-| ports and adapters | the application works "without either a UI or a database"; a test and a storage in memory are adapters like any other, and the one in memory is the "most" important of them, in the words of [Cockburn](https://alistair.cockburn.us/hexagonal-architecture/) | three storages, all of which need a server | a storage in memory; the services are tested with Mockito instead |
-| functional core, imperative shell | the shell holds no decision: it reads, asks the core and writes, a [Humble Object](https://martinfowler.com/bliki/HumbleObject.html) | `SpringUpdateNoteService` has four `if`, and that an outdated edit becomes a note of its own is a rule of the domain that stands only there; `user/service/spring` has nine more | the decisions in `domain`, as functions without a port |
-| illegal states cannot be expressed | a note that somebody may not change cannot be passed to the storage, because the right is a type | `UpdateNoteStorage` accepts any `Note`, and the check is a line in `SpringReadNoteService` | the type that exists only after the check, recommended since 26 December 2026 |
-| readiness for microservices | a function knows no other one, its tests included | the common tests of the notes create a real user through `CreateUserService` | nothing but the removal, below |
-| the structure is checked | the rules hold for the tests as well, and each rule has an example that breaks it | `ApplicationCode` leaves the tests and the test fixtures out, so nobody noticed the row above; that a rule fails was tried by hand on a copy | rules for the tests, and a test of the rules |
-| DRY as one place for each piece of knowledge | a rule is described once and carried out through every interface and every storage | that an edit over an older version becomes a new note is written in four tests: of the service, of the storages, of the API and of the pages | one specification with a driver for each interface, below |
-| command-query separation | a command returns nothing | the actions return the changed record | belongs to 07 |
-| object calisthenics, nine rules of Jeff Bay, read in the [summary of William Durand](https://williamdurand.fr/2013/06/03/object-calisthenics/) | no `else`, every primitive and every collection in a type of its own, two fields in a class, no getters | no `else` and no bare primitive in the model; nine classes have three to five fields, and the lists are `List<Note>` | a type for the notes of a user, when it gets behaviour; "no getters" contradicts records and is not recommended |
+Five things are missing. They are independent of one another, and each is described in the same way: the idea, what the code does now, and what would change.
 
-**The tests as a hexagon.** Dave Farley divides [acceptance tests](https://continuous-delivery.co.uk/downloads/ATDD%20Guide%2026-03-21.pdf) into four layers: the cases, a language of the domain, a driver for each channel, and the system. A case says "the user edits an older version" and never "fill in this field". Applied here in the extreme form, the cases are written once, and the drivers are the services, the pages and the API, each over every storage. The required identity of the interfaces would then no longer be confirmed by four similar tests that somebody keeps alike, but by one text that all of them carry out. What belongs to one interface alone stays in its own tests: the text kept in a refused form, the statuses, the fields of JSON. It departs from the rule that the tests of the web follow the Spring PetClinic; the reason would be a requirement that the PetClinic does not have, and the author has to decide it. `acceptance-tests` of 03 knows only the public API, so it would be one more driver and not a replacement.
+**1. The tests of the notes do not need the users.** The foundation says that `user` and `note` do not know each other. In the tests they do: before each test of a storage of notes, `TestNoteCreators` signs up a real user through `CreateUserService`, only to get an identifier for the creator of the note. The database demanded this while the table of the notes had a foreign key to the users. The key was removed on 1 January 2027, and the sign-up was left behind. A random identifier is enough. ArchUnit did not report it, because `ApplicationCode` excludes the tests and their fixtures from the check; the rule that notes do not know users could hold for them as well.
 
-**What was tried on a copy on 1 January 2027:**
+**2. A storage in memory, for the tests.** In the article that introduced ports and adapters [Cockburn](https://alistair.cockburn.us/hexagonal-architecture/) wants an application to work "without either a UI or a database", and calls a database "that sits in memory" the most important of the further adapters. 01 has three storages, and each needs a server in Docker. To test a service without a server, `SpringUpdateNoteServiceTests` uses Mockito: the test itself says what the storage will answer, so a wrong assumption about a storage stays unnoticed. A storage in memory is a small class that keeps the notes in a `Map` and implements the same interfaces as the other three. It has to pass the same `NoteStorageTests`, so it is known to behave as they do. The running application would not use it.
+
+**3. The rules of a note stand in `Note`.** Two rules stand in services of Spring today, and whoever writes another implementation of a service has to know and repeat them:
+
+| Rule | Where it stands now | What would change |
+|---|---|---|
+| an edit of an older version does not replace the newer text but becomes a note of its own, unless the text is the same | two of the four `if` in `SpringUpdateNoteService`; the other two ask whether the note exists and whether the storage accepted the change, and are no rules of a note | `Note` decides what becomes of the edit, and the service only reads the note, asks it and stores the result. This division is known as a functional core with an imperative shell |
+| only its creator may read, change or delete a note | one line in `SpringReadNoteService`. `UpdateNoteStorage` accepts any note, so a new service that forgets to check compiles and lets a stranger change it | the check returns an object of a type of its own, and the storage accepts only this type. Without the check there is no such object, so a service that forgets it does not compile |
+
+The second row was recommended on 26 December 2026 already, in [A core that is read without knowing a technology](#a-core-that-is-read-without-knowing-a-technology).
+
+**4. A behaviour is described once and tried through every interface.** The rule about the edit of an older version is tested four times, each time in other words: in `SpringUpdateNoteServiceTests`, `NoteStorageTests`, `APITests` and `PageTests`. If one of them is changed and the others are not, nobody notices that the interfaces are no longer held to the same behaviour. Dave Farley [divides such tests](https://continuous-delivery.co.uk/downloads/ATDD%20Guide%2026-03-21.pdf) into a scenario and a driver:
+
+- the scenario says what the user does, in the words of the application: "Bob opens a note twice, saves the first text, then the second; now there are two notes";
+- a driver knows how this is done in one interface: the one of the pages fills in a form and presses a button, the one of the API sends `PUT`, the one of the services calls a method.
+
+The scenario is then written once and run with each driver. What only one interface has stays in tests of its own, such as the text kept in a refused form or the fields of JSON. This departs from the rule that the tests of the web are written as in the Spring PetClinic, so the author has to decide it.
+
+**5. A check of the tests themselves.** Mutation testing spoils the code on purpose, for example by turning a condition round, and runs the tests. If they still pass, they do not guard this place. The usual tool for Java is PIT.
+
+**What was tried on a copy on 1 January 2027.** The third and the fourth were not tried.
 
 | Trial | Result |
 |---|---|
-| the common tests of the notes with a random `NoteCreatorId` and without `user-domain` and `user-service` among their dependencies | 15 of 15 pass in all five combinations. The user was needed while the schema had a foreign key, which went on the same day; since then the dependency is a remainder |
-| a storage of the notes in memory, about 50 lines, under the same `NoteStorageTests`, the simultaneous changes included | 15 of 15 pass in one second, without Docker. So a substitute can be held to the contract of the real storages, which an answer written for Mockito never is |
-| mutation testing with PIT 1.31.1, its plugin for JUnit 5 1.2.3 and the Gradle plugin 1.19.0, over `note/service/spring` with only the tests in memory and `SpringUpdateNoteServiceTests` | works with JUnit 6, 12 seconds, 25 changes of the code: 16 noticed, 2 not noticed, 7 in lines that these two classes do not reach. The two: `SpringUpdateNoteService` and `SpringDeleteNoteService` may answer with an empty `Optional` where a note is expected. The tests of the pages and of the API were left out of the trial and may notice both |
+| 1, the tests of the notes with a random creator and without a dependency on the users | all 15 tests of `NoteStorageTests` pass in all five combinations of a technology and a DBMS |
+| 2, a storage in memory of about 50 lines | passes the same 15 tests, two changes at the same moment included, in one second and without Docker |
+| 5, PIT 1.31.1 with its plugin for JUnit 5 1.2.3 and the Gradle plugin 1.19.0 | works with JUnit 6 and took 12 seconds for `note/service/spring`. Of 25 spoiled places the tests noticed 16; 7 were not reached by any test that took part, and 2 were reached and not noticed: `SpringUpdateNoteService` and `SpringDeleteNoteService` could return nothing in place of the note. Only two classes of tests took part, the one in memory and `SpringUpdateNoteServiceTests`, so this shows that the tool works and says nothing about the tests as a whole |
 
-**Not recommended.** [jqwik](https://github.com/jqwik-team/jqwik), the library for tests with generated values: it calls itself in "pure maintenance mode", and since 1.10 it has an "Anti-AI Usage Clause", while the assistant writes a part of this project. Parameterized tests of JUnit stay in its place. The modules of the Java platform, `module-info.java`, were not tried; the modules of Gradle already keep a wrong dependency from compiling.
+**The recommended order** is the order above. The first is a correction, because the foundation is broken there, and the others are experiments. The third gives the most, because a forgotten check of the right to a note becomes an error of the compiler. Before each experiment it is written down what is expected of it, and afterwards what it has cost. Two risks are seen only in code: whether a beginner still understands the way of an edit after the third, and whether the common scenarios of the fourth hide too much of what happens on a page.
 
-**Recommended order**, each an experiment of its own, with the expectation written down before it and the price after it:
+**Also considered:**
 
-1. the tests of the notes without the users, because this is a breach of the foundation and not an experiment;
-2. the storage in memory, for the tests alone, so that the rule of the real DBMS for the running application stays;
-3. the decisions and the right to a note in `domain`, so that no service holds an `if` about a rule; the largest gain, because a forgotten check then no longer compiles;
-4. one specification with drivers for the services, the pages and the API;
-5. PIT as the measure of the four, started by hand and not in every build.
-
-Where the extreme may break: in 3, whether a beginner still reads the way of an edit without an explanation; in 4, whether the common language hides too much of what a page does. Both are seen only in code.
+- Command-query separation in its strict form, in which an action that changes something returns nothing. It belongs to 07.
+- Object calisthenics, nine strict rules of Jeff Bay for training, read in the [summary of William Durand](https://williamdurand.fr/2013/06/03/object-calisthenics/). The model already follows two of them: there is no `else`, and every text, number and date has a type of its own. Two are not followed: a class has at most two fields, while nine services and controllers have three to five, and a list has a type of its own, while the services return `List<Note>`. A type for the list makes sense once it has behaviour of its own. The rule against getters is not recommended, because a `record` always offers its fields.
+- Examples that break each rule of ArchUnit on purpose, kept as tests. Until now this was tried by hand on a copy.
+- [jqwik](https://github.com/jqwik-team/jqwik), a library that tests a rule with many generated values. Not recommended: it is in "pure maintenance mode", and since 1.10 it has an "Anti-AI Usage Clause", while the assistant writes a part of this project. The parameterized tests of JUnit stay.
+- The modules of the Java platform, `module-info.java`. Not tried; the modules of Gradle already keep a wrong dependency from compiling.
 
 ### What the core gives to later technologies
 
