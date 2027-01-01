@@ -715,9 +715,9 @@ The author wants the strictest rules of architecture, patterns and structure tha
 
 ### The strict project: the review of the rules
 
-On 1 January 2027 the author decided that the project is strict, as if the word stood on it: it follows every known convention, standard and specification in all of its parts, with one departure, abbreviations in capitals, `JPANoteStorage` where Spring writes `JpaRepository`. Everything else is reviewed. The rules of `CLAUDE.md` were compared with their sources and the code was measured on that day.
+On 1 January 2027 the author decided that the project is strict, as if the word stood on it: it follows every known convention, standard and specification in all of its parts, with abbreviations in capitals as a departure of its own, `JPANoteStorage` where Spring writes `JpaRepository`. Everything else was reviewed. The rules of `CLAUDE.md` were compared with their sources and the code was measured on that day.
 
-**What contradicts a source and is recommended to change.** None of it is changed yet.
+**What contradicts a source and was recommended to change.** The answers of the author stand below the table; none of it changes the code now.
 
 | | Now | The source says | Extent | What is given up |
 |---|---|---|---|---|
@@ -728,6 +728,30 @@ On 1 January 2027 the author decided that the project is strict, as if the word 
 | 5 | no limit for the length of a line, the longest has 194 characters | the style of Google: 100 | 89 lines | – |
 | 6 | the pages name no language, all have one title, and the fields of the sign-in say nothing of their purpose | [WCAG 2.2](https://www.w3.org/TR/WCAG22/): 3.1.1 and 2.4.2 at level A, 1.3.5 at level AA | the layout and two forms | the likeness to the PetClinic in this place, because a standard stands above it |
 | 7 | the compiler warns of nothing | strictness is what stops the build: `-Xlint:all` with `-Werror`, NullAway as an error | two exceptions without `serialVersionUID` | a few lines in the root `build.gradle` |
+
+**What the author decided on the same day:**
+
+1. Javadoc: not now. Ideally the code and the structure document themselves; to be thought over at the publication.
+2. Constants: the recommended form is allowed, but the question is put off and asked more deeply: where does each constant belong, and is a file of constants needed then? An observation for it: of the 29 constants of `UserConstants` and `NoteConstants` 13 are messages about `null`, which only a mistake in the code can cause and NullAway will find before the start, and 5 are the texts of a hidden value. Without them the rules of a username, a password and a text are left, each used by one value.
+3. `api`: as little as possible. The advice of Gradle is made for a library whose users are unknown: whoever calls a method has to get its types without knowing where they come from. Here every user is a module of the same build, declares what it imports and is compiled at once, so a missing line is noticed immediately.
+4. The empty projects: explained below, not decided.
+5. Lines: never wrapped; the cause of a long line is looked for.
+6. The language and the titles of the pages: as in the PetClinic for now, to be thought over before the publication.
+7. Warnings as errors: when the time has come, with NullAway.
+
+**Where the long lines come from.** 39 lines have more than 120 characters, 23 of them in the main code:
+
+| Cause | Lines | What it says |
+|---|---|---|
+| a record with five or six fields, and its conversion for JDBC and MongoDB | 8 | `Note` and `User` carry the version and both dates; a type for these three would shorten all eight, and was considered before as common attributes |
+| a constructor with three to five dependencies | 4 | `NoteController` has four services and the generator of identifiers, because it serves four actions |
+| a method of a controller with four to six parameters | 3 | the way of Spring MVC |
+| `@Column` with its attributes | 4 | the mapping repeats the schema on purpose |
+| an exception with its message | 4 | the message is a constant of a file |
+
+The second row led to a breach of a rule: `NoteController` decides what happens to an outdated edit and creates the separate note itself, while the rules of the application belong to the services. The REST API would have to repeat this decision. Recommended: the service saves the text as a note of its own and answers with it, and the controller loses a service and the generator of identifiers in this place. Not decided.
+
+**The empty projects.** `include 'note:web:thymeleaf'` names a path, and Gradle makes a project of every part of it, also of `note` and `note:web`, which are only directories. There are ten: `core`, `core:application`, `core:database`, `core:service`, `core:storage`, `core:web`, `note`, `note:web`, `user` and `user:web`, beside the 31 modules. Each builds an empty jar and stands in the list of the editor. They harm nothing.
 
 **What is stricter than the conventions and stays:** no field injection, no wildcard imports, records for the model, `this.` before a field, an interface for each action, no `switch`, no private methods and no nested classes, no library in the core of the application, the smallest visibility. No source asks for the bans on `switch`, private methods and nested classes, and none forbids them; they are preferences of the project and are not called violations elsewhere.
 
