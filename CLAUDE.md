@@ -248,6 +248,8 @@ Copying code between stages is a deliberate exception to DRY: every directory is
 
 Standards — RFCs, specifications, the documentation on docs.spring.io — outweigh tutorials and the user's own proposals; a deviation from a standard is allowed only with a stated reason. Architectural decisions are made by the user: the assistant describes the options and gives a recommendation. The code is changed only after the user has agreed to the concrete solution and given an explicit command; a general request, such as to improve the code, asks for proposals.
 
+The application follows the known conventions above all, as the author said on 1 January 2027. They are asked in this order: the specification or the RFC; the documentation of Spring and of the tool, such as Gradle; the Spring PetClinic and the Spring PetClinic REST; the common style of Java. A rule of the project's own fills what they leave open, and departs from them only with a written reason. The departures that exist, with a recommendation for each, are in `docs/notes/architectural-approaches.md`, "Known conventions and the departures from them".
+
 Facts about Spring — whether a starter exists, its name, its version, its status — are checked against Spring Initializr, docs.spring.io and GitHub spring-projects when a stage starts, never from memory and never through the Maven Central search, whose index lags behind.
 
 ## Documentation

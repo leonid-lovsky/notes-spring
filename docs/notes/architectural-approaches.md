@@ -713,6 +713,28 @@ The author wants the strictest rules of architecture, patterns and structure tha
 4. `UserStorageTests` and `NoteStorageTests` also test the rules of the services.
 5. Nobody notices a public class, a forgotten check, `Instant.now()` or a `null` but a review. This is what NullAway, ArchUnit, jMolecules and Spring Modulith are for, which 01 gets since the decision of the same day, and the trial shows that the code is ready for them: each of the four tools passes, apart from the third point.
 
+### Known conventions and the departures from them
+
+The author wants the application to follow all known conventions. What was compared on 1 January 2027, with the pages opened on that day:
+
+| Convention | Source | Here |
+|---|---|---|
+| the class with `main` in a root package above the others | [Spring Boot](https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html) | followed |
+| packages by function, controllers beside their function, a `Validator` for a form, messages and templates in directories | Spring PetClinic | followed |
+| the source divided into modules, none in the root project | [Gradle](https://docs.gradle.org/current/userguide/best_practices_structuring_builds.html) | followed |
+| standard directories, `Tests` at the end of a test class, Conventional Commits, `.editorconfig` | common practice | followed |
+
+The departures, the most visible to another developer first; the decisions are the author's:
+
+| Departure | Convention | Recommended |
+|---|---|---|
+| abbreviations in capitals, `JPANoteStorage`, `JDBCUser`, `UUIDToBytesConverter` | Spring writes `JpaRepository` and `JdbcTemplate`, and the [style of Google](https://google.github.io/styleguide/javaguide.html#s5.3-camel-case) `XmlHttpRequest` and not `XMLHTTPRequest`; the name of a product keeps its form, so `MySQL` and `MongoDB` stay | follow the convention, before the REST API adds more such names |
+| empty Gradle projects, such as `user` and `core:storage` for the directories | Gradle advises to avoid them | follow it; the remedy was tried on 25 December 2026 and costs two lines for a module in `settings.gradle` |
+| an interface that holds constants only | "Effective Java" and rule S1214 of SonarQube | keep: the usual form needs a private constructor, which the project avoids |
+| `api` only where the compiler asks for it | Gradle lists every type of a public method | keep: stricter, and every module declares what it imports |
+| no comments and no Javadoc | libraries describe their public classes | keep: an application and not a library |
+| no private methods, an interface for each action | usual code has both | keep: rules of the project, with their reasons in this note |
+
 ### The functional paradigm
 
 A part of the direction since 24 December 2026, when the author required that the core is declarative and documents itself, so that it can be moved to another language with ease, and the shell around it is imperative. The extent below is recommended. The paradigm answers a question that the other approaches do not answer directly: how a mistake is made impossible to express. Its place is the centre, the model, while the DBMS, HTTP and Spring stay outside, an arrangement known as a functional core with an imperative shell.
