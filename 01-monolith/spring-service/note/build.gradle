@@ -5,15 +5,15 @@ plugins {
 dependencies {
     implementation project(':core:domain')
     implementation project(':note:domain')
-    implementation project(':core-service:note')
-    implementation project(':core-storage:note')
+    implementation project(':note:service')
+    implementation project(':note:storage')
     implementation 'org.springframework:spring-context'
     testFixturesApi 'org.springframework.boot:spring-boot-starter-test'
     testFixturesImplementation project(':core:domain')
     testFixturesImplementation project(':note:domain')
     testFixturesImplementation project(':user:domain')
-    testFixturesImplementation project(':core-service:note')
-    testFixturesImplementation project(':core-storage:note')
-    testFixturesImplementation project(':core-storage:user')
+    testFixturesImplementation project(':note:service')
+    testFixturesImplementation project(':note:storage')
+    testFixturesImplementation project(':user:storage')
     testFixturesImplementation testFixtures(project(':spring-service:user'))
 }

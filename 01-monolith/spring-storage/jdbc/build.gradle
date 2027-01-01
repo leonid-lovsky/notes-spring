@@ -2,7 +2,7 @@ dependencies {
     implementation project(':core:domain')
     implementation project(':user:domain')
     implementation project(':note:domain')
-    implementation project(':core-storage:user')
-    implementation project(':core-storage:note')
+    implementation project(':user:storage')
+    implementation project(':note:storage')
     implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
 }
