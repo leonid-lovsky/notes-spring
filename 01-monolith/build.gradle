@@ -27,6 +27,7 @@ subprojects {
         imports {
             mavenBom SpringBootPlugin.BOM_COORDINATES
             mavenBom 'org.springframework.modulith:spring-modulith-bom:2.2.0'
+            mavenBom 'org.jmolecules:jmolecules-bom:2026.0.0'
         }
         dependencies {
             dependency 'com.tngtech.archunit:archunit-junit6:1.5.1'

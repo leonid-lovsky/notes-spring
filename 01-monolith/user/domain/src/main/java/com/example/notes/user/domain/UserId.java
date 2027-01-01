@@ -1,6 +1,6 @@
 package com.example.notes.user.domain;
 
-import com.example.notes.core.domain.Identifier;
+import org.jmolecules.ddd.types.Identifier;
 
 import java.util.Objects;
 import java.util.UUID;

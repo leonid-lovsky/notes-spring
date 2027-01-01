@@ -1,5 +1,5 @@
 dependencies {
-    api project(':core-domain')
+    api 'org.jmolecules:jmolecules-ddd'
     implementation project(':core-exception')
     implementation 'org.jspecify:jspecify'
 }

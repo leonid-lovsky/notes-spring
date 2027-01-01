@@ -1,6 +1,7 @@
 dependencies {
-    implementation project(':core-domain')
     implementation 'org.jspecify:jspecify'
     implementation 'com.tngtech.archunit:archunit-junit6'
+    implementation 'org.jmolecules:jmolecules-ddd'
+    implementation 'org.jmolecules.integrations:jmolecules-archunit'
     implementation 'org.springframework:spring-beans'
 }

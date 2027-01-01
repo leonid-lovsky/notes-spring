@@ -1,7 +1,7 @@
 package com.example.notes.user.domain;
 
 import com.example.notes.core.exception.ValidationException;
-import com.example.notes.core.domain.ValueObject;
+import org.jmolecules.ddd.types.ValueObject;
 
 import java.util.Objects;
 

@@ -1,6 +1,5 @@
 rootProject.name = 'notes'
 
-include 'core-domain'
 include 'core-exception'
 include 'core-service-spring'
 include 'core-storage-jpa'
@@ -41,7 +40,6 @@ include 'core-application-jpa'
 include 'core-application-jdbc'
 include 'core-application-mongodb'
 
-project(':core-domain').projectDir = file('core/domain')
 project(':core-exception').projectDir = file('core/exception')
 project(':core-service-spring').projectDir = file('core/service/spring')
 project(':core-storage-jpa').projectDir = file('core/storage/jpa')

@@ -1,11 +1,12 @@
 package com.example.notes.core.archunit;
 
-import com.example.notes.core.domain.AggregateRoot;
-import com.example.notes.core.domain.Identifier;
-import com.example.notes.core.domain.ValueObject;
+import org.jmolecules.ddd.types.AggregateRoot;
+import org.jmolecules.ddd.types.Identifier;
+import org.jmolecules.ddd.types.ValueObject;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
+import org.jmolecules.archunit.JMoleculesDddRules;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.Instant;
@@ -31,7 +32,7 @@ public class ArchitectureRules {
 
     @ArchTest
     static final ArchRule coreUsesNoLibrary = classes().that().resideInAnyPackage(CORE)
-        .should().onlyDependOnClassesThat().resideInAnyPackage(DOMAIN, EXCEPTION, SERVICE, STORAGE, SECURITY, "java..", "org.jspecify..");
+        .should().onlyDependOnClassesThat().resideInAnyPackage(DOMAIN, EXCEPTION, SERVICE, STORAGE, SECURITY, "java..", "org.jspecify..", "org.jmolecules..");
 
     @ArchTest
     static final ArchRule coreTakesNoTimeAndNoIdentifierByItself = noClasses().that().resideInAnyPackage(CORE)
@@ -60,6 +61,9 @@ public class ArchitectureRules {
         .or().areAssignableTo(Identifier.class)
         .and().areNotInterfaces()
         .should().beRecords();
+
+    @ArchTest
+    static final ArchRule modelsFollowDomainDrivenDesign = JMoleculesDddRules.all();
 
     @ArchTest
     static final ArchRule implementationsAreHidden = noClasses().that().resideInAnyPackage(APPLICATION + "*.service.spring", APPLICATION + "*.security.spring", APPLICATION + "*.storage.*")

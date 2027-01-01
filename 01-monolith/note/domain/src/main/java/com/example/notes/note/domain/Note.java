@@ -1,6 +1,6 @@
 package com.example.notes.note.domain;
 
-import com.example.notes.core.domain.AggregateRoot;
+import org.jmolecules.ddd.types.AggregateRoot;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;

@@ -1,6 +1,6 @@
 package com.example.notes.note.domain;
 
-import com.example.notes.core.domain.ValueObject;
+import org.jmolecules.ddd.types.ValueObject;
 
 import java.util.Objects;
 
