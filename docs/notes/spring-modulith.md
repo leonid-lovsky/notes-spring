@@ -46,7 +46,7 @@ On 1 January 2027 the author asked to try the other tools of this family as well
 | 04 | jMolecules with its rules for ArchUnit | a mistake in the model, such as a value that refers to an entity |
 | 05 | Spring Modulith | a circle between the functions and an access to the inside of one; it is built on ArchUnit and runs the rules of jMolecules by itself |
 
-One stage for all four was rejected, because a stage that does several things is split. The places after Spring Modulith, recommended by the assistant first, were rejected by the author.
+On 1 January 2027 the author decided later in the day that all four are added in 01, each as a step of its own in this order; the numbers of the stages in this note are those of the plan before. One stage for all four had been rejected, because a stage that does several things is split. The places after Spring Modulith, recommended by the assistant first, were rejected by the author.
 
 Tried on a copy of `09ad4768` whose base classes implement the interfaces of jMolecules 2.1.0, with its rules for ArchUnit in the version of the BOM 2026.0.0 and the starting point for JPA: the rules of jMolecules, five rules of our own and the verification of Spring Modulith find nothing in the code. A field of the type `Entity<Note, NoteId>` was then put into `NoteContent`: it compiled, the rules of jMolecules reported it, and so did Spring Modulith without being told of them. `Documenter` drew a diagram and a table for each module.
 

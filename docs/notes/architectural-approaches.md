@@ -711,7 +711,7 @@ The author wants the strictest rules of architecture, patterns and structure tha
 2. `NoteVersion` and `UserVersion` accept every number, and `NoteController` uses this: `-1` stands for "no version was sent". `PasswordHash` accepts an empty text. A value that means "nothing" is no value of its type.
 3. `NoteStorageTests` creates its user through the storage of users, because of the foreign key.
 4. `UserStorageTests` and `NoteStorageTests` also test the rules of the services.
-5. Nobody notices a public class, a forgotten check, `Instant.now()` or a `null` but a review. This is what 02 to 05 are for, and the trial shows that the code is ready for them: each of the four tools passes, apart from the third point.
+5. Nobody notices a public class, a forgotten check, `Instant.now()` or a `null` but a review. This is what NullAway, ArchUnit, jMolecules and Spring Modulith are for, which 01 gets since the decision of the same day, and the trial shows that the code is ready for them: each of the four tools passes, apart from the third point.
 
 ### The functional paradigm
 

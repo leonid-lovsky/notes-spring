@@ -15,7 +15,7 @@ The state of the work, updated when a step begins and when it is finished. The a
 | Whose action | the author decides; the assistant shows the options |
 | Done when | the decisions are recorded, and the page of a note has a button that deletes it |
 | After it | the account. The improvements of the core wait beside them and are taken when a function needs them: the narrow interfaces of reading, in `docs/notes/architectural-approaches.md`, "The measure of the core" and "SOLID on every level" |
-| How far it is | a visitor signs up, signs in, creates, reads and edits notes and signs out, checked in all five combinations on 1 January 2027. What the minimum viable product includes and what is missing stands in [CLAUDE.md](../CLAUDE.md#the-minimum-viable-product): in this stage above all the REST API, and, as recommended, deleting a note and changing the password |
+| How far it is | a visitor signs up, signs in, creates, reads and edits notes and signs out, checked in all five combinations on 1 January 2027. What the minimum viable product includes and what is missing stands in [CLAUDE.md](../CLAUDE.md#the-minimum-viable-product): all of it is built in this stage, in the order of [The way to the minimum viable product](#the-way-to-the-minimum-viable-product) |
 | Decision needed before the function | how a note is deleted, at once or after a question. Recommended: a page of its own, `/notes/{noteId}/delete`, that asks once, because a deleted note cannot be restored yet and `/logout` asks in the same way. And what happens to a text typed in the form of a note that was deleted in the meantime |
 
 ## Road to publication
@@ -285,6 +285,23 @@ The checks that a note belongs to the user live in the services of the actions, 
 The stage is also prepared for Spring Cloud Gateway in 52, which routes requests by their addresses: a page names an address without a host, the signed-in user is known by the UUID rather than by the session alone, and a note holds only the UUID of its creator. The addresses of the REST API will begin with `/api`, such as `/api/notes` next to the page `/notes`, so that one rule tells them apart.
 
 The stage has no API yet but is prepared for one through its boundaries: the services return data rather than anything fitted to a page, and an entity never goes into an answer. What is ready and what to watch is in [docs/notes/passwords-and-apis.md](../docs/notes/passwords-and-apis.md).
+
+### The way to the minimum viable product
+
+Since 1 January 2027 this stage holds the whole minimum viable product. The steps 8 to 10 above stay, and the new ones are put among them. Recommended order, not decided; each step is small, builds and passes the tests by itself:
+
+| | Step | Why here | Decision before it |
+|---|---|---|---|
+| A | NullAway with Error Prone | the trial of 1 January 2027 found one place, which is corrected, so it costs little and guards everything after it | whether a breach stops the build; recommended |
+| B | ArchUnit with the rules tried on that day | the same: fourteen rules, no breach | which rules the compiler does not keep already |
+| C | jMolecules in place of `core/domain`, with its rules for ArchUnit | needs B | – |
+| D | Spring Modulith: the verification and the diagrams | built on B and C; `NoteStorageTests` has to get its user in another way first | how this test gets its user |
+| E | deleting a note, step 8 | the first function written under all the checks | at once or after a question |
+| F | the account, step 9, with the check against common passwords | the pages are then complete | what happens to the notes of a deleted user |
+| G | the REST API: reading, then creating, editing and deleting notes, with HTTP Basic, `ProblemDetail` and models of its own | the services are complete, so the API only translates | the form of an answer, the language of the errors |
+| H | the tests of the API in all five combinations and across the two interfaces | grows with each step of G | – |
+| I | the description with OpenAPI | describes what exists | by hand or from the code |
+| J | finishing the stage, step 10 | – | – |
 
 ## Behaviour of the notes, open to revision
 

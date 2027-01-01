@@ -2,15 +2,15 @@
 
 One application — notes in Markdown with users, sharing, collaborative editing, notifications and search — evolves from a classic monolith into a distributed, configurable, resilient system. Each stage is a finished, tested application in its own directory that adds one step to the previous stage, so the sequence shows the development of the application, the mastering of Spring technologies and the path from junior to architect. The technologies follow the path of large systems such as Facebook: each one appears when the previous solution is no longer enough, as [ADR 0001](docs/adr/0001-evolution-in-stages.md) describes.
 
-The REST API belongs to 01 as well, which the table below does not show yet, next to JPA, JDBC and MongoDB: what remains of 22, 80 and 81 is an open question of ADR 0001. The REST API is fixed by the acceptance tests in 24; from then on it grows only by addition, and only the authentication method changes once, in 46. Until then the API uses HTTP Basic, a temporary exception from the rule that the password of a user never passes through an API ([docs/notes/passwords-and-apis.md](docs/notes/passwords-and-apis.md)). From 36 every stage is ready to be deployed on Amazon Web Services, with the deployment switched off until it is needed.
+The first stage is broad on purpose: it holds the whole minimum viable product, [described in CLAUDE.md](CLAUDE.md#the-minimum-viable-product), with the REST API, JPA, JDBC and MongoDB, NullAway, ArchUnit, jMolecules and Spring Modulith. The stages that were planned for them keep their numbers in the table until ADR 0001 decides what becomes of them. The REST API is fixed by the acceptance tests in 24; from then on it grows only by addition, and only the authentication method changes once, in 46. Until then the API uses HTTP Basic, a temporary exception from the rule that the password of a user never passes through an API ([docs/notes/passwords-and-apis.md](docs/notes/passwords-and-apis.md)). From 36 every stage is ready to be deployed on Amazon Web Services, with the deployment switched off until it is needed.
 
 The structure rests on five points, described in [CLAUDE.md](CLAUDE.md#the-foundation):
 
 - hexagonal architecture: the core does not know the technologies around it;
 - each function, such as users or notes, is whole and independent, so that it can become a microservice later;
 - every adapter is a Gradle module, and a starting point chooses the modules of an application;
-- jMolecules names the concepts of the domain, and ArchUnit checks the rules, from 03 and 04 on;
-- Spring Modulith checks the boundaries between the functions, from 05 on.
+- jMolecules names the concepts of the domain, and ArchUnit checks the rules;
+- Spring Modulith checks the boundaries between the functions.
 
 The code follows the principles of object-oriented programming, SOLID, KISS and DRY, the security follows OWASP ASVS 5.0.0, and the way the system is built and run reaches The Twelve-Factor App in 31.
 
@@ -19,10 +19,10 @@ Status: the plan is complete; work on 01 is in progress.
 | # | Project | Change | Level |
 |---|---|---|---|
 | 01 | [monolith](01-monolith) | notes and accounts in the browser, each managed only by its owner, the user model with its rules, sign-up and sign-in through a form, form validation, pages in English and Russian: Gradle, Spring MVC, Thymeleaf, Spring Security, a storage port with Spring Data JPA on Hibernate, Spring Data JDBC and Spring Data MongoDB, each in a Gradle module, on PostgreSQL, MySQL or MongoDB, with a starting point for each technology of storage and the DBMS chosen at the start, MySQL by default, the server in a Docker container, the schema from `schema-postgresql.sql` or `schema-mysql.sql`; tests with every storage with Testcontainers | junior |
-| 02 | [nullaway](02-nullaway) | `null` checked by the compiler in every package, with Error Prone and NullAway | junior |
-| 03 | [archunit](03-archunit) | the rules of the architecture of the project checked by tests | junior |
-| 04 | [jmolecules](04-jmolecules) | the concepts of domain-driven design named in the code, their rules checked by ArchUnit | junior |
-| 05 | [spring-modulith](05-spring-modulith) | boundaries of the modules verified by a test, their diagrams drawn from the code | junior |
+| 02 | [nullaway](02-nullaway) | built in 01: `null` checked by the compiler in every package, with Error Prone and NullAway | junior |
+| 03 | [archunit](03-archunit) | built in 01: the rules of the architecture of the project checked by tests | junior |
+| 04 | [jmolecules](04-jmolecules) | built in 01: the concepts of domain-driven design named in the code, their rules checked by ArchUnit | junior |
+| 05 | [spring-modulith](05-spring-modulith) | built in 01: boundaries of the modules verified by a test, their diagrams drawn from the code | junior |
 | 06 | [markdown](06-markdown) | notes in Markdown | junior |
 | 07 | [pagination](07-pagination) | paginated and sorted list of notes | junior |
 | 08 | [command-query-separation](08-command-query-separation) | commands and queries separated in the services | junior |
@@ -39,11 +39,11 @@ Status: the plan is complete; work on 01 is in progress.
 | 19 | [server-sent-events](19-server-sent-events) | live notification feed | junior |
 | 20 | [websocket](20-websocket) | who has a note open and who edits it, saved changes at once on every open page | junior |
 | 21 | [email-notifications](21-email-notifications) | notifications by email | junior |
-| 22 | [rest-api](22-rest-api) | JSON REST API next to the pages; HTTP Basic for now | junior |
-| 23 | [problem-details](23-problem-details) | errors of the API as `ProblemDetail` (RFC 9457) | junior |
+| 22 | [rest-api](22-rest-api) | built in 01: JSON REST API next to the pages; HTTP Basic for now | junior |
+| 23 | [problem-details](23-problem-details) | built in 01: errors of the API as `ProblemDetail` (RFC 9457) | junior |
 | 24 | [rest-assured](24-rest-assured) | black-box acceptance tests; the contract of the API is fixed | junior |
 | 25 | [spring-rest-docs](25-spring-rest-docs) | API documentation from tests | junior |
-| 26 | [openapi](26-openapi) | springdoc-openapi, Swagger UI | junior |
+| 26 | [openapi](26-openapi) | built in 01: springdoc-openapi, Swagger UI | junior |
 | 27 | [spring-boot-actuator](27-spring-boot-actuator) | health, info and metrics endpoints | junior |
 | 28 | [structured-logging](28-structured-logging) | structured JSON logs | junior |
 | 29 | [docker](29-docker) | container image with `bootBuildImage` | junior |

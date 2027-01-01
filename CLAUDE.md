@@ -2,9 +2,9 @@
 
 This repository shows the evolution of one application from a classic monolith to a distributed, configurable, resilient system. Its purpose is to master Spring technologies and to demonstrate them to employers, following the path from junior to senior and architect with standard tools and without exotic choices. Exotic is code that a developer does not understand without an explanation, and a tool that is rarely used.
 
-The theme of the project is the search for the ideal architecture. It is an application of the author's own, in which principles are tried out, and not a product with a deadline, so a radical approach is welcome, and "too much for an application of notes" is no argument against it. It is an exercise in which approaches are studied in their extreme form: `core/domain` is meant as the framework of this application and of all later projects of the author, as the author said on 27 December 2026, until jMolecules takes its place in 04, and it has to be bulletproof by its own construction and not by tests. Filling the project with tests and functions is therefore not the aim while this base is built, and the assistant does not press for either. The measure is clarity: an architecture that is more than the application needs, and yet entirely clear even to a beginner, is the success that the project looks for. How this is weighed is in `docs/notes/architectural-approaches.md`, "The search for the ideal architecture".
+The theme of the project is the search for the ideal architecture. It is an application of the author's own, in which principles are tried out, and not a product with a deadline, so a radical approach is welcome, and "too much for an application of notes" is no argument against it. It is an exercise in which approaches are studied in their extreme form: `core/domain` is meant as the framework of this application and of all later projects of the author, as the author said on 27 December 2026, until jMolecules takes its place, and it has to be bulletproof by its own construction and not by tests. Filling the project with tests and functions is therefore not the aim while this base is built, and the assistant does not press for either. The measure is clarity: an architecture that is more than the application needs, and yet entirely clear even to a beginner, is the success that the project looks for. How this is weighed is in `docs/notes/architectural-approaches.md`, "The search for the ideal architecture".
 
-The application is the same in every stage: notes written in Markdown, users with registration, pages in several languages, note sharing with roles and by a link, editing of a note by several users or by one user on several devices, the history of a note, notifications on the pages with a live feed over Server-Sent Events, by email, on the desktop and on a mobile device, and full-text search of notes. The first stage is an elementary monolith with server-rendered pages; every following stage adds one step — a technology, a pattern or a function — so the functionality grows stage by stage. The REST API appears in 01, its contract is fixed by the acceptance tests in 24, and from then on it grows only by addition: behaviour defined in an earlier stage does not change. The API starts with HTTP Basic, a temporary exception from the rule that a password never passes through an API, and changes to OAuth 2.0 / OpenID Connect once, in 46 or earlier, as `docs/notes/passwords-and-apis.md` explains. The REST API, JDBC next to JPA and the support of MongoDB belong to 01, so that their problems are met while there is little code; the table below does not show the REST API there yet, and what becomes of 22, 80 and 81 is an open question of ADR 0001.
+The application is the same in every stage: notes written in Markdown, users with registration, pages in several languages, note sharing with roles and by a link, editing of a note by several users or by one user on several devices, the history of a note, notifications on the pages with a live feed over Server-Sent Events, by email, on the desktop and on a mobile device, and full-text search of notes. The first stage is an elementary monolith with server-rendered pages; every following stage adds one step — a technology, a pattern or a function — so the functionality grows stage by stage. The REST API appears in 01, its contract is fixed by the acceptance tests in 24, and from then on it grows only by addition: behaviour defined in an earlier stage does not change. The API starts with HTTP Basic, a temporary exception from the rule that a password never passes through an API, and changes to OAuth 2.0 / OpenID Connect once, in 46 or earlier, as `docs/notes/passwords-and-apis.md` explains. The REST API, JDBC next to JPA and the support of MongoDB belong to 01, so that their problems are met while there is little code; so do, since 1 January 2027, NullAway, ArchUnit, jMolecules, Spring Modulith, `ProblemDetail` and the description with OpenAPI. What becomes of the stages 02 to 05, 22, 23, 26, 80 and 81, whose steps 01 takes, is an open question of ADR 0001; the table keeps their numbers until it is decided.
 
 The code and the documentation of the previous attempt of the project are kept under the tag `legacy-2026-11` and serve as a reference only.
 
@@ -47,7 +47,7 @@ note/                       a function
     web/thymeleaf/          its pages
 ```
 
-There are no other directories. `core/domain` is deleted whole in 04, when jMolecules takes its place, so nothing that has to stay after it may stand there. `user` has `security/` with `spring/` as well. The word core has two meanings, told apart by the letters: the directory `core` is what the functions share, and the core of the application, in this file and in the notes, is every module that does not end with a technology.
+There are no other directories. `core/domain` is deleted whole in this stage, when jMolecules takes its place, so nothing that has to stay after it may stand there. `user` has `security/` with `spring/` as well. The word core has two meanings, told apart by the letters: the directory `core` is what the functions share, and the core of the application, in this file and in the notes, is every module that does not end with a technology.
 
 Each point has a question that is answered by a trial and not by an opinion:
 
@@ -59,32 +59,29 @@ Each point has a question that is answered by a trial and not by an opinion:
 | jMolecules, ArchUnit | does a test fail when a rule is broken on purpose? |
 | Spring Modulith | does the verification find no circle and no access to the inside of a function? |
 
-What follows from the order: the structure has to hold without the tools, so the checks may be removed and the application stays as it is. The tools come in 03 to 05, and the structure is prepared for them in 01. The modules that are no adapter of one function stand in `core`, which depends on no function; only the starting points in `core/application` name the functions, because they put an application together. When two points pull apart, the independence of the core comes first and that of the functions second, and the price is written down.
+What follows from the order: the structure has to hold without the tools, so the checks may be removed and the application stays as it is. The tools are added in 01 as well, each in a step of its own. The modules that are no adapter of one function stand in `core`, which depends on no function; only the starting points in `core/application` name the functions, because they put an application together. When two points pull apart, the independence of the core comes first and that of the functions second, and the price is written down.
 
 Not reached yet: one schema with a foreign key from a note to its user ties the two functions in the database; the layout, the texts and the open addresses of the site name pages of both functions in `core/web/thymeleaf`; and the place of the controllers of the REST API is open, recommended beside the pages of their function. The trials behind this section are in `docs/notes/spring-modulith.md`, "One structure for the four aims".
 
 ## The minimum viable product
 
-The author named on 1 January 2027 what the minimum viable product of the project includes. It is both the smallest whole application and the foundation above, proved in code.
+The author decided on 1 January 2027 that the minimum viable product is as broad as possible and is built whole in `01-monolith`. It is both the smallest whole application and the foundation above, proved in code.
 
 | Part | Included | State |
 |---|---|---|
 | Structure | ports and adapters, every adapter a Gradle module | done |
-| Storage | Spring Data with JPA, JDBC and MongoDB; MySQL, PostgreSQL and MongoDB | done |
-| Web | Spring MVC; the pages with Thymeleaf, as in the Spring PetClinic; the REST API, as in the Spring PetClinic REST | the pages; the API is open |
-| Security | Spring Security | sign-in on the pages; the API is open |
-| `null` | JSpecify in every package, checked by NullAway | the annotations; the check comes in 02 |
-| Rules | ArchUnit, jMolecules, Spring Modulith | prepared and tried on copies; 03, 04, 05 |
+| Storage | Spring Data with JPA, JDBC and MongoDB; MySQL, PostgreSQL and MongoDB; tests with Testcontainers | done |
+| Pages | Spring MVC with Thymeleaf, as in the Spring PetClinic; forms with their errors, English and Russian, Bootstrap | done for the present functions |
+| REST API | as in the Spring PetClinic REST: HTTP Basic, errors as `ProblemDetail`, models of its own for the answers, a description with OpenAPI | open |
+| Security | Spring Security for both interfaces; level 1 of ASVS, the check against common passwords included | the pages, without this check |
+| `null` | JSpecify in every package, checked by NullAway with Error Prone | the annotations |
+| Rules | ArchUnit, jMolecules in place of `core/domain`, Spring Modulith | tried on copies |
+| Functions | notes: create, read, edit, delete; account: sign up, in and out, change the username and the password, delete | deleting a note and the changes of the account are open |
+| Tests | every combination of a technology and a DBMS through the pages, through the API and across the two | the pages |
 
-Added by the assistant on the question of the author what is missing; recommended and not decided:
+The password is changed on the page only and never through the API, as "Decision priorities" says; the Spring PetClinic REST creates users with a password in a body, and this is a departure from it with a reason. The form of the OpenAPI description, written by hand with code made from it as there or made from the code, and a version in the addresses, `v1` and `v2` there, are decided with the API.
 
-- functions: deleting a note and changing the password, on the pages and through the API;
-- the REST API: HTTP Basic, errors as `ProblemDetail` and models of its own for the answers, as the Spring PetClinic REST has them; whether its OpenAPI description and the version in its addresses are taken over as well is to be decided with the API;
-- the check of a new password against common passwords, which ASVS asks for at level 1;
-- the tests of every combination through both interfaces, and across the two;
-- what is there already and belongs to it: Spring Boot, Java 25, Testcontainers, the forms with their errors, English and Russian, Bootstrap, and the start by one command after the `README.md`.
-
-Not included: everything from 06 on, such as Markdown, sharing and notifications. NullAway, ArchUnit, jMolecules and Spring Modulith are stages of their own, so the minimum viable product is reached at the end of 05 and not of 01; recommended is to keep it so, because each of these stages shows one step.
+The decision goes against the rule that a stage adds one small step and that the first one holds only what a junior uses. Its gain is that every later stage is written under all the checks and with both interfaces from the start; its price is that the history of directories no longer shows these steps one by one. They stay visible as commits and as steps of "Order of work" in `01-monolith/README.md`, each of which still does one thing. Everything from Markdown on, sharing and notifications included, stays in the later stages.
 
 ## Stages
 
@@ -93,10 +90,10 @@ Every stage is a standalone application in its own directory. The first stage is
 | Directory | Change | Level |
 |---|---|---|
 | `01-monolith` | notes and accounts in the browser, each managed only by its owner, the user model with its rules, sign-up and sign-in through a form, form validation, pages in English and Russian: Gradle, Spring MVC, Thymeleaf, Spring Security, a storage port with Spring Data JPA on Hibernate, Spring Data JDBC and Spring Data MongoDB, each in a Gradle module, on PostgreSQL, MySQL or MongoDB, with a starting point for each technology of storage and the DBMS chosen at the start, MySQL by default, the server in a Docker container, the schema from `schema-postgresql.sql` or `schema-mysql.sql`; tests with every storage with Testcontainers | junior |
-| `02-nullaway` | `null` checked by the compiler in every package, with Error Prone and NullAway | junior |
-| `03-archunit` | the rules of the architecture of the project checked by tests | junior |
-| `04-jmolecules` | the concepts of domain-driven design named in the code, their rules checked by ArchUnit | junior |
-| `05-spring-modulith` | boundaries of the modules verified by a test, their diagrams drawn from the code | junior |
+| `02-nullaway` | built in 01: `null` checked by the compiler in every package, with Error Prone and NullAway | junior |
+| `03-archunit` | built in 01: the rules of the architecture of the project checked by tests | junior |
+| `04-jmolecules` | built in 01: the concepts of domain-driven design named in the code, their rules checked by ArchUnit | junior |
+| `05-spring-modulith` | built in 01: boundaries of the modules verified by a test, their diagrams drawn from the code | junior |
 | `06-markdown` | notes in Markdown | junior |
 | `07-pagination` | paginated and sorted list of notes | junior |
 | `08-command-query-separation` | commands and queries separated in the services | junior |
@@ -113,11 +110,11 @@ Every stage is a standalone application in its own directory. The first stage is
 | `19-server-sent-events` | live notification feed | junior |
 | `20-websocket` | who has a note open and who edits it, saved changes at once on every open page | junior |
 | `21-email-notifications` | notifications by email | junior |
-| `22-rest-api` | JSON REST API next to the pages; HTTP Basic for now | junior |
-| `23-problem-details` | errors of the API as `ProblemDetail` (RFC 9457) | junior |
+| `22-rest-api` | built in 01: JSON REST API next to the pages; HTTP Basic for now | junior |
+| `23-problem-details` | built in 01: errors of the API as `ProblemDetail` (RFC 9457) | junior |
 | `24-rest-assured` | black-box acceptance tests; the contract of the API is fixed | junior |
 | `25-spring-rest-docs` | API documentation from tests | junior |
-| `26-openapi` | springdoc-openapi, Swagger UI | junior |
+| `26-openapi` | built in 01: springdoc-openapi, Swagger UI | junior |
 | `27-spring-boot-actuator` | health, info and metrics endpoints | junior |
 | `28-structured-logging` | structured JSON logs | junior |
 | `29-docker` | container image with `bootBuildImage` | junior |
@@ -187,7 +184,7 @@ Some topics are planned but not yet placed in the sequence: their stages, their 
 
 ### How a stage is built
 
-The project grows iteratively, smoothly, linearly and atomically. Every milestone is a working application, a separate project and a separate directory; there are no milestones inside a directory. Each stage adds the smallest step that still gives a working result, and a stage that does two things is split. Simple and elementary technologies and patterns come first, complex and advanced ones last; the first stage contains only what a junior uses in a first application, with two exceptions, both described in "Decision priorities": the requirement of identical behaviour with every combination of technologies, and the structure, which is brought radically towards the ideal architecture from 01 on and has to be clear to a junior without being usual for one; and a tool that needs knowledge from a later stage — Docker Compose needs the Docker images of 29 — comes after that stage. Within that order a step comes after the step it builds on, the Spring way comes before an external technology for the same task, alternatives come next to each other — the first one, then the second one selected by configuration or replacing the first (Spring Cache Abstraction in memory and Redis, GitHub Actions and Jenkins, Spring Authorization Server and Keycloak, RabbitMQ and Apache Kafka, Spring Cloud OpenFeign and HTTP service clients) — and a step that needs several processes comes after the system is distributed. Every requirement of the application is a visible stage of its own rather than a detail of another stage. The sequence of directories shows three lines at once: the development of the project, the mastering of technologies, and the roadmap of a developer — junior, middle, senior and architect stages in the order in which a Spring developer usually learns the technologies. The development of the technologies repeats the path of large systems such as Facebook: a technology appears when the previous solution is no longer enough, while the application stays an application for notes and the tools stay the standard ones; the chain of limits behind it and its gaps in the present plan, such as the work on the database itself, are in ADR 0001. The last stages call for an architectural decision based on trade-offs and measurements rather than for one more technology.
+The project grows iteratively, smoothly, linearly and atomically. Every milestone is a working application, a separate project and a separate directory; there are no milestones inside a directory. Each stage adds the smallest step that still gives a working result, and a stage that does two things is split. Simple and elementary technologies and patterns come first, complex and advanced ones last; the first stage contains only what a junior uses in a first application, with three exceptions: the contents of the minimum viable product, described above, and, described in "Decision priorities", the requirement of identical behaviour with every combination of technologies, and the structure, which is brought radically towards the ideal architecture from 01 on and has to be clear to a junior without being usual for one; and a tool that needs knowledge from a later stage — Docker Compose needs the Docker images of 29 — comes after that stage. Within that order a step comes after the step it builds on, the Spring way comes before an external technology for the same task, alternatives come next to each other — the first one, then the second one selected by configuration or replacing the first (Spring Cache Abstraction in memory and Redis, GitHub Actions and Jenkins, Spring Authorization Server and Keycloak, RabbitMQ and Apache Kafka, Spring Cloud OpenFeign and HTTP service clients) — and a step that needs several processes comes after the system is distributed. Every requirement of the application is a visible stage of its own rather than a detail of another stage. The sequence of directories shows three lines at once: the development of the project, the mastering of technologies, and the roadmap of a developer — junior, middle, senior and architect stages in the order in which a Spring developer usually learns the technologies. The development of the technologies repeats the path of large systems such as Facebook: a technology appears when the previous solution is no longer enough, while the application stays an application for notes and the tools stay the standard ones; the chain of limits behind it and its gaps in the present plan, such as the work on the database itself, are in ADR 0001. The last stages call for an architectural decision based on trade-offs and measurements rather than for one more technology.
 
 Stages are built strictly one after another. Work on a stage starts with a commit that copies the previous directory, so the history shows what the stage changed.
 
