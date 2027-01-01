@@ -1,7 +1,5 @@
 package com.example.notes.security;
 
-import com.example.notes.user.model.UserId;
-import com.example.notes.common.model.Entity;
 import com.example.notes.user.model.NormalizedUsername;
 import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;
@@ -27,7 +25,7 @@ public class StorageUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) {
         NormalizedUsername normalizedUsername = new NormalizedUsername(username);
-        Entity<User, UserId> account = this.readUserStorage.readByNormalizedUsername(normalizedUsername)
+        User account = this.readUserStorage.readByNormalizedUsername(normalizedUsername)
             .orElseThrow(() -> new UsernameNotFoundException(SecurityConstants.USER_NOT_FOUND_MESSAGE.formatted(username)));
         PasswordHash passwordHash = this.readPasswordHashStorage.readByUserId(account.id())
             .orElseThrow(() -> new UsernameNotFoundException(SecurityConstants.USER_NOT_FOUND_MESSAGE.formatted(username)));

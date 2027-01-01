@@ -1,6 +1,5 @@
 package com.example.notes.service.user;
 
-import com.example.notes.common.model.Entity;
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
 import com.example.notes.user.service.ReadUserService;
@@ -20,7 +19,7 @@ public class SpringReadUserService implements ReadUserService {
     }
 
     @Override
-    public Optional<Entity<User, UserId>> readById(UserId id) {
+    public Optional<User> readById(UserId id) {
         return this.readUserStorage.readById(id);
     }
 }

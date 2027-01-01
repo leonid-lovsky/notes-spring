@@ -1,8 +1,7 @@
 package com.example.notes.web.thymeleaf.note;
 
-import com.example.notes.common.model.Entity;
-import com.example.notes.common.model.EntityCreatedAt;
-import com.example.notes.common.model.EntityVersion;
+import com.example.notes.note.model.NoteCreatedAt;
+import com.example.notes.note.model.NoteVersion;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
 import com.example.notes.note.model.NoteCreatorId;
@@ -79,15 +78,14 @@ class NoteControllerTests {
     @MockitoBean
     private IdGenerator idGenerator;
 
-    private Entity<Note, NoteId> milk(NoteId id) {
+    private Note milk(NoteId id) {
         Instant createdAt = Instant.parse("2026-12-19T10:15:30.123Z");
-        Note attributes = new Note(CONTENT, CREATOR_ID);
-        return new Entity<>(id, attributes, new EntityCreatedAt(createdAt));
+        return new Note(id, CONTENT, CREATOR_ID, new NoteCreatedAt(createdAt));
     }
 
     @BeforeEach
     void setup() {
-        Entity<Note, NoteId> milk = milk(NOTE_ID);
+        Note milk = milk(NOTE_ID);
         given(this.readNotesService.readByCreatorId(CREATOR_ID)).willReturn(List.of(milk));
         given(this.readNoteService.readById(NOTE_ID, CREATOR_ID)).willReturn(Optional.of(milk));
         given(this.idGenerator.generateId()).willReturn(OTHER_NOTE_ID);
@@ -167,7 +165,7 @@ class NoteControllerTests {
 
     @Test
     void processUpdateFormSuccess() throws Exception {
-        given(this.updateNoteService.update(NOTE_ID, EntityVersion.INITIAL, CONTENT, CREATOR_ID)).willReturn(UpdateNoteOutcome.UPDATED);
+        given(this.updateNoteService.update(NOTE_ID, NoteVersion.INITIAL, CONTENT, CREATOR_ID)).willReturn(UpdateNoteOutcome.UPDATED);
 
         this.mockMvc.perform(post("/notes/{noteId}/edit", TEST_NOTE_ID).with(csrf()).param("version", "0").param("content", "Buy milk"))
             .andExpect(redirectedUrl("/notes/" + TEST_NOTE_ID))
@@ -189,7 +187,7 @@ class NoteControllerTests {
     @Test
     void processUpdateFormOutdated() throws Exception {
         NoteId otherNoteId = new NoteId(OTHER_NOTE_ID);
-        given(this.updateNoteService.update(NOTE_ID, EntityVersion.INITIAL, CONTENT, CREATOR_ID)).willReturn(UpdateNoteOutcome.OUTDATED);
+        given(this.updateNoteService.update(NOTE_ID, NoteVersion.INITIAL, CONTENT, CREATOR_ID)).willReturn(UpdateNoteOutcome.OUTDATED);
         given(this.createNoteService.create(otherNoteId, CONTENT, CREATOR_ID)).willReturn(milk(otherNoteId));
 
         this.mockMvc.perform(post("/notes/{noteId}/edit", TEST_NOTE_ID).with(csrf()).param("version", "0").param("content", "Buy milk"))
@@ -199,7 +197,7 @@ class NoteControllerTests {
 
     @Test
     void processUpdateFormNotFound() throws Exception {
-        given(this.updateNoteService.update(NOTE_ID, EntityVersion.INITIAL, CONTENT, CREATOR_ID)).willReturn(UpdateNoteOutcome.NOT_FOUND);
+        given(this.updateNoteService.update(NOTE_ID, NoteVersion.INITIAL, CONTENT, CREATOR_ID)).willReturn(UpdateNoteOutcome.NOT_FOUND);
 
         this.mockMvc.perform(post("/notes/{noteId}/edit", TEST_NOTE_ID).with(csrf()).param("version", "0").param("content", "Buy milk"))
             .andExpect(status().isNotFound());

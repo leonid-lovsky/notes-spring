@@ -5,7 +5,9 @@ import com.example.notes.validation.Rule;
 import com.example.notes.validation.Rules;
 import com.example.notes.common.model.ValueObject;
 
-public final class Password extends ValueObject<String> {
+import java.util.Objects;
+
+public record Password(String value) implements ValueObject {
 
     public static final Rules<String> RULES = Rules.of(
         Password.class,
@@ -15,7 +17,13 @@ public final class Password extends ValueObject<String> {
         Rule.onlyCharacters("password.characters", Characters.LATIN_LETTERS + Characters.DIGITS + Characters.SPACE + Characters.SPECIAL_CHARACTERS)
     );
 
-    public Password(String value) {
-        super(value, RULES);
+    public Password {
+        Objects.requireNonNull(value, UserConstants.VALUE_NULL_MESSAGE);
+        RULES.require(value);
+    }
+
+    @Override
+    public String toString() {
+        return UserConstants.HIDDEN_PASSWORD;
     }
 }

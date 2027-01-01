@@ -1,6 +1,5 @@
 package com.example.notes.web.thymeleaf.system;
 
-import com.example.notes.common.model.Entity;
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
 import com.example.notes.user.model.Username;
@@ -29,7 +28,6 @@ class LayoutControllerAdvice {
         }
         UserId userId = UserId.parse(principal.getName());
         return this.readUserService.readById(userId)
-            .map(Entity::attributes)
             .map(User::username)
             .map(Username::value)
             .orElse(null);

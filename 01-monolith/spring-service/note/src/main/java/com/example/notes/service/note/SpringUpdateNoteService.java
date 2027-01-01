@@ -1,6 +1,5 @@
 package com.example.notes.service.note;
 
-import com.example.notes.common.model.Entity;
 import com.example.notes.note.model.NoteCreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
@@ -10,8 +9,8 @@ import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
 import com.example.notes.note.storage.NoteUpdate;
 import com.example.notes.note.storage.UpdateNoteStorage;
-import com.example.notes.common.model.EntityUpdatedAt;
-import com.example.notes.common.model.EntityVersion;
+import com.example.notes.note.model.NoteUpdatedAt;
+import com.example.notes.note.model.NoteVersion;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -33,20 +32,19 @@ public class SpringUpdateNoteService implements UpdateNoteService {
     }
 
     @Override
-    public UpdateNoteOutcome update(NoteId id, EntityVersion seenVersion, NoteContent content, NoteCreatorId creatorId) {
-        Optional<Entity<Note, NoteId>> found = this.readNoteService.readById(id, creatorId);
+    public UpdateNoteOutcome update(NoteId id, NoteVersion seenVersion, NoteContent content, NoteCreatorId creatorId) {
+        Optional<Note> found = this.readNoteService.readById(id, creatorId);
         if (found.isEmpty()) {
             return UpdateNoteOutcome.NOT_FOUND;
         }
-        Entity<Note, NoteId> storedNote = found.get();
+        Note storedNote = found.get();
         if (!storedNote.version().equals(seenVersion)) {
-            boolean sameContent = storedNote.attributes().content().equals(content);
+            boolean sameContent = storedNote.content().equals(content);
             return sameContent ? UpdateNoteOutcome.UPDATED : UpdateNoteOutcome.OUTDATED;
         }
         Instant now = this.instantSource.instant();
-        EntityUpdatedAt updatedAt = new EntityUpdatedAt(now);
-        Note updatedAttributes = storedNote.attributes().withContent(content);
-        Entity<Note, NoteId> updatedNote = storedNote.with(updatedAttributes, updatedAt);
+        NoteUpdatedAt updatedAt = new NoteUpdatedAt(now);
+        Note updatedNote = storedNote.withContent(content, updatedAt);
         NoteUpdate update = this.updateNoteStorage.update(updatedNote);
         boolean changedMeanwhile = update == NoteUpdate.OUTDATED;
         if (changedMeanwhile) {

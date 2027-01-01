@@ -1,14 +1,13 @@
 package com.example.notes.storage.jdbc.user;
 
-import com.example.notes.common.model.Entity;
 import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
 import com.example.notes.user.model.Username;
 import com.example.notes.storage.jdbc.JDBCConstants;
-import com.example.notes.common.model.EntityCreatedAt;
-import com.example.notes.common.model.EntityUpdatedAt;
-import com.example.notes.common.model.EntityVersion;
+import com.example.notes.user.model.UserCreatedAt;
+import com.example.notes.user.model.UserUpdatedAt;
+import com.example.notes.user.model.UserVersion;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
@@ -31,19 +30,18 @@ record JDBCUser(
     @Column(JDBCConstants.PASSWORD_HASH) String passwordHash
 ) {
 
-    static JDBCUser from(Entity<User, UserId> user, PasswordHash passwordHash) {
-        return new JDBCUser(user.id().value(), null, user.createdAt().value(), user.updatedAt().value(), user.attributes().username().value(), user.attributes().normalizedUsername().value(), passwordHash.value());
+    static JDBCUser from(User user, PasswordHash passwordHash) {
+        return new JDBCUser(user.id().value(), null, user.createdAt().value(), user.updatedAt().value(), user.username().value(), user.normalizedUsername().value(), passwordHash.value());
     }
 
-    Entity<User, UserId> toUser() {
+    User toUser() {
         Long versionNumber = Objects.requireNonNull(this.version);
-        EntityVersion storedVersion = new EntityVersion(versionNumber);
-        EntityCreatedAt storedCreatedAt = new EntityCreatedAt(this.createdAt);
-        EntityUpdatedAt storedUpdatedAt = new EntityUpdatedAt(this.updatedAt);
+        UserVersion storedVersion = new UserVersion(versionNumber);
+        UserCreatedAt storedCreatedAt = new UserCreatedAt(this.createdAt);
+        UserUpdatedAt storedUpdatedAt = new UserUpdatedAt(this.updatedAt);
         Username storedUsername = new Username(this.username);
         UserId storedId = new UserId(this.uuid);
-        User storedAttributes = new User(storedUsername);
-        return new Entity<>(storedId, storedAttributes, storedVersion, storedCreatedAt, storedUpdatedAt);
+        return new User(storedId, storedUsername, storedVersion, storedCreatedAt, storedUpdatedAt);
     }
 
     PasswordHash toPasswordHash() {

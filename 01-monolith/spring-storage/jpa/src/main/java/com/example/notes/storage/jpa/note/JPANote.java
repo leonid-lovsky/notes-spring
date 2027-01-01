@@ -1,15 +1,15 @@
 package com.example.notes.storage.jpa.note;
 
-import com.example.notes.common.model.Entity;
 import com.example.notes.note.model.NoteCreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
 import com.example.notes.note.model.NoteId;
 import com.example.notes.storage.jpa.JPAConstants;
-import com.example.notes.common.model.EntityCreatedAt;
-import com.example.notes.common.model.EntityUpdatedAt;
-import com.example.notes.common.model.EntityVersion;
+import com.example.notes.note.model.NoteCreatedAt;
+import com.example.notes.note.model.NoteUpdatedAt;
+import com.example.notes.note.model.NoteVersion;
 import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
@@ -19,7 +19,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-@jakarta.persistence.Entity
+@Entity
 @Table(name = JPAConstants.NOTE)
 class JPANote {
 
@@ -48,31 +48,30 @@ class JPANote {
 
     }
 
-    static JPANote forInsert(Entity<Note, NoteId> note) {
+    static JPANote forInsert(Note note) {
         JPANote mappedNote = new JPANote();
         mappedNote.uuid = note.id().value();
         mappedNote.createdAt = note.createdAt().value();
         mappedNote.updatedAt = note.updatedAt().value();
-        mappedNote.content = note.attributes().content().value();
-        mappedNote.creatorUUID = note.attributes().creatorId().value();
+        mappedNote.content = note.content().value();
+        mappedNote.creatorUUID = note.creatorId().value();
         return mappedNote;
     }
 
-    static JPANote forUpdate(Entity<Note, NoteId> note) {
+    static JPANote forUpdate(Note note) {
         JPANote mappedNote = forInsert(note);
         mappedNote.version = note.version().value();
         return mappedNote;
     }
 
-    Entity<Note, NoteId> toNote() {
+    Note toNote() {
         Long versionNumber = Objects.requireNonNull(this.version);
-        EntityVersion storedVersion = new EntityVersion(versionNumber);
-        EntityCreatedAt storedCreatedAt = new EntityCreatedAt(this.createdAt);
-        EntityUpdatedAt storedUpdatedAt = new EntityUpdatedAt(this.updatedAt);
+        NoteVersion storedVersion = new NoteVersion(versionNumber);
+        NoteCreatedAt storedCreatedAt = new NoteCreatedAt(this.createdAt);
+        NoteUpdatedAt storedUpdatedAt = new NoteUpdatedAt(this.updatedAt);
         NoteCreatorId creatorId = new NoteCreatorId(this.creatorUUID);
         NoteContent storedContent = new NoteContent(this.content);
         NoteId storedId = new NoteId(this.uuid);
-        Note storedAttributes = new Note(storedContent, creatorId);
-        return new Entity<>(storedId, storedAttributes, storedVersion, storedCreatedAt, storedUpdatedAt);
+        return new Note(storedId, storedContent, creatorId, storedVersion, storedCreatedAt, storedUpdatedAt);
     }
 }

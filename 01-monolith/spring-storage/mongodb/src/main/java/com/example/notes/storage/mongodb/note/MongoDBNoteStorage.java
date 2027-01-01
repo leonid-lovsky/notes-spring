@@ -1,6 +1,5 @@
 package com.example.notes.storage.mongodb.note;
 
-import com.example.notes.common.model.Entity;
 import com.example.notes.note.model.NoteCreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteId;
@@ -27,7 +26,7 @@ class MongoDBNoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNote
     }
 
     @Override
-    public NoteCreation create(Entity<Note, NoteId> note) {
+    public NoteCreation create(Note note) {
         MongoDBNote newNote = MongoDBNote.forInsert(note);
         try {
             this.noteRepository.insert(newNote);
@@ -41,20 +40,20 @@ class MongoDBNoteStorage implements CreateNoteStorage, ReadNoteStorage, ReadNote
     }
 
     @Override
-    public Optional<Entity<Note, NoteId>> readById(NoteId id) {
+    public Optional<Note> readById(NoteId id) {
         return this.noteRepository.findById(id.value())
             .map(MongoDBNote::toNote);
     }
 
     @Override
-    public List<Entity<Note, NoteId>> readByCreatorId(NoteCreatorId creatorId) {
+    public List<Note> readByCreatorId(NoteCreatorId creatorId) {
         return this.noteRepository.findByCreatorUUID(creatorId.value()).stream()
             .map(MongoDBNote::toNote)
             .toList();
     }
 
     @Override
-    public NoteUpdate update(Entity<Note, NoteId> note) {
+    public NoteUpdate update(Note note) {
         MongoDBNote updatedNote = MongoDBNote.forUpdate(note);
         try {
             this.noteRepository.save(updatedNote);

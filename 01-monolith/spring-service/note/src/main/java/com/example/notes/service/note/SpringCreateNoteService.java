@@ -1,6 +1,5 @@
 package com.example.notes.service.note;
 
-import com.example.notes.common.model.Entity;
 import com.example.notes.note.model.NoteCreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
@@ -9,7 +8,7 @@ import com.example.notes.note.service.CreateNoteService;
 import com.example.notes.note.storage.CreateNoteStorage;
 import com.example.notes.note.storage.NoteCreation;
 import com.example.notes.note.storage.ReadNoteStorage;
-import com.example.notes.common.model.EntityCreatedAt;
+import com.example.notes.note.model.NoteCreatedAt;
 import org.springframework.stereotype.Service;
 import org.springframework.util.IdGenerator;
 
@@ -35,18 +34,17 @@ public class SpringCreateNoteService implements CreateNoteService {
     }
 
     @Override
-    public Entity<Note, NoteId> create(NoteId id, NoteContent content, NoteCreatorId creatorId) {
+    public Note create(NoteId id, NoteContent content, NoteCreatorId creatorId) {
         Instant now = this.instantSource.instant();
-        EntityCreatedAt createdAt = new EntityCreatedAt(now);
-        Note attributes = new Note(content, creatorId);
-        Entity<Note, NoteId> note = new Entity<>(id, attributes, createdAt);
+        NoteCreatedAt createdAt = new NoteCreatedAt(now);
+        Note note = new Note(id, content, creatorId, createdAt);
         NoteCreation creation = this.createNoteStorage.create(note);
         if (creation == NoteCreation.CREATED) {
             return note;
         }
-        Optional<Entity<Note, NoteId>> sentBefore = this.readNoteStorage.readById(id)
-            .filter(storedNote -> storedNote.attributes().creatorId().equals(creatorId))
-            .filter(storedNote -> storedNote.attributes().content().equals(content));
+        Optional<Note> sentBefore = this.readNoteStorage.readById(id)
+            .filter(storedNote -> storedNote.creatorId().equals(creatorId))
+            .filter(storedNote -> storedNote.content().equals(content));
         if (sentBefore.isPresent()) {
             return sentBefore.get();
         }

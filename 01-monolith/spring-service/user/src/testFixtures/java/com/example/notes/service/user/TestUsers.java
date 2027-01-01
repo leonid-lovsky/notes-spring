@@ -1,6 +1,5 @@
 package com.example.notes.service.user;
 
-import com.example.notes.common.model.Entity;
 import com.example.notes.user.model.User;
 import com.example.notes.user.model.UserId;
 import com.example.notes.user.model.Username;
@@ -15,16 +14,15 @@ public record TestUsers(CreateUserStorage createUserStorage) {
         return new Username("Bob-" + uniquePart);
     }
 
-    Entity<User, UserId> newUser(Username username) {
+    User newUser(Username username) {
         UUID userUUID = UUID.randomUUID();
         UserId userId = new UserId(userUUID);
-        User attributes = new User(username);
-        return new Entity<>(userId, attributes, UserTestConstants.USER_CREATED_AT);
+        return new User(userId, username, UserTestConstants.USER_CREATED_AT);
     }
 
-    public Entity<User, UserId> createUser() {
+    public User createUser() {
         Username username = this.uniqueUsername();
-        Entity<User, UserId> user = this.newUser(username);
+        User user = this.newUser(username);
         this.createUserStorage.create(user, UserTestConstants.PASSWORD_HASH);
         return user;
     }

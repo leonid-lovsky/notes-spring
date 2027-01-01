@@ -1,6 +1,5 @@
 package com.example.notes.web.thymeleaf.note;
 
-import com.example.notes.common.model.Entity;
 import com.example.notes.note.model.NoteCreatorId;
 import com.example.notes.note.model.Note;
 import com.example.notes.note.model.NoteContent;
@@ -10,7 +9,7 @@ import com.example.notes.note.service.ReadNoteService;
 import com.example.notes.note.service.ReadNotesService;
 import com.example.notes.note.service.UpdateNoteOutcome;
 import com.example.notes.note.service.UpdateNoteService;
-import com.example.notes.common.model.EntityVersion;
+import com.example.notes.note.model.NoteVersion;
 import org.springframework.http.HttpStatus;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -60,7 +59,7 @@ class NoteController {
     @GetMapping("/notes")
     public String showNotesList(Principal principal, Model model) {
         NoteCreatorId creatorId = NoteCreatorId.parse(principal.getName());
-        List<Entity<Note, NoteId>> notes = this.readNotesService.readByCreatorId(creatorId);
+        List<Note> notes = this.readNotesService.readByCreatorId(creatorId);
         model.addAttribute("notes", notes);
         return "notes/notesList";
     }
@@ -70,7 +69,7 @@ class NoteController {
         ModelAndView modelAndView = new ModelAndView("notes/noteDetails");
         NoteId noteId = new NoteId(noteUUID);
         NoteCreatorId creatorId = NoteCreatorId.parse(principal.getName());
-        Entity<Note, NoteId> note = this.readNoteService.readById(noteId, creatorId)
+        Note note = this.readNoteService.readById(noteId, creatorId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         modelAndView.addObject("note", note);
         return modelAndView;
@@ -94,7 +93,7 @@ class NoteController {
         NoteCreatorId creatorId = NoteCreatorId.parse(principal.getName());
         UUID noteUUID = Objects.requireNonNullElseGet(noteForm.getNoteId(), this.idGenerator::generateId);
         NoteId noteId = new NoteId(noteUUID);
-        Entity<Note, NoteId> note = this.createNoteService.create(noteId, content, creatorId);
+        Note note = this.createNoteService.create(noteId, content, creatorId);
         redirectAttributes.addFlashAttribute("message", "note.created");
         return "redirect:/notes/" + note.id().value();
     }
@@ -103,12 +102,12 @@ class NoteController {
     public String initUpdateForm(@PathVariable("noteId") UUID noteUUID, Principal principal, Model model) {
         NoteId noteId = new NoteId(noteUUID);
         NoteCreatorId creatorId = NoteCreatorId.parse(principal.getName());
-        Entity<Note, NoteId> note = this.readNoteService.readById(noteId, creatorId)
+        Note note = this.readNoteService.readById(noteId, creatorId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         NoteForm noteForm = new NoteForm();
         noteForm.setNoteId(noteUUID);
         noteForm.setVersion(note.version().value());
-        noteForm.setContent(note.attributes().content().value());
+        noteForm.setContent(note.content().value());
         model.addAttribute("noteForm", noteForm);
         return VIEWS_NOTE_CREATE_OR_UPDATE_FORM;
     }
@@ -121,7 +120,7 @@ class NoteController {
         NoteContent content = noteForm.toNoteContent();
         NoteCreatorId creatorId = NoteCreatorId.parse(principal.getName());
         Long seenVersionNumber = Objects.requireNonNullElse(noteForm.getVersion(), UNKNOWN_VERSION);
-        EntityVersion seenVersion = new EntityVersion(seenVersionNumber);
+        NoteVersion seenVersion = new NoteVersion(seenVersionNumber);
         NoteId noteId = new NoteId(noteUUID);
         UpdateNoteOutcome outcome = this.updateNoteService.update(noteId, seenVersion, content, creatorId);
         if (outcome == UpdateNoteOutcome.NOT_FOUND) {
@@ -130,7 +129,7 @@ class NoteController {
         if (outcome == UpdateNoteOutcome.OUTDATED) {
             UUID separateNoteUUID = this.idGenerator.generateId();
             NoteId separateNoteId = new NoteId(separateNoteUUID);
-            Entity<Note, NoteId> separateNote = this.createNoteService.create(separateNoteId, content, creatorId);
+            Note separateNote = this.createNoteService.create(separateNoteId, content, creatorId);
             redirectAttributes.addFlashAttribute("message", "note.created");
             return "redirect:/notes/" + separateNote.id().value();
         }

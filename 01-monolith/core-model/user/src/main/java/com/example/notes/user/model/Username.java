@@ -5,7 +5,9 @@ import com.example.notes.validation.Rule;
 import com.example.notes.validation.Rules;
 import com.example.notes.common.model.ValueObject;
 
-public final class Username extends ValueObject<String> {
+import java.util.Objects;
+
+public record Username(String value) implements ValueObject {
 
     public static final Rules<String> RULES = Rules.of(
         Username.class,
@@ -17,11 +19,17 @@ public final class Username extends ValueObject<String> {
         Rule.doesNotEndWith("username.last-hyphen", Characters.HYPHEN)
     );
 
-    public Username(String value) {
-        super(value, RULES);
+    public Username {
+        Objects.requireNonNull(value, UserConstants.VALUE_NULL_MESSAGE);
+        RULES.require(value);
     }
 
     public NormalizedUsername normalized() {
-        return new NormalizedUsername(this.value());
+        return new NormalizedUsername(this.value);
+    }
+
+    @Override
+    public String toString() {
+        return UserConstants.HIDDEN_USERNAME;
     }
 }

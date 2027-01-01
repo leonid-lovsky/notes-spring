@@ -1,6 +1,5 @@
 package com.example.notes.storage.jpa.user;
 
-import com.example.notes.common.model.Entity;
 import com.example.notes.user.model.NormalizedUsername;
 import com.example.notes.user.model.PasswordHash;
 import com.example.notes.user.model.User;
@@ -24,13 +23,13 @@ class JPAUserStorage implements CreateUserStorage, ReadUserStorage, ReadPassword
     }
 
     @Override
-    public UserCreation create(Entity<User, UserId> user, PasswordHash passwordHash) {
+    public UserCreation create(User user, PasswordHash passwordHash) {
         JPAUser newUser = JPAUser.from(user, passwordHash);
         try {
             this.userRepository.saveAndFlush(newUser);
             return UserCreation.CREATED;
         } catch (DataIntegrityViolationException exception) {
-            if (this.existsByNormalizedUsername(user.attributes().normalizedUsername())) {
+            if (this.existsByNormalizedUsername(user.normalizedUsername())) {
                 return UserCreation.USERNAME_TAKEN;
             }
             throw exception;
@@ -38,13 +37,13 @@ class JPAUserStorage implements CreateUserStorage, ReadUserStorage, ReadPassword
     }
 
     @Override
-    public Optional<Entity<User, UserId>> readById(UserId id) {
+    public Optional<User> readById(UserId id) {
         return this.userRepository.findById(id.value())
             .map(JPAUser::toUser);
     }
 
     @Override
-    public Optional<Entity<User, UserId>> readByNormalizedUsername(NormalizedUsername normalizedUsername) {
+    public Optional<User> readByNormalizedUsername(NormalizedUsername normalizedUsername) {
         return this.userRepository.findByNormalizedUsername(normalizedUsername.value())
             .map(JPAUser::toUser);
     }

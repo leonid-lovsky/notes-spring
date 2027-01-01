@@ -1,13 +1,14 @@
 package com.example.notes.note.model;
 
-import com.example.notes.common.model.EntityId;
+import com.example.notes.common.model.Identifier;
 
+import java.util.Objects;
 import java.util.UUID;
 
-public final class NoteCreatorId extends EntityId {
+public record NoteCreatorId(UUID value) implements Identifier {
 
-    public NoteCreatorId(UUID value) {
-        super(value);
+    public NoteCreatorId {
+        Objects.requireNonNull(value, NoteConstants.VALUE_NULL_MESSAGE);
     }
 
     public static NoteCreatorId parse(String text) {

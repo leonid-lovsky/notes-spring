@@ -1,13 +1,14 @@
 package com.example.notes.user.model;
 
-import com.example.notes.common.model.EntityId;
+import com.example.notes.common.model.Identifier;
 
+import java.util.Objects;
 import java.util.UUID;
 
-public final class UserId extends EntityId {
+public record UserId(UUID value) implements Identifier {
 
-    public UserId(UUID value) {
-        super(value);
+    public UserId {
+        Objects.requireNonNull(value, UserConstants.VALUE_NULL_MESSAGE);
     }
 
     public static UserId parse(String text) {
@@ -16,6 +17,6 @@ public final class UserId extends EntityId {
     }
 
     public String asText() {
-        return this.value().toString();
+        return this.value.toString();
     }
 }

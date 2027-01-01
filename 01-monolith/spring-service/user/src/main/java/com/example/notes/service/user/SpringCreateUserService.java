@@ -1,6 +1,5 @@
 package com.example.notes.service.user;
 
-import com.example.notes.common.model.Entity;
 import com.example.notes.user.model.NormalizedUsername;
 import com.example.notes.user.model.Password;
 import com.example.notes.user.model.PasswordHash;
@@ -13,7 +12,7 @@ import com.example.notes.user.storage.CreateUserStorage;
 import com.example.notes.user.security.PasswordHasher;
 import com.example.notes.user.storage.ReadUserStorage;
 import com.example.notes.user.storage.UserCreation;
-import com.example.notes.common.model.EntityCreatedAt;
+import com.example.notes.user.model.UserCreatedAt;
 import org.springframework.stereotype.Service;
 import org.springframework.util.IdGenerator;
 
@@ -40,7 +39,7 @@ public class SpringCreateUserService implements CreateUserService {
     }
 
     @Override
-    public Entity<User, UserId> create(Username username, Password password) {
+    public User create(Username username, Password password) {
         NormalizedUsername normalizedUsername = username.normalized();
         if (this.readUserStorage.existsByNormalizedUsername(normalizedUsername)) {
             throw new UsernameTakenException(username);
@@ -49,9 +48,8 @@ public class SpringCreateUserService implements CreateUserService {
         UUID userUUID = this.idGenerator.generateId();
         UserId userId = new UserId(userUUID);
         Instant now = this.instantSource.instant();
-        EntityCreatedAt createdAt = new EntityCreatedAt(now);
-        User attributes = new User(username);
-        Entity<User, UserId> user = new Entity<>(userId, attributes, createdAt);
+        UserCreatedAt createdAt = new UserCreatedAt(now);
+        User user = new User(userId, username, createdAt);
         UserCreation creation = this.createUserStorage.create(user, passwordHash);
         if (creation == UserCreation.USERNAME_TAKEN) {
             throw new UsernameTakenException(username);

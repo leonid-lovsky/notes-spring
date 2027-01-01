@@ -1,16 +1,19 @@
 package com.example.notes.user.model;
 
 import com.example.notes.common.model.ValueObject;
-import com.example.notes.validation.Rules;
 
 import java.util.Locale;
+import java.util.Objects;
 
-public final class NormalizedUsername extends ValueObject<String> {
+public record NormalizedUsername(String value) implements ValueObject {
 
-    public static final Rules<String> RULES = Rules.of(NormalizedUsername.class);
+    public NormalizedUsername {
+        Objects.requireNonNull(value, UserConstants.VALUE_NULL_MESSAGE);
+        value = value.toLowerCase(Locale.ROOT);
+    }
 
-    public NormalizedUsername(String value) {
-        String lowerCaseValue = value.toLowerCase(Locale.ROOT);
-        super(lowerCaseValue, RULES);
+    @Override
+    public String toString() {
+        return UserConstants.HIDDEN_NORMALIZED_USERNAME;
     }
 }
