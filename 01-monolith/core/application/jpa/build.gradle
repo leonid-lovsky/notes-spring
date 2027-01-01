@@ -29,6 +29,7 @@ dependencies {
     runtimeOnly project(':note-database-postgresql')
     runtimeOnly project(':note-database-mysql')
     runtimeOnly project(':note-web-thymeleaf')
+    testImplementation project(':core-modulith')
     testImplementation testFixtures(project(':user-service-spring'))
     testImplementation testFixtures(project(':note-service-spring'))
     testImplementation testFixtures(project(':core-web-thymeleaf'))

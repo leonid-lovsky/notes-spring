@@ -10,6 +10,7 @@ include 'core-database-mysql'
 include 'core-database-postgresql'
 include 'core-database-mongodb'
 include 'core-web-thymeleaf'
+include 'core-modulith'
 
 include 'user-domain'
 include 'user-service'
@@ -49,6 +50,7 @@ project(':core-database-mysql').projectDir = file('core/database/mysql')
 project(':core-database-postgresql').projectDir = file('core/database/postgresql')
 project(':core-database-mongodb').projectDir = file('core/database/mongodb')
 project(':core-web-thymeleaf').projectDir = file('core/web/thymeleaf')
+project(':core-modulith').projectDir = file('core/modulith')
 
 project(':user-domain').projectDir = file('user/domain')
 project(':user-service').projectDir = file('user/service')

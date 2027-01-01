@@ -1,0 +1,4 @@
+dependencies {
+    implementation platform('org.springframework.modulith:spring-modulith-bom:2.2.0')
+    implementation 'org.springframework.modulith:spring-modulith-starter-test'
+}
