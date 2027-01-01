@@ -37,20 +37,20 @@ The first candidate for `cause` is `UserId.parse`: `UUID.fromString` throws an `
 
 ## The place and the name of `ValidationException`
 
-Asked by the author on 1 January 2027. The place follows from a condition of the author of the same day: jMolecules replaces `core/domain` completely in 04, so nothing that has to stay after it may stand there. `ValidationException` has to stay, so it has to leave.
+Asked by the author on 1 January 2027. The place follows from a condition of the author of the same day: jMolecules replaces `core/domain` completely in 04, so nothing that has to stay after it may stand there. `ValidationException` has to stay, so it had to leave.
 
 | Place | Gain | Price |
 |---|---|---|
-| a module of its own, `core/exception`; recommended | one type for every function, `core/domain` can be deleted whole; eShop keeps its exception in a directory `Exceptions` as well | a module with one class |
+| a module of its own, `core/exception`; chosen and done on the same day | one type for every function, `core/domain` can be deleted whole; eShop keeps its exception in a directory `Exceptions` as well | a module with one class |
 | an exception in `user/domain` and one in `note/domain` | each function is whole | the same class twice, and `FieldValidator` in `core` cannot know them, because `core` depends on no function |
 | `core/validation` | the word is exact | the author gave up a package of this name, and it promises rules, which stand in the values |
-| `core/domain`, where it is | no change | it stands in the way of 04; the assistant recommended this before it knew the condition, and the recommendation is withdrawn |
+| `core/domain`, where it was | no change | it stands in the way of 04; the assistant recommended this before it knew the condition, and the recommendation is withdrawn |
 
 `DomainException` is the name of a family and `ValidationException` of one member. The first says where an error comes from: the domain refuses. The second says what has happened: a value breaks a rule. A taken username is a refusal of the domain too, and no broken rule of a value: `Bob` is a valid name.
 
 | Name | Gain | Price |
 |---|---|---|
-| `ValidationException` alone; recommended | says what has happened | the same name as in `jakarta.validation`, told apart by the import |
+| `ValidationException` alone; kept | says what has happened | the same name as in `jakarta.validation`, told apart by the import |
 | `DomainException` in its place | one class for everything | a form could no longer tell a broken rule from a taken name without reading a text |
 | `DomainException` as the ancestor of both | one `catch` for all refusals | nobody catches all of them in one way: a broken rule goes to a field, a taken name to a message with the name, and a REST API answers them with different statuses; to be added with the first code that needs it |
 

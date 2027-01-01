@@ -559,7 +559,7 @@ The blueprint of a modular hexagonal application, brought by the author on the s
 | Blueprint | Here | Difference |
 |---|---|---|
 | `kernel/ddd` | `core/domain` | none; the types of jMolecules take its place in 04 |
-| `kernel/shared` | `ValidationException` in `core/domain` | only what both functions use already |
+| `kernel/shared` | `core/exception` with `ValidationException` | only what both functions use already |
 | `user/domain` with `UserRepository` and `PasswordHasher` | `user/domain`, `user/storage`, `user/security` | what is needed from outside stands apart, so a page cannot reach for it |
 | `application/port/in` | `user/service` | a word that is clear without knowing the approach |
 | `application/service` | `user/service/spring` | a class for each action; the core holds no list of steps |

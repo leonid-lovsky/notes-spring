@@ -44,7 +44,7 @@ public record Entity<T extends Record & Validatable, ID extends EntityId>(...) i
 | an exception for each function, such as one of a user and one of a note | `core/domain` is gone, and a later service takes its function whole | the same class twice, and a form has to know both |
 | `IllegalArgumentException` of the JDK | no class at all | a mistake in the code looks like an error of the input and would be shown to the user |
 
-The author then set the condition that `core/domain` is deleted whole, so nothing that has to stay may stand in it. The exception therefore needs another place, which is discussed in [Errors, validation and exceptions](errors-and-exceptions.md#the-place-and-the-name-of-validationexception).
+The author then set the condition that `core/domain` is deleted whole, so nothing that has to stay may stand in it. The exception therefore stands in `core/exception` since the same day, as explained in [Errors, validation and exceptions](errors-and-exceptions.md#the-place-and-the-name-of-validationexception).
 
 The price of the whole step is that `core` depends on a library for its words. Its types are empty but for `getId()`, so the way back is the same change of the imports.
 
@@ -68,7 +68,7 @@ Asked by the author on 1 January 2027: whether the check belongs in the construc
 |---|---|
 | the rules move as they are into the module of the base | withdrawn: the form would still check past the constructor |
 | a private list `RULES`, whose constructor reports all broken rules in one exception | rejected by the author: no `RULES` at all |
-| plain conditions in the constructor, each of which throws an exception with the key of its message | taken: `ValidationException` in `core/domain` holds the key alone, never the typed text. It held the limits for the texts as well until the author asked on the same day for the simplest form; the numbers stand in the texts now, and a limit is therefore written twice; `FieldValidator` takes the constructor of the value, such as `Username::new`. Compared with the former rules on 60,000 texts for each of the three values: the constructor reports the rule that stood first in the list of the broken ones, without a difference |
+| plain conditions in the constructor, each of which throws an exception with the key of its message | taken: `ValidationException`, now in `core/exception`, holds the key alone, never the typed text. It held the limits for the texts as well until the author asked on the same day for the simplest form; the numbers stand in the texts now, and a limit is therefore written twice; `FieldValidator` takes the constructor of the value, such as `Username::new`. Compared with the former rules on 60,000 texts for each of the three values: the constructor reports the rule that stood first in the list of the broken ones, without a difference |
 
 **To be considered later:** a constructor stops at the first broken rule, so a field of a form shows one error at a time, while it showed all of them before; the errors of two different fields still appear together. The author accepts this for the beginning and wants it looked at again. One possible way without lists is a constructor that collects its broken rules before it throws; `ValidationException` becomes richer then and not before, and may take the limits for the texts back. The thoughts about errors and exceptions are gathered in [Errors, validation and exceptions](errors-and-exceptions.md).
 
