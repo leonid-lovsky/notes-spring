@@ -29,7 +29,9 @@ dependencies {
     runtimeOnly project(':note-database-postgresql')
     runtimeOnly project(':note-database-mysql')
     runtimeOnly project(':note-web-thymeleaf')
+    testImplementation project(':core-archunit')
     testImplementation project(':core-modulith')
+    testImplementation 'com.tngtech.archunit:archunit-junit6'
     testImplementation testFixtures(project(':user-service-spring'))
     testImplementation testFixtures(project(':note-service-spring'))
     testImplementation testFixtures(project(':core-web-thymeleaf'))

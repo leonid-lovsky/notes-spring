@@ -24,7 +24,9 @@ dependencies {
     runtimeOnly project(':note-storage')
     runtimeOnly project(':note-storage-mongodb')
     runtimeOnly project(':note-web-thymeleaf')
+    testImplementation project(':core-archunit')
     testImplementation project(':core-modulith')
+    testImplementation 'com.tngtech.archunit:archunit-junit6'
     testImplementation testFixtures(project(':user-service-spring'))
     testImplementation testFixtures(project(':note-service-spring'))
     testImplementation testFixtures(project(':core-web-thymeleaf'))
